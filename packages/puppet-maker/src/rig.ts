@@ -7,6 +7,367 @@ import type {
   SpringDamperParams,
 } from '../../../shared/src/schemas.ts';
 
+export interface HeldItemPoseSpec {
+  shoulder: number;
+  elbow: number;
+  abduct: number;
+  swing: number;
+  layer: 'front' | 'body' | 'under' | 'behind';
+  coverHand: boolean;
+}
+
+export class PuppetHoldHelper {
+  public static resolveHoldPose(
+    holdStyle: string | undefined,
+    view: 'front' | 'back'
+  ): HeldItemPoseSpec {
+    const style = (holdStyle ?? 'hang').toLowerCase();
+    if (style === 'raise') {
+      return {
+        shoulder: 12,
+        elbow: 80,
+        abduct: 8,
+        swing: 0.3,
+        layer: view === 'back' ? 'behind' : 'front',
+        coverHand: true,
+      };
+    }
+    if (style === 'brace') {
+      return {
+        shoulder: 10,
+        elbow: 65,
+        abduct: 0,
+        swing: 0.25,
+        layer: view === 'back' ? 'behind' : 'front',
+        coverHand: false,
+      };
+    }
+    return {
+      shoulder: 0,
+      elbow: 10,
+      abduct: 4,
+      swing: 0.6,
+      layer: 'body',
+      coverHand: true,
+    };
+  }
+}
+
+export interface TwoSegmentLimbPose {
+  upperRotDeg: number;
+  upperStretch: number;
+  midRotDeg: number;
+  midStretch: number;
+  endRotDeg: number;
+}
+
+export interface PuppetGaitFrame {
+  bodyOffsetX: number;
+  bodyOffsetY: number;
+  bodyRotDeg: number;
+  torsoRotDeg: number;
+  headRotDeg: number;
+  groundLiftPx: number;
+  bouncePx: number;
+  legL: TwoSegmentLimbPose;
+  legR: TwoSegmentLimbPose;
+  armL: TwoSegmentLimbPose;
+  armR: TwoSegmentLimbPose;
+}
+
+/**
+ * Direct port of Unity's `PuppetGait.cs` (hip/knee flexion curves, 3D-to-paper projection,
+ * pelvis sway/roll, and counter-swinging 2-segment arms with elbow bend).
+ */
+export class PuppetGaitSolver {
+  private static readonly TAU = Math.PI * 2;
+  private static readonly DEG_TO_RAD = Math.PI / 180;
+  private static readonly RAD_TO_DEG = 180 / Math.PI;
+
+  public static hipFlex(phase01: number, ampDeg: number): number {
+    return ampDeg * (0.3 + Math.cos(this.TAU * (phase01 - 0.03)));
+  }
+
+  public static kneeFlex(phase01: number, loadDeg: number, liftDeg: number, ampNorm: number): number {
+    return (
+      4 * ampNorm +
+      loadDeg * this.gauss(phase01, 0.15, 0.07) +
+      liftDeg * this.gauss(phase01, 0.72, 0.1)
+    );
+  }
+
+  private static gauss(p: number, mu: number, sigma: number): number {
+    const raw = (((p - mu + 0.5) % 1) + 1) % 1;
+    const d = raw - 0.5;
+    return Math.exp(-0.5 * (d / sigma) * (d / sigma));
+  }
+
+  public static project(
+    pitchDeg: number,
+    yawDeg: number,
+    depth: number,
+    viewSign: 1 | -1
+  ): { x: number; y: number } {
+    const a = pitchDeg * this.DEG_TO_RAD;
+    const y = yawDeg * this.DEG_TO_RAD;
+    const towardViewer = Math.sin(a) * Math.cos(y) * viewSign;
+    return {
+      x: Math.sin(a) * Math.sin(y),
+      y: -Math.cos(a) - depth * towardViewer,
+    };
+  }
+
+  public static angleFromDown(v: { x: number; y: number }): number {
+    return Math.atan2(v.x, -v.y) * this.RAD_TO_DEG;
+  }
+
+  public static solveWalk(
+    phase01: number,
+    amp: number,
+    yawDeg: number,
+    viewSign: 1 | -1,
+    heightPx: number,
+    holdL?: HeldItemPoseSpec | null,
+    holdR?: HeldItemPoseSpec | null
+  ): PuppetGaitFrame {
+    const phL = ((phase01 % 1) + 1) % 1;
+    const phR = (phL + 0.5) % 1;
+    const sn = Math.sin(this.TAU * phL);
+    const yawSin = Math.sin(yawDeg * this.DEG_TO_RAD);
+
+    const legSwing = 26;
+    const kneeLift = 60;
+    const kneeLoad = 14;
+    const armSwing = 24;
+    const elbowBend = 25;
+    const hipSway = 0.014;
+    const hipRoll = 4.0;
+    const leanAmp = 5.0;
+    const depth = 0.35;
+    const bounceAmp = 0.035;
+
+    const sway = -hipSway * heightPx * amp * sn;
+    const roll = -hipRoll * amp * sn;
+    const lean = leanAmp * amp * yawSin;
+
+    const solveLeg = (ph: number): { pose: TwoSegmentLimbPose; drop: number } => {
+      const a1 = this.hipFlex(ph, legSwing * amp);
+      const a2 = a1 - this.kneeFlex(ph, kneeLoad * amp, kneeLift * amp, amp);
+      const upper = this.project(a1, yawDeg, depth, viewSign);
+      const lower = this.project(a2, yawDeg, depth, viewSign);
+      const upperAng = this.angleFromDown(upper);
+      const lowerAng = this.angleFromDown(lower);
+      const comp = -roll - this.RAD_TO_DEG * (sway / Math.max(1, heightPx * 0.38));
+      const upperMag = Math.hypot(upper.x, upper.y);
+      const lowerMag = Math.hypot(lower.x, lower.y);
+      const drop = -(upper.y + lower.y) * 0.5;
+      return {
+        pose: {
+          upperRotDeg: upperAng + comp,
+          upperStretch: upperMag - 1,
+          midRotDeg: lowerAng - upperAng,
+          midStretch: lowerMag - 1,
+          endRotDeg: -(lowerAng + comp + roll),
+        },
+        drop,
+      };
+    };
+
+    const legL = solveLeg(phL);
+    const legR = solveLeg(phR);
+    const groundLiftPx = Math.max(0, Math.max(legL.drop, legR.drop) - 1.0) * (heightPx * 0.28);
+    const bouncePx = bounceAmp * heightPx * amp * Math.abs(sn);
+
+    const solveArm = (ph: number, sideIdx: 0 | 1, hold?: HeldItemPoseSpec | null): TwoSegmentLimbPose => {
+      const a = amp * (hold ? hold.swing : 1);
+      let swing = -armSwing * a * Math.cos(this.TAU * (ph - 0.03)) + 3 * a;
+      const forward = Math.max(0, swing / Math.max(1e-3, armSwing));
+      let elbow = elbowBend * a * (0.55 + 0.45 * forward);
+      let outward = 0;
+      if (hold) {
+        swing += hold.shoulder;
+        elbow += hold.elbow;
+        outward = hold.abduct * (sideIdx === 0 ? -1 : 1);
+      }
+      const u = this.project(swing, yawDeg, depth * 0.5, viewSign);
+      const l = this.project(swing + elbow, yawDeg, depth * 0.5, viewSign);
+      const uAng = this.angleFromDown(u);
+      const lAng = this.angleFromDown(l);
+      return {
+        upperRotDeg: uAng + outward,
+        upperStretch: Math.hypot(u.x, u.y) - 1,
+        midRotDeg: lAng - uAng,
+        midStretch: Math.hypot(l.x, l.y) - 1,
+        endRotDeg: hold ? -(lAng + outward) : 0,
+      };
+    };
+
+    return {
+      bodyOffsetX: sway,
+      bodyOffsetY: 0,
+      bodyRotDeg: roll,
+      torsoRotDeg: -roll * 0.6 - lean,
+      headRotDeg: -roll * 0.32 + lean * 0.6,
+      groundLiftPx,
+      bouncePx,
+      legL: legL.pose,
+      legR: legR.pose,
+      armL: solveArm(phL, 0, holdL),
+      armR: solveArm(phR, 1, holdR),
+    };
+  }
+}
+
+export interface FaceSubjectState {
+  hpPercent: number;
+  isStaggered: boolean;
+  isDead: boolean;
+  flags: Record<string, boolean>;
+}
+
+export interface FaceEventInfo {
+  eventName: string;
+  isSource?: boolean;
+  isTarget?: boolean;
+  hpLost?: number;
+}
+
+/**
+ * Full port of Unity's `PuppetFace.cs` expression resolution priority:
+ * forcedState > reaction (if priority >= mood) > mood > defaultState,
+ * layered with non-inherited blinkState + conditional modifiers + ambient idle beats.
+ */
+export class PuppetExpressionEngine {
+  private readonly definition: PuppetDefinition;
+  public subject: FaceSubjectState = {
+    hpPercent: 100,
+    isStaggered: false,
+    isDead: false,
+    flags: {},
+  };
+
+  public forcedState: string | null = null;
+  private reactionState: string | null = null;
+  private reactionRemaining = 0;
+  private reactionPriority = -1;
+  private nextAmbientIn = 4.5;
+  private ambientIndex = 0;
+
+  constructor(definition: PuppetDefinition) {
+    this.definition = definition;
+  }
+
+  public evaluateCondition(cond?: {
+    hpBelow?: number;
+    hpAbove?: number;
+    isStaggered?: boolean;
+    isDead?: boolean;
+    hasFlag?: string;
+  }): boolean {
+    if (!cond) return true;
+    if (cond.hpBelow !== undefined && this.subject.hpPercent > cond.hpBelow) return false;
+    if (cond.hpAbove !== undefined && this.subject.hpPercent < cond.hpAbove) return false;
+    if (cond.isStaggered !== undefined && this.subject.isStaggered !== cond.isStaggered) return false;
+    if (cond.isDead !== undefined && this.subject.isDead !== cond.isDead) return false;
+    if (cond.hasFlag && !this.subject.flags[cond.hasFlag]) return false;
+    return true;
+  }
+
+  public handleEvent(ev: FaceEventInfo): string | null {
+    const reactions = this.definition.reactions ?? [];
+    for (const r of reactions) {
+      if (r.event !== ev.eventName) continue;
+      if (r.isSource && !ev.isSource) continue;
+      if (r.isTarget && !ev.isTarget) continue;
+      if (r.minHpLost !== undefined && (ev.hpLost ?? 0) < r.minHpLost) continue;
+      const st = this.definition.face?.states[r.state];
+      const prio = st?.priority ?? 10;
+      if (this.reactionRemaining > 0 && prio < this.reactionPriority) continue;
+      this.reactionState = r.state;
+      this.reactionPriority = prio;
+      this.reactionRemaining = r.duration ?? st?.duration ?? 1.0;
+      return r.state;
+    }
+    return null;
+  }
+
+  public triggerReaction(state: string, durationOverride?: number): void {
+    const st = this.definition.face?.states[state];
+    const prio = st?.priority ?? 10;
+    if (this.reactionRemaining > 0 && prio < this.reactionPriority) return;
+    this.reactionState = state;
+    this.reactionPriority = prio;
+    this.reactionRemaining = durationOverride ?? st?.duration ?? 1.0;
+  }
+
+  public step(dt: number): { activeState: string; activeModifierIndices: number[] } {
+    const face = this.definition.face;
+    if (!face) return { activeState: 'idle', activeModifierIndices: [] };
+
+    if (this.reactionRemaining > 0) {
+      this.reactionRemaining = Math.max(0, this.reactionRemaining - dt);
+      if (this.reactionRemaining === 0) {
+        this.reactionState = null;
+        this.reactionPriority = -1;
+      }
+    }
+
+    // Evaluate moods
+    let moodState: string | null = null;
+    let moodPriority = -Infinity;
+    for (const m of this.definition.moods ?? []) {
+      const st = face.states[m.state];
+      if (!st) continue;
+      const prio = st.priority ?? 0;
+      if (prio <= moodPriority) continue;
+      if (!this.evaluateCondition(m.when)) continue;
+      moodState = m.state;
+      moodPriority = prio;
+    }
+
+    // Ambient idle personality
+    if (
+      !this.forcedState &&
+      !this.reactionState &&
+      !moodState &&
+      this.definition.ambient &&
+      this.definition.ambient.entries.length > 0
+    ) {
+      this.nextAmbientIn -= dt;
+      if (this.nextAmbientIn <= 0) {
+        const entry =
+          this.definition.ambient.entries[this.ambientIndex % this.definition.ambient.entries.length]!;
+        this.ambientIndex += 1;
+        this.triggerReaction(entry.state, entry.duration ?? 1.2);
+        this.nextAmbientIn = this.definition.ambient.minInterval ?? 4.5;
+      }
+    }
+
+    let activeState = face.defaultState;
+    if (this.forcedState && face.states[this.forcedState]) {
+      activeState = this.forcedState;
+    } else if (this.reactionState && (!moodState || this.reactionPriority >= moodPriority)) {
+      activeState = this.reactionState;
+    } else if (moodState) {
+      activeState = moodState;
+    }
+
+    const activeModifierIndices: number[] = [];
+    const activeDef = face.states[activeState] as (typeof face.states)[string] & {
+      suppressModifiers?: boolean;
+    };
+    if (!activeDef?.suppressModifiers && face.modifiers) {
+      face.modifiers.forEach((mod, idx) => {
+        if (this.evaluateCondition(mod.when)) {
+          activeModifierIndices.push(idx);
+        }
+      });
+    }
+
+    return { activeState, activeModifierIndices };
+  }
+}
+
 export interface SpringState {
   angleDeg: number;
   velocityDegPerSec: number;
@@ -33,6 +394,7 @@ export interface PartPose {
 export interface ResolvedFaceFrame {
   stateName: string;
   headShake: number;
+  headShakeOffset: number;
   headTilt: number;
   isBlinking: boolean;
   glanceOffset: { x: number; y: number };
@@ -43,7 +405,10 @@ export interface PuppetRigPose {
   state: PuppetStateName;
   stateTime: number;
   facing: 1 | -1;
+  jumpHeight: number;
+  rootScale: { x: number; y: number };
   paperFlip: PaperFlipFrame;
+  gait: PuppetGaitFrame;
   parts: {
     torso: PartPose;
     head: PartPose;
@@ -147,9 +512,11 @@ export class PuppetRig2D {
   private faceOverrideRemaining = 0;
   private blinkTimer = 2.5;
   private blinkRemaining = 0;
+  public readonly expressionEngine: PuppetExpressionEngine;
 
   constructor(definition: PuppetDefinition) {
     this.definition = definition;
+    this.expressionEngine = new PuppetExpressionEngine(definition);
   }
 
   public setState(nextState: PuppetStateName, resetTime = true): void {
@@ -213,6 +580,7 @@ export class PuppetRig2D {
   }
 
   public triggerFace(faceState: string, durationOverride?: number): void {
+    this.expressionEngine.triggerReaction(faceState, durationOverride);
     const faceDef = this.definition.face?.states[faceState];
     const currentPriority = this.activeFaceOverride
       ? (this.definition.face?.states[this.activeFaceOverride]?.priority ?? 0)
@@ -269,7 +637,8 @@ export class PuppetRig2D {
       }
     }
 
-    // Update face timers
+    // Update face timers & expression engine
+    const exprEval = this.expressionEngine.step(safeDt);
     if (this.faceOverrideRemaining > 0) {
       this.faceOverrideRemaining = Math.max(0, this.faceOverrideRemaining - safeDt);
       if (this.faceOverrideRemaining === 0) {
@@ -301,18 +670,43 @@ export class PuppetRig2D {
       this.springs[part] = SpringDamperSolver.step(this.springs[part], params, safeDt);
     }
 
-    const face = this.resolveFaceState();
+    const face = this.resolveFaceState(exprEval.activeState, exprEval.activeModifierIndices);
+
+    const viewSign: 1 | -1 = paperFlip.showingBack ? -1 : 1;
+    const walkAmp = this.state === 'Walk' ? 1.0 : 0.0;
+    const walkPhase = (this.stateTime * 1.45) % 1;
+    const holdR =
+      this.weaponAttachment.hand === 'right_hand'
+        ? PuppetHoldHelper.resolveHoldPose('hang', paperFlip.showingBack ? 'back' : 'front')
+        : null;
+    const holdL =
+      this.weaponAttachment.hand === 'left_hand'
+        ? PuppetHoldHelper.resolveHoldPose('hang', paperFlip.showingBack ? 'back' : 'front')
+        : null;
+    const gait =
+      walkAmp > 0
+        ? PuppetGaitSolver.solveWalk(walkPhase, walkAmp, 35, viewSign, 620, holdL, holdR)
+        : PuppetGaitSolver.solveWalk(0, 0, 35, viewSign, 620, holdL, holdR);
 
     return {
       state: this.state,
       stateTime: this.stateTime,
       facing: paperFlip.facing,
+      jumpHeight: primary.jumpHeight,
+      rootScale: primary.rootScale,
       paperFlip,
+      gait,
       parts: {
-        torso: { x: primary.torsoX, y: primary.torsoY, rotationDeg: primary.lean, scaleX: 1, scaleY: 1 },
+        torso: {
+          x: primary.torsoX,
+          y: primary.torsoY,
+          rotationDeg: primary.lean,
+          scaleX: primary.torsoScaleX,
+          scaleY: primary.torsoScaleY,
+        },
         head: {
-          x: primary.torsoX + primary.lean * 0.25,
-          y: primary.torsoY - 46,
+          x: primary.torsoX + primary.lean * 0.25 + face.headShakeOffset,
+          y: primary.torsoY - 46 + primary.headBobY,
           rotationDeg: this.springs.head.angleDeg + face.headTilt,
           scaleX: 1,
           scaleY: 1,
@@ -373,6 +767,11 @@ export class PuppetRig2D {
   ): {
     torsoX: number;
     torsoY: number;
+    torsoScaleX: number;
+    torsoScaleY: number;
+    headBobY: number;
+    jumpHeight: number;
+    rootScale: { x: number; y: number };
     lean: number;
     leadSwing: number;
     offSwing: number;
@@ -383,17 +782,77 @@ export class PuppetRig2D {
   } {
     switch (state) {
       case 'Walk': {
-        const stride = Math.sin(t * 8.5);
+        // Mirrors PuppetAnimator.Walk() in Unity
+        const ph = t * 9.0;
+        const sin = Math.sin(ph);
+        const hop = Math.abs(sin) * 6.5;
+        const contact = 1 - Math.abs(sin);
         return {
           torsoX: 0,
-          torsoY: Math.abs(stride) * 4,
-          lean: 6,
-          leadSwing: stride * 28,
-          offSwing: -stride * 28,
-          legSwing: stride * 22,
-          headTarget: -3,
-          capeTarget: -18 - Math.abs(stride) * 10,
-          weaponTarget: stride * 12,
+          torsoY: -hop,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: -Math.abs(Math.sin(ph - 0.6)) * 2.5,
+          jumpHeight: hop,
+          rootScale: { x: 1 + 0.035 * contact, y: 1 - 0.05 * contact },
+          lean: -sin * 7,
+          leadSwing: -sin * 26,
+          offSwing: -sin * 26,
+          legSwing: sin * 28,
+          headTarget: sin * 3.5,
+          capeTarget: -16 - Math.abs(sin) * 12,
+          weaponTarget: sin * 14,
+        };
+      }
+      case 'Jump': {
+        // Mirrors PuppetAnimator.Jump() Crouch -> Rise -> Fall -> Land (1.0s cycle)
+        const cyc = (t % 1.0);
+        let crouch = 0;
+        let stretch = 0;
+        let armsUp = 0;
+        let jumpHeight = 0;
+        const easeOut = (u: number) => 1 - (1 - u) * (1 - u);
+
+        if (cyc < 0.16) {
+          crouch = easeOut(cyc / 0.16);
+          armsUp = -0.35 * crouch;
+        } else if (cyc < 0.52) {
+          const u = (cyc - 0.16) / 0.36;
+          stretch = 1 - u;
+          armsUp = 0.85;
+          jumpHeight = Math.sin(u * Math.PI * 0.5) * 95;
+        } else if (cyc < 0.84) {
+          const u = (cyc - 0.52) / 0.32;
+          stretch = 0.35 * u;
+          armsUp = 1.0;
+          jumpHeight = Math.cos(u * Math.PI * 0.5) * 95;
+        } else {
+          const u = (cyc - 0.84) / 0.16;
+          crouch = 1 - easeOut(u);
+          armsUp = -0.25 * crouch;
+        }
+
+        const squash = crouch * 0.16;
+        const st = stretch * 0.14;
+        const flail = cyc >= 0.52 && cyc < 0.84 ? Math.sin(t * 28) * 6 : 0;
+        return {
+          torsoX: 0,
+          torsoY: crouch * 6,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: -Math.max(0, armsUp) * 2.5,
+          jumpHeight,
+          rootScale: {
+            x: (1 + squash * 0.7) * (1 - st * 0.5),
+            y: (1 - squash) * (1 + st),
+          },
+          lean: 0,
+          leadSwing: 70 * armsUp + flail,
+          offSwing: -70 * armsUp - flail,
+          legSwing: -6 * crouch,
+          headTarget: -armsUp * 5,
+          capeTarget: -jumpHeight * 0.35,
+          weaponTarget: 45 * armsUp,
         };
       }
       case 'Attack': {
@@ -401,6 +860,11 @@ export class PuppetRig2D {
         return {
           torsoX: lunge * 18,
           torsoY: -lunge * 4,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: lunge * 16,
           leadSwing: -35 + lunge * 110,
           offSwing: -lunge * 25,
@@ -414,6 +878,11 @@ export class PuppetRig2D {
         return {
           torsoX: -4,
           torsoY: -6,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: -8,
           leadSwing: 55,
           offSwing: 48,
@@ -427,6 +896,11 @@ export class PuppetRig2D {
         return {
           torsoX: -recoil * 14,
           torsoY: -recoil * 3,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: -recoil * 18,
           leadSwing: -recoil * 35,
           offSwing: recoil * 25,
@@ -441,6 +915,11 @@ export class PuppetRig2D {
         return {
           torsoX: wobble * 5,
           torsoY: -10,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: wobble * 12 - 10,
           leadSwing: -25 + wobble * 12,
           offSwing: -20 - wobble * 12,
@@ -455,6 +934,11 @@ export class PuppetRig2D {
         return {
           torsoX: reach * 10,
           torsoY: -reach * 12,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: reach * 22,
           leadSwing: reach * 65,
           offSwing: reach * 45,
@@ -469,6 +953,11 @@ export class PuppetRig2D {
         return {
           torsoX: 0,
           torsoY: bounce * 8,
+          torsoScaleX: 1,
+          torsoScaleY: 1,
+          headBobY: 0,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
           lean: Math.sin(t * 3.5) * 6,
           leadSwing: 35 + bounce * 25,
           offSwing: -15,
@@ -480,15 +969,26 @@ export class PuppetRig2D {
       }
       case 'Idle':
       default: {
-        const breath = Math.sin(t * 2.4);
+        // Mirrors PuppetAnimator.Idle() in Unity
+        const freq = 2.2;
+        const bobFreq = 4.4;
+        const sway = Math.sin(t * freq) * 4.5;
+        const bob = Math.cos(t * bobFreq) * 2.5;
+        const tilt = 4.5;
+        const breath = Math.sin(t * 2.6);
         return {
-          torsoX: 0,
-          torsoY: breath * 2,
-          lean: breath * 1.5,
-          leadSwing: 4 + breath * 3,
-          offSwing: -4 - breath * 3,
+          torsoX: sway,
+          torsoY: bob,
+          torsoScaleX: 1 - 0.012 * breath,
+          torsoScaleY: 1 + 0.022 * breath,
+          headBobY: Math.cos(t * bobFreq - 0.5) * 1.25,
+          jumpHeight: 0,
+          rootScale: { x: 1, y: 1 },
+          lean: -Math.sin(t * freq) * tilt,
+          leadSwing: -Math.sin(t * freq * 0.9 + 1.1) * 5,
+          offSwing: Math.sin(t * freq * 0.9 + 0.6) * 5,
           legSwing: 0,
-          headTarget: breath * 2,
+          headTarget: Math.sin(t * freq - 0.6) * tilt * 0.8,
           capeTarget: -4 + breath * 4,
           weaponTarget: breath * 5,
         };
@@ -496,12 +996,16 @@ export class PuppetRig2D {
     }
   }
 
-  public resolveFaceState(): ResolvedFaceFrame {
+  public resolveFaceState(
+    engineStateName?: string,
+    activeModifierIndices: number[] = []
+  ): ResolvedFaceFrame {
     const faceCfg = this.definition.face;
     if (!faceCfg) {
       return {
         stateName: 'idle',
         headShake: 0,
+        headShakeOffset: 0,
         headTilt: 0,
         isBlinking: false,
         glanceOffset: { x: 0, y: 0 },
@@ -509,7 +1013,7 @@ export class PuppetRig2D {
       };
     }
 
-    const baseName = this.activeFaceOverride ?? faceCfg.defaultState;
+    const baseName = engineStateName ?? this.activeFaceOverride ?? faceCfg.defaultState;
     const baseState = faceCfg.states[baseName];
     const blinkable = baseState?.blinkable ?? true;
     const isBlinking = blinkable && this.blinkRemaining > 0;
@@ -517,15 +1021,42 @@ export class PuppetRig2D {
     const layers: Record<string, PuppetFaceLayerSpec | null> = {};
     this.mergeFaceLayers(faceCfg.states, baseName, layers, new Set());
     if (isBlinking && faceCfg.states[faceCfg.blinkState]) {
-      this.mergeFaceLayers(faceCfg.states, faceCfg.blinkState, layers, new Set());
+      // Only apply blinkState's own layers so e.g. angry mouth stays intact
+      const blinkDef = faceCfg.states[faceCfg.blinkState]!;
+      for (const [slotId, spec] of Object.entries(blinkDef.layers)) {
+        if (spec === null) {
+          layers[slotId] = null;
+        } else if (typeof spec === 'string') {
+          layers[slotId] = { sprite: spec };
+        } else {
+          layers[slotId] = { ...spec };
+        }
+      }
+    }
+    if (faceCfg.modifiers) {
+      for (const idx of activeModifierIndices) {
+        const mod = faceCfg.modifiers[idx];
+        if (!mod) continue;
+        for (const [slotId, spec] of Object.entries(mod.layers)) {
+          if (spec === null) {
+            layers[slotId] = null;
+          } else if (typeof spec === 'string') {
+            layers[slotId] = { sprite: spec };
+          } else {
+            layers[slotId] = { ...spec };
+          }
+        }
+      }
     }
 
     const glanceStrength = faceCfg.glance?.strength ?? 0.5;
     const glanceWave = Math.sin(this.stateTime * 1.4);
+    const headShake = baseState?.headShake ?? 0;
 
     return {
       stateName: baseName,
-      headShake: baseState?.headShake ?? 0,
+      headShake,
+      headShakeOffset: headShake > 0 ? Math.sin(this.stateTime * 28) * headShake : 0,
       headTilt: baseState?.headTilt ?? 0,
       isBlinking,
       glanceOffset: {

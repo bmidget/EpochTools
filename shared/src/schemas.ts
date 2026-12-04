@@ -388,6 +388,7 @@ export interface SequenceEnemiesFile {
 export type PuppetStateName =
   | 'Idle'
   | 'Walk'
+  | 'Jump'
   | 'Attack'
   | 'Defend'
   | 'Hit'
@@ -451,6 +452,45 @@ export interface PuppetFaceState {
   layers: Record<string, string | null | PuppetFaceLayerSpec>;
 }
 
+export interface ExpressionConditionData {
+  hpBelow?: number;
+  hpAbove?: number;
+  isStaggered?: boolean;
+  isDead?: boolean;
+  hasFlag?: string;
+}
+
+export interface ExpressionMoodData {
+  state: string;
+  when?: ExpressionConditionData;
+}
+
+export interface ExpressionReactionData {
+  event: string;
+  state: string;
+  duration?: number;
+  isSource?: boolean;
+  isTarget?: boolean;
+  minHpLost?: number;
+}
+
+export interface FaceModifierData {
+  when?: ExpressionConditionData;
+  layers: Record<string, string | null | PuppetFaceLayerSpec>;
+}
+
+export interface AmbientEntryData {
+  state: string;
+  weight?: number;
+  duration?: number;
+}
+
+export interface AmbientExpressionData {
+  minInterval?: number;
+  maxInterval?: number;
+  entries: AmbientEntryData[];
+}
+
 export interface PuppetFaceConfig {
   headSprite: string;
   partOverrides?: Record<string, string>;
@@ -471,6 +511,7 @@ export interface PuppetFaceConfig {
   };
   slots: PuppetFaceSlot[];
   states: Record<string, PuppetFaceState>;
+  modifiers?: FaceModifierData[];
 }
 
 export interface SpringDamperParams {
@@ -511,14 +552,65 @@ export interface PuppetPartSpec {
   uprightAngleDeg: number;
 }
 
+export interface PuppetInternalJoint {
+  id: string;
+  role: string;
+  x: number;
+  y: number;
+}
+
+export interface PuppetGripData {
+  angle?: number;
+}
+
+export interface PuppetRigNodeData {
+  id: string;
+  role?: string;
+  parent: string;
+  x: number;
+  y: number;
+  sprite?: string;
+  facelessSprite?: string;
+  holdSprite?: string;
+  pivotX?: number;
+  pivotY?: number;
+  order?: number;
+  axis?: number;
+  length?: number;
+  bendStart?: number;
+  bend?: number;
+  segments?: number;
+  joints?: PuppetInternalJoint[];
+  grip?: PuppetGripData;
+}
+
+export interface PuppetRigViewData {
+  nodes: PuppetRigNodeData[];
+}
+
+export interface PuppetRigData {
+  pixelsPerUnit?: number;
+  height?: number;
+  spriteRoot: string;
+  autoMask?: boolean;
+  frontArms?: boolean;
+  views: Record<string, PuppetRigViewData>;
+}
+
 export interface PuppetDefinition {
   id: string;
   origin?: DataOrigin;
+  base?: string;
   spriteRoot: string;
   size: PuppetSize;
+  rig?: PuppetRigData;
+  rigFile?: string;
   parts?: Partial<Record<PuppetPartKey, PuppetPartSpec>>;
   actions?: Record<string, PuppetActionDefinition | string>;
   face?: PuppetFaceConfig;
+  moods?: ExpressionMoodData[];
+  reactions?: ExpressionReactionData[];
+  ambient?: AmbientExpressionData;
   clothingSlots?: ClothingSlotConfig[];
   secondarySprings?: Record<string, SpringDamperParams>;
   paperFlip?: PaperFlipConfig;

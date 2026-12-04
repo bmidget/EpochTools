@@ -35,6 +35,36 @@ export class ActionChoreographer {
   public static getPresetSequences(): ChoreographySequence[] {
     return [
       {
+        id: 'idle_loop',
+        name: 'Idle (Breathing & Blink)',
+        duration: 2.0,
+        events: [{ t: 0.0, type: 'setState', state: 'Idle' }],
+        actionDef: {
+          duration: 2.0,
+          keys: [{ t: 0.5, lean: 2 }, { t: 1.0 }],
+        },
+      },
+      {
+        id: 'walk_loop',
+        name: 'Walk (Classic Paper Waddle)',
+        duration: 1.4,
+        events: [{ t: 0.0, type: 'setState', state: 'Walk' }],
+        actionDef: {
+          duration: 1.4,
+          keys: [{ t: 0.25, swing: 26, lean: -7 }, { t: 0.75, swing: -26, lean: 7 }, { t: 1.0 }],
+        },
+      },
+      {
+        id: 'jump_cycle',
+        name: 'Jump (Crouch -> Rise -> Fall -> Land)',
+        duration: 1.0,
+        events: [{ t: 0.0, type: 'setState', state: 'Jump' }],
+        actionDef: {
+          duration: 1.0,
+          keys: [{ t: 0.16, crouch: 0.15 }, { t: 0.5, swing: 70 }, { t: 1.0 }],
+        },
+      },
+      {
         id: 'open_treasure_chest',
         name: 'Open Treasure Chest',
         duration: 1.2,
@@ -157,9 +187,13 @@ export class ActionChoreographer {
   public static sampleSequence(
     puppet: PuppetDefinition,
     sequence: ChoreographySequence,
-    fps = 30
+    fps = 30,
+    faceOverride?: string
   ): SampledChoreographyFrame[] {
     const rig = new PuppetRig2D(puppet);
+    if (faceOverride) {
+      rig.triggerFace(faceOverride, sequence.duration + 1);
+    }
     const dt = 1 / Math.max(1, fps);
     const totalSteps = Math.max(1, Math.ceil(sequence.duration * fps));
     const sortedEvents = [...sequence.events].sort((a, b) => a.t - b.t);

@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { HOT_RELOAD_CLIENT_SCRIPT, HotReloadHub } from '../../../shared/src/hotReload.ts';
 import { DataRepository } from '../../../shared/src/repository.ts';
 import type {
   CardDefinition,
@@ -232,15 +233,21 @@ async function runBalance() {
 
 init();
 </script>
+${HOT_RELOAD_CLIENT_SCRIPT}
 </body>
 </html>`;
 }
 
 export function createCombatStudioServer(repoRoot = process.cwd()): http.Server {
   const repo = new DataRepository(repoRoot);
+  const hotReload = new HotReloadHub([repo.dataRoot]);
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/api/hot-reload') {
+      hotReload.handleSse(req, res);
+      return;
+    }
     const scopeParam = url.searchParams.get('scope');
     const scope: DataScope = scopeParam === 'master' ? 'master' : 'merged';
     const bundle = repo.loadScope(scope);
@@ -326,6 +333,13 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
 
     sendJson(res, 404, { error: 'Not found' });
   });
+
+  const origClose = server.close.bind(server);
+  server.close = ((cb?: (err?: Error) => void) => {
+    hotReload.close();
+    return origClose(cb);
+  }) as typeof server.close;
+  return server;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -122,7 +122,7 @@ describe('ActionChoreographer & PuppetMaker Server', () => {
     const bundle = loadCampaign(resolveDefaultCampaignDir());
     const mortimer = bundle.puppets.puppets.find((p) => p.id === 'mortimer')!;
     const presets = ActionChoreographer.getPresetSequences();
-    assert.equal(presets.length, 5);
+    assert.equal(presets.length, 8);
 
     for (const seq of presets) {
       const frames = ActionChoreographer.sampleSequence(mortimer, seq, 30);

@@ -14,15 +14,29 @@ declare class Buffer extends Uint8Array {
   writeUInt32BE(value: number, offset: number): number;
 }
 
+declare var setTimeout: (cb: () => void, ms?: number) => number;
+declare var clearTimeout: (id: number) => void;
+declare var setInterval: (cb: () => void, ms?: number) => number;
+declare var clearInterval: (id: number) => void;
+
 declare module 'node:fs' {
-  const fs: {
-    existsSync(path: string): boolean;
-    readFileSync(path: string, encoding: 'utf8'): string;
-    writeFileSync(path: string, data: string, encoding: 'utf8'): void;
-    mkdirSync(path: string, options?: { recursive?: boolean }): void;
-    mkdtempSync(prefix: string): string;
-    rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
-  };
+  namespace fs {
+    export interface FSWatcher {
+      close(): void;
+    }
+    export function existsSync(path: string): boolean;
+    export function readFileSync(path: string, encoding: 'utf8'): string;
+    export function readFileSync(path: string): Buffer;
+    export function writeFileSync(path: string, data: string, encoding: 'utf8'): void;
+    export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
+    export function mkdtempSync(prefix: string): string;
+    export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
+    export function watch(
+      filename: string,
+      options: { recursive?: boolean },
+      listener: (eventType: string, filename: string | null) => void
+    ): FSWatcher;
+  }
   export default fs;
 }
 
@@ -31,6 +45,7 @@ declare module 'node:path' {
     resolve(...paths: string[]): string;
     join(...paths: string[]): string;
     dirname(p: string): string;
+    normalize(p: string): string;
   };
   export default path;
 }
@@ -61,10 +76,12 @@ declare module 'node:http' {
       on(event: 'data', cb: (chunk: Buffer) => void): void;
       on(event: 'end', cb: () => void): void;
       on(event: 'error', cb: (err: Error) => void): void;
+      on(event: 'close', cb: () => void): void;
     }
     export interface ServerResponse {
       writeHead(status: number, headers?: Record<string, string>): void;
-      end(body?: string): void;
+      write(chunk: string): boolean;
+      end(body?: string | Uint8Array): void;
     }
     export interface Server {
       listen(port: number, host: string, cb?: () => void): void;

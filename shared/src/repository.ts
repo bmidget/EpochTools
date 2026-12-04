@@ -84,7 +84,21 @@ export class DataRepository {
   }
 
   public loadMaster(): CampaignBundle {
-    return loadCampaign(this.masterCampaignDir);
+    const bundle = loadCampaign(this.masterCampaignDir);
+    for (const puppet of bundle.puppets.puppets) {
+      if (!puppet.rig) {
+        const rigCandidates = [
+          path.join(this.masterSpritesDir, puppet.id, 'rig.json'),
+          path.join(this.masterSpritesDir, 'Characters', puppet.id, 'rig.json'),
+          path.join(this.masterSpritesDir, 'Enemies', puppet.id, 'rig.json'),
+        ];
+        const found = rigCandidates.find((p) => fs.existsSync(p));
+        if (found) {
+          puppet.rig = JSON.parse(fs.readFileSync(found, 'utf8')) as PuppetDefinition['rig'];
+        }
+      }
+    }
+    return bundle;
   }
 
   public loadScope(scope: DataScope): CampaignBundle {

@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { HOT_RELOAD_CLIENT_SCRIPT, HotReloadHub } from '../../../shared/src/hotReload.ts';
 import { DataRepository } from '../../../shared/src/repository.ts';
 import type { DataScope, MonumentScenario } from '../../../shared/src/schemas.ts';
 import { DialogueResolver } from './dialogueResolver.ts';
@@ -100,15 +101,21 @@ async function saveScenario() {
   document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
 }
 </script>
+${HOT_RELOAD_CLIENT_SCRIPT}
 </body>
 </html>`;
 }
 
 export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server {
   const repo = new DataRepository(repoRoot);
+  const hotReload = new HotReloadHub([repo.dataRoot]);
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/api/hot-reload') {
+      hotReload.handleSse(req, res);
+      return;
+    }
     const scope: DataScope = url.searchParams.get('scope') === 'master' ? 'master' : 'merged';
     const bundle = repo.loadScope(scope);
 
@@ -155,6 +162,13 @@ export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server 
 
     sendJson(res, 404, { error: 'Not found' });
   });
+
+  const origClose = server.close.bind(server);
+  server.close = ((cb?: (err?: Error) => void) => {
+    hotReload.close();
+    return origClose(cb);
+  }) as typeof server.close;
+  return server;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
