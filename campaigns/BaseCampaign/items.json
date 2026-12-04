@@ -1,0 +1,183 @@
+{
+  "items": [
+    {
+      "id": "wind_bellows",
+      "name": "Wind Bellows",
+      "description": "A brass-bound bellows that parts shifting sands and blasts foes off-balance.",
+      "overworldKeyTag": "clear_sand",
+      "passiveRuleId": "passive_gust_on_turn_start",
+      "durability": 12,
+      "handsRequired": 1,
+      "visualSprite": "displace",
+      "visualScale": { "x": 1.0, "y": 1.0 },
+      "visualOffset": { "x": 0.0, "y": 0.0 },
+      "gripPivot": { "x": 0.74, "y": 0.78 },
+      "held": {
+        "height": 0.8,
+        "hold": "hang",
+        "views": {
+          "front": { "sprite": "Items/wind_bellows/front", "grip": [ 232, 82 ] },
+          "back": { "sprite": "Items/wind_bellows/back", "grip": [ 44, 85 ] }
+        },
+        "actions": {
+          "attack": {
+            "duration": 0.55, "contact": 0.5, "lunge": 0.6, "layer": "front",
+            "keys": [
+              { "t": 0.25, "swing": 45, "elbow": 55, "item": -80, "lean": -2 },
+              { "t": 0.42, "swing": 55, "elbow": 40, "item": -90, "itemScale": [ 1.12, 0.96 ], "lean": 2 },
+              { "t": 0.52, "swing": 60, "elbow": 35, "item": -90, "itemScale": [ 0.8, 1.04 ], "itemOffset": [ 0.03, 0.0 ], "lean": 6, "shake": 3 },
+              { "t": 0.68, "swing": 55, "elbow": 40, "item": -85, "itemScale": [ 1.05, 0.98 ], "lean": 3 },
+              { "t": 1.0 }
+            ]
+          },
+          "defend": {
+            "duration": 0.7, "contact": 0.4, "layer": "front",
+            "keys": [
+              { "t": 0.25, "swing": 30, "elbow": 80, "item": -150, "crouch": 0.02 },
+              { "t": 0.4, "swing": 35, "elbow": 75, "item": -160, "itemScale": [ 0.82, 1.04 ], "crouch": 0.03 },
+              { "t": 0.55, "swing": 35, "elbow": 75, "item": -160, "itemScale": [ 1.08, 0.98 ], "crouch": 0.03 },
+              { "t": 0.7, "swing": 30, "elbow": 80, "item": -155, "itemScale": [ 0.85, 1.03 ], "crouch": 0.02 },
+              { "t": 1.0 }
+            ]
+          },
+          "use": {
+            "duration": 0.8, "contact": 0.5, "layer": "front",
+            "keys": [
+              { "t": 0.2, "swing": 25, "elbow": 30, "item": -50 },
+              { "t": 0.35, "swing": 25, "elbow": 30, "item": -55, "itemScale": [ 0.8, 1.04 ] },
+              { "t": 0.5, "swing": 25, "elbow": 30, "item": -55, "itemScale": [ 1.08, 0.98 ] },
+              { "t": 0.65, "swing": 25, "elbow": 30, "item": -55, "itemScale": [ 0.8, 1.04 ] },
+              { "t": 1.0 }
+            ]
+          }
+        }
+      },
+      "vfxTags": [ "wind_gust" ],
+      "triggers": [
+        {
+          "id": "wb_turn_gust",
+          "event": "OnTurnStart",
+          "actions": [
+            { "type": "DealDamage", "value": 2, "target": "SingleEnemy" },
+            { "type": "Displace", "value": 1, "target": "SingleEnemy" }
+          ]
+        },
+        {
+          "id": "wb_displace_block",
+          "event": "OnCardPlayed",
+          "conditions": { "cardHasTag": "Displace" },
+          "actions": [
+            { "type": "GainBlock", "value": 3, "target": "Self" }
+          ]
+        }
+      ],
+      "cardPackIds": [
+        "gale_slash",
+        "sand_veil",
+        "updraft_burst"
+      ]
+    },
+    {
+      "id": "clockwork_spinner",
+      "name": "Clockwork Spinner",
+      "description": "A wound brass flywheel that engages ancient mechanisms and accelerates tempo.",
+      "overworldKeyTag": "wind_up_mechanism",
+      "passiveRuleId": "passive_rewind_on_stagger",
+      "durability": 10,
+      "handsRequired": 1,
+      "visualSprite": "utility",
+      "visualScale": { "x": 0.95, "y": 0.95 },
+      "visualOffset": { "x": 0.0, "y": 0.0 },
+      "gripPivot": { "x": 0.50, "y": 0.09 },
+      "held": {
+        "height": 0.7,
+        "hold": "raise",
+        "views": {
+          "front": { "sprite": "Items/clockwork_spinner/front", "grip": [ 228, 440 ] },
+          "back": { "sprite": "Items/clockwork_spinner/back", "grip": [ 228, 438 ] }
+        }
+      },
+      "vfxTags": [ "gear_spark" ],
+      "triggers": [
+        {
+          "id": "cs_stagger_rewind",
+          "event": "OnStagger",
+          "actions": [
+            { "type": "ReduceCooldowns", "value": 1, "target": "Self" }
+          ]
+        },
+        {
+          "id": "cs_tempo_edge",
+          "event": "OnBeforeDamageDealt",
+          "conditions": { "sourceIsSelf": true },
+          "actions": [
+            { "type": "ModifyPendingValue", "value": 1, "modifyMode": "add" }
+          ]
+        }
+      ],
+      "cardPackIds": [
+        "gear_ricochet",
+        "spring_guard",
+        "overclock_strike"
+      ]
+    },
+    {
+      "id": "ricochet_shield",
+      "name": "Ricochet Shield",
+      "description": "A balanced alloy buckler that rebounds off distant switches and converts defense into momentum.",
+      "overworldKeyTag": "hit_distant_switch",
+      "passiveRuleId": "passive_thorns_on_block",
+      "durability": 14,
+      "handsRequired": 1,
+      "visualSprite": "defend",
+      "visualScale": { "x": 1.15, "y": 1.15 },
+      "visualOffset": { "x": 0.0, "y": 0.0 },
+      "gripPivot": { "x": 0.50, "y": 0.50 },
+      "held": {
+        "height": 0.8,
+        "hold": "brace",
+        "views": {
+          "front": { "sprite": "Items/ricochet_shield/front", "grip": [ 230, 229 ] },
+          "back": { "sprite": "Items/ricochet_shield/back", "grip": [ 231, 229 ] }
+        },
+        "actions": {
+          "defend": {
+            "duration": 0.8, "contact": 0.25, "layer": "front",
+            "keys": [
+              { "t": 0.2, "swing": 45, "elbow": 65, "crouch": 0.05, "lean": -4 },
+              { "t": 0.8, "swing": 45, "elbow": 65, "crouch": 0.05, "lean": -4 },
+              { "t": 1.0 }
+            ]
+          },
+          "throw": {
+            "duration": 0.7, "contact": 0.45, "lunge": 0.3, "layer": "front",
+            "keys": [
+              { "t": 0.2, "swing": -30, "elbow": 40, "item": 20, "lean": -5 },
+              { "t": 0.32, "swing": 70, "elbow": 0, "item": -60, "toTarget": 0.2, "itemOffset": [ 0.0, 0.08 ], "lean": 8 },
+              { "t": 0.45, "swing": 60, "elbow": 0, "item": -300, "toTarget": 1.0, "lean": 6 },
+              { "t": 0.62, "swing": 55, "elbow": 10, "item": -560, "toTarget": 0.25, "itemOffset": [ 0.0, 0.05 ], "lean": 3 },
+              { "t": 0.72, "swing": 35, "elbow": 30, "item": -720, "lean": 0 },
+              { "t": 1.0, "item": -720 }
+            ]
+          }
+        }
+      },
+      "vfxTags": [ "shield_glint" ],
+      "triggers": [
+        {
+          "id": "rs_block_thorns",
+          "event": "OnBlockGained",
+          "conditions": { "firstTimeThisTurn": true },
+          "actions": [
+            { "type": "ApplyStatus", "statusId": "thorns", "value": 2, "target": "Self" }
+          ]
+        }
+      ],
+      "cardPackIds": [
+        "bastion_stance",
+        "shield_throw",
+        "ricochet_bash"
+      ]
+    }
+  ]
+}

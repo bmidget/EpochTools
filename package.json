@@ -1,0 +1,21 @@
+{
+  "name": "epochdeckbuilder-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline balancing, puppet-choreography, and narrative-simulation toolkit for EpochDeckbuilder.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "dev:combat": "node packages/combat-studio/src/server.ts",
+    "dev:puppet": "node packages/puppet-maker/src/server.ts",
+    "dev:narrative": "node packages/narrative-sim/src/server.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "quests": [
+    {
+      "id": "quest_windmill_restoration",
+      "title": "Restoring the Oasis Mill",
+      "questType": "TownMiniQuest",
+      "isMultiEpoch": false,
+      "steps": [
+        {
+          "stepIndex": 0,
+          "epochId": "stone_age",
+          "description": "Speak to the Dune Tinker in the visible town.",
+          "requiredFlag": "talked_to_dune_tinker",
+          "rewardType": "UtilityCard",
+          "rewardId": "temporal_step"
+        },
+        {
+          "stepIndex": 1,
+          "epochId": "stone_age",
+          "description": "Use Wind Bellows to clear sand from the mill intake.",
+          "requiredFlag": "cleared_oasis_mill_sand",
+          "rewardType": "ItemDurability",
+          "rewardId": "wind_bellows"
+        }
+      ]
+    },
+    {
+      "id": "quest_chronos_anchor",
+      "title": "The Chronos Anchor",
+      "questType": "StoryQuest",
+      "isMultiEpoch": true,
+      "steps": [
+        {
+          "stepIndex": 0,
+          "epochId": "stone_age",
+          "description": "Clear the desert boulder in Stone Age to expose the aquifer.",
+          "requiredFlag": "desert_boulder:steam_geyser",
+          "rewardType": "CorruptionReduction",
+          "rewardId": "10"
+        },
+        {
+          "stepIndex": 1,
+          "epochId": "fantasy",
+          "description": "Wind up the Steam Geyser mechanism in the Age of Aether.",
+          "requiredFlag": "desert_boulder:geothermal_turbine",
+          "rewardType": "ItemUnlock",
+          "rewardId": "clockwork_spinner"
+        },
+        {
+          "stepIndex": 2,
+          "epochId": "sci_fi",
+          "description": "Tap the Geothermal Turbine in Singularity Horizon to weaken the final boss.",
+          "requiredFlag": "chronos_anchor_stabilized",
+          "rewardType": "BossDebuff",
+          "rewardId": "entropy_shield_disabled"
+        }
+      ]
+    }
+  ]
+}

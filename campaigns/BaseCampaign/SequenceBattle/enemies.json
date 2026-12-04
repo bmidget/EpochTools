@@ -1,0 +1,111 @@
+{
+  "enemies": [
+    {
+      "id": "minion_crag_crawler",
+      "flee": { "targetModifier": 0 }
+    },
+    {
+      "id": "minion_spire_sentinel",
+      "structural": [
+        { "type": "ChainLimit", "value": 6, "label": "Warded: Chain Limit 6" }
+      ],
+      "flee": { "targetModifier": 1 }
+    },
+    {
+      "id": "minion_chrono_drone",
+      "structural": [
+        { "type": "ChainLimit", "value": 5 }
+      ]
+    },
+    {
+      "id": "boss_tusk_titan",
+      "structural": [
+        { "type": "ChainLimit", "value": 6 }
+      ],
+      "phases": [
+        {
+          "hpPercent": 60,
+          "name": "Obsidian Fury",
+          "banner": "LOOP BREAK!",
+          "cleanseDebuffs": true,
+          "block": 10,
+          "intents": [
+            { "id": "fissure_grip", "type": "ChainLimit", "value": 3, "description": "Fissures lock the timeline: Chain Limit 3 this turn." },
+            { "id": "magma_stomp", "type": "Attack", "value": 18, "description": "Erupts for 18 damage." },
+            { "id": "basalt_hide", "type": "Defend", "value": 12, "description": "Gains 12 Block." }
+          ]
+        },
+        {
+          "hpPercent": 25,
+          "name": "Last Stand",
+          "banner": "LOOP BREAK!",
+          "cleanseDebuffs": true,
+          "block": 15,
+          "structural": [
+            { "type": "ChainLimit", "value": 4 },
+            { "type": "CooldownTax", "value": 1, "label": "Tectonic Drag: Cooldowns +1" }
+          ],
+          "intents": [
+            { "id": "cataclysm", "type": "Attack", "value": 22, "description": "Cataclysmic blow for 22 damage." },
+            { "id": "obsidian_roar", "type": "Buff", "value": 4, "description": "Gains +4 Attack Power." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boss_archon_velis",
+      "structural": [
+        { "type": "NoExtraPlays", "label": "Rune of Singularity: no repeats" }
+      ],
+      "phases": [
+        {
+          "hpPercent": 50,
+          "name": "Spire Ascendant",
+          "banner": "LOOP BREAK!",
+          "cleanseDebuffs": true,
+          "block": 14,
+          "structural": [
+            { "type": "NoExtraPlays", "label": "Rune of Singularity: no repeats" },
+            { "type": "BanTag", "tag": "Defense", "label": "Aegis Seal: Defense cards sealed" }
+          ],
+          "intents": [
+            { "id": "aether_barrage", "type": "Attack", "value": 20, "description": "Aether barrage for 20 damage." },
+            { "id": "rune_ward", "type": "Buff", "value": 4, "description": "Increases attack power by 4." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boss_omega_core",
+      "structural": [
+        { "type": "ChainLimit", "value": 6 }
+      ],
+      "phases": [
+        {
+          "hpPercent": 66,
+          "name": "Recursive Protocol",
+          "banner": "LOOP BREAK!",
+          "block": 12,
+          "structural": [
+            { "type": "ChainLimit", "value": 4 }
+          ]
+        },
+        {
+          "hpPercent": 33,
+          "name": "Singularity",
+          "banner": "LOOP BREAK!",
+          "cleanseDebuffs": true,
+          "block": 20,
+          "structural": [
+            { "type": "ChainLimit", "value": 3 },
+            { "type": "CooldownTax", "value": 1 }
+          ],
+          "intents": [
+            { "id": "event_horizon", "type": "Attack", "value": 24, "description": "Event horizon for 24 damage." },
+            { "id": "quantum_shield", "type": "Defend", "value": 18, "description": "Gains 18 Block." }
+          ]
+        }
+      ]
+    }
+  ]
+}
