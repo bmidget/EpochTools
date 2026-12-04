@@ -113,11 +113,24 @@ export class SpringDamperSolver {
   }
 }
 
+export interface WeaponAttachmentConfig {
+  hand: 'left_hand' | 'right_hand';
+  offsetX: number;
+  offsetY: number;
+  scale: number;
+}
+
 export class PuppetRig2D {
   public readonly definition: PuppetDefinition;
   public state: PuppetStateName = 'Idle';
   public stateTime = 0;
   public facing: 1 | -1 = 1;
+  public weaponAttachment: WeaponAttachmentConfig = {
+    hand: 'right_hand',
+    offsetX: 10,
+    offsetY: 6,
+    scale: 1.0,
+  };
 
   private springs: Record<'head' | 'hat' | 'cape' | 'heldWeapon', SpringState> = {
     head: { angleDeg: 0, velocityDegPerSec: 0, targetAngleDeg: 0 },
@@ -161,7 +174,7 @@ export class PuppetRig2D {
     } else if (nextState === 'Staggered') {
       this.injectImpulse('head', 140);
       this.injectImpulse('heldWeapon', -180);
-      this.triggerFace('hurt_big', 1.2);
+      this.triggerFace('dizzy', 1.2);
     } else if (nextState === 'Defend') {
       this.injectImpulse('cape', 90);
       this.triggerFace('menace', 0.7);
@@ -172,6 +185,15 @@ export class PuppetRig2D {
       this.injectImpulse('head', 110);
       this.injectImpulse('hat', 130);
     }
+  }
+
+  public attachWeapon(
+    hand: 'left_hand' | 'right_hand',
+    offsetX = 10,
+    offsetY = 6,
+    scale = 1.0
+  ): void {
+    this.weaponAttachment = { hand, offsetX, offsetY, scale };
   }
 
   public injectImpulse(
@@ -324,11 +346,14 @@ export class PuppetRig2D {
           scaleY: 1,
         },
         heldWeapon: {
-          x: primary.torsoX + 22,
-          y: primary.torsoY - 14,
+          x:
+            (this.weaponAttachment.hand === 'left_hand'
+              ? primary.torsoX - 12
+              : primary.torsoX + 12) + this.weaponAttachment.offsetX,
+          y: primary.torsoY - 20 + this.weaponAttachment.offsetY,
           rotationDeg: this.springs.heldWeapon.angleDeg,
-          scaleX: 1,
-          scaleY: 1,
+          scaleX: this.weaponAttachment.scale,
+          scaleY: this.weaponAttachment.scale,
         },
         legs: {
           x: 0,

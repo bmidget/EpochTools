@@ -1,0 +1,108 @@
+{
+  "events": [
+    {
+      "id": "event_shifting_mirage",
+      "title": "Shifting Mirage",
+      "description": "A temporal ripple shimmers over the dunes, revealing echoes of another loop.",
+      "biomeTags": [ "desert", "arid" ],
+      "minCorruption": 0,
+      "maxCorruption": 60,
+      "choices": [
+        {
+          "id": "choice_channel_echo",
+          "label": "Channel the echo to sharpen a card",
+          "effectType": "UpgradeRandomCard",
+          "effectValue": 1,
+          "corruptionDelta": 5,
+          "triggerEliteWanderer": false
+        },
+        {
+          "id": "choice_stabilize_timeline",
+          "label": "Disperse the ripple safely",
+          "effectType": "ReduceCorruption",
+          "effectValue": 8,
+          "corruptionDelta": -8,
+          "triggerEliteWanderer": false
+        }
+      ]
+    },
+    {
+      "id": "event_rift_stalker_ambush",
+      "title": "Fractured Timeline Rift",
+      "description": "High corruption tears open a pocket seam. Something hunts across epochs.",
+      "biomeTags": [ "forest", "desert", "fire_mountain", "tundra" ],
+      "minCorruption": 50,
+      "maxCorruption": 100,
+      "choices": [
+        {
+          "id": "choice_confront_wanderer",
+          "label": "Stand your ground against the Rift Wanderer",
+          "effectType": "TriggerEliteWanderer",
+          "effectValue": 1,
+          "corruptionDelta": 0,
+          "triggerEliteWanderer": true
+        },
+        {
+          "id": "choice_flee_through_ash",
+          "label": "Slip away through the fracture",
+          "effectType": "TakeDamage",
+          "effectValue": 6,
+          "corruptionDelta": 10,
+          "triggerEliteWanderer": false
+        }
+      ]
+    },
+    {
+      "id": "event_echoing_grove",
+      "title": "Echoing Timeline Hollow",
+      "description": "Strange temporal sap seeps from ancient roots as you retrace your steps.",
+      "biomeTags": [ "forest", "tundra", "organic", "frozen" ],
+      "minCorruption": 0,
+      "maxCorruption": 70,
+      "choices": [
+        {
+          "id": "choice_harvest_sap",
+          "label": "Bottle the temporal sap (Upgrade a card, +4 Corruption)",
+          "effectType": "UpgradeRandomCard",
+          "effectValue": 1,
+          "corruptionDelta": 4,
+          "triggerEliteWanderer": false
+        },
+        {
+          "id": "choice_seal_hollow",
+          "label": "Seal the hollow (-6 Corruption)",
+          "effectType": "ReduceCorruption",
+          "effectValue": 6,
+          "corruptionDelta": -6,
+          "triggerEliteWanderer": false
+        }
+      ]
+    },
+    {
+      "id": "event_cinder_whisper",
+      "title": "Ash-Choked Shrine",
+      "description": "Embers swirl into a forgotten dial, pulsing with unstable epoch energy.",
+      "biomeTags": [ "fire_mountain", "volcanic", "heat" ],
+      "minCorruption": 0,
+      "maxCorruption": 70,
+      "choices": [
+        {
+          "id": "choice_stoke_embers",
+          "label": "Stoke the shrine (+6 Corruption, Upgrade a card)",
+          "effectType": "UpgradeRandomCard",
+          "effectValue": 1,
+          "corruptionDelta": 6,
+          "triggerEliteWanderer": false
+        },
+        {
+          "id": "choice_quench_shrine",
+          "label": "Quench the embers (-5 Corruption)",
+          "effectType": "ReduceCorruption",
+          "effectValue": 5,
+          "corruptionDelta": -5,
+          "triggerEliteWanderer": false
+        }
+      ]
+    }
+  ]
+}

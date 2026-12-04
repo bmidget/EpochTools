@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir } from '../shared/src/loader.ts';
-import { CombatEngine } from '../packages/combat-studio/src/engine.ts';
-import { FleeAndEventResolver } from '../packages/combat-studio/src/flee.ts';
+import { loadCampaign, resolveDefaultCampaignDir } from '../../shared/src/loader.ts';
+import { CombatEngine } from '../../packages/combat-studio/src/engine.ts';
+import { FleeAndEventResolver } from '../../packages/combat-studio/src/flee.ts';
 
 describe('FleeAndEventResolver — Flee Dice & Corruption Events', () => {
   it('blocks fleeing from boss encounters when bossAllowed is false', () => {

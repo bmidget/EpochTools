@@ -1,0 +1,14 @@
+{
+  "scenarios": [
+    {
+      "id": "pg_scenario_mirage_bazaar",
+      "origin": "playground",
+      "title": "Mirage Clock-Bazaar (Sandbox)",
+      "weight": 40,
+      "description": "A temporal pop-up bazaar testing multi-flag eavesdrop checks.",
+      "requiredKeyTag": "clear_sand",
+      "rewardCardId": "pg_turbo_twirl",
+      "setsFlags": ["pg_visited_mirage_bazaar"]
+    }
+  ]
+}

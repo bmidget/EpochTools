@@ -1,0 +1,27 @@
+{
+  "campaignId": "base_campaign",
+  "title": "Chrono-Loop: Base Campaign",
+  "author": "Core Team",
+  "version": "0.1.0",
+  "description": "Base Game as Mod #1 — Procedural Time-Loop Metroidvania Deckbuilder.",
+  "executionMode": "sequence",
+  "actionCommandsEnabled": true,
+  "startingSeedRules": {
+    "allowCustomSeed": true,
+    "defaultSeedPrefix": "LOOP",
+    "startingCorruption": 0,
+    "maxCorruption": 100,
+    "activeBiomeCount": 3,
+    "combatSlotCount": 2,
+    "maxHandSlots": 2,
+    "startingItemIds": [],
+    "startingUtilityCardIds": [
+      "temporal_step",
+      "quick_mend",
+      "echo_charm",
+      "hourglass_sand",
+      "fate_knot",
+      "lucky_knucklebones"
+    ]
+  }
+}

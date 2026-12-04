@@ -1,0 +1,91 @@
+{
+  "factions": [
+    {
+      "id": "obsidian_mammoth_clan",
+      "name": "Obsidian Mammoth Clan",
+      "epochId": "stone_age",
+      "boss": {
+        "id": "boss_tusk_titan",
+        "name": "Kragh, the Obsidian Titan",
+        "maxHp": 140,
+        "staggerThreshold": 6,
+        "staggerCondition": "Displace",
+        "intents": [
+          { "id": "seismic_stomp", "type": "Attack", "value": 14, "description": "Crushes the ground for 14 damage." },
+          { "id": "basalt_hide", "type": "Defend", "value": 10, "description": "Gains 10 Block." }
+        ]
+      },
+      "minions": [
+        {
+          "id": "minion_crag_crawler",
+          "name": "Crag Crawler",
+          "maxHp": 28,
+          "staggerThreshold": 2,
+          "staggerCondition": "Displace",
+          "intents": [
+            { "id": "claw_swipe", "type": "Attack", "value": 6, "description": "Strikes for 6 damage." },
+            { "id": "burrow_brace", "type": "Defend", "value": 5, "description": "Gains 5 Block." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aether_archon_conclave",
+      "name": "Aether Archon Conclave",
+      "epochId": "fantasy",
+      "boss": {
+        "id": "boss_archon_velis",
+        "name": "Archon Velis of the Spire",
+        "maxHp": 180,
+        "staggerThreshold": 7,
+        "staggerCondition": "MultiHit",
+        "intents": [
+          { "id": "aether_lance", "type": "Attack", "value": 16, "description": "Fires an arcane lance for 16 damage." },
+          { "id": "rune_ward", "type": "Buff", "value": 4, "description": "Increases attack power by 4." }
+        ]
+      },
+      "minions": [
+        {
+          "id": "minion_spire_sentinel",
+          "name": "Spire Sentinel",
+          "maxHp": 36,
+          "staggerThreshold": 3,
+          "staggerCondition": "MultiHit",
+          "intents": [
+            { "id": "arc_bolt", "type": "Attack", "value": 8, "description": "Deals 8 arcane damage." },
+            { "id": "aegis_pulse", "type": "Defend", "value": 7, "description": "Gains 7 Block." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chronos_singularity_core",
+      "name": "Chronos Singularity Core",
+      "epochId": "sci_fi",
+      "boss": {
+        "id": "boss_omega_core",
+        "name": "Omega-0, Singularity Sovereign",
+        "maxHp": 220,
+        "staggerThreshold": 8,
+        "staggerCondition": "Ignite",
+        "intents": [
+          { "id": "orbital_beam", "type": "Attack", "value": 20, "description": "Fires an orbital laser for 20 damage." },
+          { "id": "quantum_shield", "type": "Defend", "value": 15, "description": "Gains 15 Block." }
+        ]
+      },
+      "minions": [
+        {
+          "id": "minion_chrono_drone",
+          "name": "Chrono-Drone",
+          "maxHp": 42,
+          "staggerThreshold": 3,
+          "staggerCondition": "Displace",
+          "intents": [
+            { "id": "pulse_laser", "type": "Attack", "value": 10, "description": "Deals 10 energy damage." },
+            { "id": "phase_shift", "type": "Buff", "value": 3, "description": "Gains 3 Attack Power." }
+          ]
+        }
+      ]
+    }
+  ]
+}

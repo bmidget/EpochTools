@@ -1,0 +1,47 @@
+{
+  "defaultItemCooldown": 1,
+  "emptyHandCardId": "punch",
+  "handFlow": {
+    "enabled": true,
+    "bonusPerStep": 0.2,
+    "maxStreak": 0,
+    "oneOffsKeepStreak": true
+  },
+  "maxPlaysPerCard": 6,
+  "maxStepsPerSequence": 40,
+  "applyCombos": true,
+  "defaultTiming": {
+    "type": "press",
+    "duration": 0.6,
+    "window": [
+      0.55,
+      0.8
+    ],
+    "onSuccess": {
+      "damageMult": 1.25,
+      "blockMult": 1.25,
+      "statusAdd": 1
+    }
+  },
+  "perfectSequence": {
+    "minPrompts": 3,
+    "label": "PERFECT SEQUENCE!",
+    "actions": [
+      {
+        "type": "Block",
+        "value": 4,
+        "target": "Self"
+      }
+    ]
+  },
+  "flee": {
+    "dice": "2d6",
+    "target": 7,
+    "eliteTarget": 9,
+    "bossTarget": 12,
+    "bossAllowed": false,
+    "bonusPerDefeatedEnemy": 1,
+    "failEndsTurn": true,
+    "corruptionOnSuccess": 2
+  }
+}

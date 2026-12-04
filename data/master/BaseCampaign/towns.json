@@ -1,0 +1,325 @@
+{
+  "towns": [
+    {
+      "id": "town_oasis_camp",
+      "name": "Sun-Dune Oasis",
+      "biomeId": "desert",
+      "epochVariants": {
+        "stone_age": {
+          "name": "Sun-Dune Oasis",
+          "description": "A tented caravan stop built beside a half-buried sandstone aqueduct.",
+          "crisisFlag": "oasis_sand_choked",
+          "crisisSummary": "Shifting dunes have buried the oasis mill intake."
+        },
+        "fantasy": {
+          "name": "Aquifer Bastion",
+          "description": "A brass-and-marble guild town powered by subterranean steam vents.",
+          "crisisFlag": "bastion_pressure_surge",
+          "crisisSummary": "Steam pressure from the awakened aquifer threatens the lower sluices."
+        },
+        "sci_fi": {
+          "name": "Helios Relay Nine",
+          "description": "A solar-shielded habitat dome anchored over the geothermal turbine.",
+          "crisisFlag": "relay_grid_drift",
+          "crisisSummary": "Chronal static is desynchronizing the habitat's coolant loops."
+        }
+      },
+      "npcs": [
+        {
+          "id": "npc_dune_tinker",
+          "name": "Kaelen the Dune Tinker",
+          "puppetId": "mortimer",
+          "role": "Artificer",
+          "traitTags": ["curious", "pragmatic", "wind_attuned"],
+          "homeTownId": "town_oasis_camp",
+          "dialogue": {
+            "tier1Personal": [
+              {
+                "id": "tinker_hist_mill",
+                "requiredFlags": ["cleared_oasis_mill_sand"],
+                "forbiddenFlags": [],
+                "minLoop": 1,
+                "lines": [
+                  "The intake sails are turning cleanly again because of your bellows.",
+                  "Take this spare temporal step—you've earned more than water here."
+                ],
+                "setsFlags": ["talked_to_dune_tinker", "tinker_grateful"]
+              },
+              {
+                "id": "tinker_hist_turbine",
+                "requiredFlags": ["desert_boulder:geothermal_turbine"],
+                "forbiddenFlags": [],
+                "minLoop": 1,
+                "lines": [
+                  "My ancestors sketched a turbine like that on sandstone tablets.",
+                  "Hearing it hum across three ages makes the sandstorms feel small."
+                ],
+                "setsFlags": ["talked_to_dune_tinker"]
+              }
+            ],
+            "tier2Trait": [
+              {
+                "id": "tinker_trait_wind",
+                "requiredTraits": ["wind_attuned", "curious"],
+                "requiredItemTags": ["clear_sand"],
+                "lines": [
+                  "That brass bellows on your belt—mind the leather seals in the dry wind.",
+                  "If you aim a gust at the western boulder, you'll uncover more than rock."
+                ],
+                "setsFlags": ["talked_to_dune_tinker"]
+              }
+            ],
+            "tier3Crisis": [
+              {
+                "id": "tinker_crisis_default",
+                "epochId": "stone_age",
+                "lines": [
+                  "Silt has jammed the mill intake since dawn.",
+                  "Without a strong gust to clear the sand, the oasis cisterns will run dry."
+                ],
+                "setsFlags": ["talked_to_dune_tinker"]
+              },
+              {
+                "id": "tinker_crisis_fantasy",
+                "epochId": "fantasy",
+                "lines": [
+                  "The guild valves are rattling off-beat.",
+                  "Someone with a clockwork spinner could wind the regulator before it blows."
+                ],
+                "setsFlags": ["talked_to_dune_tinker"]
+              },
+              {
+                "id": "tinker_crisis_scifi",
+                "epochId": "sci_fi",
+                "lines": [
+                  "The turbine telemetry is drifting out of phase with the Singularity Spire.",
+                  "Stabilize the Chronos Anchor if you want a clean shot at Omega-0."
+                ],
+                "setsFlags": ["talked_to_dune_tinker"]
+              }
+            ]
+          }
+        }
+      ],
+      "cameoPool": ["character_chronomancer", "character_warden", "character_scavenger"]
+    },
+    {
+      "id": "town_canopy_hearth",
+      "name": "Canopy Hearth",
+      "biomeId": "forest",
+      "epochVariants": {
+        "stone_age": {
+          "name": "Root-Hollow Village",
+          "description": "Tree-platforms woven between colossal banyans above the mist.",
+          "crisisFlag": "canopy_spore_blight",
+          "crisisSummary": "Glowing spores from the hollow tree are dulling the hunters' senses."
+        },
+        "fantasy": {
+          "name": "Verdant Conservatory",
+          "description": "Lantern-lit walkways suspended around an alchemical grove.",
+          "crisisFlag": "conservatory_overgrowth",
+          "crisisSummary": "Runic briars have sealed the eastern seed vault."
+        },
+        "sci_fi": {
+          "name": "Biosphere Arcology",
+          "description": "Hydroponic glass rings cradling the last ancient timber.",
+          "crisisFlag": "arcology_oxygen_drop",
+          "crisisSummary": "Atmospheric scrubbers are failing near the central trunk."
+        }
+      },
+      "npcs": [
+        {
+          "id": "npc_grove_keeper",
+          "name": "Sylva, Root-Keeper",
+          "puppetId": "mortimer",
+          "role": "Archivist",
+          "traitTags": ["observant", "cautious", "botanical"],
+          "homeTownId": "town_canopy_hearth",
+          "dialogue": {
+            "tier1Personal": [
+              {
+                "id": "sylva_hist_sealed",
+                "requiredFlags": ["sealed_echoing_hollow"],
+                "forbiddenFlags": [],
+                "minLoop": 1,
+                "lines": [
+                  "The sap stopped bleeding from the ancient hollow after you sealed it.",
+                  "Even the birds remember who kept the canopy quiet."
+                ],
+                "setsFlags": ["sylva_trusts_player"]
+              }
+            ],
+            "tier2Trait": [
+              {
+                "id": "sylva_trait_cautious",
+                "requiredTraits": ["cautious", "observant"],
+                "requiredItemTags": [],
+                "lines": [
+                  "You walk lightly on the moss. Most loopers stomp through like bears.",
+                  "Listen near the hollow tree's perch if you want to hear what the factions plan."
+                ],
+                "setsFlags": ["sylva_hinted_eavesdrop"]
+              }
+            ],
+            "tier3Crisis": [
+              {
+                "id": "sylva_crisis_default",
+                "lines": [
+                  "The roots drink whatever the timeline spills.",
+                  "Keep your corruption low, traveler, or the forest will forget its own shape."
+                ],
+                "setsFlags": ["met_sylva"]
+              }
+            ]
+          }
+        }
+      ],
+      "cameoPool": ["character_warden", "character_artificer"]
+    },
+    {
+      "id": "town_cinder_forge",
+      "name": "Cinder Watch",
+      "biomeId": "fire_mountain",
+      "epochVariants": {
+        "stone_age": {
+          "name": "Obsidian Kraal",
+          "description": "Basalt shelters terraced along a cooling lava shelf.",
+          "crisisFlag": "caldera_ashfall",
+          "crisisSummary": "Volcanic ash is choking the obsidian quarry."
+        },
+        "fantasy": {
+          "name": "Ember Foundry",
+          "description": "Crucibles suspended over magma vents by iron chains.",
+          "crisisFlag": "foundry_slag_lock",
+          "crisisSummary": "Cooled slag has jammed the primary bellows-wheel."
+        },
+        "sci_fi": {
+          "name": "Geothermal Bastion",
+          "description": "Thermal-capture pylons humming against a crimson sky.",
+          "crisisFlag": "bastion_core_overheat",
+          "crisisSummary": "Core containment is spiking toward critical."
+        }
+      },
+      "npcs": [
+        {
+          "id": "npc_forge_smith",
+          "name": "Bram of the Slag",
+          "puppetId": "mortimer",
+          "role": "Smith",
+          "traitTags": ["stoic", "forge_born"],
+          "homeTownId": "town_cinder_forge",
+          "dialogue": {
+            "tier1Personal": [
+              {
+                "id": "bram_hist_mammoth",
+                "requiredFlags": ["defeated_obsidian_mammoth_clan"],
+                "forbiddenFlags": [],
+                "minLoop": 1,
+                "lines": [
+                  "You cracked Kragh's basalt hide. The ridge hasn't shaken since.",
+                  "My anvil is yours whenever you pass through this loop."
+                ],
+                "setsFlags": ["bram_ally"]
+              }
+            ],
+            "tier2Trait": [
+              {
+                "id": "bram_trait_stoic",
+                "requiredTraits": ["stoic"],
+                "requiredItemTags": [],
+                "lines": [
+                  "No wasted breath. Good. The caldera respects people who brace before impact."
+                ],
+                "setsFlags": []
+              }
+            ],
+            "tier3Crisis": [
+              {
+                "id": "bram_crisis_default",
+                "lines": [
+                  "The magma vents are running hotter every cycle.",
+                  "Bring steel, bring shield, and watch the tremors."
+                ],
+                "setsFlags": ["met_bram"]
+              }
+            ]
+          }
+        }
+      ],
+      "cameoPool": ["character_chronomancer", "character_scavenger"]
+    },
+    {
+      "id": "town_rime_outpost",
+      "name": "Rime Outpost",
+      "biomeId": "tundra",
+      "epochVariants": {
+        "stone_age": {
+          "name": "Glacier Bone-Camp",
+          "description": "Mammoth-rib tents pitched inside a wind-carved ice amphitheater.",
+          "crisisFlag": "rime_blizzard",
+          "crisisSummary": "A whiteout seals the northern pass."
+        },
+        "fantasy": {
+          "name": "Frostglass Spire",
+          "description": "Prism towers refracting aurora light into ward-beams.",
+          "crisisFlag": "prism_crack",
+          "crisisSummary": "A hairline fracture dims the protective ward."
+        },
+        "sci_fi": {
+          "name": "Cryo-Archive Zero",
+          "description": "Sub-zero server vaults preserving pre-loop memory.",
+          "crisisFlag": "archive_desync",
+          "crisisSummary": "Cryo-banks are dropping packets across timelines."
+        }
+      },
+      "npcs": [
+        {
+          "id": "npc_rime_seer",
+          "name": "Vespera",
+          "puppetId": "mortimer",
+          "role": "Chronicle Keeper",
+          "traitTags": ["cryptic", "chronal", "observant"],
+          "homeTownId": "town_rime_outpost",
+          "dialogue": {
+            "tier1Personal": [
+              {
+                "id": "vespera_hist_anchor",
+                "requiredFlags": ["chronos_anchor_stabilized"],
+                "forbiddenFlags": [],
+                "minLoop": 1,
+                "lines": [
+                  "The ice crystals stopped humming in dissonance. You anchored the desert turbine, didn't you?",
+                  "Omega-0's entropy shield will shatter on first contact now."
+                ],
+                "setsFlags": ["vespera_blessing"]
+              }
+            ],
+            "tier2Trait": [
+              {
+                "id": "vespera_trait_chronal",
+                "requiredTraits": ["chronal"],
+                "requiredItemTags": [],
+                "lines": [
+                  "You carry the echo of prior loops in your shadow.",
+                  "Remember: every monument hides a different face in a different seed."
+                ],
+                "setsFlags": []
+              }
+            ],
+            "tier3Crisis": [
+              {
+                "id": "vespera_crisis_default",
+                "lines": [
+                  "Time freezes slowest at the edge of the Rime Expanse.",
+                  "Spend your turns wisely before the Ouroboros closes."
+                ],
+                "setsFlags": ["met_vespera"]
+              }
+            ]
+          }
+        }
+      ],
+      "cameoPool": ["character_artificer", "character_warden"]
+    }
+  ]
+}

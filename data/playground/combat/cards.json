@@ -1,0 +1,84 @@
+{
+  "cards": [
+    {
+      "id": "pg_turbo_twirl",
+      "origin": "playground",
+      "name": "Turbo Twirl",
+      "cost": 1,
+      "energyCost": 1,
+      "cooldownTurns": 0,
+      "cardLifecycle": "Persistent",
+      "targetType": "SingleEnemy",
+      "category": "ItemCard",
+      "tags": ["Attack", "Displace"],
+      "effects": [
+        { "type": "Damage", "value": 7, "target": "SingleEnemy" },
+        { "type": "Push", "value": 2, "target": "SingleEnemy" }
+      ],
+      "xpToUpgrade": 2,
+      "upgradedEffects": [
+        { "type": "Damage", "value": 11, "target": "SingleEnemy" },
+        { "type": "Push", "value": 3, "target": "SingleEnemy" }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 0,
+        "canStartChain": true,
+        "allowsNextCard": true,
+        "nextCard": { "damageAdd": 3, "makesNextCardNonBreaking": true }
+      }
+    },
+    {
+      "id": "pg_orbital_drop",
+      "origin": "playground",
+      "name": "Orbital Parasol Drop",
+      "cost": 2,
+      "energyCost": 2,
+      "cooldownTurns": 2,
+      "cardLifecycle": "OneOff",
+      "targetType": "AllEnemies",
+      "category": "ItemCard",
+      "tags": ["Attack", "AoE"],
+      "effects": [
+        { "type": "Damage", "value": 16, "target": "AllEnemies" },
+        { "type": "StaggerDamage", "value": 4, "target": "AllEnemies" }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        { "type": "Damage", "value": 22, "target": "AllEnemies" },
+        { "type": "StaggerDamage", "value": 6, "target": "AllEnemies" }
+      ],
+      "consumeOnPlay": true,
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 2,
+        "canStartChain": false,
+        "canFollowTags": ["Displace"],
+        "allowsNextCard": false
+      }
+    },
+    {
+      "id": "pg_prism_split",
+      "origin": "playground",
+      "name": "Prism Split",
+      "cost": 1,
+      "energyCost": 1,
+      "cooldownTurns": 1,
+      "cardLifecycle": "Persistent",
+      "targetType": "RandomEnemy",
+      "category": "ItemCard",
+      "tags": ["Attack", "MultiHit"],
+      "effects": [
+        { "type": "Damage", "value": 4, "target": "RandomEnemy", "repeat": 3 }
+      ],
+      "xpToUpgrade": 2,
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1,
+        "canSpliceAfterAny": true,
+        "allowsNextCard": true,
+        "nextCard": { "repeatCount": 2, "preventConsume": true }
+      }
+    }
+  ]
+}

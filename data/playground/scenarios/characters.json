@@ -1,0 +1,12 @@
+{
+  "characters": [
+    {
+      "id": "pg_char_tinker_bot",
+      "origin": "playground",
+      "name": "Tinker-Bot 09 (Sandbox)",
+      "puppetId": "pg_clockwork_knight",
+      "traits": ["curious", "chronal"],
+      "startingItemId": "pg_rocket_umbrella"
+    }
+  ]
+}

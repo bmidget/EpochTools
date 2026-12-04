@@ -35,7 +35,7 @@ export class ActionChoreographer {
   public static getPresetSequences(): ChoreographySequence[] {
     return [
       {
-        id: 'interact_chest',
+        id: 'open_treasure_chest',
         name: 'Open Treasure Chest',
         duration: 1.2,
         events: [
@@ -60,7 +60,7 @@ export class ActionChoreographer {
         },
       },
       {
-        id: 'wind_bellows_gust',
+        id: 'bellows_gust',
         name: 'Wind Bellows Gust',
         duration: 0.8,
         events: [
@@ -83,7 +83,7 @@ export class ActionChoreographer {
         },
       },
       {
-        id: 'ricochet_shield_throw',
+        id: 'shield_throw',
         name: 'Ricochet Shield Throw',
         duration: 0.95,
         events: [
@@ -131,7 +131,7 @@ export class ActionChoreographer {
         },
       },
       {
-        id: 'cutscene_dialogue_beat',
+        id: 'cutscene_dialogue_emote',
         name: 'Cutscene Dialogue Beat',
         duration: 1.1,
         events: [

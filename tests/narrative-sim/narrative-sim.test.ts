@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir } from '../shared/src/loader.ts';
+import { loadCampaign, resolveDefaultCampaignDir } from '../../shared/src/loader.ts';
 import {
   ChronicleFlagEngine,
   DialogueResolver,
-} from '../packages/narrative-sim/src/dialogueResolver.ts';
-import { createNarrativeSimServer } from '../packages/narrative-sim/src/server.ts';
-import { WorldSimulator } from '../packages/narrative-sim/src/worldSim.ts';
+} from '../../packages/narrative-sim/src/dialogueResolver.ts';
+import { createNarrativeSimServer } from '../../packages/narrative-sim/src/server.ts';
+import { WorldSimulator } from '../../packages/narrative-sim/src/worldSim.ts';
 
 describe('WorldSimulator — Ouroboros 3-Biome, 3-Epoch Generation', () => {
   it('generates deterministic 3-biome worlds with visible/fog towns and unchosen cameos', () => {
@@ -138,7 +138,7 @@ describe('DialogueResolver — 3-Tier Resolution & Soft-Lock Auditor', () => {
   });
 
   it('serves Narrative Sim HTML and world/audit APIs over node:http', async () => {
-    const server = createNarrativeSimServer(resolveDefaultCampaignDir());
+    const server = createNarrativeSimServer();
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const addr = server.address();
     assert.ok(addr && typeof addr === 'object');
@@ -166,7 +166,7 @@ describe('DialogueResolver — 3-Tier Resolution & Soft-Lock Auditor', () => {
       });
       assert.equal(auditRes.status, 200);
       const auditJson = (await auditRes.json()) as { seedsTested: number; allClear: boolean };
-      assert.equal(auditJson.seedsTested, 20);
+      assert.equal(auditJson.seedsTested, 100);
       assert.equal(auditJson.allClear, true);
     } finally {
       await new Promise<void>((resolve, reject) =>

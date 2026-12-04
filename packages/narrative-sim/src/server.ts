@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { loadCampaign, resolveDefaultCampaignDir } from '../../../shared/src/loader.ts';
-import type { CampaignBundle } from '../../../shared/src/schemas.ts';
+import { DataRepository } from '../../../shared/src/repository.ts';
+import type { DataScope, MonumentScenario } from '../../../shared/src/schemas.ts';
 import { DialogueResolver } from './dialogueResolver.ts';
 import { WorldSimulator } from './worldSim.ts';
 
@@ -19,45 +19,57 @@ function sendJson(res: http.ServerResponse, status: number, payload: unknown): v
   res.end(JSON.stringify(payload, null, 2));
 }
 
-function renderHtml(bundle: CampaignBundle): string {
+function renderHtml(): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>EpochDeckbuilder — Narrative &amp; World Simulator</title>
+<title>EpochDeckbuilder — Scenario &amp; Complexity Generator</title>
 <style>
-  :root { color-scheme: dark; --bg: #0f131a; --panel: #181f2a; --accent: #34d399; --text: #e5e7eb; --muted: #9ca3af; }
+  :root { color-scheme: dark; --bg: #0c1017; --panel: #151c28; --accent: #34d399; --pg: #a855f7; --text: #e5e7eb; --muted: #9ca3af; }
   body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 14px 20px; border-bottom: 1px solid #2a3342; display: flex; justify-content: space-between; align-items: center; }
-  h1 { margin: 0; font-size: 18px; color: var(--accent); }
-  main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; min-height: calc(100vh - 60px); }
-  .panel { background: var(--panel); border: 1px solid #2a3342; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  input, select, button { background: #0f131a; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 8px; font-size: 13px; }
-  button { cursor: pointer; background: var(--accent); color: #052e16; font-weight: 600; border: none; }
-  pre { background: #0b0e13; padding: 12px; border-radius: 6px; overflow: auto; max-height: 520px; font-size: 12px; }
+  header { padding: 12px 20px; border-bottom: 1px solid #263142; display: flex; justify-content: space-between; align-items: center; }
+  h1 { margin: 0; font-size: 17px; color: var(--accent); }
+  main { display: grid; grid-template-columns: 330px 1fr; gap: 14px; padding: 14px; min-height: calc(100vh - 58px); }
+  .panel { background: var(--panel); border: 1px solid #263142; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  input, select, button { background: #0c1017; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 7px; font-size: 13px; }
+  button { cursor: pointer; background: var(--accent); color: #052e16; font-weight: 700; border: none; }
+  button.pg { background: var(--pg); color: #fff; }
+  pre { background: #090c11; padding: 12px; border-radius: 6px; overflow: auto; max-height: 540px; font-size: 12px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Narrative Sim — Ouroboros Timeline &amp; Dialogue Debugger</h1>
-  <span>Towns: ${bundle.towns.towns.length} | Quests: ${bundle.quests.quests.length}</span>
+  <h1>Narrative Sim — Ouroboros Timeline &amp; Scenario Complexity Generator</h1>
+  <label style="font-size:12px;">Scope:
+    <select id="scopeSelect">
+      <option value="merged">Master + Playground Scenarios</option>
+      <option value="master">Master Scenarios Only</option>
+    </select>
+  </label>
 </header>
 <main>
   <section class="panel">
-    <h3>World Seed &amp; Audit</h3>
+    <h3>World Seed &amp; 100-Seed Audit</h3>
     <label>Seed <input id="seed" value="LOOP_ALPHA_42" /></label>
     <label>Chosen Character <input id="charId" value="character_chronomancer" /></label>
-    <button onclick="rollWorld()">Generate World &amp; Resolve Dialogue</button>
-    <button onclick="runAudit()">Run 20-Seed Reachability Audit</button>
+    <button onclick="rollWorld()">Generate World &amp; Step Dialogue</button>
+    <button onclick="runAudit()">Run 100-Seed Reachability Audit</button>
+    <hr style="border-color:#263142;width:100%;" />
+    <h4>Playground Scenario Builder</h4>
+    <label>Scenario ID <input id="scId" value="pg_scenario_custom" /></label>
+    <label>Title <input id="scTitle" value="Custom Sandbox Rift" /></label>
+    <button class="pg" onclick="saveScenario()">Save to Playground Scenarios</button>
   </section>
   <section class="panel">
     <h3>Simulation Output</h3>
-    <pre id="out">Click "Generate World" or "Run Reachability Audit".</pre>
+    <pre id="out">Click "Generate World" or "Run 100-Seed Reachability Audit".</pre>
   </section>
 </main>
 <script>
 async function rollWorld() {
-  const res = await fetch('/api/world', {
+  const scope = document.getElementById('scopeSelect').value;
+  const res = await fetch('/api/world?scope=' + scope, {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({
@@ -68,7 +80,23 @@ async function rollWorld() {
   document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
 }
 async function runAudit() {
-  const res = await fetch('/api/audit', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+  const scope = document.getElementById('scopeSelect').value;
+  const res = await fetch('/api/audit?scope=' + scope, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+  document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+}
+async function saveScenario() {
+  const res = await fetch('/api/scenarios', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      id: document.getElementById('scId').value,
+      title: document.getElementById('scTitle').value,
+      weight: 30,
+      description: 'Authored in Playground Narrative Sim.',
+      requiredKeyTag: 'clear_sand',
+      setsFlags: ['pg_custom_flag']
+    })
+  });
   document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
 }
 </script>
@@ -76,14 +104,17 @@ async function runAudit() {
 </html>`;
 }
 
-export function createNarrativeSimServer(campaignDir = resolveDefaultCampaignDir()): http.Server {
+export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server {
+  const repo = new DataRepository(repoRoot);
+
   return http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
-    const bundle = loadCampaign(campaignDir);
+    const scope: DataScope = url.searchParams.get('scope') === 'master' ? 'master' : 'merged';
+    const bundle = repo.loadScope(scope);
 
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(renderHtml(bundle));
+      res.end(renderHtml());
       return;
     }
 
@@ -104,14 +135,21 @@ export function createNarrativeSimServer(campaignDir = resolveDefaultCampaignDir
           resolver.resolveNpcDialogue(npc, world.chronicle, true)
         );
       });
-      sendJson(res, 200, { world, dialogues });
+      sendJson(res, 200, { scope, world, dialogues });
       return;
     }
 
     if (req.method === 'POST' && url.pathname === '/api/audit') {
       const resolver = new DialogueResolver(bundle);
-      const seeds = Array.from({ length: 20 }, (_, i) => `AUDIT_SEED_${i + 1}`);
+      const seeds = Array.from({ length: 100 }, (_, i) => `AUDIT_SEED_${i + 1}`);
       sendJson(res, 200, resolver.auditReachability(seeds));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/scenarios') {
+      const scenario = JSON.parse(await readBody(req)) as MonumentScenario;
+      const savedPath = repo.savePlaygroundScenario(scenario);
+      sendJson(res, 200, { ok: true, scope: 'playground', id: scenario.id, savedPath });
       return;
     }
 

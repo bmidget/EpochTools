@@ -3,8 +3,12 @@
  * Hybrid Combat (Sequence + Energy), PuppetRig2D, and Narrative/ChronicleState.
  */
 
+export type DataOrigin = 'master' | 'playground';
+export type DataScope = 'master' | 'merged';
+
 export type ExecutionMode = 'sequence' | 'energy' | 'hybrid';
 export type DeckMode = 'all_available' | 'shuffled';
+export type CardLifecycle = 'Persistent' | 'OneOff';
 
 export type SequenceLinkRole = 'Opener' | 'Linker' | 'Finisher' | 'OneOff';
 
@@ -43,6 +47,7 @@ export interface CampaignManifest {
   description: string;
   executionMode: ExecutionMode;
   deckMode?: DeckMode;
+  energyPerTurn?: number;
   actionCommandsEnabled: boolean;
   startingSeedRules: StartingSeedRules;
 }
@@ -127,8 +132,13 @@ export interface SequenceCardConfig {
 
 export interface CardDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   cost: number;
+  energyCost?: number;
+  cooldownTurns?: number;
+  cardLifecycle?: CardLifecycle;
+  targetType?: TargetScope | string;
   category: CardCategory | string;
   tags: string[];
   effects: CardEffect[];
@@ -207,6 +217,7 @@ export interface HeldItemConfig {
 
 export interface ItemDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   description: string;
   overworldKeyTag: string;
@@ -229,6 +240,7 @@ export interface ItemsFile {
 
 export interface ComboDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   requiredTagSequence: string[];
   bonusActions: TriggerAction[];
@@ -281,8 +293,10 @@ export interface EnemyDefinition {
 
 export interface FactionDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   epochId: string;
+  fleeDifficulty?: number;
   boss: EnemyDefinition;
   minions: EnemyDefinition[];
 }
@@ -480,10 +494,29 @@ export interface PaperFlipConfig {
   midpointSwap: boolean;
 }
 
+export type PuppetPartKey =
+  | 'head'
+  | 'torso'
+  | 'left_hand'
+  | 'right_hand'
+  | 'left_foot'
+  | 'right_foot'
+  | 'held_item';
+
+export interface PuppetPartSpec {
+  sprite: string;
+  pivot: [number, number];
+  scale: number;
+  offset: [number, number];
+  uprightAngleDeg: number;
+}
+
 export interface PuppetDefinition {
   id: string;
+  origin?: DataOrigin;
   spriteRoot: string;
   size: PuppetSize;
+  parts?: Partial<Record<PuppetPartKey, PuppetPartSpec>>;
   actions?: Record<string, PuppetActionDefinition | string>;
   face?: PuppetFaceConfig;
   clothingSlots?: ClothingSlotConfig[];
@@ -544,10 +577,20 @@ export interface NpcDefinition {
   dialogue: NpcDialogueBundle;
 }
 
+export interface EavesdropPerch {
+  id: string;
+  requiredKeyTag: string;
+  setsFlag: string;
+  overheardLine: string;
+}
+
 export interface TownDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   biomeId: string;
+  streetStrips?: string[];
+  eavesdropPerches?: EavesdropPerch[];
   epochVariants: Record<string, EpochTownVariant>;
   npcs: NpcDefinition[];
   cameoPool: string[];
@@ -559,6 +602,7 @@ export interface TownsFile {
 
 export interface MonumentScenario {
   id: string;
+  origin?: DataOrigin;
   title: string;
   weight: number;
   description: string;
@@ -569,12 +613,30 @@ export interface MonumentScenario {
 
 export interface InteractableDefinition {
   id: string;
+  origin?: DataOrigin;
   name: string;
   kind: 'Monument' | 'Chest' | 'Perch' | 'Shrine' | string;
   biomeId: string;
   initialState: string;
   requiredKeyTag: string;
   setsFlags: string[];
+  scenarios: MonumentScenario[];
+}
+
+export interface CharacterDefinition {
+  id: string;
+  origin?: DataOrigin;
+  name: string;
+  puppetId: string;
+  traits: string[];
+  startingItemId: string;
+}
+
+export interface CharactersFile {
+  characters: CharacterDefinition[];
+}
+
+export interface ScenariosFile {
   scenarios: MonumentScenario[];
 }
 

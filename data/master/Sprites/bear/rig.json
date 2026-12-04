@@ -1,0 +1,249 @@
+{
+ "pixelsPerUnit": 250,
+ "spriteRoot": "Enemies/bear/rig",
+ "autoMask": true,
+ "views": {
+  "front": {
+   "nodes": [
+    {
+     "id": "body",
+     "role": "body",
+     "parent": "",
+     "x": -20.0,
+     "y": 103.0
+    },
+    {
+     "id": "leg_l",
+     "role": "leg_l",
+     "parent": "body",
+     "x": -70.0,
+     "y": 90.0,
+     "sprite": "front_leg_l",
+     "pivotX": 0.5745,
+     "pivotY": 0.8448,
+     "order": 1,
+     "axis": -93.45,
+     "length": 91.5,
+     "bendStart": 16,
+     "bend": 0.4,
+     "pin": 12
+    },
+    {
+     "id": "leg_r",
+     "role": "leg_r",
+     "parent": "body",
+     "x": 65.0,
+     "y": 90.0,
+     "sprite": "front_leg_r",
+     "pivotX": 0.4653,
+     "pivotY": 0.8679,
+     "order": 1,
+     "axis": -81.77,
+     "length": 92.2,
+     "bendStart": 16,
+     "bend": 0.4,
+     "pin": 12
+    },
+    {
+     "id": "arm_l",
+     "role": "arm_l",
+     "parent": "torso",
+     "x": -109.0,
+     "y": 261.0,
+     "sprite": "front_arm_l",
+     "pivotX": 0.5104,
+     "pivotY": 0.7979,
+     "order": 2,
+     "axis": -93.01,
+     "length": 146.5,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "arm_r",
+     "role": "arm_r",
+     "parent": "torso",
+     "x": 95.0,
+     "y": 261.0,
+     "sprite": "front_arm_r",
+     "pivotX": 0.51,
+     "pivotY": 0.8136,
+     "order": 2,
+     "axis": -83.44,
+     "length": 125.1,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "torso",
+     "role": "torso",
+     "parent": "body",
+     "x": -20.0,
+     "y": 103.0,
+     "sprite": "front_torso",
+     "pivotX": 0.4795,
+     "pivotY": 0.1379,
+     "order": 4,
+     "axis": 88.64,
+     "length": 231.1,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "head",
+     "role": "head",
+     "parent": "torso",
+     "x": 19.0,
+     "y": 307.0,
+     "sprite": "front_head",
+     "pivotX": 0.5538,
+     "pivotY": 0.0443,
+     "order": 5,
+     "axis": 89.47,
+     "length": 118.8,
+     "bendStart": 16,
+     "bend": 0.0,
+     "facelessSprite": "front_head_faceless"
+    },
+    {
+     "id": "hand_l",
+     "role": "hand_l",
+     "parent": "arm_l",
+     "x": -123.0,
+     "y": 138.0
+    },
+    {
+     "id": "hand_r",
+     "role": "hand_r",
+     "parent": "arm_r",
+     "x": 108.0,
+     "y": 158.0
+    }
+   ]
+  },
+  "back": {
+   "nodes": [
+    {
+     "id": "body",
+     "role": "body",
+     "parent": "",
+     "x": -2.0,
+     "y": 86.0
+    },
+    {
+     "id": "leg_l",
+     "role": "leg_l",
+     "parent": "body",
+     "x": -72.0,
+     "y": 85.0,
+     "sprite": "back_leg_l",
+     "pivotX": 0.4842,
+     "pivotY": 0.8788,
+     "order": 1,
+     "axis": -90.0,
+     "length": 91.3,
+     "bendStart": 16,
+     "bend": 0.4,
+     "pin": 12
+    },
+    {
+     "id": "leg_r",
+     "role": "leg_r",
+     "parent": "body",
+     "x": 73.0,
+     "y": 82.0,
+     "sprite": "back_leg_r",
+     "pivotX": 0.4946,
+     "pivotY": 0.84,
+     "order": 1,
+     "axis": -87.9,
+     "length": 90.3,
+     "bendStart": 16,
+     "bend": 0.4,
+     "pin": 12
+    },
+    {
+     "id": "arm_l",
+     "role": "arm_l",
+     "parent": "torso",
+     "x": -106.0,
+     "y": 261.0,
+     "sprite": "back_arm_l",
+     "pivotX": 0.4667,
+     "pivotY": 0.8448,
+     "order": 2,
+     "axis": -93.01,
+     "length": 146.5,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "arm_r",
+     "role": "arm_r",
+     "parent": "torso",
+     "x": 104.0,
+     "y": 261.0,
+     "sprite": "back_arm_r",
+     "pivotX": 0.4792,
+     "pivotY": 0.8222,
+     "order": 2,
+     "axis": -84.84,
+     "length": 146.9,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "head",
+     "role": "head",
+     "parent": "torso",
+     "x": -2.0,
+     "y": 326.0,
+     "sprite": "back_head",
+     "pivotX": 0.495,
+     "pivotY": 0.0,
+     "order": 3,
+     "axis": 90.0,
+     "length": 93.5,
+     "bendStart": 16,
+     "bend": 0.0
+    },
+    {
+     "id": "torso",
+     "role": "torso",
+     "parent": "body",
+     "x": -2.0,
+     "y": 86.0,
+     "sprite": "back_torso",
+     "pivotX": 0.4819,
+     "pivotY": 0.1472,
+     "order": 4,
+     "axis": 90.0,
+     "length": 280.5,
+     "bendStart": 16,
+     "bend": 1.0,
+     "pin": 12
+    },
+    {
+     "id": "hand_l",
+     "role": "hand_l",
+     "parent": "arm_l",
+     "x": -118.0,
+     "y": 136.0
+    },
+    {
+     "id": "hand_r",
+     "role": "hand_r",
+     "parent": "arm_r",
+     "x": 119.0,
+     "y": 136.0
+    }
+   ]
+  }
+ },
+ "height": 458.0
+}

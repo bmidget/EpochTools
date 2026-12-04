@@ -1,0 +1,80 @@
+{
+  "epochs": [
+    {
+      "id": "stone_age",
+      "order": 0,
+      "name": "Dawn of Obsidian",
+      "description": "Primal beasts and volcanic fissures dominate the unshaped world.",
+      "bossFactionId": "obsidian_mammoth_clan",
+      "cataclysmModifierId": "tectonic_tremors"
+    },
+    {
+      "id": "fantasy",
+      "order": 1,
+      "name": "Age of Aether",
+      "description": "Arcane spires and clockwork guilds rise over ancient ruins.",
+      "bossFactionId": "aether_archon_conclave",
+      "cataclysmModifierId": "arcane_overload"
+    },
+    {
+      "id": "sci_fi",
+      "order": 2,
+      "name": "Singularity Horizon",
+      "description": "Synthetic protocols and orbital relics rewrite the timeline.",
+      "bossFactionId": "chronos_singularity_core",
+      "cataclysmModifierId": "entropy_cascade"
+    }
+  ],
+  "biomes": [
+    {
+      "id": "forest",
+      "name": "Verdant Canopy",
+      "themeColorHex": "#2E7D32",
+      "tags": [ "overgrowth", "organic" ],
+      "landmarkIds": [ "ancient_hollow_tree" ]
+    },
+    {
+      "id": "desert",
+      "name": "Shattered Dunes",
+      "themeColorHex": "#D4A373",
+      "tags": [ "arid", "windswept" ],
+      "landmarkIds": [ "desert_boulder" ]
+    },
+    {
+      "id": "fire_mountain",
+      "name": "Cinder Caldera",
+      "themeColorHex": "#C62828",
+      "tags": [ "volcanic", "heat" ],
+      "landmarkIds": [ "magma_vent" ]
+    },
+    {
+      "id": "tundra",
+      "name": "Rime Expanse",
+      "themeColorHex": "#81D4FA",
+      "tags": [ "frozen", "crystalline" ],
+      "landmarkIds": [ "glacial_monolith" ]
+    }
+  ],
+  "landmarkTransformations": [
+    {
+      "id": "boulder_to_geyser",
+      "landmarkId": "desert_boulder",
+      "fromState": "intact_boulder",
+      "toState": "steam_geyser",
+      "triggerEpochId": "stone_age",
+      "targetEpochId": "fantasy",
+      "requiredActionTag": "clear_sand",
+      "description": "Clearing the desert boulder in Stone Age exposes a subterranean aquifer that erupts as a Steam Geyser in Fantasy."
+    },
+    {
+      "id": "geyser_to_turbine",
+      "landmarkId": "desert_boulder",
+      "fromState": "steam_geyser",
+      "toState": "geothermal_turbine",
+      "triggerEpochId": "fantasy",
+      "targetEpochId": "sci_fi",
+      "requiredActionTag": "wind_up_mechanism",
+      "description": "Spinning up the Fantasy steam geyser converts it into a Geothermal Turbine in Sci-Fi."
+    }
+  ]
+}

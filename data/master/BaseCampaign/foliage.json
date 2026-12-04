@@ -1,0 +1,420 @@
+{
+  "cardTilt": 18,
+  "wind": {"direction": [1.0, 0.35], "strength": 0.1, "speed": 1.7, "gustScale": 0.09, "gustStrength": 0.08},
+  "interaction": {"radius": 1.4, "strength": 0.8},
+  "variation": {"hueDegrees": 6, "saturation": 0.1, "value": 0.12, "scale": 0.18, "skew": 0.12, "flipChance": 0.5, "jitter": 0.9, "cardSpread": 0.22},
+  "epochLooks": {
+    "stone_age": {
+      "plantTint": "#F2E8CF",
+      "rockTint": "#E9DCC4",
+      "hueShift": 3,
+      "saturation": 0.9,
+      "value": 0.97,
+      "overlay": {"type": "moss", "amount": 0.6},
+      "silhouette": {"mode": "rough", "amount": 0.55},
+      "rim": {"color": "#1F1812", "width": 0.05, "emission": 0},
+      "mossColor": "#5E8A3C",
+      "snowColor": "#EEF6FF",
+      "circuitColor": "#3EF2FF",
+      "overlayEmission": 0
+    },
+    "fantasy": {
+      "plantTint": "#E9E3FF",
+      "rockTint": "#E2DCFF",
+      "hueShift": -6,
+      "saturation": 1.25,
+      "value": 1.05,
+      "overlay": {"type": "snow", "amount": 0.55},
+      "silhouette": {"mode": "soft", "amount": 0.55},
+      "rim": {"color": "#8FE3FF", "width": 0.06, "emission": 0.9},
+      "mossColor": "#6FA86A",
+      "snowColor": "#E6F4FF",
+      "circuitColor": "#3EF2FF",
+      "overlayEmission": 1.2
+    },
+    "sci_fi": {
+      "plantTint": "#B4E6E8",
+      "rockTint": "#A9C6D6",
+      "hueShift": 0,
+      "saturation": 0.55,
+      "value": 0.92,
+      "overlay": {"type": "circuits", "amount": 0.55},
+      "silhouette": {"mode": "quantize", "amount": 0.6},
+      "rim": {"color": "#3EF2FF", "width": 0.045, "emission": 1.1},
+      "mossColor": "#5E8A3C",
+      "snowColor": "#EEF6FF",
+      "circuitColor": "#3EF2FF",
+      "overlayEmission": 1.6
+    }
+  },
+  "biomes": {
+    "forest": {
+      "back": {
+        "cutouts": [
+          {"id": "tree_oak_a", "weight": 3},
+          {"id": "tree_oak_b", "weight": 2},
+          {"id": "tree_pine_a", "weight": 2},
+          {"id": "rock_spire_a", "weight": 0.4},
+          {"id": "rock_boulder_a", "weight": 0.5}
+        ],
+        "density": 0.75,
+        "satellites": [1, 3]
+      },
+      "mid": {
+        "cutouts": [
+          {"id": "bush_round_a", "weight": 3},
+          {"id": "bush_flower_a", "weight": 1.5},
+          {"id": "bush_fern_a", "weight": 2},
+          {"id": "rock_boulder_a", "weight": 1},
+          {"id": "rock_slab_a", "weight": 1}
+        ],
+        "density": 0.8,
+        "satellites": [1, 3]
+      },
+      "ground": {
+        "cutouts": [
+          {"id": "grass_tuft_a", "weight": 4},
+          {"id": "grass_flowers_a", "weight": 3},
+          {"id": "bush_fern_a", "weight": 0.8},
+          {"id": "bush_round_a", "weight": 0.5}
+        ],
+        "density": 0.72,
+        "satellites": [0, 2]
+      },
+      "overlayScale": 1.0
+    },
+    "desert": {
+      "back": {
+        "cutouts": [
+          {"id": "tree_saguaro_a", "weight": 3},
+          {"id": "tree_dead_a", "weight": 2},
+          {"id": "tree_joshua_a", "weight": 2},
+          {"id": "rock_sandstone_a", "weight": 1},
+          {"id": "rock_spire_tan_a", "weight": 1}
+        ],
+        "density": 0.45,
+        "satellites": [0, 2]
+      },
+      "mid": {
+        "cutouts": [
+          {"id": "bush_tumble_a", "weight": 2},
+          {"id": "bush_agave_a", "weight": 2},
+          {"id": "bush_dry_a", "weight": 2},
+          {"id": "rock_boulder_tan_a", "weight": 1.5},
+          {"id": "rock_sandstone_a", "weight": 1}
+        ],
+        "density": 0.55,
+        "satellites": [0, 2]
+      },
+      "ground": {
+        "cutouts": [
+          {"id": "grass_dry_a", "weight": 3},
+          {"id": "grass_succulent_a", "weight": 2},
+          {"id": "bush_agave_a", "weight": 0.5}
+        ],
+        "density": 0.35,
+        "satellites": [0, 1]
+      },
+      "overlayScale": 0.3
+    },
+    "fire_mountain": {
+      "back": {
+        "cutouts": [
+          {"id": "tree_charred_a", "weight": 3},
+          {"id": "tree_charred_pine_a", "weight": 2},
+          {"id": "tree_ashwood_a", "weight": 2},
+          {"id": "rock_basalt_a", "weight": 1},
+          {"id": "rock_obsidian_a", "weight": 1}
+        ],
+        "density": 0.6,
+        "satellites": [1, 2]
+      },
+      "mid": {
+        "cutouts": [
+          {"id": "bush_ember_a", "weight": 2},
+          {"id": "bush_thorn_a", "weight": 2},
+          {"id": "bush_firefern_a", "weight": 2},
+          {"id": "rock_lava_a", "weight": 1.5},
+          {"id": "rock_obsidian_a", "weight": 1}
+        ],
+        "density": 0.65,
+        "satellites": [1, 2]
+      },
+      "ground": {
+        "cutouts": [
+          {"id": "grass_ash_a", "weight": 3},
+          {"id": "grass_ember_a", "weight": 2},
+          {"id": "bush_firefern_a", "weight": 0.6}
+        ],
+        "density": 0.45,
+        "satellites": [0, 2]
+      },
+      "overlayScale": 0.5
+    },
+    "tundra": {
+      "back": {
+        "cutouts": [
+          {"id": "tree_snowpine_a", "weight": 4},
+          {"id": "tree_birch_a", "weight": 2},
+          {"id": "tree_icespire_a", "weight": 1},
+          {"id": "rock_crystal_a", "weight": 0.6},
+          {"id": "rock_ice_a", "weight": 0.6}
+        ],
+        "density": 0.7,
+        "satellites": [1, 3]
+      },
+      "mid": {
+        "cutouts": [
+          {"id": "bush_frost_a", "weight": 2},
+          {"id": "bush_juniper_a", "weight": 2},
+          {"id": "bush_snowberry_a", "weight": 1.5},
+          {"id": "rock_snowy_a", "weight": 1.5},
+          {"id": "rock_ice_a", "weight": 1}
+        ],
+        "density": 0.75,
+        "satellites": [1, 3]
+      },
+      "ground": {
+        "cutouts": [
+          {"id": "grass_frost_a", "weight": 3},
+          {"id": "grass_snowtuft_a", "weight": 2},
+          {"id": "bush_juniper_a", "weight": 0.5}
+        ],
+        "density": 0.5,
+        "satellites": [0, 2]
+      },
+      "overlayScale": 1.0,
+      "overlayOverride": {"type": "snow", "amount": 0.75, "epochs": ["stone_age", "fantasy"]}
+    }
+  },
+  "cutouts": [
+    {"id": "tree_oak_a", "sprite": "Foliage/forest/tree_oak_a", "kind": "tree", "height": [3.4, 4.4], "cards": [1, 2], "flex": 0.35, "trunk": 0.45},
+    {"id": "tree_oak_b", "sprite": "Foliage/forest/tree_oak_b", "kind": "tree", "height": [3.8, 4.8], "cards": [1, 2], "flex": 0.35, "trunk": 0.45},
+    {"id": "tree_pine_a", "sprite": "Foliage/forest/tree_pine_a", "kind": "tree", "height": [3.6, 4.8], "cards": [1, 2], "flex": 0.3, "trunk": 0.25},
+    {"id": "bush_round_a", "sprite": "Foliage/forest/bush_round_a", "kind": "bush", "height": [1.1, 1.6], "cards": [2, 3], "flex": 0.55, "trunk": 0.05},
+    {"id": "bush_fern_a", "sprite": "Foliage/forest/bush_fern_a", "kind": "bush", "height": [1.0, 1.4], "cards": [2, 3], "flex": 0.75, "trunk": 0.05},
+    {"id": "bush_flower_a", "sprite": "Foliage/forest/bush_flower_a", "kind": "bush", "height": [1.0, 1.4], "cards": [2, 3], "flex": 0.55, "trunk": 0.05},
+    {"id": "rock_boulder_a", "sprite": "Foliage/forest/rock_boulder_a", "kind": "rock", "height": [1.0, 1.7], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {"id": "rock_slab_a", "sprite": "Foliage/forest/rock_slab_a", "kind": "rock", "height": [0.8, 1.2], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {"id": "rock_spire_a", "sprite": "Foliage/forest/rock_spire_a", "kind": "rock", "height": [1.8, 2.8], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {"id": "grass_tuft_a", "sprite": "Foliage/forest/grass_tuft_a", "kind": "grass", "height": [0.55, 0.85], "cards": [1, 2], "flex": 1.0, "trunk": 0.0},
+    {
+      "id": "grass_flowers_a",
+      "sprite": "Foliage/forest/grass_flowers_a",
+      "kind": "grass",
+      "height": [0.5, 0.75],
+      "cards": [1, 2],
+      "flex": 1.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "tree_saguaro_a",
+      "sprite": "Foliage/desert/tree_saguaro_a",
+      "kind": "tree",
+      "height": [2.4, 3.4],
+      "cards": [1, 1],
+      "flex": 0.08,
+      "trunk": 0.3
+    },
+    {"id": "tree_dead_a", "sprite": "Foliage/desert/tree_dead_a", "kind": "tree", "height": [3.0, 4.0], "cards": [1, 1], "flex": 0.2, "trunk": 0.5},
+    {"id": "tree_joshua_a", "sprite": "Foliage/desert/tree_joshua_a", "kind": "tree", "height": [2.8, 3.6], "cards": [1, 1], "flex": 0.3, "trunk": 0.5},
+    {"id": "bush_tumble_a", "sprite": "Foliage/desert/bush_tumble_a", "kind": "bush", "height": [0.8, 1.1], "cards": [1, 2], "flex": 0.3, "trunk": 0.05},
+    {"id": "bush_agave_a", "sprite": "Foliage/desert/bush_agave_a", "kind": "bush", "height": [0.9, 1.3], "cards": [1, 2], "flex": 0.35, "trunk": 0.05},
+    {"id": "bush_dry_a", "sprite": "Foliage/desert/bush_dry_a", "kind": "bush", "height": [0.9, 1.3], "cards": [2, 3], "flex": 0.55, "trunk": 0.05},
+    {
+      "id": "rock_sandstone_a",
+      "sprite": "Foliage/desert/rock_sandstone_a",
+      "kind": "rock",
+      "height": [1.2, 1.8],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "rock_boulder_tan_a",
+      "sprite": "Foliage/desert/rock_boulder_tan_a",
+      "kind": "rock",
+      "height": [0.8, 1.2],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "rock_spire_tan_a",
+      "sprite": "Foliage/desert/rock_spire_tan_a",
+      "kind": "rock",
+      "height": [2.0, 3.0],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {"id": "grass_dry_a", "sprite": "Foliage/desert/grass_dry_a", "kind": "grass", "height": [0.5, 0.8], "cards": [1, 2], "flex": 1.0, "trunk": 0.0},
+    {
+      "id": "grass_succulent_a",
+      "sprite": "Foliage/desert/grass_succulent_a",
+      "kind": "grass",
+      "height": [0.35, 0.5],
+      "cards": [1, 1],
+      "flex": 0.25,
+      "trunk": 0.0
+    },
+    {
+      "id": "tree_charred_a",
+      "sprite": "Foliage/fire_mountain/tree_charred_a",
+      "kind": "tree",
+      "height": [3.0, 4.0],
+      "cards": [1, 1],
+      "flex": 0.2,
+      "trunk": 0.5
+    },
+    {
+      "id": "tree_charred_pine_a",
+      "sprite": "Foliage/fire_mountain/tree_charred_pine_a",
+      "kind": "tree",
+      "height": [3.4, 4.4],
+      "cards": [1, 2],
+      "flex": 0.25,
+      "trunk": 0.25
+    },
+    {
+      "id": "tree_ashwood_a",
+      "sprite": "Foliage/fire_mountain/tree_ashwood_a",
+      "kind": "tree",
+      "height": [3.2, 4.2],
+      "cards": [1, 2],
+      "flex": 0.35,
+      "trunk": 0.45
+    },
+    {
+      "id": "bush_ember_a",
+      "sprite": "Foliage/fire_mountain/bush_ember_a",
+      "kind": "bush",
+      "height": [1.0, 1.5],
+      "cards": [2, 3],
+      "flex": 0.55,
+      "trunk": 0.05
+    },
+    {
+      "id": "bush_thorn_a",
+      "sprite": "Foliage/fire_mountain/bush_thorn_a",
+      "kind": "bush",
+      "height": [0.8, 1.2],
+      "cards": [1, 2],
+      "flex": 0.3,
+      "trunk": 0.05
+    },
+    {
+      "id": "bush_firefern_a",
+      "sprite": "Foliage/fire_mountain/bush_firefern_a",
+      "kind": "bush",
+      "height": [1.0, 1.4],
+      "cards": [2, 3],
+      "flex": 0.75,
+      "trunk": 0.05
+    },
+    {
+      "id": "rock_obsidian_a",
+      "sprite": "Foliage/fire_mountain/rock_obsidian_a",
+      "kind": "rock",
+      "height": [1.2, 2.0],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "rock_basalt_a",
+      "sprite": "Foliage/fire_mountain/rock_basalt_a",
+      "kind": "rock",
+      "height": [1.4, 2.2],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "rock_lava_a",
+      "sprite": "Foliage/fire_mountain/rock_lava_a",
+      "kind": "rock",
+      "height": [1.0, 1.6],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "grass_ash_a",
+      "sprite": "Foliage/fire_mountain/grass_ash_a",
+      "kind": "grass",
+      "height": [0.5, 0.8],
+      "cards": [1, 2],
+      "flex": 1.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "grass_ember_a",
+      "sprite": "Foliage/fire_mountain/grass_ember_a",
+      "kind": "grass",
+      "height": [0.5, 0.75],
+      "cards": [1, 2],
+      "flex": 1.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "tree_snowpine_a",
+      "sprite": "Foliage/tundra/tree_snowpine_a",
+      "kind": "tree",
+      "height": [3.6, 4.8],
+      "cards": [1, 2],
+      "flex": 0.3,
+      "trunk": 0.25
+    },
+    {"id": "tree_birch_a", "sprite": "Foliage/tundra/tree_birch_a", "kind": "tree", "height": [3.6, 4.6], "cards": [1, 2], "flex": 0.35, "trunk": 0.45},
+    {
+      "id": "tree_icespire_a",
+      "sprite": "Foliage/tundra/tree_icespire_a",
+      "kind": "tree",
+      "height": [2.6, 3.6],
+      "cards": [1, 1],
+      "flex": 0.0,
+      "trunk": 0.0
+    },
+    {"id": "bush_frost_a", "sprite": "Foliage/tundra/bush_frost_a", "kind": "bush", "height": [1.0, 1.5], "cards": [2, 3], "flex": 0.55, "trunk": 0.05},
+    {
+      "id": "bush_juniper_a",
+      "sprite": "Foliage/tundra/bush_juniper_a",
+      "kind": "bush",
+      "height": [0.9, 1.3],
+      "cards": [1, 2],
+      "flex": 0.5,
+      "trunk": 0.05
+    },
+    {
+      "id": "bush_snowberry_a",
+      "sprite": "Foliage/tundra/bush_snowberry_a",
+      "kind": "bush",
+      "height": [1.0, 1.4],
+      "cards": [2, 3],
+      "flex": 0.55,
+      "trunk": 0.05
+    },
+    {"id": "rock_ice_a", "sprite": "Foliage/tundra/rock_ice_a", "kind": "rock", "height": [1.0, 1.6], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {"id": "rock_snowy_a", "sprite": "Foliage/tundra/rock_snowy_a", "kind": "rock", "height": [0.8, 1.2], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {"id": "rock_crystal_a", "sprite": "Foliage/tundra/rock_crystal_a", "kind": "rock", "height": [1.2, 2.0], "cards": [1, 1], "flex": 0.0, "trunk": 0.0},
+    {
+      "id": "grass_frost_a",
+      "sprite": "Foliage/tundra/grass_frost_a",
+      "kind": "grass",
+      "height": [0.55, 0.85],
+      "cards": [1, 2],
+      "flex": 1.0,
+      "trunk": 0.0
+    },
+    {
+      "id": "grass_snowtuft_a",
+      "sprite": "Foliage/tundra/grass_snowtuft_a",
+      "kind": "grass",
+      "height": [0.35, 0.5],
+      "cards": [1, 1],
+      "flex": 0.3,
+      "trunk": 0.0
+    }
+  ]
+}

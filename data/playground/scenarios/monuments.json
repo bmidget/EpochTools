@@ -1,0 +1,25 @@
+{
+  "interactables": [
+    {
+      "id": "pg_monument_sundial",
+      "origin": "playground",
+      "name": "Sandbox Pocket Sundial",
+      "kind": "Monument",
+      "biomeId": "desert",
+      "initialState": "sundial_buried",
+      "requiredKeyTag": "clear_sand",
+      "setsFlags": ["pg_sundial_uncovered"],
+      "scenarios": [
+        {
+          "id": "pg_scenario_sundial_test",
+          "title": "Sundial Calibration Test",
+          "weight": 100,
+          "description": "Sandbox monument scenario.",
+          "requiredKeyTag": "clear_sand",
+          "rewardCardId": "pg_turbo_twirl",
+          "setsFlags": ["pg_sundial_calibrated"]
+        }
+      ]
+    }
+  ]
+}

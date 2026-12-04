@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir } from '../shared/src/loader.ts';
-import type { PuppetStateName, SpringDamperParams } from '../shared/src/schemas.ts';
-import { ActionChoreographer } from '../packages/puppet-maker/src/choreographer.ts';
-import { PuppetRig2D, SpringDamperSolver } from '../packages/puppet-maker/src/rig.ts';
-import { createPuppetMakerServer } from '../packages/puppet-maker/src/server.ts';
+import { loadCampaign, resolveDefaultCampaignDir } from '../../shared/src/loader.ts';
+import type { PuppetStateName, SpringDamperParams } from '../../shared/src/schemas.ts';
+import { ActionChoreographer } from '../../packages/puppet-maker/src/choreographer.ts';
+import { PuppetRig2D, SpringDamperSolver } from '../../packages/puppet-maker/src/rig.ts';
+import { createPuppetMakerServer } from '../../packages/puppet-maker/src/server.ts';
 
 describe('SpringDamperSolver', () => {
   it('converges toward target angle over time with damping', () => {
@@ -132,9 +132,9 @@ describe('ActionChoreographer & PuppetMaker Server', () => {
     }
 
     const exported = ActionChoreographer.exportToPuppetActions(mortimer, presets);
-    assert.ok(exported.actions?.['interact_chest'] !== undefined);
-    assert.ok(exported.actions?.['wind_bellows_gust'] !== undefined);
-    assert.ok(exported.actions?.['ricochet_shield_throw'] !== undefined);
+    assert.ok(exported.actions?.['open_treasure_chest'] !== undefined);
+    assert.ok(exported.actions?.['bellows_gust'] !== undefined);
+    assert.ok(exported.actions?.['shield_throw'] !== undefined);
   });
 
   it('interpolates action keyframes smoothly', () => {
@@ -150,7 +150,7 @@ describe('ActionChoreographer & PuppetMaker Server', () => {
   });
 
   it('serves Puppet Maker HTML and sampling API over node:http', async () => {
-    const server = createPuppetMakerServer(resolveDefaultCampaignDir());
+    const server = createPuppetMakerServer();
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const addr = server.address();
     assert.ok(addr && typeof addr === 'object');
@@ -164,7 +164,7 @@ describe('ActionChoreographer & PuppetMaker Server', () => {
       const sampleRes = await fetch(`${baseUrl}/api/sample`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ puppetId: 'bear', presetId: 'wind_bellows_gust', fps: 24 }),
+        body: JSON.stringify({ puppetId: 'bear', presetId: 'bellows_gust', fps: 24 }),
       });
       assert.equal(sampleRes.status, 200);
       const frames = (await sampleRes.json()) as unknown[];

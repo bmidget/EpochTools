@@ -8,9 +8,9 @@ import {
   resolveDefaultCampaignDir,
   saveCampaignFile,
   SeedUtility,
-} from '../shared/src/loader.ts';
-import type { CampaignBundle } from '../shared/src/schemas.ts';
-import { validateCampaign } from '../shared/src/validator.ts';
+} from '../../shared/src/loader.ts';
+import type { CampaignBundle } from '../../shared/src/schemas.ts';
+import { validateCampaign } from '../../shared/src/validator.ts';
 
 function cloneBundle(bundle: CampaignBundle): CampaignBundle {
   return JSON.parse(JSON.stringify(bundle)) as CampaignBundle;

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir, SeedUtility } from '../shared/src/loader.ts';
-import { CombatBalancer } from '../packages/combat-studio/src/balancer.ts';
-import { CombatEngine } from '../packages/combat-studio/src/engine.ts';
+import { loadCampaign, resolveDefaultCampaignDir, SeedUtility } from '../../shared/src/loader.ts';
+import { CombatBalancer } from '../../packages/combat-studio/src/balancer.ts';
+import { CombatEngine } from '../../packages/combat-studio/src/engine.ts';
 import {
   ChronicleFlagEngine,
   DialogueResolver,
-} from '../packages/narrative-sim/src/dialogueResolver.ts';
-import { QuestTracker } from '../packages/narrative-sim/src/questTracker.ts';
-import { WorldSimulator } from '../packages/narrative-sim/src/worldSim.ts';
-import { ActionChoreographer } from '../packages/puppet-maker/src/choreographer.ts';
-import { PuppetRig2D } from '../packages/puppet-maker/src/rig.ts';
+} from '../../packages/narrative-sim/src/dialogueResolver.ts';
+import { QuestTracker } from '../../packages/narrative-sim/src/questTracker.ts';
+import { WorldSimulator } from '../../packages/narrative-sim/src/worldSim.ts';
+import { ActionChoreographer } from '../../packages/puppet-maker/src/choreographer.ts';
+import { PuppetRig2D } from '../../packages/puppet-maker/src/rig.ts';
 
 describe('QuestTracker — Multi-Epoch StoryQuest Progression', () => {
   it('tracks quest_chronos_anchor across Stone Age -> Fantasy -> Sci-Fi', () => {

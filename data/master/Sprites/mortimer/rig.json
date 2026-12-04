@@ -1,0 +1,411 @@
+{
+ "pixelsPerUnit": 260,
+ "spriteRoot": "Characters/mortimer/rig",
+ "autoMask": true,
+ "views": {
+  "front": {
+   "nodes": [
+    {
+     "id": "body",
+     "role": "body",
+     "parent": "",
+     "x": 0.0,
+     "y": 224.0
+    },
+    {
+     "id": "leg_l",
+     "role": "leg_l",
+     "parent": "body",
+     "x": -57.0,
+     "y": 199.0,
+     "sprite": "front_leg_l",
+     "pivotX": 0.6078,
+     "pivotY": 0.9591,
+     "order": 1,
+     "axis": -99.61,
+     "length": 217.5,
+     "bendStart": 8,
+     "bend": 0.3,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "knee_l",
+       "role": "shin_l",
+       "x": 72,
+       "y": 95
+      },
+      {
+       "id": "ankle_l",
+       "role": "foot_l",
+       "x": 70,
+       "y": 165
+      }
+     ]
+    },
+    {
+     "id": "leg_r",
+     "role": "leg_r",
+     "parent": "body",
+     "x": 57.0,
+     "y": 199.0,
+     "sprite": "front_leg_r",
+     "pivotX": 0.3588,
+     "pivotY": 0.9022,
+     "order": 1,
+     "axis": -83.1,
+     "length": 210.5,
+     "bendStart": 8,
+     "bend": 0.3,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "knee_r",
+       "role": "shin_r",
+       "x": 76,
+       "y": 98
+      },
+      {
+       "id": "ankle_r",
+       "role": "foot_r",
+       "x": 75,
+       "y": 165
+      }
+     ]
+    },
+    {
+     "id": "arm_l",
+     "role": "arm_l",
+     "parent": "torso",
+     "x": -111.0,
+     "y": 406.0,
+     "sprite": "front_arm_l",
+     "pivotX": 0.8099,
+     "pivotY": 0.845,
+     "order": 2,
+     "axis": -112.9,
+     "length": 223.3,
+     "bendStart": 8,
+     "bend": 0.4,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "elbow_l",
+       "role": "forearm_l",
+       "x": 60,
+       "y": 98
+      },
+      {
+       "id": "wrist_l",
+       "role": "wrist_l",
+       "x": 46,
+       "y": 180
+      }
+     ]
+    },
+    {
+     "id": "arm_r",
+     "role": "arm_r",
+     "parent": "torso",
+     "x": 103.0,
+     "y": 406.0,
+     "sprite": "front_arm_r",
+     "pivotX": -0.0252,
+     "pivotY": 0.8855,
+     "order": 2,
+     "axis": -68.96,
+     "length": 214.5,
+     "bendStart": 8,
+     "bend": 0.4,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "elbow_r",
+       "role": "forearm_r",
+       "x": 48,
+       "y": 100
+      },
+      {
+       "id": "wrist_r",
+       "role": "wrist_r",
+       "x": 72,
+       "y": 182
+      }
+     ],
+     "mask": [
+      [
+        [14, 1], [20, 1], [22, 3], [22, 8], [26, 13], [31, 30], [41, 42], [42, 46],
+        [44, 47], [48, 55], [49, 60], [53, 64], [55, 64], [66, 75], [66, 77], [69, 80],
+        [74, 81], [80, 87], [81, 95], [88, 110], [88, 113], [95, 119], [97, 126], [100, 130],
+        [100, 140], [103, 142], [104, 154], [106, 155], [116, 175], [118, 193], [118, 202], [116, 208],
+        [112, 216], [109, 218], [109, 220], [100, 229], [95, 230], [91, 235], [86, 237], [78, 236],
+        [74, 232], [64, 231], [58, 225], [58, 223], [53, 222], [48, 217], [47, 205], [53, 199],
+        [52, 193], [47, 189], [46, 186], [39, 186], [37, 184], [38, 177], [22, 92], [1, 40],
+        [3, 10], [9, 3]
+       ]
+     ]
+    },
+    {
+     "id": "torso",
+     "role": "torso",
+     "parent": "body",
+     "x": 0.0,
+     "y": 224.0,
+     "sprite": "front_torso",
+     "pivotX": 0.5111,
+     "pivotY": 0.1933,
+     "order": 4,
+     "axis": 90.0,
+     "length": 242.0,
+     "bendStart": 8,
+     "bend": 0.25,
+     "pin": 16
+    },
+    {
+     "id": "head",
+     "role": "head",
+     "parent": "torso",
+     "x": 0.0,
+     "y": 456.0,
+     "sprite": "front_head",
+     "pivotX": 0.6071,
+     "pivotY": 0.1137,
+     "order": 5,
+     "axis": 90.0,
+     "length": 168.3,
+     "bendStart": 8,
+     "bend": 0.0
+    },
+    {
+     "id": "hand_l",
+     "role": "hand_l",
+     "parent": "arm_l",
+     "x": -181.0,
+     "y": 231.0,
+     "grip": {
+      "angle": 90
+     }
+    },
+    {
+     "id": "hand_r",
+     "role": "hand_r",
+     "parent": "arm_r",
+     "x": 186.0,
+     "y": 226.0,
+     "grip": {
+      "angle": 90
+     }
+    }
+   ]
+  },
+  "back": {
+   "nodes": [
+    {
+     "id": "body",
+     "role": "body",
+     "parent": "",
+     "x": 0.0,
+     "y": 222.0
+    },
+    {
+     "id": "leg_l",
+     "role": "leg_l",
+     "parent": "body",
+     "x": -63.0,
+     "y": 197.0,
+     "sprite": "back_leg_l",
+     "pivotX": 0.5519,
+     "pivotY": 0.9238,
+     "order": 1,
+     "axis": -94.51,
+     "length": 209.7,
+     "bendStart": 8,
+     "bend": 0.3,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "knee_l",
+       "role": "shin_l",
+       "x": 72,
+       "y": 110
+      },
+      {
+       "id": "ankle_l",
+       "role": "foot_l",
+       "x": 70,
+       "y": 170
+      }
+     ]
+    },
+    {
+     "id": "leg_r",
+     "role": "leg_r",
+     "parent": "body",
+     "x": 67.0,
+     "y": 197.0,
+     "sprite": "back_leg_r",
+     "pivotX": 0.425,
+     "pivotY": 0.9227,
+     "order": 1,
+     "axis": -86.99,
+     "length": 209.3,
+     "bendStart": 8,
+     "bend": 0.3,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "knee_r",
+       "role": "shin_r",
+       "x": 78,
+       "y": 110
+      },
+      {
+       "id": "ankle_r",
+       "role": "foot_r",
+       "x": 80,
+       "y": 170
+      }
+     ]
+    },
+    {
+     "id": "arm_l",
+     "role": "arm_l",
+     "parent": "torso",
+     "x": -116.0,
+     "y": 404.0,
+     "sprite": "back_arm_l",
+     "pivotX": 0.856,
+     "pivotY": 0.872,
+     "order": 2,
+     "axis": -112.38,
+     "length": 222.5,
+     "bendStart": 8,
+     "bend": 0.4,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "elbow_l",
+       "role": "forearm_l",
+       "x": 62,
+       "y": 102
+      },
+      {
+       "id": "wrist_l",
+       "role": "wrist_l",
+       "x": 40,
+       "y": 183
+      }
+     ]
+    },
+    {
+     "id": "arm_r",
+     "role": "arm_r",
+     "parent": "torso",
+     "x": 118.0,
+     "y": 404.0,
+     "sprite": "back_arm_r",
+     "pivotX": 0.0455,
+     "pivotY": 0.8834,
+     "order": 2,
+     "axis": -74.46,
+     "length": 213.5,
+     "bendStart": 8,
+     "bend": 0.4,
+     "pin": 16,
+     "joints": [
+      {
+       "id": "elbow_r",
+       "role": "forearm_r",
+       "x": 50,
+       "y": 112
+      },
+      {
+       "id": "wrist_r",
+       "role": "wrist_r",
+       "x": 62,
+       "y": 190
+      }
+     ],
+     "mask": [
+      [
+        [38, 1], [41, 3], [41, 7], [47, 13], [50, 21], [52, 22], [53, 27], [61, 34],
+        [61, 36], [66, 40], [67, 44], [71, 48], [71, 51], [80, 69], [86, 75], [89, 82],
+        [101, 93], [103, 97], [104, 122], [108, 127], [109, 133], [109, 156], [107, 157], [108, 171],
+        [105, 175], [107, 191], [109, 196], [109, 205], [106, 220], [102, 227], [92, 237], [84, 240],
+        [83, 242], [77, 244], [72, 248], [65, 250], [58, 250], [53, 248], [48, 242], [43, 241],
+        [38, 236], [37, 232], [33, 229], [33, 177], [31, 176], [31, 174], [29, 175], [27, 173],
+        [27, 167], [23, 167], [20, 164], [15, 120], [1, 65], [1, 56], [4, 48], [6, 34],
+        [14, 10], [21, 5], [36, 3]
+       ]
+     ]
+    },
+    {
+     "id": "torso",
+     "role": "torso",
+     "parent": "body",
+     "x": 0.0,
+     "y": 222.0,
+     "sprite": "back_torso",
+     "pivotX": 0.5048,
+     "pivotY": 0.1976,
+     "order": 4,
+     "axis": 90.0,
+     "length": 247.5,
+     "bendStart": 8,
+     "bend": 0.25,
+     "pin": 16
+    },
+    {
+     "id": "head",
+     "role": "head",
+     "parent": "torso",
+     "x": 0.0,
+     "y": 460.0,
+     "sprite": "back_head",
+     "pivotX": 0.4619,
+     "pivotY": 0.1171,
+     "order": 5,
+     "axis": 90.0,
+     "length": 161.7,
+     "bendStart": 8,
+     "bend": 0.0
+    },
+    {
+     "id": "hand_l",
+     "role": "hand_l",
+     "parent": "arm_l",
+     "x": -185.0,
+     "y": 224.0,
+     "grip": {
+      "angle": 90
+     }
+    },
+    {
+     "id": "hand_r",
+     "role": "hand_r",
+     "parent": "arm_r",
+     "x": 181.0,
+     "y": 222.0,
+     "grip": {
+      "angle": 90
+     }
+    }
+   ]
+  }
+ },
+ "motion": {
+  "style": "grounded",
+  "gait": "natural",
+  "breath": 0.65,
+  "idleSway": 0.45,
+  "walkHop": 0.025,
+  "walkCadence": 11.5,
+  "legSwing": 15,
+  "armSwing": 14,
+  "bendFollow": 8,
+  "lungeDistance": 0.24,
+  "strikeAngle": 52,
+  "squash": 0.06,
+  "stretch": 0.05
+ },
+ "height": 643.0
+}

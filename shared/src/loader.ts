@@ -216,17 +216,21 @@ export function saveCampaignFile(campaignDir: string, fileName: string, data: un
  * Resolves the default BaseCampaign directory relative to the repo root.
  */
 export function resolveDefaultCampaignDir(cwd = process.cwd()): string {
+  const masterDir = path.resolve(cwd, 'data', 'master', 'BaseCampaign');
+  if (fs.existsSync(masterDir)) {
+    return masterDir;
+  }
   const direct = path.resolve(cwd, 'campaigns', 'BaseCampaign');
   if (fs.existsSync(direct)) {
     return direct;
   }
-  const upOne = path.resolve(cwd, '..', 'campaigns', 'BaseCampaign');
+  const upOne = path.resolve(cwd, '..', 'data', 'master', 'BaseCampaign');
   if (fs.existsSync(upOne)) {
     return upOne;
   }
-  const upTwo = path.resolve(cwd, '..', '..', 'campaigns', 'BaseCampaign');
+  const upTwo = path.resolve(cwd, '..', '..', 'data', 'master', 'BaseCampaign');
   if (fs.existsSync(upTwo)) {
     return upTwo;
   }
-  return direct;
+  return masterDir;
 }

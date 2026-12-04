@@ -61,11 +61,44 @@ export class ChronicleFlagEngine {
  * Tier 2: Trait Tags & Owned Item Tags
  * Tier 3: Local Crisis (epoch-specific fallback)
  */
+export interface EavesdropCheckResult {
+  perchId: string;
+  allowed: boolean;
+  requiredKeyTag: string;
+  overheardLine?: string;
+  flagSet?: string;
+}
+
 export class DialogueResolver {
   private readonly bundle: CampaignBundle;
 
   constructor(bundle: CampaignBundle) {
     this.bundle = bundle;
+  }
+
+  public checkEavesdropPerch(
+    townId: string,
+    perchId: string,
+    chronicle: ChronicleState
+  ): EavesdropCheckResult {
+    const town = this.bundle.towns.towns.find((t) => t.id === townId);
+    const perch = town?.eavesdropPerches?.find((p) => p.id === perchId);
+    if (!perch) {
+      return { perchId, allowed: false, requiredKeyTag: '' };
+    }
+    const allowed =
+      !perch.requiredKeyTag || chronicle.ownedItemTags.includes(perch.requiredKeyTag);
+    if (!allowed) {
+      return { perchId, allowed: false, requiredKeyTag: perch.requiredKeyTag };
+    }
+    ChronicleFlagEngine.setFlag(chronicle, perch.setsFlag, true);
+    return {
+      perchId,
+      allowed: true,
+      requiredKeyTag: perch.requiredKeyTag,
+      overheardLine: perch.overheardLine,
+      flagSet: perch.setsFlag,
+    };
   }
 
   public resolveNpcDialogue(

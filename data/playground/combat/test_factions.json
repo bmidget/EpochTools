@@ -1,0 +1,43 @@
+{
+  "factions": [
+    {
+      "id": "pg_training_dummies",
+      "origin": "playground",
+      "name": "Sandbox Training Dummies",
+      "epochId": "stone_age",
+      "fleeDifficulty": 4,
+      "boss": {
+        "id": "pg_boss_pinata_golem",
+        "name": "Chrono-Pinata Golem",
+        "maxHp": 120,
+        "staggerThreshold": 5,
+        "staggerCondition": "Displace",
+        "intents": [
+          { "id": "pg_bonk", "type": "Attack", "value": 8, "description": "Bonks gently for 8 damage." },
+          { "id": "pg_brace", "type": "Defend", "value": 8, "description": "Gains 8 Block." }
+        ],
+        "phaseThresholds": [
+          {
+            "hpPercent": 50,
+            "phaseId": "pg_overdrive",
+            "name": "Confetti Overdrive",
+            "addTags": ["Sandbox"],
+            "triggerActions": [{ "type": "GainBlock", "value": 10 }]
+          }
+        ]
+      },
+      "minions": [
+        {
+          "id": "pg_minion_straw_dummy",
+          "name": "Straw Target Dummy",
+          "maxHp": 30,
+          "staggerThreshold": 2,
+          "staggerCondition": "Displace",
+          "intents": [
+            { "id": "pg_wobble", "type": "Attack", "value": 4, "description": "Wobbles for 4 damage." }
+          ]
+        }
+      ]
+    }
+  ]
+}

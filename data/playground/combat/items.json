@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "pg_rocket_umbrella",
+      "origin": "playground",
+      "name": "Rocket Umbrella (Sandbox)",
+      "description": "Experimental dual-propulsion parasol that launches foes skyward.",
+      "overworldKeyTag": "clear_sand",
+      "durability": 99,
+      "handsRequired": 1,
+      "visualSprite": "displace",
+      "visualScale": { "x": 1.15, "y": 1.15 },
+      "visualOffset": { "x": 0.05, "y": 0.0 },
+      "gripPivot": { "x": 0.5, "y": 0.85 },
+      "vfxTags": ["rocket_plume", "wind_gust"],
+      "triggers": [
+        {
+          "id": "pg_umbrella_gust",
+          "event": "OnCardPlayed",
+          "conditions": { "cardHasTag": "Displace" },
+          "actions": [{ "type": "GainBlock", "value": 4, "target": "Self" }]
+        }
+      ],
+      "cardPackIds": ["pg_turbo_twirl", "pg_orbital_drop"]
+    },
+    {
+      "id": "pg_prism_boomerang",
+      "origin": "playground",
+      "name": "Prism Boomerang (Sandbox)",
+      "description": "Experimental refracting blade for testing multi-hit sequence splices.",
+      "overworldKeyTag": "wind_up_mechanism",
+      "durability": 99,
+      "handsRequired": 1,
+      "visualSprite": "attack",
+      "visualScale": { "x": 1.0, "y": 1.0 },
+      "visualOffset": { "x": 0.0, "y": 0.0 },
+      "gripPivot": { "x": 0.5, "y": 0.5 },
+      "vfxTags": ["prism_arc"],
+      "triggers": [],
+      "cardPackIds": ["pg_prism_split"]
+    }
+  ]
+}

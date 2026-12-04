@@ -1,0 +1,26 @@
+{
+  "towns": [
+    {
+      "id": "pg_town_test_alley",
+      "origin": "playground",
+      "name": "Sandbox Echo Alley",
+      "biomeId": "desert",
+      "streetStrips": ["strip_alley_entry", "strip_bazaar_mid", "strip_perch_end"],
+      "eavesdropPerches": [
+        {
+          "id": "pg_perch_awning",
+          "requiredKeyTag": "clear_sand",
+          "setsFlag": "pg_eavesdropped_smugglers",
+          "overheardLine": "They're hiding the spare flywheel under the monolith."
+        }
+      ],
+      "epochVariants": {
+        "stone_age": { "name": "Sandstone Alley", "description": "Sandbox strip.", "crisisFlag": "pg_sand_drift", "crisisSummary": "Test crisis." },
+        "fantasy": { "name": "Brass Alley", "description": "Sandbox strip.", "crisisFlag": "pg_gear_jam", "crisisSummary": "Test crisis." },
+        "sci_fi": { "name": "Neon Alley", "description": "Sandbox strip.", "crisisFlag": "pg_neon_short", "crisisSummary": "Test crisis." }
+      },
+      "npcs": [],
+      "cameoPool": ["character_chronomancer"]
+    }
+  ]
+}

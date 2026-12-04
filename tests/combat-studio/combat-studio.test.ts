@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir } from '../shared/src/loader.ts';
-import type { CampaignBundle, CardDefinition, EnemyDefinition } from '../shared/src/schemas.ts';
-import { CombatBalancer } from '../packages/combat-studio/src/balancer.ts';
-import { CombatEngine } from '../packages/combat-studio/src/engine.ts';
-import { createCombatStudioServer } from '../packages/combat-studio/src/server.ts';
+import { loadCampaign, resolveDefaultCampaignDir } from '../../shared/src/loader.ts';
+import type { CampaignBundle, CardDefinition, EnemyDefinition } from '../../shared/src/schemas.ts';
+import { CombatBalancer } from '../../packages/combat-studio/src/balancer.ts';
+import { CombatEngine } from '../../packages/combat-studio/src/engine.ts';
+import { createCombatStudioServer } from '../../packages/combat-studio/src/server.ts';
 
 function cloneBundle(bundle: CampaignBundle): CampaignBundle {
   return JSON.parse(JSON.stringify(bundle)) as CampaignBundle;
@@ -348,7 +348,7 @@ describe('CombatBalancer & CombatStudio Server', () => {
   });
 
   it('serves Combat Studio UI and simulation API over node:http', async () => {
-    const server = createCombatStudioServer(resolveDefaultCampaignDir());
+    const server = createCombatStudioServer();
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const addr = server.address();
     assert.ok(addr && typeof addr === 'object');

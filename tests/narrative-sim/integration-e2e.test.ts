@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { loadCampaign, resolveDefaultCampaignDir, SeedUtility } from '../shared/src/loader.ts';
-import type { CampaignBundle, CardDefinition, EnemyDefinition } from '../shared/src/schemas.ts';
-import { validateCampaign } from '../shared/src/validator.ts';
-import { CombatBalancer } from '../packages/combat-studio/src/balancer.ts';
-import { CombatEngine } from '../packages/combat-studio/src/engine.ts';
-import { ActionChoreographer } from '../packages/puppet-maker/src/choreographer.ts';
-import { PuppetRig2D, SpringDamperSolver } from '../packages/puppet-maker/src/rig.ts';
+import { loadCampaign, resolveDefaultCampaignDir, SeedUtility } from '../../shared/src/loader.ts';
+import type { CampaignBundle, CardDefinition, EnemyDefinition } from '../../shared/src/schemas.ts';
+import { validateCampaign } from '../../shared/src/validator.ts';
+import { CombatBalancer } from '../../packages/combat-studio/src/balancer.ts';
+import { CombatEngine } from '../../packages/combat-studio/src/engine.ts';
+import { ActionChoreographer } from '../../packages/puppet-maker/src/choreographer.ts';
+import { PuppetRig2D, SpringDamperSolver } from '../../packages/puppet-maker/src/rig.ts';
 import {
   ChronicleFlagEngine,
   DialogueResolver,
-} from '../packages/narrative-sim/src/dialogueResolver.ts';
-import { WorldSimulator } from '../packages/narrative-sim/src/worldSim.ts';
+} from '../../packages/narrative-sim/src/dialogueResolver.ts';
+import { WorldSimulator } from '../../packages/narrative-sim/src/worldSim.ts';
 
 function cloneBundle(bundle: CampaignBundle): CampaignBundle {
   return JSON.parse(JSON.stringify(bundle)) as CampaignBundle;
@@ -303,7 +303,7 @@ describe('PuppetRig2D & NarrativeSim — Extended Coverage', () => {
     );
     assert.ok(exported.actions?.['attack'] !== undefined);
     assert.ok(exported.actions?.['eavesdrop_perch'] !== undefined);
-    assert.ok(exported.actions?.['cutscene_dialogue_beat'] !== undefined);
+    assert.ok(exported.actions?.['cutscene_dialogue_emote'] !== undefined);
 
     // Verify SeedUtility pick on empty array
     const rng = new SeedUtility('EMPTY_CHECK');

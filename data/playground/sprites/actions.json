@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "id": "pg_victory_spin",
+      "origin": "playground",
+      "name": "Sandbox Victory Spin",
+      "duration": 1.0,
+      "events": [
+        { "t": 0.0, "type": "setState", "state": "CutsceneEmote" },
+        { "t": 0.25, "type": "paperFlip", "facing": -1 },
+        { "t": 0.5, "type": "impulse", "part": "hat", "impulse": 180 },
+        { "t": 0.75, "type": "paperFlip", "facing": 1 },
+        { "t": 0.95, "type": "setState", "state": "Idle" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "puppets": [
+    {
+      "id": "pg_clockwork_knight",
+      "origin": "playground",
+      "spriteRoot": "Playground/clockwork_knight",
+      "size": { "height": 2.2, "footprint": 1.4 },
+      "parts": {
+        "head": { "sprite": "head", "pivot": [0.5, 0.2], "scale": 1.0, "offset": [0, -48], "uprightAngleDeg": 0 },
+        "torso": { "sprite": "torso", "pivot": [0.5, 0.5], "scale": 1.0, "offset": [0, 0], "uprightAngleDeg": 0 },
+        "left_hand": { "sprite": "left_hand", "pivot": [0.5, 0.5], "scale": 1.0, "offset": [-22, -16], "uprightAngleDeg": 0 },
+        "right_hand": { "sprite": "right_hand", "pivot": [0.5, 0.5], "scale": 1.0, "offset": [22, -16], "uprightAngleDeg": 0 },
+        "left_foot": { "sprite": "left_foot", "pivot": [0.5, 0.1], "scale": 1.0, "offset": [-10, 32], "uprightAngleDeg": 0 },
+        "right_foot": { "sprite": "right_foot", "pivot": [0.5, 0.1], "scale": 1.0, "offset": [10, 32], "uprightAngleDeg": 0 },
+        "held_item": { "sprite": "held_item", "pivot": [0.2, 0.8], "scale": 1.0, "offset": [26, -14], "uprightAngleDeg": 0 }
+      },
+      "clothingSlots": [
+        { "slotId": "hat", "partName": "head", "sprite": "Playground/helm_plume", "tintHex": "#38BDF8" },
+        { "slotId": "torso_overlay", "partName": "torso", "sprite": "Playground/tabard", "tintHex": "#F59E0B" },
+        { "slotId": "back_slot", "partName": "torso", "sprite": "Playground/cape_short", "tintHex": "#6366F1" }
+      ]
+    }
+  ]
+}

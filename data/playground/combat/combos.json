@@ -1,0 +1,13 @@
+{
+  "combos": [
+    {
+      "id": "pg_combo_sky_shatter",
+      "origin": "playground",
+      "name": "Sky Shatter (Sandbox)",
+      "requiredTagSequence": ["Displace", "AoE"],
+      "bonusActions": [
+        { "type": "DealDamage", "value": 8, "target": "AllEnemies" }
+      ]
+    }
+  ]
+}
