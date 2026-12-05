@@ -36,6 +36,30 @@
           "intents": [
             { "id": "pg_wobble", "type": "Attack", "value": 4, "description": "Wobbles for 4 damage." }
           ]
+        },
+        {
+          "id": "pg_minion_siren",
+          "name": "Chained Siren",
+          "maxHp": 75,
+          "staggerThreshold": 3,
+          "staggerCondition": "Displace",
+          "intents": [
+            { "id": "pg_tidal_slap", "type": "Attack", "value": 6, "description": "Slaps with a chained fist for 6 damage." },
+            { "id": "pg_siren_song", "type": "Buff", "value": 1, "statusId": "strength", "description": "Sings a rising dirge, gaining 1 Strength." },
+            { "id": "pg_riptide", "type": "Attack", "value": 9, "description": "Drags the foe under for 9 damage." }
+          ]
+        },
+        {
+          "id": "pg_minion_bear",
+          "name": "Timber Bear",
+          "maxHp": 100,
+          "staggerThreshold": 4,
+          "staggerCondition": "Displace",
+          "intents": [
+            { "id": "pg_maul", "type": "Attack", "value": 8, "description": "Mauls for 8 damage." },
+            { "id": "pg_hunker", "type": "Defend", "value": 6, "description": "Hunkers down, gaining 6 Block." },
+            { "id": "pg_crushing_swipe", "type": "Attack", "value": 12, "description": "A crushing swipe for 12 damage." }
+          ]
         }
       ]
     }

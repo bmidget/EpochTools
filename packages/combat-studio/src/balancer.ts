@@ -62,6 +62,10 @@ export class CombatBalancer {
     iterations: number;
     baseSeed?: string;
     config?: Partial<CombatConfig>;
+    /** Level per enemy (sets enemy slots / HP). */
+    enemyLevels?: number[];
+    /** Curses the player starts each battle with. */
+    startingCurses?: string[];
   }): BalanceRunResult {
     const iterations = Math.max(1, params.iterations);
     const baseSeed = params.baseSeed ?? 'MC_BALANCER';
@@ -89,6 +93,8 @@ export class CombatBalancer {
         rightItemId: params.loadout.rightItemId,
         utilityCardIds: params.loadout.utilityCardIds,
         enemyIds: params.enemyIds,
+        enemyLevels: params.enemyLevels,
+        startingCurses: params.startingCurses,
         seed,
         config: {
           ...params.config,

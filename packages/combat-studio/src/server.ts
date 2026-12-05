@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { HOT_RELOAD_CLIENT_SCRIPT, HotReloadHub } from '../../../shared/src/hotReload.ts';
@@ -7,8 +8,20 @@ import type {
   DataScope,
   ItemDefinition,
 } from '../../../shared/src/schemas.ts';
+import {
+  ArenaRequestError,
+  getArenaSetup,
+  previewArenaTrack,
+  resolveArenaSprite,
+  runArenaTurns,
+} from './arena.ts';
+import { ARENA_CSS, ARENA_HTML, ARENA_SCRIPT } from './arenaUi.ts';
+import { BALANCER_CSS, BALANCER_HTML, BALANCER_SCRIPT } from './balancerUi.ts';
 import { CombatBalancer } from './balancer.ts';
+import { CARD_KIT_CSS, CARD_KIT_SCRIPT } from './cardKit.ts';
 import { CombatEngine } from './engine.ts';
+import { getStudioCatalog, previewCardDraft, validateCardDraft } from './forge.ts';
+import { ARENA_ICON_NAMES, loadPhosphorIcons, toInlineScriptJson } from './icons.ts';
 
 function readBody(req: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -24,7 +37,7 @@ function sendJson(res: http.ServerResponse, status: number, payload: unknown): v
   res.end(JSON.stringify(payload, null, 2));
 }
 
-function renderHtml(): string {
+function renderHtml(icons: Record<string, string>): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,31 +49,29 @@ function renderHtml(): string {
   header { padding: 12px 20px; border-bottom: 1px solid #263142; display: flex; justify-content: space-between; align-items: center; }
   h1 { margin: 0; font-size: 17px; color: var(--accent); }
   .toolbar { display: flex; gap: 10px; align-items: center; }
-  main { display: grid; grid-template-columns: 300px 1fr 360px; gap: 14px; padding: 14px; min-height: calc(100vh - 58px); }
-  .panel { background: var(--panel); border: 1px solid #263142; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
   select, input, textarea, button { background: #0c1017; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 7px; font-size: 13px; }
   button { cursor: pointer; background: var(--accent); color: #111; font-weight: 700; border: none; }
   button.pg { background: var(--pg); color: #fff; }
   button.secondary { background: #263143; color: var(--text); }
-  .arena { display: flex; justify-content: space-between; padding: 10px 16px; background: #0b0f16; border-radius: 6px; border: 1px solid #263142; }
-  .track { display: flex; gap: 8px; flex-wrap: wrap; min-height: 76px; padding: 10px; background: #090d13; border-radius: 6px; border: 2px dashed #334155; align-items: center; }
-  .slot { padding: 8px 10px; border-radius: 6px; background: #1e293b; border: 1px solid #475569; font-size: 12px; cursor: grab; user-select: none; }
-  .slot.pg { border-color: var(--pg); }
-  .tray { display: flex; gap: 8px; overflow-x: auto; padding: 8px; background: #0b0f16; border-radius: 6px; border: 1px solid #263142; }
-  .card-pill { min-width: 120px; padding: 8px; border-radius: 6px; background: #182232; border: 1px solid #334155; cursor: grab; font-size: 12px; }
-  .stomp-bar { height: 14px; background: #1e293b; border-radius: 999px; overflow: hidden; position: relative; }
-  .stomp-zone { position: absolute; left: 55%; width: 25%; top: 0; bottom: 0; background: rgba(245, 158, 11, 0.35); }
-  .stomp-cursor { position: absolute; width: 4px; top: 0; bottom: 0; background: #38bdf8; left: 0%; }
-  .log { font-family: ui-monospace, monospace; font-size: 12px; max-height: 220px; overflow: auto; background: #090c11; padding: 8px; border-radius: 6px; }
+  .view-tabs { display: flex; gap: 6px; }
+  .view-tab { background: #1e293b; color: var(--text); border: 1px solid #334155; font-weight: 600; }
+  .view-tab.active { background: var(--accent); color: #111; border-color: var(--accent); }
+${CARD_KIT_CSS}
+${ARENA_CSS}
+${BALANCER_CSS}
 </style>
 </head>
 <body>
 <header>
   <h1>Combat Studio — Battle Feel Playground &amp; Balancer</h1>
+  <nav class="view-tabs">
+    <button class="view-tab" data-view="arena" onclick="showView('arena')">Interactive Battle</button>
+    <button class="view-tab" data-view="balancer" onclick="showView('balancer')">Balancer &amp; Forge</button>
+  </nav>
   <div class="toolbar">
     <label style="flex-direction:row;align-items:center;gap:6px;">Scope:
-      <select id="scopeSelect" onchange="init()">
+      <select id="scopeSelect">
         <option value="merged">Master + Playground Merged</option>
         <option value="master">Master Only (Canonical)</option>
       </select>
@@ -70,168 +81,28 @@ function renderHtml(): string {
     </label>
   </div>
 </header>
-<main>
-  <section class="panel">
-    <h3>Loadout &amp; Arena</h3>
-    <label>Left Hand Item <select id="leftItem"></select></label>
-    <label>Right Hand Item <select id="rightItem"></select></label>
-    <label>Target Enemy <select id="enemyId"></select></label>
-    <label>Execution Mode
-      <select id="execMode">
-        <option value="sequence">Sequence (Cooldowns + Flow)</option>
-        <option value="energy">Energy (Shuffled Deck)</option>
-        <option value="hybrid">Hybrid (Energy + Sequence)</option>
-      </select>
-    </label>
-    <label>Seed <input id="seed" value="PLAYGROUND_01" /></label>
-    <button onclick="executeSequenceGo()">GO — Execute Overhead Track</button>
-    <button class="secondary" onclick="runAutoSim()">Auto-Play Full Battle</button>
-    <button class="secondary" onclick="runBalance()">Run Monte Carlo (25x)</button>
-  </section>
-  <section class="panel">
-    <h3>Overhead Sequence Track (Drag Cards Here / Drag Off to Remove)</h3>
-    <div id="track" class="track" ondragover="event.preventDefault()" ondrop="dropToTrack(event)"></div>
-    <div class="stomp-bar"><div class="stomp-zone"></div><div id="stompCursor" class="stomp-cursor"></div></div>
-    <div class="arena">
-      <div id="playerHud">Player: 60/60 HP</div>
-      <div id="enemyHud">Enemy: Target 0</div>
-    </div>
-    <h4>Available Hand Tray (No Draw/Discard Piles in Base Mode)</h4>
-    <div id="tray" class="tray"></div>
-    <div id="metrics" style="font-size:13px;color:#fbbf24;"></div>
-    <div id="log" class="log">Drag cards onto the Overhead Sequence Track or click Auto-Play.</div>
-  </section>
-  <section class="panel">
-    <h3>Master vs. Playground Forge</h3>
-    <label>Select Card <select id="cardSelect" onchange="loadCardEditor()"></select></label>
-    <textarea id="cardJson" rows="14"></textarea>
-    <button class="pg" onclick="saveCard('playground')">Save to Playground (Never Exported)</button>
-    <button onclick="saveCard('master')">Save to Master (Unity Canonical)</button>
-    <div id="saveStatus" style="font-size:12px;color:#9ca3af;"></div>
-  </section>
-</main>
+${ARENA_HTML}
+${BALANCER_HTML}
 <script>
-let campaign = null;
-let trackCards = [];
-
-async function init() {
-  const scope = document.getElementById('scopeSelect').value;
-  const res = await fetch('/api/campaign?scope=' + scope);
-  campaign = await res.json();
-  const left = document.getElementById('leftItem');
-  const right = document.getElementById('rightItem');
-  left.innerHTML = ''; right.innerHTML = '';
-  for (const item of campaign.items.items) {
-    const tag = item.origin === 'playground' ? ' [PG]' : '';
-    left.add(new Option(item.name + tag, item.id));
-    right.add(new Option(item.name + tag, item.id));
-  }
-  if (campaign.items.items.length > 1) right.selectedIndex = 1;
-  const enemySel = document.getElementById('enemyId');
-  enemySel.innerHTML = '';
-  for (const f of campaign.factions.factions) {
-    for (const m of f.minions) enemySel.add(new Option(f.name + ' — ' + m.name, m.id));
-    enemySel.add(new Option(f.name + ' [BOSS] — ' + f.boss.name, f.boss.id));
-  }
-  const cardSel = document.getElementById('cardSelect');
-  cardSel.innerHTML = '';
-  for (const c of campaign.cards.cards) {
-    const tag = c.origin === 'playground' ? ' [PG]' : '';
-    cardSel.add(new Option(c.name + tag + ' (' + c.id + ')', c.id));
-  }
-  renderTray();
-  loadCardEditor();
+function showView(name) {
+  const view = name === 'balancer' ? 'balancer' : 'arena';
+  document.getElementById('viewArena').style.display = view === 'arena' ? '' : 'none';
+  document.getElementById('viewBalancer').style.display = view === 'balancer' ? '' : 'none';
+  for (const t of document.querySelectorAll('.view-tab')) t.classList.toggle('active', t.dataset.view === view);
+  if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
+  if (view === 'arena' && window.arenaRedraw) window.arenaRedraw();
 }
-
-function renderTray() {
-  const tray = document.getElementById('tray');
-  tray.innerHTML = '';
-  for (const c of campaign.cards.cards) {
-    const div = document.createElement('div');
-    div.className = 'card-pill';
-    div.draggable = true;
-    div.ondragstart = (ev) => ev.dataTransfer.setData('text/plain', c.id);
-    div.onclick = () => { trackCards.push({ id: c.id, targetIdx: 0 }); renderTrack(); };
-    div.innerHTML = '<b>' + c.name + '</b><br/><span>' + (c.origin || 'master') + ' | ' + (c.sequence?.link || 'Card') + '</span>';
-    tray.appendChild(div);
-  }
-}
-
-function dropToTrack(ev) {
-  ev.preventDefault();
-  const cardId = ev.dataTransfer.getData('text/plain');
-  if (cardId) { trackCards.push({ id: cardId, targetIdx: 0 }); renderTrack(); }
-}
-
-function renderTrack() {
-  const track = document.getElementById('track');
-  track.innerHTML = '';
-  trackCards.forEach((slot, idx) => {
-    const card = campaign.cards.cards.find(c => c.id === slot.id);
-    const div = document.createElement('div');
-    div.className = 'slot' + (card?.origin === 'playground' ? ' pg' : '');
-    div.textContent = (idx + 1) + '. ' + (card?.name || slot.id) + ' → Enemy #' + (slot.targetIdx + 1);
-    div.onclick = () => { trackCards.splice(idx, 1); renderTrack(); };
-    track.appendChild(div);
-  });
-}
-
-function loadCardEditor() {
-  const id = document.getElementById('cardSelect').value;
-  const card = campaign.cards.cards.find(c => c.id === id);
-  document.getElementById('cardJson').value = JSON.stringify(card, null, 2);
-}
-
-async function saveCard(targetScope) {
-  const card = JSON.parse(document.getElementById('cardJson').value);
-  const res = await fetch('/api/cards?target=' + targetScope, {
-    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(card)
-  });
-  const data = await res.json();
-  document.getElementById('saveStatus').textContent = data.ok ? 'Saved ' + card.id + ' to ' + targetScope : 'Error: ' + data.error;
-  await init();
-}
-
-async function executeSequenceGo() {
-  document.getElementById('stompCursor').style.left = '66%';
-  await runAutoSim();
-}
-
-async function runAutoSim() {
-  const res = await fetch('/api/simulate?scope=' + document.getElementById('scopeSelect').value, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      leftItemId: document.getElementById('leftItem').value,
-      rightItemId: document.getElementById('rightItem').value,
-      enemyIds: [document.getElementById('enemyId').value],
-      executionMode: document.getElementById('execMode').value,
-      seed: document.getElementById('seed').value,
-    })
-  });
-  const data = await res.json();
-  document.getElementById('metrics').textContent = (data.victory ? 'VICTORY' : 'DEFEAT') + ' | Turns: ' + data.turns + ' | Damage: ' + data.totalDamageDealt + ' | Combos: ' + data.combosTriggered;
-  document.getElementById('log').textContent = data.log.map(l => '[T' + l.turn + ' ' + l.phase + '] ' + l.message).join('\\n');
-}
-
-async function runBalance() {
-  const res = await fetch('/api/balance?scope=' + document.getElementById('scopeSelect').value, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      leftItemId: document.getElementById('leftItem').value,
-      rightItemId: document.getElementById('rightItem').value,
-      enemyIds: [document.getElementById('enemyId').value],
-      executionMode: document.getElementById('execMode').value,
-      iterations: 25
-    })
-  });
-  const data = await res.json();
-  document.getElementById('metrics').textContent = 'WinRate: ' + (data.winRate * 100).toFixed(1) + '% | Avg TTK: ' + data.avgTurnsToKill;
-  document.getElementById('log').textContent = JSON.stringify(data, null, 2);
-}
-
-init();
+showView(location.hash === '#balancer' ? 'balancer' : 'arena');
+</script>
+<script>window.PHOSPHOR_ICONS = ${toInlineScriptJson(icons)};</script>
+<script>
+${CARD_KIT_SCRIPT}
+</script>
+<script>
+${ARENA_SCRIPT}
+</script>
+<script>
+${BALANCER_SCRIPT}
 </script>
 ${HOT_RELOAD_CLIENT_SCRIPT}
 </body>
@@ -241,6 +112,7 @@ ${HOT_RELOAD_CLIENT_SCRIPT}
 export function createCombatStudioServer(repoRoot = process.cwd()): http.Server {
   const repo = new DataRepository(repoRoot);
   const hotReload = new HotReloadHub([repo.dataRoot]);
+  const icons = loadPhosphorIcons(repoRoot, ARENA_ICON_NAMES, 'bold');
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -254,12 +126,56 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
 
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(renderHtml());
+      res.end(renderHtml(icons));
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/studio') {
+      sendJson(res, 200, getStudioCatalog(bundle));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/card-preview') {
+      try {
+        sendJson(res, 200, previewCardDraft(bundle, JSON.parse(await readBody(req))));
+      } catch (err) {
+        sendJson(res, 400, { error: (err as Error).message });
+      }
       return;
     }
 
     if (req.method === 'GET' && url.pathname === '/api/campaign') {
       sendJson(res, 200, bundle);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/sprite') {
+      // Read-only reference to the puppet sprite assets (kept in place).
+      const found = resolveArenaSprite(repo, url.searchParams.get('path') ?? '');
+      if (!found) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': found.contentType, 'Cache-Control': 'no-cache' });
+      res.end(fs.readFileSync(found.filePath));
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/arena') {
+      sendJson(res, 200, getArenaSetup(repo, bundle));
+      return;
+    }
+
+    if (req.method === 'POST' && (url.pathname === '/api/arena/turn' || url.pathname === '/api/arena/preview')) {
+      try {
+        const body = JSON.parse(await readBody(req));
+        const run = url.pathname === '/api/arena/turn' ? runArenaTurns : previewArenaTrack;
+        sendJson(res, 200, run(bundle, body));
+      } catch (err) {
+        const status = err instanceof ArenaRequestError || err instanceof SyntaxError ? 400 : 500;
+        sendJson(res, status, { error: (err as Error).message });
+      }
       return;
     }
 
@@ -270,16 +186,24 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
         enemyIds: string[];
         executionMode?: 'sequence' | 'energy' | 'hybrid';
         seed?: string;
+        playerSlots?: number;
+        enemyLevels?: number[];
+        startingCurse?: string | null;
       };
       const engine = new CombatEngine(bundle);
       const { state, rng } = engine.createBattle({
         leftItemId: body.leftItemId,
         rightItemId: body.rightItemId,
         enemyIds: body.enemyIds,
+        enemyLevels: body.enemyLevels,
+        startingCurses: body.startingCurse ? [body.startingCurse] : [],
         seed: body.seed ?? 'STUDIO_01',
-        config: { executionMode: body.executionMode ?? 'sequence' },
+        config: {
+          executionMode: body.executionMode ?? 'sequence',
+          ...(body.playerSlots ? { playerSlots: body.playerSlots } : {}),
+        },
       });
-      sendJson(res, 200, engine.autoPlayBattle(state, rng));
+      sendJson(res, 200, engine.autoPlayBattle(state, rng, { timeline: true }));
       return;
     }
 
@@ -290,6 +214,9 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
         enemyIds: string[];
         executionMode?: 'sequence' | 'energy' | 'hybrid';
         iterations?: number;
+        playerSlots?: number;
+        enemyLevels?: number[];
+        startingCurse?: string | null;
       };
       const balancer = new CombatBalancer(bundle);
       sendJson(
@@ -304,8 +231,13 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
           },
           factionId: 'custom',
           enemyIds: body.enemyIds,
-          iterations: body.iterations ?? 25,
-          config: { executionMode: body.executionMode ?? 'sequence' },
+          enemyLevels: body.enemyLevels,
+          startingCurses: body.startingCurse ? [body.startingCurse] : [],
+          iterations: Math.min(500, Math.max(1, body.iterations ?? 25)),
+          config: {
+            executionMode: body.executionMode ?? 'sequence',
+            ...(body.playerSlots ? { playerSlots: body.playerSlots } : {}),
+          },
         })
       );
       return;
@@ -315,6 +247,11 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
       try {
         const target = url.searchParams.get('target') === 'master' ? 'master' : 'playground';
         const card = JSON.parse(await readBody(req)) as CardDefinition;
+        const issues = validateCardDraft(card);
+        if (issues.length > 0) {
+          sendJson(res, 400, { ok: false, error: issues.join(' '), issues });
+          return;
+        }
         const savedPath =
           target === 'master' ? repo.saveMasterCard(card) : repo.savePlaygroundCard(card);
         sendJson(res, 200, { ok: true, id: card.id, scope: target, savedPath });

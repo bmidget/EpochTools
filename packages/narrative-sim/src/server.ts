@@ -1,10 +1,21 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { HOT_RELOAD_CLIENT_SCRIPT, HotReloadHub } from '../../../shared/src/hotReload.ts';
+import { HotReloadHub } from '../../../shared/src/hotReload.ts';
 import { DataRepository } from '../../../shared/src/repository.ts';
-import type { DataScope, MonumentScenario } from '../../../shared/src/schemas.ts';
+import type { CampaignBundle, DataScope, InteractableDefinition, MonumentScenario } from '../../../shared/src/schemas.ts';
 import { DialogueResolver } from './dialogueResolver.ts';
-import { WorldSimulator } from './worldSim.ts';
+import { applyEdit, EDIT_KINDS, EditRequestError, type EditKind, parseEdit, previewEdit } from './editing.ts';
+import { validateCampaign } from '../../../shared/src/validator.ts';
+import { loadPhosphorIcons } from './icons.ts';
+import { evaluateSituation, parseSituationRequest, SituationRequestError } from './situation.ts';
+import { buildInteractionGraph } from './interactionGraph.ts';
+import {
+  forecastNextEpoch,
+  PlaythroughRequestError,
+  parsePlaythroughRequest,
+  runPlaythrough,
+} from './playthrough.ts';
+import { renderNarrativeSimHtml } from './ui.ts';
 
 function readBody(req: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -20,94 +31,68 @@ function sendJson(res: http.ServerResponse, status: number, payload: unknown): v
   res.end(JSON.stringify(payload, null, 2));
 }
 
-function renderHtml(): string {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>EpochDeckbuilder — Scenario &amp; Complexity Generator</title>
-<style>
-  :root { color-scheme: dark; --bg: #0c1017; --panel: #151c28; --accent: #34d399; --pg: #a855f7; --text: #e5e7eb; --muted: #9ca3af; }
-  body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 12px 20px; border-bottom: 1px solid #263142; display: flex; justify-content: space-between; align-items: center; }
-  h1 { margin: 0; font-size: 17px; color: var(--accent); }
-  main { display: grid; grid-template-columns: 330px 1fr; gap: 14px; padding: 14px; min-height: calc(100vh - 58px); }
-  .panel { background: var(--panel); border: 1px solid #263142; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  input, select, button { background: #0c1017; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 7px; font-size: 13px; }
-  button { cursor: pointer; background: var(--accent); color: #052e16; font-weight: 700; border: none; }
-  button.pg { background: var(--pg); color: #fff; }
-  pre { background: #090c11; padding: 12px; border-radius: 6px; overflow: auto; max-height: 540px; font-size: 12px; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Narrative Sim — Ouroboros Timeline &amp; Scenario Complexity Generator</h1>
-  <label style="font-size:12px;">Scope:
-    <select id="scopeSelect">
-      <option value="merged">Master + Playground Scenarios</option>
-      <option value="master">Master Scenarios Only</option>
-    </select>
-  </label>
-</header>
-<main>
-  <section class="panel">
-    <h3>World Seed &amp; 100-Seed Audit</h3>
-    <label>Seed <input id="seed" value="LOOP_ALPHA_42" /></label>
-    <label>Chosen Character <input id="charId" value="character_chronomancer" /></label>
-    <button onclick="rollWorld()">Generate World &amp; Step Dialogue</button>
-    <button onclick="runAudit()">Run 100-Seed Reachability Audit</button>
-    <hr style="border-color:#263142;width:100%;" />
-    <h4>Playground Scenario Builder</h4>
-    <label>Scenario ID <input id="scId" value="pg_scenario_custom" /></label>
-    <label>Title <input id="scTitle" value="Custom Sandbox Rift" /></label>
-    <button class="pg" onclick="saveScenario()">Save to Playground Scenarios</button>
-  </section>
-  <section class="panel">
-    <h3>Simulation Output</h3>
-    <pre id="out">Click "Generate World" or "Run 100-Seed Reachability Audit".</pre>
-  </section>
-</main>
-<script>
-async function rollWorld() {
-  const scope = document.getElementById('scopeSelect').value;
-  const res = await fetch('/api/world?scope=' + scope, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      seed: document.getElementById('seed').value,
-      chosenCharacterId: document.getElementById('charId').value
-    })
-  });
-  document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+/** Parses a JSON request body; replies 400 and returns undefined if it is not valid JSON. */
+async function readJsonBody(req: http.IncomingMessage, res: http.ServerResponse): Promise<unknown> {
+  const raw = await readBody(req);
+  try {
+    return raw.trim() === '' ? {} : (JSON.parse(raw) as unknown);
+  } catch {
+    sendJson(res, 400, { error: 'Request body is not valid JSON.' });
+    return undefined;
+  }
 }
-async function runAudit() {
-  const scope = document.getElementById('scopeSelect').value;
-  const res = await fetch('/api/audit?scope=' + scope, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
-  document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+
+/**
+ * Campaign definitions the visual editor needs to explain a world/audit result
+ * (names, alternatives, odds, transformation chains) plus the interaction graph.
+ */
+/** Validator errors present after an edit that were not present before it. */
+function newValidationErrors(before: CampaignBundle, after: CampaignBundle): string[] {
+  const known = new Set(validateCampaign(before).errors.map((e) => e.message));
+  return validateCampaign(after).errors.map((e) => e.message).filter((m) => !known.has(m));
 }
-async function saveScenario() {
-  const res = await fetch('/api/scenarios', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      id: document.getElementById('scId').value,
-      title: document.getElementById('scTitle').value,
-      weight: 30,
-      description: 'Authored in Playground Narrative Sim.',
-      requiredKeyTag: 'clear_sand',
-      setsFlags: ['pg_custom_flag']
-    })
-  });
-  document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
-}
-</script>
-${HOT_RELOAD_CLIENT_SCRIPT}
-</body>
-</html>`;
+
+export function narrativePayload(scope: DataScope, bundle: CampaignBundle, repo: DataRepository) {
+  const master = repo.loadMaster();
+  const traits = new Set<string>(['curious', 'cautious', 'observant', 'stoic', 'chronal', 'wind_attuned']);
+  for (const t of bundle.towns.towns) {
+    for (const npc of t.npcs) {
+      for (const x of npc.traitTags) traits.add(x);
+      for (const e of npc.dialogue.tier2Trait) for (const x of e.requiredTraits) traits.add(x);
+    }
+  }
+  return {
+    scope,
+    epochs: bundle.epochs.epochs,
+    biomes: bundle.epochs.biomes,
+    landmarkTransformations: bundle.epochs.landmarkTransformations,
+    towns: bundle.towns.towns,
+    interactables: bundle.interactables.interactables,
+    quests: bundle.quests.quests,
+    keyItems: bundle.items.items
+      .filter((i) => i.overworldKeyTag)
+      .map((i) => ({ id: i.id, name: i.name, overworldKeyTag: i.overworldKeyTag, description: i.description, origin: i.origin })),
+    knownTraits: [...traits].sort(),
+    /** Ids that exist in Master, per editable kind (a Playground copy of one is a revertable override). */
+    masterIds: {
+      town: master.towns.towns.map((t) => t.id),
+      interactable: master.interactables.interactables.map((i) => i.id),
+      quest: master.quests.quests.map((q) => q.id),
+      transform: master.epochs.landmarkTransformations.map((x) => x.id),
+    },
+    /** Scenarios that come from playground/scenarios/scenarios.json (edited via the Scenario Builder). */
+    playgroundScenarioIds: scope === 'merged' ? repo.playgroundScenarioIds() : [],
+    cards: bundle.cards.cards.map((c) => ({ id: c.id, name: c.name })),
+    /** All items (for quest rewards such as ItemUnlock / ItemDurability). */
+    items: bundle.items.items.map((i) => ({ id: i.id, name: i.name })),
+    maxCorruption: bundle.manifest.startingSeedRules.maxCorruption,
+    graph: buildInteractionGraph(bundle),
+  };
 }
 
 export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server {
   const repo = new DataRepository(repoRoot);
+  const icons = loadPhosphorIcons(repoRoot);
   const hotReload = new HotReloadHub([repo.dataRoot]);
 
   const server = http.createServer(async (req, res) => {
@@ -121,28 +106,51 @@ export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server 
 
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(renderHtml());
+      res.end(renderNarrativeSimHtml(icons));
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/narrative') {
+      sendJson(res, 200, narrativePayload(scope, bundle, repo));
       return;
     }
 
     if (req.method === 'POST' && url.pathname === '/api/world') {
-      const body = JSON.parse(await readBody(req)) as {
-        seed?: string;
-        chosenCharacterId?: string;
-      };
-      const sim = new WorldSimulator(bundle);
-      const resolver = new DialogueResolver(bundle);
-      const world = sim.generateWorld(
-        body.seed ?? 'LOOP_ALPHA_42',
-        body.chosenCharacterId ?? 'character_chronomancer'
-      );
-      const dialogues = world.towns.flatMap((tn) => {
-        const townDef = bundle.towns.towns.find((t) => t.id === tn.townId);
-        return (townDef?.npcs ?? []).map((npc) =>
-          resolver.resolveNpcDialogue(npc, world.chronicle, true)
-        );
+      // Body: { seed, chosenCharacterId, ownedItemTags?, actions? } -- see playthrough.ts.
+      // Without actions this is epoch 1 on arrival, exactly as before.
+      const body = await readJsonBody(req, res);
+      if (body === undefined) return;
+      let request;
+      try {
+        request = parsePlaythroughRequest(body);
+      } catch (err) {
+        if (err instanceof PlaythroughRequestError) {
+          sendJson(res, 400, { error: err.message });
+          return;
+        }
+        throw err;
+      }
+      const result = runPlaythrough(bundle, request);
+      sendJson(res, 200, {
+        scope,
+        ...result,
+        forecast: forecastNextEpoch(bundle, request, result),
+        ownedItemTags: request.ownedItemTags,
+        actions: request.actions,
       });
-      sendJson(res, 200, { scope, world, dialogues });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/situation') {
+      // Body: { epochId?, loopCount?, flags?, itemTags?, traits?, landmarkStates? } -- see situation.ts.
+      const body = await readJsonBody(req, res);
+      if (body === undefined) return;
+      try {
+        sendJson(res, 200, evaluateSituation(bundle, parseSituationRequest(body, bundle)));
+      } catch (err) {
+        if (err instanceof SituationRequestError) { sendJson(res, 400, { error: err.message }); return; }
+        throw err;
+      }
       return;
     }
 
@@ -153,8 +161,60 @@ export function createNarrativeSimServer(repoRoot = process.cwd()): http.Server 
       return;
     }
 
+    // ----- Editing: always against the merged (Master + Playground) data, saved to Playground only.
+    if (req.method === 'POST' && url.pathname.startsWith('/api/edits/')) {
+      const body = await readJsonBody(req, res);
+      if (body === undefined) return;
+      try {
+        const merged = scope === 'merged' ? bundle : repo.loadScope('merged');
+        if (url.pathname === '/api/edits/preview') {
+          const { kind, record } = parseEdit(body);
+          const worldRaw = (body as { world?: unknown }).world;
+          const world = worldRaw ? parsePlaythroughRequest(worldRaw) : null;
+          sendJson(res, 200, previewEdit(merged, kind, record, world));
+          return;
+        }
+        if (url.pathname === '/api/edits/save' || url.pathname === '/api/edits/town') {
+          const { kind, record } = parseEdit(body);
+          // Never let an interactive save break data integrity: refuse edits that introduce new
+          // validator errors (warnings are allowed). The preview shows the same issues first.
+          const introduced = newValidationErrors(merged, applyEdit(merged, kind, record));
+          if (introduced.length) {
+            sendJson(res, 422, { error: 'This edit would make the campaign data invalid: ' + introduced.join(' '), issues: introduced });
+            return;
+          }
+          let toSave = record;
+          if (kind === 'interactable') {
+            // Scenarios from playground/scenarios/scenarios.json are merged in at load time; never copy them.
+            const fromScenarioFile = new Set(repo.playgroundScenarioIds());
+            const rec = record as InteractableDefinition;
+            toSave = { ...rec, scenarios: rec.scenarios.filter((sc) => !fromScenarioFile.has(sc.id)) };
+          }
+          const savedPath = repo.savePlaygroundRecord(kind, toSave);
+          sendJson(res, 200, { ok: true, kind, id: record.id, savedPath, layer: 'playground' });
+          return;
+        }
+        if (url.pathname === '/api/edits/revert' || url.pathname === '/api/edits/town/revert') {
+          const b = body as { id?: unknown; kind?: unknown };
+          const kind = (b.kind ?? 'town') as EditKind;
+          if (!EDIT_KINDS.includes(kind)) throw new EditRequestError(`kind must be one of ${EDIT_KINDS.join(', ')}.`);
+          if (typeof b.id !== 'string' || !b.id) throw new EditRequestError('Body must be { "kind": "...", "id": "..." }.');
+          const removed = repo.removePlaygroundRecord(kind, b.id);
+          sendJson(res, 200, { ok: true, kind, id: b.id, removed });
+          return;
+        }
+      } catch (err) {
+        if (err instanceof EditRequestError || err instanceof PlaythroughRequestError) {
+          sendJson(res, 400, { error: err.message });
+          return;
+        }
+        throw err;
+      }
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/scenarios') {
-      const scenario = JSON.parse(await readBody(req)) as MonumentScenario;
+      const scenario = (await readJsonBody(req, res)) as MonumentScenario | undefined;
+      if (scenario === undefined) return;
       const savedPath = repo.savePlaygroundScenario(scenario);
       sendJson(res, 200, { ok: true, scope: 'playground', id: scenario.id, savedPath });
       return;

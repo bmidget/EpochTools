@@ -28,9 +28,17 @@ declare module 'node:fs' {
     export function readFileSync(path: string, encoding: 'utf8'): string;
     export function readFileSync(path: string): Buffer;
     export function writeFileSync(path: string, data: string, encoding: 'utf8'): void;
+    export function writeFileSync(path: string, data: Uint8Array): void;
+    export function statSync(path: string): { isDirectory(): boolean; isFile(): boolean; size: number; mtimeMs: number };
     export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
     export function mkdtempSync(prefix: string): string;
     export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
+    export function readdirSync(path: string): string[];
+    export function cpSync(
+      source: string,
+      destination: string,
+      options?: { recursive?: boolean; filter?: (source: string, destination: string) => boolean }
+    ): void;
     export function watch(
       filename: string,
       options: { recursive?: boolean },
@@ -46,6 +54,10 @@ declare module 'node:path' {
     join(...paths: string[]): string;
     dirname(p: string): string;
     normalize(p: string): string;
+    relative(from: string, to: string): string;
+    basename(p: string, ext?: string): string;
+    extname(p: string): string;
+    sep: string;
   };
   export default path;
 }
@@ -53,17 +65,35 @@ declare module 'node:path' {
 declare module 'node:os' {
   const os: {
     tmpdir(): string;
+    homedir(): string;
   };
   export default os;
 }
 
+declare module 'node:child_process' {
+  export interface ChildProcess {
+    stderr?: { on(event: 'data', cb: (chunk: Buffer) => void): void };
+    stdout?: { on(event: 'data', cb: (chunk: Buffer) => void): void };
+    on(event: 'exit', cb: (code: number | null) => void): void;
+    on(event: 'error', cb: (err: Error) => void): void;
+    kill(signal?: string): void;
+  }
+  export function spawn(
+    command: string,
+    args: readonly string[],
+    options?: { stdio?: unknown }
+  ): ChildProcess;
+}
+
 declare module 'node:url' {
   export function pathToFileURL(path: string): { href: string };
+  export function fileURLToPath(url: string | URL): string;
 }
 
 declare module 'node:zlib' {
   const zlib: {
-    deflateSync(buf: Uint8Array): Buffer;
+    deflateSync(buf: Uint8Array, options?: { level?: number }): Buffer;
+    inflateSync(buf: Uint8Array): Buffer;
   };
   export default zlib;
 }
@@ -96,8 +126,18 @@ declare module 'node:http' {
 }
 
 declare module 'node:test' {
+  export interface TestContext {
+    skip(message?: string): void;
+  }
+  export function before(fn: () => void | Promise<void>): void;
+  export function after(fn: () => void | Promise<void>): void;
   export function describe(name: string, fn: () => void | Promise<void>): void;
-  export function it(name: string, fn: () => void | Promise<void>): void;
+  export function it(name: string, fn: (t: TestContext) => void | Promise<void>): void;
+  export function it(
+    name: string,
+    options: { todo?: boolean | string; skip?: boolean | string },
+    fn?: (t: TestContext) => void | Promise<void>
+  ): void;
 }
 
 declare module 'node:assert/strict' {

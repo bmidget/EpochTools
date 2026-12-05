@@ -138,7 +138,11 @@ export const REQUIRED_CAMPAIGN_FILES = [
 
 function readJsonFile<T>(filePath: string): T {
   const raw = fs.readFileSync(filePath, 'utf8');
-  return JSON.parse(raw) as T;
+  try {
+    return JSON.parse(raw) as T;
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${filePath}: ${(err as Error).message}`);
+  }
 }
 
 function readOptionalJsonFile<T>(filePath: string): T | undefined {
@@ -181,6 +185,9 @@ export function loadCampaign(campaignDir: string): CampaignBundle {
   const sequenceEnemies = readOptionalJsonFile<SequenceEnemiesFile>(
     path.join(resolved, 'SequenceBattle', 'enemies.json')
   );
+  const enemyCards = readOptionalJsonFile<CardsFile>(
+    path.join(resolved, 'SequenceBattle', 'enemy_cards.json')
+  );
 
   return {
     campaignDir: resolved,
@@ -198,6 +205,7 @@ export function loadCampaign(campaignDir: string): CampaignBundle {
     puppets,
     sequenceRules,
     sequenceEnemies,
+    enemyCards,
   };
 }
 

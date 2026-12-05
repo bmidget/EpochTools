@@ -37,6 +37,7 @@ export interface StartingSeedRules {
   maxHandSlots: number;
   startingItemIds: string[];
   startingUtilityCardIds: string[];
+  sequenceSlots?: number;
 }
 
 export interface CampaignManifest {
@@ -71,6 +72,7 @@ export interface BiomeDefinition {
 
 export interface LandmarkTransformation {
   id: string;
+  origin?: DataOrigin;
   landmarkId: string;
   fromState: string;
   toState: string;
@@ -116,6 +118,15 @@ export interface CardEffect {
   target: TargetScope | string;
   repeat?: number;
   statusId?: string;
+  ignoresBlock?: boolean;
+  cardId?: string;
+  to?: 'self' | 'opponent';
+}
+
+export interface CurseConfig {
+  enter: 'first' | 'last' | 'middle' | number;
+  movement?: 'static' | 'advance';
+  duration?: number | null;
 }
 
 export interface SequenceCardConfig {
@@ -146,6 +157,8 @@ export interface CardDefinition {
   upgradedEffects?: CardEffect[];
   sequence?: SequenceCardConfig;
   consumeOnPlay?: boolean;
+  curse?: CurseConfig;
+  conceals?: boolean;
 }
 
 export interface CardsFile {
@@ -279,6 +292,7 @@ export interface BossPhaseThreshold {
   addTags?: string[];
   intentOverride?: EnemyIntent[];
   triggerActions?: TriggerAction[];
+  structural?: StructuralRule[];
 }
 
 export interface EnemyDefinition {
@@ -289,6 +303,40 @@ export interface EnemyDefinition {
   staggerCondition: string;
   intents: EnemyIntent[];
   phaseThresholds?: BossPhaseThreshold[];
+  levels?: EnemyLevelConfig[];
+  telegraph?: EnemyTelegraphMode;
+  deck?: string[];
+  patterns?: EnemyPatternConfig[];
+  structural?: StructuralRule[];
+}
+
+export type EnemyTelegraphMode = 'full' | 'next' | 'final' | 'none';
+
+export interface EnemyLevelConfig {
+  level: number;
+  slots: number;
+  maxHp?: number;
+}
+
+export interface EnemyPatternConfig {
+  id: string;
+  cards: string[];
+  weight?: number;
+  when?: {
+    hpBelowPercent?: number;
+    hpAbovePercent?: number;
+    everyNTurns?: number;
+    opponentCursed?: boolean;
+    canCurse?: boolean;
+    minSlots?: number;
+  };
+}
+
+export interface StructuralRule {
+  type: 'ChainLimit' | 'CooldownTax' | 'NoExtraPlays' | 'BanTag' | string;
+  value?: number;
+  tag?: string;
+  label?: string;
 }
 
 export interface FactionDefinition {
@@ -339,6 +387,7 @@ export interface QuestStep {
 
 export interface QuestDefinition {
   id: string;
+  origin?: DataOrigin;
   title: string;
   questType: string;
   isMultiEpoch: boolean;
@@ -377,6 +426,7 @@ export interface SequenceRulesFile {
     failEndsTurn: boolean;
     corruptionOnSuccess: number;
   };
+  curses?: { max: number };
 }
 
 export interface SequenceEnemiesFile {
@@ -582,6 +632,12 @@ export interface PuppetRigNodeData {
   segments?: number;
   joints?: PuppetInternalJoint[];
   grip?: PuppetGripData;
+  jointOverlap?: number;
+  kind?: string;
+  label?: string;
+  side?: 'l' | 'r';
+  motion?: { type: string; [key: string]: unknown };
+  sole?: Array<[number, number]>;
 }
 
 export interface PuppetRigViewData {
@@ -763,4 +819,5 @@ export interface CampaignBundle {
   puppets: PuppetsFile;
   sequenceRules?: SequenceRulesFile;
   sequenceEnemies?: SequenceEnemiesFile;
+  enemyCards?: CardsFile;
 }

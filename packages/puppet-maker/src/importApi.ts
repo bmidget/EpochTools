@@ -1,0 +1,369 @@
+import fs from 'node:fs';
+import type http from 'node:http';
+import path from 'node:path';
+import type { DataRepository } from '../../../shared/src/repository.ts';
+import { renderBackgroundVariants } from './spriteImport/background.ts';
+import type { ImportSettings } from './spriteImport/pipeline.ts';
+import { encodePng, resizeImage } from './spriteImport/raster.ts';
+import { type ImportSession, type ImportSessionStore, decodeImageBytes, isValidPuppetId } from './spriteImport/session.ts';
+
+/**
+ * HTTP API for the "Sprite from Image" wizard.
+ *
+ *   GET  /api/import/library                      existing sheets to start from
+ *   POST /api/import/sessions                     { libraryPath } | { name, dataBase64 }
+ *   GET  /api/import/sessions/:id                 session info + settings
+ *   PUT  /api/import/sessions/:id/settings        settings patch → settings
+ *   GET  /api/import/sessions/:id/source.png
+ *   GET  /api/import/sessions/:id/background      stats & analysis
+ *   GET  /api/import/sessions/:id/cutout.png      background-removed sheet
+ *   GET  /api/import/sessions/:id/variants        contact sheet of alternatives
+ *   GET  /api/import/sessions/:id/layout          islands + assignments
+ *   GET  /api/import/sessions/:id/layout-map.png  island id per pixel (R + G·256)
+ *   GET  /api/import/sessions/:id/cut/:view       seams, landmarks, warnings
+ *   GET  /api/import/sessions/:id/cut/:view.png   part index per pixel (R = role+1)
+ *   GET  /api/import/sessions/:id/build           draft puppet (preview rig) + part geometry
+ *   GET  /api/import/sessions/:id/sprites/:name.png
+ *   POST /api/import/sessions/:id/save            write to data/playground
+ */
+
+export interface ImportApiContext {
+  repo: DataRepository;
+  store: ImportSessionStore;
+  readBody: (req: http.IncomingMessage) => Promise<string>;
+  sendJson: (res: http.ServerResponse, status: number, payload: unknown) => void;
+}
+
+function sendPng(res: http.ServerResponse, bytes: Uint8Array): void {
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+  res.end(bytes);
+}
+
+function listLibrary(spritesDir: string): Array<{ path: string; name: string; bytes: number }> {
+  const out: Array<{ path: string; name: string; bytes: number }> = [];
+  const walk = (dir: string, depth: number) => {
+    if (depth > 5 || !fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      const st = fs.statSync(full);
+      if (st.isDirectory()) walk(full, depth + 1);
+      else if (/\.(jpe?g)$/i.test(entry) || /_sheet\.png$/i.test(entry)) {
+        out.push({ path: path.relative(spritesDir, full).split(path.sep).join('/'), name: entry, bytes: st.size });
+      }
+    }
+  };
+  walk(spritesDir, 0);
+  return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** Only allow simple relative paths inside the sprites root. */
+function safeRelative(root: string, rel: string): string | null {
+  if (!rel || rel.includes('\0')) return null;
+  const full = path.resolve(root, rel);
+  const back = path.relative(root, full);
+  if (back.startsWith('..') || path.resolve(root, back) !== full) return null;
+  return full;
+}
+
+function roundPoints<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value, (_k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+}
+
+export function sessionSummary(s: ImportSession): unknown {
+  return { ...s.info, analysis: s.pipeline.analysis };
+}
+
+/** Builds the draft puppet whose sprites are served from the session (for live preview). */
+function previewBuild(s: ImportSession) {
+  const result = s.pipeline.rig(s.settings);
+  const previewRig = { ...result.rig, spriteRoot: `__import/${s.info.id}` };
+  const puppet = { ...result.puppet, rig: previewRig, spriteRoot: `__import/${s.info.id}` };
+  const views = s.pipeline.views(s.settings).views.map((v) => ({
+    view: v.view,
+    mirroredFrom: v.mirroredFrom ?? null,
+    groundY: v.groundY,
+    originX: v.originX,
+    topY: v.topY,
+    hands: v.hands,
+    handParents: v.handParents,
+    parts: v.parts.map((p) => ({
+      role: p.role,
+      origin: p.origin,
+      width: p.sprite.width,
+      height: p.sprite.height,
+      pivot: p.pivot,
+      joints: p.joints,
+      sole: p.sole,
+      spec: p.spec,
+      tip: p.tip,
+      order: p.order,
+      cut: p.cut,
+      offset: p.offset,
+      fillStats: p.fillStats,
+    })),
+  }));
+  return {
+    puppet,
+    scale: result.scale,
+    warnings: result.warnings,
+    notes: result.notes,
+    sprites: result.sprites.map((sp) => ({ name: sp.name, width: sp.image.width, height: sp.image.height })),
+    views: roundPoints(views),
+  };
+}
+
+export async function handleImportRequest(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  url: URL,
+  ctx: ImportApiContext
+): Promise<boolean> {
+  const { repo, store, sendJson } = ctx;
+  const p = url.pathname;
+  if (!p.startsWith('/api/import/')) return false;
+
+  if (req.method === 'GET' && p === '/api/import/library') {
+    sendJson(res, 200, { items: listLibrary(repo.masterSpritesDir) });
+    return true;
+  }
+
+  if (req.method === 'POST' && p === '/api/import/sessions') {
+    let body: { libraryPath?: string; name?: string; dataBase64?: string };
+    try {
+      body = JSON.parse(await ctx.readBody(req));
+    } catch {
+      sendJson(res, 400, { error: 'Invalid JSON body' });
+      return true;
+    }
+    try {
+      let bytes: Uint8Array;
+      let name: string;
+      let sourcePath: string | null = null;
+      if (body.libraryPath) {
+        const full = safeRelative(repo.masterSpritesDir, body.libraryPath);
+        if (!full || !fs.existsSync(full)) {
+          sendJson(res, 404, { error: 'Library image not found' });
+          return true;
+        }
+        bytes = fs.readFileSync(full);
+        name = path.basename(full);
+        sourcePath = body.libraryPath;
+      } else if (body.dataBase64) {
+        bytes = new Uint8Array(Buffer.from(body.dataBase64.replace(/^data:[^,]*,/, ''), 'base64'));
+        name = body.name || 'upload.png';
+      } else {
+        sendJson(res, 400, { error: 'Provide libraryPath or dataBase64' });
+        return true;
+      }
+      const image = decodeImageBytes(bytes);
+      const session = store.create(image, name, sourcePath);
+      sendJson(res, 200, sessionSummary(session));
+    } catch (err) {
+      sendJson(res, 400, { error: (err as Error).message });
+    }
+    return true;
+  }
+
+  const m = p.match(/^\/api\/import\/sessions\/([a-z0-9]+)(\/.*)?$/);
+  if (!m) {
+    sendJson(res, 404, { error: 'Not found' });
+    return true;
+  }
+  const session = store.get(m[1]!);
+  if (!session) {
+    sendJson(res, 404, { error: 'Import session not found (it may have been cleared).' });
+    return true;
+  }
+  const sub = m[2] ?? '';
+  const settings = session.settings;
+
+  try {
+    if (req.method === 'GET' && sub === '') {
+      sendJson(res, 200, sessionSummary(session));
+      return true;
+    }
+    if (req.method === 'PUT' && sub === '/settings') {
+      const patch = JSON.parse(await ctx.readBody(req)) as Partial<ImportSettings>;
+      const replace = url.searchParams.get('replace') === '1';
+      sendJson(res, 200, { settings: replace ? session.replaceSettings(patch) : session.updateSettings(patch) });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/source.png') {
+      const png = store.sourcePng(session.info.id);
+      if (png) sendPng(res, png);
+      else sendJson(res, 404, { error: 'Source missing' });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/background') {
+      const bg = session.pipeline.background(settings);
+      sendJson(res, 200, { stats: bg.stats, analysis: bg.analysis, settings: bg.settings });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/cutout.png') {
+      sendPng(res, encodePng(session.pipeline.background(settings).cutout, true));
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/variants') {
+      const variants = renderBackgroundVariants(session.pipeline.source, settings.background, 320);
+      sendJson(res, 200, {
+        variants: variants.map((v) => ({
+          id: v.id,
+          label: v.label,
+          description: v.description,
+          settings: v.settings,
+          stats: v.stats,
+          png: 'data:image/png;base64,' + Buffer.from(encodePng(v.cutout, true)).toString('base64'),
+        })),
+      });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/layout') {
+      const layout = session.pipeline.layout(settings);
+      sendJson(res, 200, {
+        islands: layout.islands.filter((i) => i.attachTo == null),
+        assignments: session.pipeline.assignments(settings),
+        autoAssignments: layout.assignments,
+        notes: layout.notes,
+      });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/layout-map.png') {
+      const layout = session.pipeline.layout(settings);
+      const img = { width: layout.width, height: layout.height, data: new Uint8Array(layout.width * layout.height * 4) };
+      for (let i = 0; i < layout.labels.length; i++) {
+        const l = layout.labels[i]!;
+        if (!l) continue;
+        img.data[i * 4] = l & 255;
+        img.data[i * 4 + 1] = (l >> 8) & 255;
+        img.data[i * 4 + 3] = 255;
+      }
+      sendPng(res, encodePng(img, true));
+      return true;
+    }
+    const jointMatch = sub.match(/^\/cut\/(front|back)\/joint\/([a-z_]+)$/);
+    if (req.method === 'GET' && jointMatch) {
+      const seam = session.pipeline.proposeJoint(settings, jointMatch[1] as 'front' | 'back', jointMatch[2]!);
+      if (!seam) sendJson(res, 404, { error: 'Could not place that joint — is the limb cut out?' });
+      else sendJson(res, 200, { seam: roundPoints(seam) });
+      return true;
+    }
+    const cutMatch = sub.match(/^\/cut\/(front|back)(\.png)?$/);
+    if (req.method === 'GET' && cutMatch) {
+      const view = cutMatch[1] as 'front' | 'back';
+      const state = session.pipeline.cut(settings, view);
+      if (cutMatch[2]) {
+        const w = session.pipeline.source.width;
+        const h = session.pipeline.source.height;
+        const img = { width: w, height: h, data: new Uint8Array(w * h * 4) };
+        if (state?.cut) {
+          // R = index into `roles` (see GET /cut/:view) + 1
+          for (let i = 0; i < w * h; i++) {
+            const r = state.cut.regionOf[i]!;
+            if (r < 0) continue;
+            img.data[i * 4] = r + 1;
+            img.data[i * 4 + 3] = 255;
+          }
+        }
+        sendPng(res, encodePng(img, true));
+        return true;
+      }
+      if (!state) {
+        sendJson(res, 200, { view, figure: null, seams: [], roles: [], parts: session.pipeline.parts(settings, view), warnings: [`No ${view} view is assigned.`] });
+        return true;
+      }
+      sendJson(
+        res,
+        200,
+        roundPoints({
+          view,
+          figure: state.figure,
+          seams: state.seams,
+          chords: state.cut?.chords.map((c) => ({ id: c.id, path: c.path, parent: c.parent, child: c.child })) ?? [],
+          roles: state.cut?.roles ?? [],
+          frames: state.cut?.frames ?? {},
+          parts: state.parts,
+          landmarks: state.proposal?.landmarks ?? null,
+          proposedSeams: state.proposal?.seams ?? [],
+          areas: state.cut?.areas ?? {},
+          warnings: state.warnings,
+          customSeams: !!settings.cut[view]?.seams,
+          paint: settings.cut[view]?.paint ?? [],
+        })
+      );
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/build') {
+      sendJson(res, 200, previewBuild(session));
+      return true;
+    }
+    const spriteMatch = sub.match(/^\/sprites\/([a-z0-9_]+)\.png$/);
+    if (req.method === 'GET' && spriteMatch) {
+      const result = session.pipeline.rig(settings);
+      const sprite = result.sprites.find((s) => s.name === spriteMatch[1]);
+      if (!sprite) {
+        sendJson(res, 404, { error: 'Sprite not found' });
+        return true;
+      }
+      const max = Number(url.searchParams.get('max') ?? 0);
+      let img = sprite.image;
+      if (max > 0 && Math.max(img.width, img.height) > max) {
+        const k = max / Math.max(img.width, img.height);
+        img = resizeImage(img, Math.round(img.width * k), Math.round(img.height * k));
+      }
+      sendPng(res, encodePng(img, true));
+      return true;
+    }
+    if (req.method === 'POST' && sub === '/save') {
+      const out = settings.output;
+      if (!isValidPuppetId(out.id)) {
+        sendJson(res, 400, { error: 'Puppet id must start with a letter and use only a-z, 0-9 and _ (2–48 chars).' });
+        return true;
+      }
+      const master = repo.loadScope('master');
+      if (master.puppets.puppets.some((pp) => pp.id === out.id)) {
+        sendJson(res, 409, { error: `"${out.id}" is a master puppet id — pick a different id for the playground copy.` });
+        return true;
+      }
+      const result = session.pipeline.rig(settings);
+      const baseDir = path.join(repo.playgroundDir, 'sprites', 'Imported', out.id);
+      const rigDir = path.join(baseDir, 'rig');
+      fs.rmSync(rigDir, { recursive: true, force: true });
+      fs.mkdirSync(rigDir, { recursive: true });
+      for (const sp of result.sprites) fs.writeFileSync(path.join(rigDir, `${sp.name}.png`), encodePng(sp.image));
+      const src = store.sourcePng(session.info.id);
+      if (src) fs.writeFileSync(path.join(baseDir, 'source.png'), src);
+      fs.writeFileSync(
+        path.join(baseDir, 'import.json'),
+        JSON.stringify(
+          {
+            tool: 'puppet-maker/sprite-import',
+            savedAt: new Date().toISOString(),
+            sourceName: session.info.sourceName,
+            sourcePath: session.info.sourcePath,
+            sessionId: session.info.id,
+            settings,
+          },
+          null,
+          2
+        ),
+        'utf8'
+      );
+      repo.savePlaygroundPuppet(result.puppet);
+      session.info.savedAs = out.id;
+      session.persist();
+      sendJson(res, 200, {
+        ok: true,
+        puppetId: out.id,
+        sprites: result.sprites.map((s) => `Imported/${out.id}/rig/${s.name}.png`),
+        warnings: result.warnings,
+      });
+      return true;
+    }
+  } catch (err) {
+    sendJson(res, 500, { error: (err as Error).message });
+    return true;
+  }
+
+  sendJson(res, 404, { error: 'Not found' });
+  return true;
+}

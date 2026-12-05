@@ -1,0 +1,345 @@
+{
+  "cards": [
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "siren_tidal_slap",
+      "name": "Tidal Slap",
+      "description": "A chained fist of seawater.",
+      "tags": [
+        "Attack",
+        "Water"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 0
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "siren_riptide",
+      "name": "Riptide",
+      "description": "Drags you under.",
+      "tags": [
+        "Attack",
+        "Water"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 9,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "siren_song",
+      "name": "Siren Song",
+      "description": "A rising dirge: +1 Strength.",
+      "tags": [
+        "Buff",
+        "Song"
+      ],
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 2
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "siren_venom_kiss",
+      "name": "Venom Kiss",
+      "description": "3 damage and Poison fills your first slot.",
+      "tags": [
+        "Attack",
+        "Poison"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "AddCard",
+          "cardId": "curse_poison",
+          "to": "opponent",
+          "value": 1,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 2
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "siren_undertow",
+      "name": "Call the Undertow",
+      "description": "The Undertow curse enters your first slot and drags along your sequence.",
+      "tags": [
+        "Water",
+        "Curse"
+      ],
+      "effects": [
+        {
+          "type": "AddCard",
+          "cardId": "curse_undertow",
+          "to": "opponent",
+          "value": 1,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 3
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "bear_swipe",
+      "name": "Swipe",
+      "description": "A heavy paw.",
+      "tags": [
+        "Attack",
+        "Claw"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 0
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "bear_maul",
+      "name": "Maul",
+      "description": "Follows up a swipe.",
+      "tags": [
+        "Attack",
+        "Claw"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "bear_crushing_swipe",
+      "name": "Crushing Swipe",
+      "description": "Ends the flurry with a crushing blow.",
+      "tags": [
+        "Attack",
+        "Claw"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 2
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "bear_hunker",
+      "name": "Hunker",
+      "description": "Hunkers down behind thick fur.",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 6,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "cost": 0,
+      "category": "ItemCard",
+      "xpToUpgrade": 0,
+      "id": "bear_terrifying_roar",
+      "name": "Terrifying Roar",
+      "description": "Fear fills your final slot. What follows the roar is hidden.",
+      "tags": [
+        "Fear",
+        "Roar"
+      ],
+      "effects": [
+        {
+          "type": "AddCard",
+          "cardId": "curse_fear",
+          "to": "opponent",
+          "value": 1,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 2
+      },
+      "conceals": true
+    },
+    {
+      "cost": 0,
+      "category": "CurseCard",
+      "xpToUpgrade": 0,
+      "id": "curse_poison",
+      "name": "Poison",
+      "tags": [
+        "Curse",
+        "Poison"
+      ],
+      "description": "Enters your first slot. When your sequence starts you take 3 damage (ignores Block). Stays until cleansed.",
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "target": "Self",
+          "ignoresBlock": true
+        }
+      ],
+      "sequence": {
+        "link": "Linker"
+      },
+      "curse": {
+        "enter": "first",
+        "movement": "static",
+        "duration": null
+      }
+    },
+    {
+      "cost": 0,
+      "category": "CurseCard",
+      "xpToUpgrade": 0,
+      "id": "curse_fear",
+      "name": "Fear",
+      "tags": [
+        "Curse",
+        "Fear"
+      ],
+      "description": "Fills your final slot. You freeze: your sequence stops here. Lasts 1 turn.",
+      "effects": [],
+      "sequence": {
+        "link": "Finisher"
+      },
+      "curse": {
+        "enter": "last",
+        "movement": "static",
+        "duration": 1
+      }
+    },
+    {
+      "cost": 0,
+      "category": "CurseCard",
+      "xpToUpgrade": 0,
+      "id": "curse_undertow",
+      "name": "Undertow",
+      "tags": [
+        "Curse",
+        "Water"
+      ],
+      "description": "Enters slot 1 and drags one slot along each turn, then washes out. 2 damage; resets your chain, Flow and combos where it sits.",
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 2,
+          "target": "Self",
+          "ignoresBlock": true
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "breaksChain": true,
+        "breaksFlow": true
+      },
+      "curse": {
+        "enter": "first",
+        "movement": "advance"
+      }
+    },
+    {
+      "cost": 0,
+      "category": "CurseCard",
+      "xpToUpgrade": 0,
+      "id": "curse_shackles",
+      "name": "Shackles",
+      "tags": [
+        "Curse",
+        "Chain"
+      ],
+      "description": "Sits in your middle slot and closes your chain: nothing after it chains unless the card before it is non-breaking (e.g. Knot of Fate). Stays until cleansed.",
+      "effects": [],
+      "sequence": {
+        "link": "Linker",
+        "allowsNextCard": false
+      },
+      "curse": {
+        "enter": "middle",
+        "movement": "static"
+      }
+    }
+  ]
+}

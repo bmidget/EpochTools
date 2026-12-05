@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>EpochDeckbuilder — Puppet Maker</title>
+<link rel="stylesheet" href="/ui/app.css" />
+</head>
+<body>
+<header>
+  <h1>Puppet Maker — Image-to-Puppet Studio &amp; Rig Tester</h1>
+  <nav class="modes">
+    <button class="mode active" id="modeTester" data-mode="tester">Rig Tester</button>
+    <button class="mode" id="modeImporter" data-mode="importer">Sprite from Image</button>
+  </nav>
+  <div class="tabs" id="scopeTabs">
+    <button class="tab active" id="tabMerged" data-scope="merged">Playground + Master Sprites</button>
+    <button class="tab" id="tabMaster" data-scope="master">Master Sprites Only</button>
+  </div>
+</header>
+
+<!-- ===================== Rig Tester ===================== -->
+<main id="tester" class="tester">
+  <section class="panel">
+    <h3>Rig &amp; Weapon Attachment</h3>
+    <label>Puppet <select id="puppetId"></select></label>
+    <label>Action Preset <select id="presetId"></select></label>
+    <label>Face Expression
+      <select id="faceState">
+        <option value="">(Action / Mood Default)</option>
+        <option value="idle">idle</option>
+        <option value="happy">happy</option>
+        <option value="angry">angry</option>
+        <option value="menace">menace</option>
+        <option value="hurt">hurt</option>
+        <option value="hurt_big">hurt_big</option>
+        <option value="worried">worried</option>
+        <option value="surprised">surprised</option>
+        <option value="dizzy">dizzy</option>
+      </select>
+    </label>
+    <label>Use Empty Face (front_head_faceless) <input type="checkbox" id="useEmptyFace" checked /></label>
+    <label>Held Item <select id="heldItemId"></select></label>
+    <label>Attach Weapon Hand
+      <select id="weaponHand">
+        <option value="right_hand">Right Hand</option>
+        <option value="left_hand">Left Hand</option>
+      </select>
+    </label>
+    <label>Upright Alignment Guide <input type="checkbox" id="showGuides" checked /></label>
+    <button id="playBtn">Play Action Timeline (30 FPS)</button>
+    <div class="dropzone" id="dropzone">
+      Drop a character image here (or click) to build a new puppet from it
+    </div>
+    <button class="pg" id="saveBtn">Save Rig to Playground Sprites</button>
+    <div id="info" class="muted small"></div>
+  </section>
+  <section class="panel">
+    <canvas id="stage" width="800" height="480"></canvas>
+    <div id="frameInfo" class="mono small"></div>
+  </section>
+</main>
+
+<!-- ===================== Sprite from Image ===================== -->
+<main id="importer" class="importer" hidden>
+  <aside class="panel steps-panel">
+    <ol class="steps" id="steps"></ol>
+    <div id="stepControls" class="step-controls"></div>
+  </aside>
+  <section class="panel workspace">
+    <div class="toolbar" id="toolbar"></div>
+    <div class="viewport" id="viewport">
+      <canvas id="sheetCanvas"></canvas>
+      <div class="viewport-hint" id="viewportHint"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+  <aside class="panel inspector" id="inspector"></aside>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileInput" accept="image/*" hidden />
+<script type="module" src="/ui/app.js"></script>
+<!--HOT_RELOAD-->
+</body>
+</html>

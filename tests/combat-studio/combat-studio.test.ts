@@ -36,10 +36,15 @@ describe('CombatEngine — Hybrid Modes & Deck Modes', () => {
     assert.equal(val.allowed, false);
     assert.match(val.reason ?? '', /cooldown/);
 
-    // Next turn ticks cooldown back to 0
+    // Cooldown 1 = sits out the next turn, ready again the turn after
+    engine.endTurn(state, rng);
+    engine.startTurn(state, rng);
+    assert.equal(gale.cooldownRemaining, 1);
+    assert.equal(engine.validateCardPlay(state, gale).allowed, false);
     engine.endTurn(state, rng);
     engine.startTurn(state, rng);
     assert.equal(gale.cooldownRemaining, 0);
+    assert.equal(engine.validateCardPlay(state, gale).allowed, true);
   });
 
   it('supports shuffled Energy mode with draw and energy deduction', () => {

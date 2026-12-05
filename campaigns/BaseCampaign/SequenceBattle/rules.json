@@ -8,6 +8,9 @@
     "oneOffsKeepStreak": true
   },
   "maxPlaysPerCard": 6,
+  "curses": {
+    "max": 1
+  },
   "maxStepsPerSequence": 40,
   "applyCombos": true,
   "defaultTiming": {

@@ -6,12 +6,16 @@ import type {
   CardDefinition,
   CharactersFile,
   ComboDefinition,
+  DataOrigin,
   DataScope,
+  EnemyDefinition,
   FactionDefinition,
   InteractableDefinition,
   ItemDefinition,
+  LandmarkTransformation,
   MonumentScenario,
   PuppetDefinition,
+  QuestDefinition,
   ScenariosFile,
   TownDefinition,
 } from './schemas.ts';
@@ -38,7 +42,11 @@ function readOptionalJson<T>(filePath: string, fallback: T): T {
   if (!fs.existsSync(filePath)) {
     return fallback;
   }
-  return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${filePath}: ${(err as Error).message}`);
+  }
 }
 
 function assertNoPlaygroundOrigin(
@@ -127,6 +135,14 @@ export class DataRepository {
       path.join(pgCombatDir, 'test_factions.json'),
       { factions: [] }
     );
+    const pgEnemyCards = readOptionalJson<{ cards: CardDefinition[] }>(
+      path.join(pgCombatDir, 'enemy_cards.json'),
+      { cards: [] }
+    );
+    const pgEnemySequences = readOptionalJson<{ enemies: EnemyDefinition[] }>(
+      path.join(pgCombatDir, 'enemy_sequences.json'),
+      { enemies: [] }
+    );
     const pgPuppets = readOptionalJson<{ puppets: PuppetDefinition[] }>(
       path.join(pgSpritesDir, 'puppets.json'),
       { puppets: [] }
@@ -142,6 +158,14 @@ export class DataRepository {
     const pgScenarios = readOptionalJson<ScenariosFile>(
       path.join(pgScenariosDir, 'scenarios.json'),
       { scenarios: [] }
+    );
+    const pgQuests = readOptionalJson<{ quests: QuestDefinition[] }>(
+      path.join(pgScenariosDir, 'quests.json'),
+      { quests: [] }
+    );
+    const pgShifts = readOptionalJson<{ landmarkTransformations: LandmarkTransformation[] }>(
+      path.join(pgScenariosDir, 'landmark_shifts.json'),
+      { landmarkTransformations: [] }
     );
 
     const mergedInteractables = mergeById(
@@ -194,6 +218,28 @@ export class DataRepository {
         ),
       },
       interactables: { interactables: mergedInteractables },
+      quests: {
+        quests: mergeById(
+          master.quests.quests,
+          pgQuests.quests.map((x) => ({ ...x, origin: 'playground' as const }))
+        ),
+      },
+      epochs: {
+        ...master.epochs,
+        landmarkTransformations: mergeById(
+          master.epochs.landmarkTransformations,
+          pgShifts.landmarkTransformations.map((x) => ({ ...x, origin: 'playground' as const }))
+        ),
+      },
+      enemyCards: {
+        cards: mergeById(
+          (master.enemyCards?.cards ?? []).map((x) => ({ ...x, origin: x.origin ?? ('master' as const) })),
+          pgEnemyCards.cards.map((x) => ({ ...x, origin: 'playground' as const }))
+        ),
+      },
+      sequenceEnemies: {
+        enemies: mergeById(master.sequenceEnemies?.enemies ?? [], pgEnemySequences.enemies),
+      },
     };
   }
 
@@ -234,6 +280,60 @@ export class DataRepository {
     const tagged: MonumentScenario = { ...scenario, origin: 'playground' };
     current.scenarios = mergeById(current.scenarios, [tagged]);
     return saveCampaignFile(path.join(this.playgroundDir, 'scenarios'), 'scenarios.json', current);
+  }
+
+  public static readonly PLAYGROUND_NARRATIVE_FILES = {
+    town: { file: 'towns.json', key: 'towns' },
+    interactable: { file: 'monuments.json', key: 'interactables' },
+    quest: { file: 'quests.json', key: 'quests' },
+    transform: { file: 'landmark_shifts.json', key: 'landmarkTransformations' },
+  } as const;
+
+  public savePlaygroundRecord(
+    kind: keyof typeof DataRepository.PLAYGROUND_NARRATIVE_FILES,
+    record: { id: string; origin?: DataOrigin }
+  ): string {
+    const { file, key } = DataRepository.PLAYGROUND_NARRATIVE_FILES[kind];
+    const dir = path.join(this.playgroundDir, 'scenarios');
+    const current = readOptionalJson<Record<string, Array<{ id: string; origin?: DataOrigin }>>>(
+      path.join(dir, file),
+      { [key]: [] }
+    );
+    current[key] = mergeById(current[key] ?? [], [{ ...record, origin: 'playground' as const }]);
+    return saveCampaignFile(dir, file, current);
+  }
+
+  public removePlaygroundRecord(
+    kind: keyof typeof DataRepository.PLAYGROUND_NARRATIVE_FILES,
+    id: string
+  ): boolean {
+    const { file, key } = DataRepository.PLAYGROUND_NARRATIVE_FILES[kind];
+    const dir = path.join(this.playgroundDir, 'scenarios');
+    const filePath = path.join(dir, file);
+    const current = readOptionalJson<Record<string, Array<{ id: string; origin?: DataOrigin }>>>(
+      filePath,
+      { [key]: [] }
+    );
+    const list = current[key] ?? [];
+    const kept = list.filter((r) => r.id !== id);
+    if (kept.length === list.length) return false;
+    saveCampaignFile(dir, file, { ...current, [key]: kept });
+    return true;
+  }
+
+  public playgroundScenarioIds(): string[] {
+    return readOptionalJson<ScenariosFile>(
+      path.join(this.playgroundDir, 'scenarios', 'scenarios.json'),
+      { scenarios: [] }
+    ).scenarios.map((s) => s.id);
+  }
+
+  public savePlaygroundTown(town: TownDefinition): string {
+    return this.savePlaygroundRecord('town', town);
+  }
+
+  public removePlaygroundTown(townId: string): boolean {
+    return this.removePlaygroundRecord('town', townId);
   }
 
   public saveMasterCard(card: CardDefinition): string {

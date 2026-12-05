@@ -1,0 +1,170 @@
+{
+  "enemies": [
+    {
+      "id": "pg_minion_siren",
+      "telegraph": "full",
+      "levels": [
+        {
+          "level": 1,
+          "slots": 1
+        },
+        {
+          "level": 2,
+          "slots": 2,
+          "maxHp": 95
+        }
+      ],
+      "deck": [
+        "siren_tidal_slap",
+        "siren_riptide",
+        "siren_song",
+        "siren_venom_kiss",
+        "siren_undertow"
+      ],
+      "patterns": [
+        {
+          "id": "slap",
+          "cards": [
+            "siren_tidal_slap"
+          ],
+          "weight": 3
+        },
+        {
+          "id": "venom",
+          "cards": [
+            "siren_venom_kiss"
+          ],
+          "weight": 3,
+          "when": {
+            "canCurse": true
+          }
+        },
+        {
+          "id": "slap_riptide",
+          "cards": [
+            "siren_tidal_slap",
+            "siren_riptide"
+          ],
+          "weight": 3,
+          "when": {
+            "minSlots": 2
+          }
+        },
+        {
+          "id": "song_riptide",
+          "cards": [
+            "siren_song",
+            "siren_riptide"
+          ],
+          "weight": 2,
+          "when": {
+            "minSlots": 2
+          }
+        },
+        {
+          "id": "undertow",
+          "cards": [
+            "siren_undertow",
+            "siren_tidal_slap"
+          ],
+          "weight": 2,
+          "when": {
+            "minSlots": 2,
+            "canCurse": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pg_minion_bear",
+      "telegraph": "full",
+      "levels": [
+        {
+          "level": 1,
+          "slots": 1
+        },
+        {
+          "level": 2,
+          "slots": 2,
+          "maxHp": 120
+        },
+        {
+          "level": 3,
+          "slots": 3,
+          "maxHp": 140
+        }
+      ],
+      "deck": [
+        "bear_swipe",
+        "bear_maul",
+        "bear_crushing_swipe",
+        "bear_hunker",
+        "bear_terrifying_roar"
+      ],
+      "patterns": [
+        {
+          "id": "swipe",
+          "cards": [
+            "bear_swipe"
+          ],
+          "weight": 2
+        },
+        {
+          "id": "roar",
+          "cards": [
+            "bear_terrifying_roar"
+          ],
+          "weight": 2,
+          "when": {
+            "canCurse": true
+          }
+        },
+        {
+          "id": "hunker",
+          "cards": [
+            "bear_hunker"
+          ],
+          "weight": 1,
+          "when": {
+            "hpBelowPercent": 50
+          }
+        },
+        {
+          "id": "maul",
+          "cards": [
+            "bear_swipe",
+            "bear_maul"
+          ],
+          "weight": 3,
+          "when": {
+            "minSlots": 2
+          }
+        },
+        {
+          "id": "roar_swipe",
+          "cards": [
+            "bear_terrifying_roar",
+            "bear_swipe"
+          ],
+          "weight": 2,
+          "when": {
+            "minSlots": 2,
+            "canCurse": true
+          }
+        },
+        {
+          "id": "rend",
+          "cards": [
+            "bear_swipe",
+            "bear_maul",
+            "bear_crushing_swipe"
+          ],
+          "weight": 3,
+          "when": {
+            "minSlots": 3
+          }
+        }
+      ]
+    }
+  ]
+}

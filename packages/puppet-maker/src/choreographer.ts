@@ -4,7 +4,7 @@ import type {
   PuppetDefinition,
   PuppetStateName,
 } from '../../../shared/src/schemas.ts';
-import { PuppetRig2D, type PuppetRigPose } from './rig.ts';
+import { type GaitStyle, PuppetRig2D, type PuppetRigPose } from './rig.ts';
 
 export interface ChoreographyEvent {
   t: number;
@@ -23,6 +23,8 @@ export interface ChoreographySequence {
   duration: number;
   events: ChoreographyEvent[];
   actionDef: PuppetActionDefinition;
+  /** How the Walk state moves in this sequence (default: classic paper waddle). */
+  gait?: GaitStyle;
 }
 
 export interface SampledChoreographyFrame {
@@ -52,6 +54,28 @@ export class ActionChoreographer {
         actionDef: {
           duration: 1.4,
           keys: [{ t: 0.25, swing: 26, lean: -7 }, { t: 0.75, swing: -26, lean: 7 }, { t: 1.0 }],
+        },
+      },
+      {
+        id: 'walk_natural',
+        name: 'Walk (Natural Stride)',
+        duration: 2.1,
+        gait: 'natural',
+        events: [{ t: 0.0, type: 'setState', state: 'Walk' }],
+        actionDef: {
+          duration: 1.05,
+          keys: [{ t: 0.25, swing: 17, lean: 2.5 }, { t: 0.75, swing: -17, lean: 2.5 }, { t: 1.0 }],
+        },
+      },
+      {
+        id: 'run_natural',
+        name: 'Run (Natural)',
+        duration: 1.36,
+        gait: 'run',
+        events: [{ t: 0.0, type: 'setState', state: 'Walk' }],
+        actionDef: {
+          duration: 0.68,
+          keys: [{ t: 0.25, swing: 38, elbow: 80, lean: 9 }, { t: 0.75, swing: -38, elbow: 80, lean: 9 }, { t: 1.0 }],
         },
       },
       {
@@ -191,6 +215,7 @@ export class ActionChoreographer {
     faceOverride?: string
   ): SampledChoreographyFrame[] {
     const rig = new PuppetRig2D(puppet);
+    if (sequence.gait) rig.gaitStyle = sequence.gait;
     if (faceOverride) {
       rig.triggerFace(faceOverride, sequence.duration + 1);
     }

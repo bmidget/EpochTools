@@ -73,7 +73,58 @@ export interface PuppetGaitFrame {
   legR: TwoSegmentLimbPose;
   armL: TwoSegmentLimbPose;
   armR: TwoSegmentLimbPose;
+  /** Gait model that produced this frame. */
+  style?: GaitStyle;
+  /**
+   * When true the renderer plants the lowest foot on the ground line (pelvis
+   * bob emerges from the actual leg geometry instead of a canned hop).
+   */
+  grounded?: boolean;
+  /** Extra lift (fraction of leg length) during a run's flight phase. */
+  flight?: number;
+  /**
+   * Normalised pelvis bob (0 = lowest, 1 = highest, two bumps per stride). Used
+   * for figures without legs to plant (long skirts, tails, floating characters).
+   */
+  bob01?: number;
+  /**
+   * The leg / arm pose over one stride, sampled at `GAIT_TABLE_SIZE` evenly
+   * spaced phase offsets from the right leg (entry k = phase + k/N; the left
+   * leg is entry N/2). Lets a rig with any number of legs give each leg its own
+   * gait phase (quadruped walk, insect tripod, spider tetrapod).
+   */
+  legTable?: TwoSegmentLimbPose[];
+  armTable?: TwoSegmentLimbPose[];
 }
+
+/** Samples per stride in `PuppetGaitFrame.legTable` / `armTable`. */
+export const GAIT_TABLE_SIZE = 16;
+
+/** Rounds a limb pose to 0.01° (gait tables travel in every sampled frame). */
+function compact(p: TwoSegmentLimbPose): TwoSegmentLimbPose {
+  const r = (v: number) => Math.round(v * 100) / 100;
+  return { upperRotDeg: r(p.upperRotDeg), upperStretch: r(p.upperStretch), midRotDeg: r(p.midRotDeg), midStretch: r(p.midStretch), endRotDeg: r(p.endRotDeg) };
+}
+
+export type GaitStyle = 'waddle' | 'natural' | 'run';
+
+export interface NaturalGaitParams {
+  /** Scales hip swing (1 = human walking angles; paper puppets read well at ~0.8). */
+  stride: number;
+  /** Scales knee flexion. */
+  knee: number;
+  /** Scales arm swing. */
+  arms: number;
+  /** Forward lean of the torso (deg). */
+  lean: number;
+  /** Seconds per full gait cycle (two steps). */
+  cycle: number;
+}
+
+export const NATURAL_GAIT_PRESETS: Record<'natural' | 'run', NaturalGaitParams> = {
+  natural: { stride: 0.8, knee: 1, arms: 1, lean: 2.5, cycle: 1.05 },
+  run: { stride: 0.85, knee: 1, arms: 1, lean: 9, cycle: 0.68 },
+};
 
 /**
  * Direct port of Unity's `PuppetGait.cs` (hip/knee flexion curves, 3D-to-paper projection,
@@ -214,6 +265,126 @@ export class PuppetGaitSolver {
       legR: legR.pose,
       armL: solveArm(phL, 0, holdL),
       armR: solveArm(phR, 1, holdR),
+    };
+  }
+}
+
+/**
+ * Natural human walking / running, from clinical gait curves (sagittal plane),
+ * mapped onto the paper puppet's screen plane (facing +x):
+ *  - hip flexion ±, knee with loading-response bend and ~60° swing flexion
+ *    (≈100° running), ankle roll (heel strike → flat → toe-off)
+ *  - arms swing opposite to the legs, elbows bend more on the forward swing
+ *  - torso leans slightly forward with a small step rhythm, head stabilises
+ * Feet are planted by the renderer (`grounded`), so the pelvis bob comes from
+ * the actual leg lengths and no foot slides through the ground.
+ */
+export class NaturalGaitSolver {
+  private static readonly TAU = Math.PI * 2;
+
+  /** Periodic gaussian bump on a 0..1 cycle. */
+  public static bump(p: number, mu: number, sigma: number): number {
+    let d = (((p - mu) % 1) + 1.5) % 1 - 0.5;
+    d /= sigma;
+    return Math.exp(-0.5 * d * d);
+  }
+
+  /** Joint angles (deg, flexion positive) for one leg at cycle phase p (0 = heel strike). */
+  public static legAngles(p: number, run: boolean): { hip: number; knee: number; foot: number } {
+    const b = this.bump.bind(this);
+    if (run) {
+      return {
+        hip: 15 + 35 * Math.cos(this.TAU * (p - 0.88)),
+        knee: 14 + 24 * b(p, 0.14, 0.06) + 100 * b(p, 0.68, 0.12),
+        foot: -10 * b(p, 0.0, 0.04) + 32 * b(p, 0.42, 0.07) + 8 * b(p, 0.8, 0.1),
+      };
+    }
+    return {
+      hip: 10 + 20 * Math.cos(this.TAU * (p - 0.9)),
+      knee: 5 + 15 * b(p, 0.13, 0.06) + 57 * b(p, 0.72, 0.1),
+      foot: -12 * b(p, 0.0, 0.045) + 28 * b(p, 0.6, 0.06) - 6 * b(p, 0.82, 0.08),
+    };
+  }
+
+  /** Shoulder swing (deg, forward positive) and elbow flexion for the arm on the same side as a leg at phase p. */
+  public static armAngles(p: number, run: boolean): { shoulder: number; elbow: number } {
+    const amp = run ? 38 : 17;
+    const shoulder = -amp * Math.cos(this.TAU * (p - 0.9)) + (run ? 6 : 3);
+    const forward = Math.max(0, Math.min(1, (shoulder + amp) / (2 * amp)));
+    const elbow = run ? 75 + 20 * forward : 12 + 22 * forward;
+    return { shoulder, elbow };
+  }
+
+  public static solve(
+    phase01: number,
+    style: 'natural' | 'run',
+    params: NaturalGaitParams = NATURAL_GAIT_PRESETS[style],
+    holdL?: HeldItemPoseSpec | null,
+    holdR?: HeldItemPoseSpec | null,
+    /** +1 = the art faces right (walks toward +x), -1 = faces left. */
+    facing: 1 | -1 = 1
+  ): PuppetGaitFrame {
+    const run = style === 'run';
+    const f = facing;
+    const phR = ((phase01 % 1) + 1) % 1;
+    const phL = (phR + 0.5) % 1;
+
+    const leg = (ph: number): TwoSegmentLimbPose => {
+      const a = this.legAngles(ph, run);
+      // screen plane, facing +x: forward swing = counter-clockwise = negative
+      const upper = -a.hip * params.stride;
+      const mid = a.knee * params.knee;
+      const footWorld = a.foot;
+      return {
+        upperRotDeg: upper * f,
+        upperStretch: 0,
+        midRotDeg: mid * f,
+        midStretch: 0,
+        endRotDeg: (footWorld - (upper + mid)) * f,
+      };
+    };
+    const arm = (ph: number, hold?: HeldItemPoseSpec | null): TwoSegmentLimbPose => {
+      const a = this.armAngles(ph, run);
+      const k = hold ? hold.swing : 1;
+      let shoulder = a.shoulder * params.arms * k;
+      let elbow = a.elbow * (run ? 1 : params.arms);
+      if (hold) {
+        shoulder += hold.shoulder;
+        elbow += hold.elbow * 0.5;
+      }
+      return {
+        upperRotDeg: -shoulder * f,
+        upperStretch: 0,
+        midRotDeg: -elbow * f,
+        midStretch: 0,
+        endRotDeg: (hold ? elbow * 0.6 : -elbow * 0.15) * f,
+      };
+    };
+
+    const rhythm = Math.sin(this.TAU * 2 * phR);
+    const torso = params.lean + rhythm * (run ? 2 : 1.2);
+    // run: both feet leave the ground around mid-swing of each step
+    const flight = run ? Math.max(0, Math.sin(this.TAU * 2 * (phR - 0.2))) * 0.06 : 0;
+    return {
+      bodyOffsetX: 0,
+      bodyOffsetY: 0,
+      bodyRotDeg: 0,
+      torsoRotDeg: torso * f,
+      headRotDeg: -torso * 0.55 * f,
+      groundLiftPx: 0,
+      bouncePx: 0,
+      legL: leg(phL),
+      legR: leg(phR),
+      // armAngles(p) is already opposite to the same-side leg at phase p
+      armL: arm(phL, holdL),
+      armR: arm(phR, holdR),
+      style,
+      grounded: true,
+      flight,
+      // highest at mid-stance of each step, lowest at heel strike
+      bob01: 0.5 * (1 - Math.cos(this.TAU * 2 * (phR - 0.18))),
+      legTable: Array.from({ length: GAIT_TABLE_SIZE }, (_, k) => compact(leg((phR + k / GAIT_TABLE_SIZE) % 1))),
+      armTable: Array.from({ length: GAIT_TABLE_SIZE }, (_, k) => compact(arm((phR + k / GAIT_TABLE_SIZE) % 1))),
     };
   }
 }
@@ -489,6 +660,8 @@ export class PuppetRig2D {
   public readonly definition: PuppetDefinition;
   public state: PuppetStateName = 'Idle';
   public stateTime = 0;
+  /** How the Walk state moves: classic paper waddle, natural walk, or run. */
+  public gaitStyle: GaitStyle = 'waddle';
   public facing: 1 | -1 = 1;
   public weaponAttachment: WeaponAttachmentConfig = {
     hand: 'right_hand',
@@ -683,10 +856,28 @@ export class PuppetRig2D {
       this.weaponAttachment.hand === 'left_hand'
         ? PuppetHoldHelper.resolveHoldPose('hang', paperFlip.showingBack ? 'back' : 'front')
         : null;
-    const gait =
-      walkAmp > 0
-        ? PuppetGaitSolver.solveWalk(walkPhase, walkAmp, 35, viewSign, 620, holdL, holdR)
-        : PuppetGaitSolver.solveWalk(0, 0, 35, viewSign, 620, holdL, holdR);
+    const natural = this.state === 'Walk' && this.gaitStyle !== 'waddle';
+    let gait: PuppetGaitFrame;
+    if (natural) {
+      const style = this.gaitStyle === 'run' ? 'run' : 'natural';
+      const params = NATURAL_GAIT_PRESETS[style];
+      const facing = (this.definition.rig as { motion?: { facing?: number } } | undefined)?.motion?.facing === -1 ? -1 : 1;
+      gait = NaturalGaitSolver.solve(this.stateTime / params.cycle, style, params, holdL, holdR, facing);
+      // the natural gait replaces the waddle's hop, squash and lean
+      primary.torsoY = 0;
+      primary.jumpHeight = 0;
+      primary.rootScale = { x: 1, y: 1 };
+      primary.lean = 0;
+      primary.headBobY = 0;
+      primary.legSwing = gait.legR.upperRotDeg;
+      primary.leadSwing = gait.armR.upperRotDeg;
+      primary.offSwing = gait.armL.upperRotDeg;
+    } else {
+      gait =
+        walkAmp > 0
+          ? PuppetGaitSolver.solveWalk(walkPhase, walkAmp, 35, viewSign, 620, holdL, holdR)
+          : PuppetGaitSolver.solveWalk(0, 0, 35, viewSign, 620, holdL, holdR);
+    }
 
     return {
       state: this.state,

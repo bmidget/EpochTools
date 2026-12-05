@@ -69,6 +69,89 @@ export interface EavesdropCheckResult {
   flagSet?: string;
 }
 
+export interface DialogueCondition {
+  label: string;
+  ok: boolean;
+}
+
+export interface DialogueEntryCheck {
+  tier: 1 | 2 | 3;
+  entryId: string;
+  /** Whether this entry's own conditions are satisfied. */
+  matched: boolean;
+  /** Whether this is the entry the resolver actually uses (highest matching tier wins). */
+  selected: boolean;
+  conditions: DialogueCondition[];
+  note?: string;
+}
+
+export interface DialogueTrace {
+  npcId: string;
+  npcName: string;
+  tierUsed: 1 | 2 | 3;
+  entryId: string;
+  loopCount: number;
+  epochId: string;
+  entries: DialogueEntryCheck[];
+}
+
+function allOk(conditions: DialogueCondition[]): boolean {
+  return conditions.every((c) => c.ok);
+}
+
+function tier1Conditions(entry: DialogueTier1Entry, chronicle: ChronicleState): DialogueCondition[] {
+  const conditions: DialogueCondition[] = [];
+  // Loops start at 1, so `minLoop: 1` is always satisfied and only shown if it somehow fails.
+  const loopOk = chronicle.loopCount >= entry.minLoop;
+  if (entry.minLoop > 1 || !loopOk) {
+    conditions.push({ label: `loop ≥ ${entry.minLoop} (now ${chronicle.loopCount})`, ok: loopOk });
+  }
+  for (const req of entry.requiredFlags) {
+    conditions.push({ label: `flag ${req}`, ok: ChronicleFlagEngine.hasFlag(chronicle, req) });
+  }
+  for (const forb of entry.forbiddenFlags) {
+    conditions.push({ label: `NOT flag ${forb}`, ok: !ChronicleFlagEngine.hasFlag(chronicle, forb) });
+  }
+  return conditions;
+}
+
+function tier2Conditions(entry: DialogueTier2Entry, chronicle: ChronicleState): DialogueCondition[] {
+  const conditions: DialogueCondition[] = [];
+  if (entry.requiredTraits.length > 0) {
+    conditions.push({
+      label:
+        entry.requiredTraits.length === 1
+          ? `trait ${entry.requiredTraits[0]}`
+          : `any trait of ${entry.requiredTraits.join(', ')}`,
+      ok: entry.requiredTraits.some((t) => chronicle.playerTraits.includes(t)),
+    });
+  }
+  for (const tag of entry.requiredItemTags) {
+    conditions.push({ label: `item tag ${tag}`, ok: chronicle.ownedItemTags.includes(tag) });
+  }
+  return conditions;
+}
+
+type Tier3PickReason = 'epoch' | 'generic' | 'first';
+
+const TIER3_PICK_NOTES: Record<Tier3PickReason, string> = {
+  epoch: 'Exact match for the current epoch.',
+  generic: 'No epoch-specific line; using the generic line.',
+  first: 'No line for this epoch and no generic line; falling back to the first entry.',
+};
+
+function pickTier3(
+  entries: DialogueTier3Entry[],
+  chronicle: ChronicleState
+): { entry: DialogueTier3Entry; reason: Tier3PickReason } | undefined {
+  const exact = entries.find((e) => e.epochId === chronicle.currentEpochId);
+  if (exact) return { entry: exact, reason: 'epoch' };
+  const generic = entries.find((e) => !e.epochId);
+  if (generic) return { entry: generic, reason: 'generic' };
+  const first = entries[0];
+  return first ? { entry: first, reason: 'first' } : undefined;
+}
+
 export class DialogueResolver {
   private readonly bundle: CampaignBundle;
 
@@ -170,44 +253,76 @@ export class DialogueResolver {
     };
   }
 
+  /**
+   * Side-effect-free explanation of how {@link resolveNpcDialogue} would pick a line
+   * for this NPC against the given chronicle. Every entry in every tier is evaluated
+   * using the exact same condition checks as the resolver, so the trace cannot drift
+   * from the real selection logic.
+   */
+  public explainNpcDialogue(npc: NpcDefinition, chronicle: ChronicleState): DialogueTrace {
+    const entries: DialogueEntryCheck[] = [];
+
+    for (const entry of npc.dialogue.tier1Personal) {
+      const conditions = tier1Conditions(entry, chronicle);
+      entries.push({ tier: 1, entryId: entry.id, matched: allOk(conditions), conditions, selected: false });
+    }
+    for (const entry of npc.dialogue.tier2Trait) {
+      const conditions = tier2Conditions(entry, chronicle);
+      entries.push({ tier: 2, entryId: entry.id, matched: allOk(conditions), conditions, selected: false });
+    }
+    const tier3Pick = pickTier3(npc.dialogue.tier3Crisis, chronicle);
+    for (const entry of npc.dialogue.tier3Crisis) {
+      const isPick = tier3Pick?.entry === entry;
+      entries.push({
+        tier: 3,
+        entryId: entry.id,
+        matched: isPick,
+        conditions: [
+          entry.epochId
+            ? { label: `epoch is ${entry.epochId}`, ok: entry.epochId === chronicle.currentEpochId }
+            : { label: 'any epoch (generic line)', ok: true },
+        ],
+        selected: false,
+        ...(isPick && tier3Pick ? { note: TIER3_PICK_NOTES[tier3Pick.reason] } : {}),
+      });
+    }
+
+    const selected =
+      entries.find((e) => e.tier === 1 && e.matched) ??
+      entries.find((e) => e.tier === 2 && e.matched) ??
+      entries.find((e) => e.tier === 3 && e.matched);
+    if (selected) selected.selected = true;
+
+    return {
+      npcId: npc.id,
+      npcName: npc.name,
+      tierUsed: selected?.tier ?? 3,
+      entryId: selected?.entryId ?? 'fallback_empty',
+      loopCount: chronicle.loopCount,
+      epochId: chronicle.currentEpochId,
+      entries,
+    };
+  }
+
   private findTier1Match(
     entries: DialogueTier1Entry[],
     chronicle: ChronicleState
   ): DialogueTier1Entry | undefined {
-    return entries.find((entry) => {
-      if (chronicle.loopCount < entry.minLoop) return false;
-      for (const req of entry.requiredFlags) {
-        if (!ChronicleFlagEngine.hasFlag(chronicle, req)) return false;
-      }
-      for (const forb of entry.forbiddenFlags) {
-        if (ChronicleFlagEngine.hasFlag(chronicle, forb)) return false;
-      }
-      return true;
-    });
+    return entries.find((entry) => allOk(tier1Conditions(entry, chronicle)));
   }
 
   private findTier2Match(
     entries: DialogueTier2Entry[],
     chronicle: ChronicleState
   ): DialogueTier2Entry | undefined {
-    return entries.find((entry) => {
-      const hasTrait =
-        entry.requiredTraits.length === 0 ||
-        entry.requiredTraits.some((t) => chronicle.playerTraits.includes(t));
-      const hasItem =
-        entry.requiredItemTags.length === 0 ||
-        entry.requiredItemTags.every((tag) => chronicle.ownedItemTags.includes(tag));
-      return hasTrait && hasItem;
-    });
+    return entries.find((entry) => allOk(tier2Conditions(entry, chronicle)));
   }
 
   private findTier3Match(
     entries: DialogueTier3Entry[],
     chronicle: ChronicleState
   ): DialogueTier3Entry | undefined {
-    const exact = entries.find((e) => e.epochId === chronicle.currentEpochId);
-    if (exact) return exact;
-    return entries.find((e) => !e.epochId) ?? entries[0];
+    return pickTier3(entries, chronicle)?.entry;
   }
 
   /**
