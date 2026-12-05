@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" class="dark h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EpochDeckbuilder Studio — Unified Hub</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body class="h-full bg-slate-950 text-slate-100 flex flex-col overflow-hidden font-sans antialiased">
+    <header class="shrink-0 border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300 font-bold text-sm border border-indigo-500/30">
+          ED
+        </span>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-white">EpochDeckbuilder Studio</h1>
+          <p class="text-[11px] text-slate-400">Convenience multi-tool launcher (use individual servers when building)</p>
+        </div>
+      </div>
+
+      <nav id="hub-tabs" class="flex items-center gap-1.5 overflow-x-auto" aria-label="Studio Tools">
+        <button
+          type="button"
+          data-tab="overview"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors bg-indigo-600 text-white"
+        >
+          Overview
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          id="open-standalone-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+        >
+          Open Standalone ↗
+        </a>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Hub Ready
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 relative">
+      <section id="overview-panel" class="h-full overflow-y-auto p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 leading-relaxed">
+            <strong class="font-semibold text-amber-100">Convenience Entry Point Only:</strong>
+            This unified hub starts all four tools together for quick browsing. When developing, debugging, or
+            evaluating a specific tool (including in the Alignerr IDE), prefer running that tool individually
+            (<code class="px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-100">npm run dev:combat</code>,
+            <code class="px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-100">dev:puppets</code>,
+            <code class="px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-100">dev:scenarios</code>, or
+            <code class="px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-100">dev:stage</code>).
+          </div>
+
+          <div id="tool-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <iframe
+        id="studio-frame"
+        title="Active Studio Tool"
+        class="hidden w-full h-full border-0 bg-slate-950"
+      ></iframe>
+    </main>
+
+    <script>
+      (function () {
+        const config = window.__STUDIO_HUB_CONFIG__ || { tools: [] };
+        const tabsEl = document.getElementById('hub-tabs');
+        const cardsEl = document.getElementById('tool-cards');
+        const overviewEl = document.getElementById('overview-panel');
+        const frameEl = document.getElementById('studio-frame');
+        const standaloneEl = document.getElementById('open-standalone-link');
+
+        let activeTab = 'overview';
+
+        function setTab(tabId) {
+          activeTab = tabId;
+          const buttons = tabsEl.querySelectorAll('.tab-btn');
+          buttons.forEach((btn) => {
+            const isActive = btn.getAttribute('data-tab') === tabId;
+            btn.className =
+              'tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors ' +
+              (isActive
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white');
+          });
+
+          if (tabId === 'overview') {
+            overviewEl.classList.remove('hidden');
+            frameEl.classList.add('hidden');
+            standaloneEl.classList.add('hidden');
+            standaloneEl.classList.remove('inline-flex');
+            return;
+          }
+
+          const tool = config.tools.find((t) => t.id === tabId);
+          if (!tool) return;
+          overviewEl.classList.add('hidden');
+          frameEl.classList.remove('hidden');
+          if (frameEl.getAttribute('data-loaded-id') !== tool.id) {
+            frameEl.src = tool.url;
+            frameEl.setAttribute('data-loaded-id', tool.id);
+          }
+          standaloneEl.href = tool.url;
+          standaloneEl.classList.remove('hidden');
+          standaloneEl.classList.add('inline-flex');
+        }
+
+        tabsEl.querySelector('[data-tab="overview"]').addEventListener('click', () => setTab('overview'));
+
+        for (const tool of config.tools) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white';
+          btn.setAttribute('data-tab', tool.id);
+          btn.textContent = tool.name;
+          btn.addEventListener('click', () => setTab(tool.id));
+          tabsEl.appendChild(btn);
+
+          const card = document.createElement('div');
+          card.className =
+            'rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors';
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-white">${tool.name}</h2>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">:${tool.port}</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${tool.description}</p>
+              <div class="pt-1 space-y-1 text-[11px] text-slate-400 font-mono">
+                <div>Dev: <span class="text-slate-200">${tool.devCommand}</span></div>
+                <div>Test: <span class="text-slate-200">${tool.testCommand}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+              <button type="button" class="open-embedded px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+                Open in Hub
+              </button>
+              <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+                Open Standalone ↗
+              </a>
+            </div>
+          `;
+          card.querySelector('.open-embedded').addEventListener('click', () => setTab(tool.id));
+          cardsEl.appendChild(card);
+        }
+      })();
+    </script>
+  </body>
+</html>
