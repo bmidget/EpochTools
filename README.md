@@ -28,25 +28,14 @@ node --test tests/integration-e2e.test.ts
 
 ### Start Local Studio Servers (Headless / Playwright / Browser)
 
-> **Important — Individual Building vs. Single-Entry Hub:**
-> - **For building, editing, or evaluating a tool (including in the Alignerr IDE), always prefer running and testing each tool individually** (`dev:combat`, `dev:puppets`, `dev:scenarios`, `dev:stage`, and targeted `node --test tests/<package>/*.test.ts`). Individual builds keep each lane isolated, fast to watch/reload, and clear for the Alignerr IDE to inspect.
-> - **Single-Entry Hub (convenience only):** If you want to serve and browse all four tools from one entry point (`http://127.0.0.1:4100`), run `bun run dev` (or `npm run dev`). This starts the Tailwind-styled Studio Hub (`packages/studio-hub/`) alongside the four individual servers (`4101`–`4104`). It is **only necessary for convenience** and is not required when building or testing an individual tool.
-
 Each lane runs a self-contained `node:http` server on `127.0.0.1` (override the port with `PORT=<number>`):
 
 | Lane | Command | Default URL | Key Endpoints |
 | --- | --- | --- | --- |
-| **Studio Hub (All Tools, Convenience)** | `bun run dev` / `npm run dev` | `http://127.0.0.1:4100` | `GET /`, `GET /ui/styles.css`, `GET /api/health`, `GET /api/tools` |
-| **Combat Studio** | `bun run dev:combat` | `http://127.0.0.1:4101` | `GET /`, `GET /api/campaign`, `POST /api/simulate`, `POST /api/balance`, `POST /api/cards`, `POST /api/items` |
-| **Puppet Maker** | `bun run dev:puppets` | `http://127.0.0.1:4102` | `GET /`, `GET /api/puppets`, `POST /api/sample`, `POST /api/export` |
-| **Narrative Sim** | `bun run dev:scenarios` | `http://127.0.0.1:4103` | `GET /`, `POST /api/world`, `POST /api/audit` |
-| **Stage Studio** | `bun run dev:stage` | `http://127.0.0.1:4104` | `GET /`, `GET /api/health`, `GET /api/foliage`, `PUT /api/foliage`, `GET /api/cutouts`, `GET /api/stage-props`, `GET /api/sprite` |
-
-To rebuild the Studio Hub's Tailwind CSS (`packages/studio-hub/ui/input.css` -> `packages/studio-hub/ui/styles.css`), run:
-
-```bash
-bun run css:hub
-```
+| **Combat Studio** | `npm run dev:combat` | `http://127.0.0.1:4101` | `GET /`, `GET /api/campaign`, `POST /api/simulate`, `POST /api/balance`, `POST /api/cards`, `POST /api/items` |
+| **Puppet Maker** | `npm run dev:puppet` | `http://127.0.0.1:4102` | `GET /`, `GET /api/puppets`, `POST /api/sample`, `POST /api/export` |
+| **Narrative Sim** | `npm run dev:narrative` | `http://127.0.0.1:4103` | `GET /`, `POST /api/world`, `POST /api/audit` |
+| **Stage Studio** | `npm run dev:stage` | `http://127.0.0.1:4104` | `GET /`, `GET /api/health`, `GET /api/foliage`, `PUT /api/foliage`, `GET /api/cutouts`, `GET /api/stage-props`, `GET /api/sprite` |
 
 Example headless Playwright / HTTP check:
 
@@ -65,7 +54,6 @@ kill $SERVER_PID
 - `packages/puppet-maker/src/` — `PuppetRig2D` 8-state machine, 2nd-order `SpringDamperSolver`, 3D paper-flip math, facial expression resolver, `ActionChoreographer` presets, and HTML5 Canvas preview server.
 - `packages/narrative-sim/src/` — `WorldSimulator` (3-biome, 3-Epoch Ouroboros cycle), 3-tier `DialogueResolver` + `ChronicleFlagEngine`, `QuestTracker`, multi-seed reachability auditor, and HTTP debugger server.
 - `packages/stage-studio/` — Stage & Biome Foliage Workbench (see below).
-- `packages/studio-hub/` — Optional Tailwind-styled single-entry launcher (`bun run dev`, port `4100`) that starts all four tools for convenience.
 - `tests/` — `node:test` suites covering all modules and HTTP servers.
 
 ## Stage Studio — Biome Foliage Workbench

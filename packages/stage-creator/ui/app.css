@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f19;
+  --panel: #131a2a;
+  --border: #24304a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #6366f1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.stub-shell {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.stub-header h1 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.stub-subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+.stub-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.stub-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.stub-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.stub-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

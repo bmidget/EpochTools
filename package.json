@@ -8,17 +8,15 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*/*.test.ts",
-    "dev": "node --watch-path=shared --watch-path=packages/studio-hub packages/studio-hub/src/server.ts",
-    "css:hub": "bunx tailwindcss -i packages/studio-hub/ui/input.css -o packages/studio-hub/ui/styles.css --minify",
     "dev:combat": "node --watch-path=shared --watch-path=packages/combat-studio packages/combat-studio/src/server.ts",
     "dev:puppets": "node --watch-path=shared --watch-path=packages/puppet-maker packages/puppet-maker/src/server.ts",
     "dev:scenarios": "node --watch-path=shared --watch-path=packages/narrative-sim packages/narrative-sim/src/server.ts",
     "dev:stage": "node --watch-path=shared --watch-path=packages/stage-studio packages/stage-studio/src/server.ts",
+    "dev:stage-creator": "node --watch-path=shared --watch-path=packages/stage-creator packages/stage-creator/src/server.ts",
+    "dev:puzzle-creator": "node --watch-path=shared --watch-path=packages/puzzle-creator packages/puzzle-creator/src/server.ts",
     "test:ui": "node --test tests/narrative-sim/ui-e2e.test.ts"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.3.5",
-    "tailwindcss": "^4.3.5",
     "typescript": "5.9.3"
   },
   "dependencies": {
