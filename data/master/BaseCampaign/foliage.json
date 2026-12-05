@@ -66,7 +66,9 @@
           {"id": "bush_flower_a", "weight": 1.5},
           {"id": "bush_fern_a", "weight": 2},
           {"id": "rock_boulder_a", "weight": 1},
-          {"id": "rock_slab_a", "weight": 1}
+          {"id": "rock_slab_a", "weight": 1},
+          {"id": "grass_tallblock_a", "weight": 0.8},
+          {"id": "flower_sunflower_a", "weight": 0.4}
         ],
         "density": 0.8,
         "satellites": [1, 3]
@@ -76,7 +78,16 @@
           {"id": "grass_tuft_a", "weight": 4},
           {"id": "grass_flowers_a", "weight": 3},
           {"id": "bush_fern_a", "weight": 0.8},
-          {"id": "bush_round_a", "weight": 0.5}
+          {"id": "bush_round_a", "weight": 0.5},
+          {"id": "grass_tallblock_a", "weight": 0.9},
+          {"id": "flower_daisy_a", "weight": 0.6},
+          {"id": "flower_daisy_pink_a", "weight": 0.4},
+          {"id": "flower_tulip_a", "weight": 0.35},
+          {"id": "flower_tulip_yellow_a", "weight": 0.3},
+          {"id": "flower_clover_a", "weight": 0.4},
+          {"id": "flower_puff_a", "weight": 0.3},
+          {"id": "flower_bell_a", "weight": 0.3},
+          {"id": "flower_cosmos_a", "weight": 0.35}
         ],
         "density": 0.72,
         "satellites": [0, 2]
@@ -415,6 +426,16 @@
       "cards": [1, 1],
       "flex": 0.3,
       "trunk": 0.0
-    }
+    },
+    {"id": "grass_tallblock_a", "sprite": "Foliage/forest/grass_tallblock_a", "kind": "grass", "height": [1.3, 1.8], "cards": [3, 4], "flex": 0.7, "trunk": 0.12, "form": "stacked", "stackDepth": 0.9},
+    {"id": "flower_daisy_a", "sprite": "Foliage/flowers/flower_daisy_a", "kind": "flower", "height": [0.45, 0.7], "cards": [1, 2], "flex": 0.9, "trunk": 0.05, "face": true},
+    {"id": "flower_daisy_pink_a", "sprite": "Foliage/flowers/flower_daisy_pink_a", "kind": "flower", "height": [0.45, 0.7], "cards": [1, 2], "flex": 0.9, "trunk": 0.05, "face": true},
+    {"id": "flower_tulip_a", "sprite": "Foliage/flowers/flower_tulip_a", "kind": "flower", "height": [0.5, 0.75], "cards": [1, 1], "flex": 0.85, "trunk": 0.05, "face": true},
+    {"id": "flower_tulip_yellow_a", "sprite": "Foliage/flowers/flower_tulip_yellow_a", "kind": "flower", "height": [0.5, 0.75], "cards": [1, 1], "flex": 0.85, "trunk": 0.05, "face": true},
+    {"id": "flower_sunflower_a", "sprite": "Foliage/flowers/flower_sunflower_a", "kind": "flower", "height": [1.3, 1.9], "cards": [1, 2], "flex": 0.5, "trunk": 0.1, "face": true},
+    {"id": "flower_bell_a", "sprite": "Foliage/flowers/flower_bell_a", "kind": "flower", "height": [0.45, 0.65], "cards": [1, 2], "flex": 0.9, "trunk": 0.05, "face": true},
+    {"id": "flower_puff_a", "sprite": "Foliage/flowers/flower_puff_a", "kind": "flower", "height": [0.45, 0.7], "cards": [1, 2], "flex": 0.95, "trunk": 0.05, "face": true},
+    {"id": "flower_cosmos_a", "sprite": "Foliage/flowers/flower_cosmos_a", "kind": "flower", "height": [0.55, 0.8], "cards": [1, 2], "flex": 0.9, "trunk": 0.05, "face": true},
+    {"id": "flower_clover_a", "sprite": "Foliage/flowers/flower_clover_a", "kind": "flower", "height": [0.3, 0.45], "cards": [1, 2], "flex": 0.8, "trunk": 0.05, "face": true}
   ]
 }

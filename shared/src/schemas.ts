@@ -753,22 +753,66 @@ export interface MonumentScenario {
   origin?: DataOrigin;
   title: string;
   weight: number;
+  kind?: string;
   description: string;
   requiredKeyTag: string;
   rewardCardId?: string;
+  npcId?: string;
+  encounterId?: string;
+  rumorText?: string;
   setsFlags: string[];
+}
+
+export interface StageSizeData {
+  width: number;
+  depth: number;
+}
+
+export interface MonumentVisualVariantPool {
+  entrySides: string[];
+  paletteTints: string[];
+  mistDensityRange: number[];
+  foliageJitter: number;
+  allowSlopeFlip: boolean;
+}
+
+export interface MonumentEpochSkin {
+  paletteHex: string;
+  accentHex: string;
+  propTheme: string;
+  loreText: string;
 }
 
 export interface InteractableDefinition {
   id: string;
   origin?: DataOrigin;
+  displayName?: string;
   name: string;
+  subtitle?: string;
   kind: 'Monument' | 'Chest' | 'Perch' | 'Shrine' | string;
   biomeId: string;
   initialState: string;
-  requiredKeyTag: string;
+  archetype?: 'haven' | 'landmark' | 'basin' | 'crossing' | 'haunted_valley' | string;
+  stageSize?: StageSizeData;
+  elevationLevels?: number[];
+  backdropType?: 'rolling_hills' | 'living_cliff' | 'enclosure' | string;
+  isSafeHaven?: boolean;
+  allowRoamingEnemies?: boolean;
+  dayNightBehavior?: string;
+  hasHiddenAlcove?: boolean;
+  hasRopeBridge?: boolean;
+  requiredKeyTag?: string;
+  requiredKeyTags?: string[];
   setsFlags: string[];
+  visualVariantPools?: MonumentVisualVariantPool;
   scenarios: MonumentScenario[];
+  epochSkins?: Record<string, MonumentEpochSkin>;
+}
+
+export type MonumentDefinition = InteractableDefinition;
+
+export interface MonumentsFile {
+  monuments: MonumentDefinition[];
 }
 
 export interface CharacterDefinition {
@@ -820,4 +864,181 @@ export interface CampaignBundle {
   sequenceRules?: SequenceRulesFile;
   sequenceEnemies?: SequenceEnemiesFile;
   enemyCards?: CardsFile;
+  foliage?: FoliageConfig;
+}
+
+/** Stage & Biome Foliage Workbench (`foliage.json`) Schemas */
+
+export interface FoliageWindConfig {
+  direction: [number, number];
+  strength: number;
+  speed: number;
+  gustScale: number;
+  gustStrength: number;
+}
+
+export interface FoliageInteractionConfig {
+  radius: number;
+  strength: number;
+}
+
+export interface FoliageVariationConfig {
+  hueDegrees: number;
+  saturation: number;
+  value: number;
+  scale: number;
+  skew: number;
+  flipChance: number;
+  jitter: number;
+  cardSpread: number;
+}
+
+export interface FoliageEpochOverlay {
+  type: 'moss' | 'snow' | 'circuits' | string;
+  amount: number;
+}
+
+export interface FoliageEpochSilhouette {
+  mode: 'rough' | 'soft' | 'quantize' | string;
+  amount: number;
+}
+
+export interface FoliageEpochRim {
+  color: string;
+  width: number;
+  emission: number;
+}
+
+export interface FoliageEpochLook {
+  plantTint: string;
+  rockTint: string;
+  hueShift: number;
+  saturation: number;
+  value: number;
+  overlay: FoliageEpochOverlay;
+  silhouette: FoliageEpochSilhouette;
+  rim: FoliageEpochRim;
+  mossColor: string;
+  snowColor: string;
+  circuitColor: string;
+  overlayEmission: number;
+}
+
+export interface FoliageCutoutWeight {
+  id: string;
+  weight: number;
+}
+
+export interface FoliageLayerBand {
+  cutouts: FoliageCutoutWeight[];
+  density: number;
+  satellites: [number, number];
+  scale?: [number, number];
+  depth?: [number, number];
+  spacing?: number;
+}
+
+export interface FoliageOverlayOverride {
+  type: string;
+  amount: number;
+  epochs: string[];
+}
+
+/** Ground texture of a biome's stage floor (defaults come from the biome when omitted). */
+export interface FoliageFloorConfig {
+  texture: 'grass' | 'dirt' | 'sand' | 'snow' | 'stone' | 'cobble' | 'boards' | 'checker' | 'ash' | 'none' | string;
+  color: string;
+  accent: string;
+  /** Pattern size multiplier (1 = default tile size). */
+  scale: number;
+  /** Amount of painted detail (blades, pebbles, ripples…), 0..1. */
+  detail: number;
+}
+
+export type FoliageSetPieceType = 'cliff' | 'tallCliff' | 'stairs' | 'house' | 'village' | 'castle' | 'castleWall';
+
+/**
+ * A hand-placed cardboard set piece (3D crafted box / extrusion) standing on the stage floor.
+ * x / z is the centre of its footprint; width runs along x, depth along z, height is up.
+ */
+export interface FoliageSetPiece {
+  id: string;
+  type: FoliageSetPieceType | string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  height: number;
+  /** Cliffs: material laid over the top and lipping over the front edge. */
+  covering?: 'grass' | 'moss' | 'snow' | 'sand' | 'dirt' | 'stone' | 'none' | string;
+  /** Cliffs: attached cardboard-brick stairs up to the top. */
+  stairs?: 'none' | 'front' | 'left' | 'right' | string;
+  /** Stairs: the direction they climb towards. */
+  facing?: 'back' | 'left' | 'right' | string;
+  /** Main material colour (walls / rock / bricks). */
+  color?: string;
+  /** Secondary colour (roofs / trim / covering tint). */
+  accent?: string;
+  /** Villages: number of houses. */
+  count?: number;
+  /** Castle walls: end towers. */
+  towers?: boolean;
+  /** Variation seed for procedural details (village layout, cliff outline). */
+  seed?: string;
+}
+
+/**
+ * How cardboard cards respond to wind and the cursor. Omitted fields use engine defaults.
+ * A damped spring drives every card towards (wind × windResponse + cursor × cursorResponse).
+ */
+export interface FoliageBendConfig {
+  /** Spring stiffness — higher snaps back faster. */
+  stiffness: number;
+  /** Damping ratio — 1 = no wobble (critically damped), lower = springier. */
+  damping: number;
+  /** 0 = smooth rubbery curve, 1 = folds only at the base and the trunk crease (rigid panels). */
+  hinge: number;
+  windResponse: number;
+  cursorResponse: number;
+  /** Largest lean of the card tip, in degrees. */
+  maxBend: number;
+}
+
+export interface FoliageBiomeLayers {
+  back: FoliageLayerBand;
+  mid: FoliageLayerBand;
+  ground: FoliageLayerBand;
+  front?: FoliageLayerBand;
+  overlayScale: number;
+  overlayOverride?: FoliageOverlayOverride;
+  floor?: FoliageFloorConfig;
+  setPieces?: FoliageSetPiece[];
+}
+
+export interface FoliageCutoutDef {
+  id: string;
+  origin?: DataOrigin;
+  sprite: string;
+  kind: 'tree' | 'bush' | 'rock' | 'grass' | 'flower' | string;
+  height: [number, number];
+  cards: [number, number];
+  flex: number;
+  trunk: number;
+  /** 'slotted' (default): cards cross on their centre line; 'stacked': parallel layers in depth. */
+  form?: 'slotted' | 'stacked' | string;
+  /** Stacked form: distance between the front and back layer, in units. */
+  stackDepth?: number;
+  /** Flowers: print a cute face on the flower head (default true). */
+  face?: boolean;
+}
+
+export interface FoliageConfig {
+  cardTilt: number;
+  wind: FoliageWindConfig;
+  interaction: FoliageInteractionConfig;
+  variation: FoliageVariationConfig;
+  bend?: FoliageBendConfig;
+  epochLooks: Record<string, FoliageEpochLook>;
+  biomes: Record<string, FoliageBiomeLayers>;
+  cutouts: FoliageCutoutDef[];
 }

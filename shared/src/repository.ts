@@ -151,9 +151,9 @@ export class DataRepository {
       path.join(pgScenariosDir, 'towns.json'),
       { towns: [] }
     );
-    const pgMonuments = readOptionalJson<{ interactables: InteractableDefinition[] }>(
+    const pgMonuments = readOptionalJson<{ monuments?: InteractableDefinition[]; interactables?: InteractableDefinition[] }>(
       path.join(pgScenariosDir, 'monuments.json'),
-      { interactables: [] }
+      { monuments: [] }
     );
     const pgScenarios = readOptionalJson<ScenariosFile>(
       path.join(pgScenariosDir, 'scenarios.json'),
@@ -170,7 +170,7 @@ export class DataRepository {
 
     const mergedInteractables = mergeById(
       master.interactables.interactables,
-      pgMonuments.interactables
+      pgMonuments.monuments ?? pgMonuments.interactables ?? []
     );
     if (pgScenarios.scenarios.length > 0 && mergedInteractables.length > 0) {
       mergedInteractables[0] = {
@@ -284,7 +284,7 @@ export class DataRepository {
 
   public static readonly PLAYGROUND_NARRATIVE_FILES = {
     town: { file: 'towns.json', key: 'towns' },
-    interactable: { file: 'monuments.json', key: 'interactables' },
+    interactable: { file: 'monuments.json', key: 'monuments' },
     quest: { file: 'quests.json', key: 'quests' },
     transform: { file: 'landmark_shifts.json', key: 'landmarkTransformations' },
   } as const;

@@ -176,7 +176,25 @@ export function loadCampaign(campaignDir: string): CampaignBundle {
   const events = readJsonFile<EventsFile>(path.join(resolved, 'events.json'));
   const quests = readJsonFile<QuestsFile>(path.join(resolved, 'quests.json'));
   const towns = readJsonFile<TownsFile>(path.join(resolved, 'towns.json'));
-  const interactables = readJsonFile<InteractablesFile>(path.join(resolved, 'interactables.json'));
+  const interactablesRaw = readJsonFile<InteractablesFile>(path.join(resolved, 'interactables.json'));
+  const monumentsRaw = readOptionalJsonFile<{ monuments?: InteractableDefinition[]; interactables?: InteractableDefinition[] }>(
+    path.join(resolved, 'monuments.json')
+  );
+  const byId = new Map<string, InteractableDefinition>();
+  for (const item of interactablesRaw.interactables ?? []) {
+    if (item?.id) byId.set(item.id, item);
+  }
+  for (const mon of monumentsRaw?.monuments ?? monumentsRaw?.interactables ?? []) {
+    if (!mon?.id) continue;
+    const normalized: InteractableDefinition = {
+      ...mon,
+      name: mon.name || mon.displayName || mon.id,
+      displayName: mon.displayName || mon.name || mon.id,
+      requiredKeyTag: mon.requiredKeyTag ?? (mon.requiredKeyTags?.[0] ?? ''),
+    };
+    byId.set(mon.id, normalized);
+  }
+  const interactables: InteractablesFile = { interactables: Array.from(byId.values()) };
   const puppets = readJsonFile<PuppetsFile>(path.join(resolved, 'puppets.json'));
 
   const sequenceRules = readOptionalJsonFile<SequenceRulesFile>(

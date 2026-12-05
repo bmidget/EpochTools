@@ -1,129 +1,444 @@
 {
-  "interactables": [
+  "monuments": [
     {
-      "id": "desert_boulder",
-      "name": "Buried Sandstone Monolith",
-      "kind": "Monument",
-      "biomeId": "desert",
-      "initialState": "intact_boulder",
-      "requiredKeyTag": "clear_sand",
-      "setsFlags": ["desert_boulder:steam_geyser", "cleared_oasis_mill_sand"],
-      "scenarios": [
-        {
-          "id": "scenario_boulder_aquifer",
-          "title": "Hidden Aquifer Seam",
-          "weight": 50,
-          "description": "A pressurized aquifer lies trapped beneath wind-packed sandstone.",
-          "requiredKeyTag": "clear_sand",
-          "rewardCardId": "sand_veil",
-          "setsFlags": ["desert_boulder:steam_geyser"]
-        },
-        {
-          "id": "scenario_boulder_vault",
-          "title": "Sunken Clockwork Hatch",
-          "weight": 30,
-          "description": "A brass hatch peeks from the leeward side of the boulder.",
-          "requiredKeyTag": "wind_up_mechanism",
-          "rewardCardId": "gear_ricochet",
-          "setsFlags": ["desert_boulder:steam_geyser"]
-        },
-        {
-          "id": "scenario_boulder_cache",
-          "title": "Nomad Supply Hollow",
-          "weight": 20,
-          "description": "Scavenger markings point to a buried chest under the monolith's overhang.",
-          "requiredKeyTag": "clear_sand",
-          "rewardCardId": "gale_slash",
-          "setsFlags": ["found_nomad_cache"]
-        }
-      ]
-    },
-    {
-      "id": "ancient_hollow_tree",
-      "name": "Ancient Hollow Tree",
+      "id": "sunlit_glade",
+      "displayName": "The Sunlit Glade",
+      "name": "The Sunlit Glade",
+      "subtitle": "Erana's Peace Haven",
       "kind": "Monument",
       "biomeId": "forest",
-      "initialState": "hollow_dormant",
-      "requiredKeyTag": "clear_sand",
-      "setsFlags": ["sealed_echoing_hollow"],
+      "initialState": "glade_serene",
+      "archetype": "haven",
+      "stageSize": { "width": 34, "depth": 22 },
+      "elevationLevels": [0],
+      "backdropType": "enclosure",
+      "isSafeHaven": true,
+      "allowRoamingEnemies": false,
+      "dayNightBehavior": "calm_sanctuary",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": false,
+      "requiredKeyTags": [],
+      "setsFlags": ["sunlit_glade:rested"],
+      "visualVariantPools": {
+        "entrySides": ["south", "west", "east"],
+        "paletteTints": ["#DCE8B8", "#E6DFB5", "#CFE6C5"],
+        "mistDensityRange": [0.05, 0.16],
+        "foliageJitter": 0.25,
+        "allowSlopeFlip": false
+      },
       "scenarios": [
         {
-          "id": "scenario_tree_eavesdrop",
-          "title": "Canopy Eavesdrop Perch",
-          "weight": 60,
-          "description": "A high branch overlooks a faction scout camp below.",
+          "id": "glade_quiet_sanctuary",
+          "title": "Quiet Sanctuary",
+          "kind": "dormant",
+          "weight": 45,
+          "description": "Warm diagonal sunbeams bathe the mossy runestone. Resting here restores HP and scrubs Corruption.",
+          "requiredKeyTag": "",
+          "rewardCardId": "quick_mend",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Peace lingers where the cardboard pines lean inward.",
+          "setsFlags": ["sunlit_glade:sanctuary_blessing"]
+        },
+        {
+          "id": "glade_weary_traveler",
+          "title": "Weary Traveler's Rumor",
+          "kind": "rumor",
+          "weight": 35,
+          "description": "A hooded wanderer sits beside the runestone, sketching a shortcut toward the ruling Epoch Boss.",
           "requiredKeyTag": "",
           "rewardCardId": "temporal_step",
-          "setsFlags": ["eavesdropped_forest_scouts"]
+          "npcId": "wandering_chronicler",
+          "encounterId": "",
+          "rumorText": "When night falls over Strawland Orchard, the boarded farmhouse candle burns again.",
+          "setsFlags": ["sunlit_glade:heard_traveler_rumor"]
         },
         {
-          "id": "scenario_tree_sap",
-          "title": "Temporal Sap Conduit",
-          "weight": 40,
-          "description": "Luminous sap pools inside the heartwood.",
-          "requiredKeyTag": "wind_up_mechanism",
-          "rewardCardId": "quick_mend",
-          "setsFlags": ["sealed_echoing_hollow"]
-        }
-      ]
-    },
-    {
-      "id": "magma_vent",
-      "name": "Cinder Caldera Vent",
-      "kind": "Monument",
-      "biomeId": "fire_mountain",
-      "initialState": "vent_active",
-      "requiredKeyTag": "wind_up_mechanism",
-      "setsFlags": ["caldera_vent_tapped"],
-      "scenarios": [
-        {
-          "id": "scenario_vent_bellows",
-          "title": "Smoldering Fissure",
-          "weight": 55,
-          "description": "Superheated drafts roar up the basalt chimney.",
+          "id": "glade_sparkling_dig",
+          "title": "Sparkling Shovel Dig-Spot",
+          "kind": "ambient",
+          "weight": 20,
+          "description": "A glint of brass peeks through the paper wildflowers near the runestone roots.",
           "requiredKeyTag": "clear_sand",
-          "rewardCardId": "updraft_burst",
-          "setsFlags": ["caldera_vent_tapped"]
-        },
-        {
-          "id": "scenario_vent_chest",
-          "title": "Obsidian Reliquary Chest",
-          "weight": 45,
-          "description": "A heat-warded chest wedged beside the magma conduit.",
-          "requiredKeyTag": "",
-          "rewardCardId": "spring_guard",
-          "setsFlags": ["opened_obsidian_chest"]
+          "rewardCardId": "sand_veil",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Something buried in an older loop still hums beneath the petals.",
+          "setsFlags": ["sunlit_glade:dug_relic"]
         }
-      ]
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#A6C47E",
+          "accentHex": "#E8D58A",
+          "propTheme": "mossy_megalith",
+          "loreText": "Before roads were cut, nomads knelt by this sun-warmed standing stone to shed the dread of the wilds."
+        },
+        "fantasy": {
+          "paletteHex": "#88B973",
+          "accentHex": "#F2DC88",
+          "propTheme": "runestone_shrine",
+          "loreText": "Erana's warded runestone holds back every roaming predator; even Corruption softens in its golden shafts."
+        },
+        "sci_fi": {
+          "paletteHex": "#7AB89E",
+          "accentHex": "#8CE8D8",
+          "propTheme": "overgrown_relay",
+          "loreText": "An ivy-draped chrono-stabilizer still hums with quiet solar power, scrubbing temporal static from anyone who rests."
+        }
+      }
     },
     {
-      "id": "glacial_monolith",
-      "name": "Glacial Chronos Monolith",
+      "id": "elder_bough",
+      "displayName": "The Elder Bough",
+      "name": "The Elder Bough",
+      "subtitle": "The Giant Talking Tree",
       "kind": "Monument",
-      "biomeId": "tundra",
-      "initialState": "monolith_frozen",
-      "requiredKeyTag": "wind_up_mechanism",
-      "setsFlags": ["chronos_anchor_stabilized"],
+      "biomeId": "forest",
+      "initialState": "elder_slumbering",
+      "archetype": "landmark",
+      "stageSize": { "width": 40, "depth": 24 },
+      "elevationLevels": [1],
+      "backdropType": "rolling_hills",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": false,
+      "dayNightBehavior": "drowsy_at_night",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": false,
+      "requiredKeyTags": ["wind_up_mechanism"],
+      "setsFlags": ["elder_bough:spoken"],
+      "visualVariantPools": {
+        "entrySides": ["south", "west"],
+        "paletteTints": ["#9AB872", "#C9B06B", "#7FA884"],
+        "mistDensityRange": [0.08, 0.2],
+        "foliageJitter": 0.22,
+        "allowSlopeFlip": true
+      },
       "scenarios": [
         {
-          "id": "scenario_monolith_resonator",
-          "title": "Harmonic Ice Resonator",
-          "weight": 65,
-          "description": "A frozen chronal tuning fork embedded in clear glacier ice.",
-          "requiredKeyTag": "wind_up_mechanism",
-          "rewardCardId": "echo_charm",
-          "setsFlags": ["chronos_anchor_stabilized"]
+          "id": "elder_wake_bellows",
+          "title": "Slumbering Canopy",
+          "kind": "npc_encounter",
+          "weight": 40,
+          "description": "The colossal cardboard tree snores with fluttering paper leaves. A gust from Wind Bellows wakes its hinged brow.",
+          "requiredKeyTag": "clear_sand",
+          "rewardCardId": "gale_slash",
+          "npcId": "elder_bough_spirit",
+          "encounterId": "",
+          "rumorText": "The Elder Bough remembers who crowned the current Epoch Boss.",
+          "setsFlags": ["elder_bough:awakened"]
         },
         {
-          "id": "scenario_monolith_chest",
-          "title": "Rime-Locked Chest",
+          "id": "elder_riddle_utility",
+          "title": "Riddle of the Rings",
+          "kind": "npc_encounter",
           "weight": 35,
-          "description": "An ancient traveler's pack preserved in blue ice.",
+          "description": "The Elder Bough clacks its folded cardboard jaw and offers a Utility Card to anyone who answers its riddle.",
+          "requiredKeyTag": "",
+          "rewardCardId": "echo_charm",
+          "npcId": "elder_bough_spirit",
+          "encounterId": "",
+          "rumorText": "Count the rings that do not grow wider, and you will find the loop's seam.",
+          "setsFlags": ["elder_bough:riddle_solved"]
+        },
+        {
+          "id": "elder_cataclysm_grumble",
+          "title": "Grumbling About the Cataclysm",
+          "kind": "rumor",
+          "weight": 25,
+          "description": "Sap drips from the Elder Bough's eyes as it warns of the ruling Epoch Boss's Cataclysm and offers a wilds mini-quest.",
           "requiredKeyTag": "",
           "rewardCardId": "hourglass_sand",
-          "setsFlags": ["opened_rime_chest"]
+          "npcId": "elder_bough_spirit",
+          "encounterId": "",
+          "rumorText": "The high roots feel the Cataclysm trembling from the top terrace.",
+          "setsFlags": ["elder_bough:cataclysm_warning"]
         }
-      ]
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#8FA665",
+          "accentHex": "#D9B372",
+          "propTheme": "totem_great_tree",
+          "loreText": "Carved with ochre spirals, the Great Bough towers over the valley as the first landmark every tribe learns."
+        },
+        "fantasy": {
+          "paletteHex": "#789E5E",
+          "accentHex": "#E3C878",
+          "propTheme": "talking_elder_tree",
+          "loreText": "Its hinged cardboard brows and clacking jaw have counselled a hundred wanderers across broken timelines."
+        },
+        "sci_fi": {
+          "paletteHex": "#5E9B8C",
+          "accentHex": "#8FE3D0",
+          "propTheme": "bio_spire_archive",
+          "loreText": "Fiber-optic sap veins pulse inside the ancient trunk, archiving the telemetry of every past Epoch."
+        }
+      }
+    },
+    {
+      "id": "thunderfall_basin",
+      "displayName": "Thunderfall Basin",
+      "name": "Thunderfall Basin",
+      "subtitle": "The Giant Waterfall",
+      "kind": "Monument",
+      "biomeId": "tundra",
+      "initialState": "falls_roaring",
+      "archetype": "basin",
+      "stageSize": { "width": 38, "depth": 24 },
+      "elevationLevels": [0, 1],
+      "backdropType": "living_cliff",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": false,
+      "dayNightBehavior": "night_fairies_glow",
+      "hasHiddenAlcove": true,
+      "hasRopeBridge": false,
+      "requiredKeyTags": ["wind_up_mechanism"],
+      "setsFlags": ["thunderfall_basin:discovered"],
+      "visualVariantPools": {
+        "entrySides": ["south", "west", "east"],
+        "paletteTints": ["#7BAAC7", "#8AB8C4", "#729AB8"],
+        "mistDensityRange": [0.22, 0.42],
+        "foliageJitter": 0.2,
+        "allowSlopeFlip": true
+      },
+      "scenarios": [
+        {
+          "id": "basin_guardian_clash",
+          "title": "Basin Guardian",
+          "kind": "set_guardian",
+          "weight": 40,
+          "description": "A territorial guardian prowls the misty Level 0 pool, guarding the path to the hidden alcove behind the falls.",
+          "requiredKeyTag": "",
+          "rewardCardId": "updraft_burst",
+          "npcId": "",
+          "encounterId": "basin_guardian",
+          "rumorText": "Defeat the guardian or slip behind the pleated waterfall curtain.",
+          "setsFlags": ["thunderfall_basin:guardian_cleared"]
+        },
+        {
+          "id": "basin_night_fairies",
+          "title": "Dancing Night Fairies",
+          "kind": "ambient",
+          "weight": 35,
+          "description": "Translucent paper motes swirl over the basin mist, illuminating the upper cliff ledge and hidden alcove.",
+          "requiredKeyTag": "",
+          "rewardCardId": "spring_guard",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Follow the glowing mist behind the waterfall curtain.",
+          "setsFlags": ["thunderfall_basin:fairy_blessing"]
+        },
+        {
+          "id": "basin_hidden_hermit",
+          "title": "Hidden Hermit Behind the Falls",
+          "kind": "npc_encounter",
+          "weight": 25,
+          "description": "Tucked inside the dry cardboard alcove behind the roaring waterfall, a hermit trades a relic for a geared mechanism.",
+          "requiredKeyTag": "wind_up_mechanism",
+          "rewardCardId": "gear_ricochet",
+          "npcId": "waterfall_hermit",
+          "encounterId": "",
+          "rumorText": "The hermit's lantern flickers faintly through the blue paper curtain.",
+          "setsFlags": ["thunderfall_basin:hermit_met"]
+        }
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#6E9AB5",
+          "accentHex": "#C8E0EB",
+          "propTheme": "glacial_cascade",
+          "loreText": "Meltwater thunders down staggered rock shelves into a cold pool carved during the first thaw."
+        },
+        "fantasy": {
+          "paletteHex": "#6496BC",
+          "accentHex": "#AEE2F5",
+          "propTheme": "enchanted_falls",
+          "loreText": "Pleated ribbons of waterfall conceal a dry smugglers' alcove known only to those who brave the mist."
+        },
+        "sci_fi": {
+          "paletteHex": "#548AA8",
+          "accentHex": "#7CECF5",
+          "propTheme": "hydro_spillway",
+          "loreText": "Coolant-bright water cascades past rusted turbine intakes into the lower reservoir."
+        }
+      }
+    },
+    {
+      "id": "windgap_crossing",
+      "displayName": "Windgap Crossing",
+      "name": "Windgap Crossing",
+      "subtitle": "Mountain Descent & Rope Bridge",
+      "kind": "Monument",
+      "biomeId": "desert",
+      "initialState": "bridge_swaying",
+      "archetype": "crossing",
+      "stageSize": { "width": 44, "depth": 22 },
+      "elevationLevels": [0, 1],
+      "backdropType": "living_cliff",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": false,
+      "dayNightBehavior": "gale_winds",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": true,
+      "requiredKeyTags": [],
+      "setsFlags": ["windgap_crossing:crossed"],
+      "visualVariantPools": {
+        "entrySides": ["west", "east"],
+        "paletteTints": ["#C8A67D", "#B89A78", "#C4956E"],
+        "mistDensityRange": [0.18, 0.35],
+        "foliageJitter": 0.1,
+        "allowSlopeFlip": true
+      },
+      "scenarios": [
+        {
+          "id": "windgap_flushing_birds",
+          "title": "Flushing Paper Birds",
+          "kind": "ambient",
+          "weight": 45,
+          "description": "A flock of folded paper birds bursts from the cliff lip as Mortimer steps onto the swaying rope bridge.",
+          "requiredKeyTag": "",
+          "rewardCardId": "",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "The chasm wind carries distant silhouettes of the next region.",
+          "setsFlags": ["windgap_crossing:birds_flushed"]
+        },
+        {
+          "id": "windgap_wind_ribbons",
+          "title": "Singing Wind Ribbons",
+          "kind": "ambient",
+          "weight": 30,
+          "description": "Prayer ribbons tied to the bridge posts whip horizontally across the misty chasm.",
+          "requiredKeyTag": "",
+          "rewardCardId": "gale_slash",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Tie a ribbon to the post and the bridge will hold steady.",
+          "setsFlags": ["windgap_crossing:ribbons_read"]
+        },
+        {
+          "id": "windgap_lone_traveler",
+          "title": "Warning by the Bridge Post",
+          "kind": "rumor",
+          "weight": 25,
+          "description": "A lone traveler grips the bridge stanchion, warning of what waits on the far side of the gorge.",
+          "requiredKeyTag": "",
+          "rewardCardId": "temporal_step",
+          "npcId": "bridge_watcher",
+          "encounterId": "",
+          "rumorText": "Keep your footing—the planks bounce, and the far ridge belongs to a harsher biome.",
+          "setsFlags": ["windgap_crossing:traveler_warned"]
+        }
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#C4A076",
+          "accentHex": "#E3C99E",
+          "propTheme": "vine_rope_bridge",
+          "loreText": "Braided sinew and split cedar planks span the wind-scoured gorge between highland camps."
+        },
+        "fantasy": {
+          "paletteHex": "#B89572",
+          "accentHex": "#DFC496",
+          "propTheme": "timber_rope_bridge",
+          "loreText": "A clean mountain descent hugs the living cliff before stepping out onto the swaying rope bridge."
+        },
+        "sci_fi": {
+          "paletteHex": "#9E8D7B",
+          "accentHex": "#A8D4DE",
+          "propTheme": "cable_catwalk",
+          "loreText": "Frayed suspension cables and corrugated walkways sway above the misty canyon."
+        }
+      }
+    },
+    {
+      "id": "strawland_orchard",
+      "displayName": "Strawland Orchard",
+      "name": "Strawland Orchard",
+      "subtitle": "The Haunted Valley",
+      "kind": "Monument",
+      "biomeId": "fire_mountain",
+      "initialState": "orchard_dusk",
+      "archetype": "haunted_valley",
+      "stageSize": { "width": 44, "depth": 26 },
+      "elevationLevels": [0],
+      "backdropType": "rolling_hills",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": true,
+      "dayNightBehavior": "night_only_doorway",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": false,
+      "requiredKeyTags": [],
+      "setsFlags": ["strawland_orchard:visited"],
+      "visualVariantPools": {
+        "entrySides": ["south", "west", "east"],
+        "paletteTints": ["#8E7466", "#7D6A74", "#96765C"],
+        "mistDensityRange": [0.2, 0.38],
+        "foliageJitter": 0.25,
+        "allowSlopeFlip": true
+      },
+      "scenarios": [
+        {
+          "id": "orchard_weeping_ghost",
+          "title": "Weeping Ghost at the Grave",
+          "kind": "npc_encounter",
+          "weight": 40,
+          "description": "A translucent paper apparition hovers beside a tilted headstone, whispering about the farmhouse candle.",
+          "requiredKeyTag": "",
+          "rewardCardId": "echo_charm",
+          "npcId": "orchard_ghost",
+          "encounterId": "",
+          "rumorText": "Return after sundown—the boarded farmhouse door unlatches when the candle lights.",
+          "setsFlags": ["strawland_orchard:ghost_met"]
+        },
+        {
+          "id": "orchard_crooked_scarecrow",
+          "title": "Riddles of the Crooked Scarecrow",
+          "kind": "rumor",
+          "weight": 35,
+          "description": "A cardboard scarecrow leans among the gnarled apple rows, trading riddles for fallen fruit.",
+          "requiredKeyTag": "",
+          "rewardCardId": "sand_veil",
+          "npcId": "crooked_scarecrow",
+          "encounterId": "",
+          "rumorText": "Daytime is quiet, friend, but the orchard wakes with teeth when the sun drops.",
+          "setsFlags": ["strawland_orchard:scarecrow_riddle"]
+        },
+        {
+          "id": "orchard_nocturnal_ambush",
+          "title": "Nocturnal Orchard Ambush",
+          "kind": "set_guardian",
+          "weight": 25,
+          "description": "Shadowy silhouettes rustle between the fallen paper apples as dusk deepens over the graveyard.",
+          "requiredKeyTag": "",
+          "rewardCardId": "updraft_burst",
+          "npcId": "",
+          "encounterId": "orchard_stalker",
+          "rumorText": "By day the rows are eerily still; by night the orchard hunts.",
+          "setsFlags": ["strawland_orchard:ambush_survived"]
+        }
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#8C6F5D",
+          "accentHex": "#D49B6A",
+          "propTheme": "cairn_grove",
+          "loreText": "Wild crabapple boughs droop over ancient barrow stones and a collapsed timber longhouse."
+        },
+        "fantasy": {
+          "paletteHex": "#7B6570",
+          "accentHex": "#E8B068",
+          "propTheme": "haunted_farmhouse",
+          "loreText": "Gnarled orchard rows, a crooked iron-fence graveyard, and a weathered farmhouse whose door only opens at night."
+        },
+        "sci_fi": {
+          "paletteHex": "#6E6A7A",
+          "accentHex": "#E0A86E",
+          "propTheme": "abandoned_hydro_farm",
+          "loreText": "Dead irrigation arches frame the withered orchard and a dark colonial homestead flickering with backup power."
+        }
+      }
     }
   ]
 }

@@ -12,6 +12,8 @@ export class HotReloadHub {
   private readonly watchers: fs.FSWatcher[] = [];
   private debounceTimer: number | null = null;
   private readonly bootId = String(Date.now());
+  /** Absolute file path -> epoch ms until which change events for it are ignored. */
+  private readonly muted = new Map<string, number>();
 
   constructor(watchDirs: string[] = []) {
     for (const dir of watchDirs) {
@@ -20,13 +22,35 @@ export class HotReloadHub {
       try {
         const watcher = fs.watch(resolved, { recursive: true }, (_ev, filename) => {
           if (!filename) return;
-          this.scheduleBroadcast(filename);
+          if (this.isMuted(path.resolve(resolved, filename.toString()))) return;
+          this.scheduleBroadcast(filename.toString());
         });
         this.watchers.push(watcher);
       } catch {
         // Ignore platforms where recursive fs.watch is unavailable
       }
     }
+  }
+
+  /**
+   * Suppresses reload broadcasts for a file the server itself is about to write (e.g. a Save
+   * from the page), so the editor that triggered the write is not reloaded out from under the user.
+   */
+  public muteFile(filePath: string, durationMs = 1500): void {
+    this.muted.set(path.resolve(filePath), Date.now() + durationMs);
+  }
+
+  /** A muted file also mutes events for its parent directories (e.g. the folder a first save creates). */
+  private isMuted(changedPath: string): boolean {
+    const now = Date.now();
+    for (const [file, until] of this.muted) {
+      if (now > until) {
+        this.muted.delete(file);
+        continue;
+      }
+      if (file === changedPath || file.startsWith(changedPath + path.sep)) return true;
+    }
+    return false;
   }
 
   private scheduleBroadcast(reason: string): void {

@@ -8,7 +8,9 @@
       "biomeId": "desert",
       "initialState": "sundial_buried",
       "requiredKeyTag": "clear_sand",
-      "setsFlags": ["pg_sundial_uncovered"],
+      "setsFlags": [
+        "pg_sundial_uncovered"
+      ],
       "scenarios": [
         {
           "id": "pg_scenario_sundial_test",
@@ -17,9 +19,127 @@
           "description": "Sandbox monument scenario.",
           "requiredKeyTag": "clear_sand",
           "rewardCardId": "pg_turbo_twirl",
-          "setsFlags": ["pg_sundial_calibrated"]
+          "setsFlags": [
+            "pg_sundial_calibrated"
+          ]
         }
       ]
+    }
+  ],
+  "monuments": [
+    {
+      "id": "strawland_orchard",
+      "displayName": "Strawland Orchard",
+      "name": "Strawland Orchard",
+      "subtitle": "The Candlelit Haunted Valley",
+      "kind": "Monument",
+      "biomeId": "fire_mountain",
+      "initialState": "orchard_dusk",
+      "archetype": "haunted_valley",
+      "stageSize": {
+        "width": 44,
+        "depth": 26
+      },
+      "elevationLevels": [
+        0
+      ],
+      "backdropType": "rolling_hills",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": true,
+      "dayNightBehavior": "night_only_doorway",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": false,
+      "requiredKeyTags": [],
+      "setsFlags": [
+        "strawland_orchard:visited"
+      ],
+      "visualVariantPools": {
+        "entrySides": [
+          "south",
+          "west",
+          "east"
+        ],
+        "paletteTints": [
+          "#8E7466",
+          "#7D6A74",
+          "#96765C"
+        ],
+        "mistDensityRange": [
+          0.2,
+          0.38
+        ],
+        "foliageJitter": 0.25,
+        "allowSlopeFlip": true
+      },
+      "scenarios": [
+        {
+          "id": "orchard_weeping_ghost",
+          "title": "Weeping Ghost at the Grave",
+          "kind": "npc_encounter",
+          "weight": 40,
+          "description": "A translucent paper apparition hovers beside a tilted headstone, whispering about the farmhouse candle.",
+          "requiredKeyTag": "",
+          "rewardCardId": "echo_charm",
+          "npcId": "orchard_ghost",
+          "encounterId": "",
+          "rumorText": "Return after sundown—the boarded farmhouse door unlatches when the candle lights.",
+          "setsFlags": [
+            "strawland_orchard:ghost_met"
+          ]
+        },
+        {
+          "id": "orchard_crooked_scarecrow",
+          "title": "Riddles of the Crooked Scarecrow",
+          "kind": "rumor",
+          "weight": 35,
+          "description": "A cardboard scarecrow leans among the gnarled apple rows, trading riddles for fallen fruit.",
+          "requiredKeyTag": "",
+          "rewardCardId": "sand_veil",
+          "npcId": "crooked_scarecrow",
+          "encounterId": "",
+          "rumorText": "Daytime is quiet, friend, but the orchard wakes with teeth when the sun drops.",
+          "setsFlags": [
+            "strawland_orchard:scarecrow_riddle"
+          ]
+        },
+        {
+          "id": "orchard_nocturnal_ambush",
+          "title": "Nocturnal Orchard Ambush",
+          "kind": "set_guardian",
+          "weight": 25,
+          "description": "Shadowy silhouettes rustle between the fallen paper apples as dusk deepens over the graveyard.",
+          "requiredKeyTag": "",
+          "rewardCardId": "updraft_burst",
+          "npcId": "",
+          "encounterId": "orchard_stalker",
+          "rumorText": "By day the rows are eerily still; by night the orchard hunts.",
+          "setsFlags": [
+            "strawland_orchard:ambush_survived"
+          ]
+        }
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#8C6F5D",
+          "accentHex": "#D49B6A",
+          "propTheme": "cairn_grove",
+          "loreText": "Wild crabapple boughs droop over ancient barrow stones and a collapsed timber longhouse."
+        },
+        "fantasy": {
+          "paletteHex": "#7B6570",
+          "accentHex": "#E8B068",
+          "propTheme": "haunted_farmhouse",
+          "loreText": "Gnarled orchard rows, a crooked iron-fence graveyard, and a weathered farmhouse whose door only opens at night."
+        },
+        "sci_fi": {
+          "paletteHex": "#6E6A7A",
+          "accentHex": "#E0A86E",
+          "propTheme": "abandoned_hydro_farm",
+          "loreText": "Dead irrigation arches frame the withered orchard and a dark colonial homestead flickering with backup power."
+        }
+      },
+      "requiredKeyTag": "",
+      "origin": "playground"
     }
   ]
 }

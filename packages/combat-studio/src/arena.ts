@@ -11,8 +11,6 @@
  * turns played so far; the server deterministically replays them from the
  * seed. No battle state is held on the server.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import type { DataRepository } from '../../../shared/src/repository.ts';
 import type {
   CampaignBundle,
@@ -20,6 +18,7 @@ import type {
   EnemyDefinition,
   ItemDefinition,
 } from '../../../shared/src/schemas.ts';
+import { readRigJson, resolveSpriteFile } from '../../../shared/src/sprites.ts';
 import {
   CombatEngine,
   type BattleSnapshot,
@@ -77,55 +76,20 @@ const ARENA_OPPONENTS: ArenaOpponentConfig[] = [
   },
 ];
 
-const SPRITE_CONTENT_TYPES: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-};
-
 /**
  * Resolves a sprite-relative path to an absolute file inside one of the
  * allowed sprite roots. Returns null for traversal attempts, unknown
- * extensions or missing files.
+ * extensions or missing files. (Shared with Stage Studio via shared/src/sprites.ts.)
  */
 export function resolveArenaSprite(
   repo: DataRepository,
   relPath: string
 ): { filePath: string; contentType: string } | null {
-  const dot = relPath.lastIndexOf('.');
-  const ext = dot >= 0 ? relPath.slice(dot).toLowerCase() : '';
-  const contentType = SPRITE_CONTENT_TYPES[ext];
-  if (!contentType || relPath.includes('\0')) return null;
-  const roots = [repo.masterSpritesDir, path.join(repo.playgroundDir, 'sprites')];
-  for (const root of roots) {
-    const candidate = resolveInside(root, relPath);
-    if (!candidate || !fs.existsSync(candidate)) continue;
-    try {
-      fs.readFileSync(candidate); // directories (e.g. "foo.png/") throw here
-      return { filePath: candidate, contentType };
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-/** Resolves `rel` under `root`, rejecting anything that escapes the root. */
-function resolveInside(root: string, rel: string): string | null {
-  const absRoot = path.resolve(root);
-  const candidate = path.resolve(absRoot, rel.replace(/^[/\\]+/, ''));
-  const inside = candidate.startsWith(absRoot + '/') || candidate.startsWith(absRoot + '\\');
-  return inside ? candidate : null;
+  return resolveSpriteFile(repo, relPath);
 }
 
 function readRig(repo: DataRepository, rigPath: string): unknown | null {
-  const abs = resolveInside(repo.masterSpritesDir, rigPath);
-  if (!abs || !fs.existsSync(abs)) return null;
-  try {
-    return JSON.parse(fs.readFileSync(abs, 'utf8'));
-  } catch {
-    return null;
-  }
+  return readRigJson(repo, rigPath);
 }
 
 function findEnemy(bundle: CampaignBundle, enemyId: string): EnemyDefinition | null {
@@ -147,6 +111,18 @@ function describeFighter(repo: DataRepository, bundle: CampaignBundle, cfg: Aren
       ? { kind: 'rig' as const, heightUnits, rig: readRig(repo, cfg.visual.rigPath) }
       : { kind: 'image' as const, heightUnits, sprite: cfg.visual.sprite };
   return { id: cfg.id, label: cfg.label, visual };
+}
+
+/**
+ * The arena cast (player + opponent visuals) without any combat state. Stage Studio uses it to
+ * stand the same puppets in its action zones so foliage can be judged next to the fighters.
+ */
+export function getArenaCast(repo: DataRepository, bundle: CampaignBundle) {
+  return {
+    player: describeFighter(repo, bundle, ARENA_PLAYER),
+    opponents: ARENA_OPPONENTS.map((o) => describeFighter(repo, bundle, o)),
+    maxEnemies: ARENA_MAX_ENEMIES,
+  };
 }
 
 /** Sequence-battle levels for an enemy (from SequenceBattle/enemies.json or playground enemy_sequences.json). */

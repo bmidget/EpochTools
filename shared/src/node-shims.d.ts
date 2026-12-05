@@ -152,3 +152,11 @@ declare module 'node:assert/strict' {
   };
   export default assert;
 }
+
+declare module 'node:vm' {
+  const vm: {
+    createContext<T extends object>(sandbox: T): T;
+    runInContext(code: string, context: object): unknown;
+  };
+  export default vm;
+}

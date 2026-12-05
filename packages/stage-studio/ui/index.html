@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EpochDeckbuilder — Stage &amp; Biome Foliage Workbench</title>
+  <link rel="stylesheet" href="/ui/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Stage &amp; Biome Foliage Workbench</h1>
+      <span id="hotReloadBadge" class="badge">Hot Reload: Connecting…</span>
+    </div>
+    <div class="topbar-controls">
+      <label>Biome
+        <select id="biomeSelect"></select>
+      </label>
+      <label>Epoch
+        <select id="epochSelect"></select>
+      </label>
+      <label>Seed
+        <input id="seedInput" class="seed-input" value="SEED_1" spellcheck="false" />
+        <button id="reseedBtn" type="button" class="ghost icon" title="New random seed">&#127922;</button>
+      </label>
+      <span id="sourceChip" class="chip" title="Where the loaded foliage.json came from">—</span>
+      <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
+      <button id="revertBtn" type="button" class="ghost" disabled title="Discard unsaved edits">Revert</button>
+      <button id="saveBtn" type="button" disabled title="Save to data/playground/stage/foliage.json (Ctrl+S)">Save Foliage</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-col">
+      <div class="preview-toolbar">
+        <button id="windToggle" type="button" class="ghost toggle on" title="Pause / play the wind">&#9646;&#9646; Wind</button>
+        <span class="tb-sep"></span>
+        <span class="tb-label">Bands</span>
+        <span id="layerToggles" class="seg"></span>
+        <span class="tb-sep"></span>
+        <label class="tb-check" title="Show the combat action areas on the lane"><input type="checkbox" id="zonesToggle" checked /> Action zones</label>
+        <label class="tb-check" title="Keep ground / front foliage out of the action zones"><input type="checkbox" id="keepClearToggle" checked /> Keep clear</label>
+        <label class="tb-check" title="Stand the Combat Studio cast in the action zones"><input type="checkbox" id="castToggle" checked /> Cast</label>
+        <label class="tb-label">Enemies
+          <select id="enemyCount"><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <span id="enemyPickers" class="enemy-pickers" title="Which puppet / sprite stands in each enemy slot"></span>
+        <span class="tb-sep"></span>
+        <label class="tb-label">Sprite
+          <select id="propSelect"><option value="">Loading…</option></select>
+        </label>
+        <button id="placeBtn" type="button" class="ghost" title="Click the stage floor to stand the sprite there (Shift-click to place several, Esc to stop)">+ Place</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="stage-canvas" width="900" height="520"></canvas>
+        <div id="canvasHint" class="canvas-hint">Move the mouse to pan and brush the foliage · click a cutout to find it in Biome Layers · click a set piece to select, drag to move</div>
+      </div>
+      <div id="statusLine" class="status-line">Loading foliage.json…</div>
+      <div id="propsBar" class="props-bar" hidden></div>
+      <div id="validationPanel" class="validation-panel">
+        <div class="vp-head"><span id="validationTitle">Validation</span><span id="validationCounts" class="vp-counts"></span></div>
+        <ul id="validationList"></ul>
+      </div>
+    </section>
+
+    <aside class="sidebar" id="sidebar">
+      <details class="panel" open id="windPanel">
+        <summary><h2>Wind &amp; Variation</h2></summary>
+        <div id="windFields" class="fields"></div>
+      </details>
+      <details class="panel" open id="epochPanel">
+        <summary><h2>Epoch Look <span class="sub" id="epochPanelSub"></span></h2></summary>
+        <div id="epochFields" class="fields"></div>
+      </details>
+      <details class="panel" open id="layersPanel">
+        <summary><h2>Biome Layers <span class="sub" id="layersPanelSub"></span></h2></summary>
+        <div id="biomeFields" class="fields"></div>
+        <div id="bandTabs" class="band-tabs"></div>
+        <div id="bandEditor" class="band-editor"></div>
+      </details>
+      <details class="panel" open id="stagePanel">
+        <summary><h2>Stage Set <span class="sub" id="stagePanelSub"></span></h2></summary>
+        <div id="stageFields" class="fields"></div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="/ui/engine.js"></script>
+  <script src="/ui/preview.js"></script>
+  <script src="/ui/app.js"></script>
+  <!--HOT_RELOAD-->
+</body>
+</html>
