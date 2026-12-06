@@ -1,0 +1,577 @@
+{
+  "sets": [
+    {
+      "id": "eyes_bead",
+      "feature": "eyes",
+      "name": "Bead",
+      "spriteRoot": "FaceParts/eyes_bead",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.15,
+      "aspect": 1.25,
+      "tags": [
+        "chibi",
+        "simple"
+      ]
+    },
+    {
+      "id": "eyes_round",
+      "feature": "eyes",
+      "name": "Round",
+      "spriteRoot": "FaceParts/eyes_round",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.23,
+      "aspect": 1.238,
+      "tags": [
+        "classic"
+      ]
+    },
+    {
+      "id": "eyes_sparkle",
+      "feature": "eyes",
+      "name": "Sparkle",
+      "spriteRoot": "FaceParts/eyes_sparkle",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.25,
+      "aspect": 1.333,
+      "tags": [
+        "anime",
+        "big"
+      ]
+    },
+    {
+      "id": "eyes_sleepy",
+      "feature": "eyes",
+      "name": "Sleepy",
+      "spriteRoot": "FaceParts/eyes_sleepy",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.23,
+      "aspect": 1.19,
+      "tags": [
+        "calm"
+      ]
+    },
+    {
+      "id": "eyes_fierce",
+      "feature": "eyes",
+      "name": "Fierce",
+      "spriteRoot": "FaceParts/eyes_fierce",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.24,
+      "aspect": 1.067,
+      "tags": [
+        "sharp",
+        "villain"
+      ]
+    },
+    {
+      "id": "eyes_button",
+      "feature": "eyes",
+      "name": "Button",
+      "spriteRoot": "FaceParts/eyes_button",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.12,
+      "aspect": 1.25,
+      "tags": [
+        "tiny",
+        "cute"
+      ]
+    },
+    {
+      "id": "eyes_almond",
+      "feature": "eyes",
+      "name": "Almond",
+      "spriteRoot": "FaceParts/eyes_almond",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.22,
+      "aspect": 0.958,
+      "tags": [
+        "natural",
+        "adult"
+      ]
+    },
+    {
+      "id": "eyes_bigpupil",
+      "feature": "eyes",
+      "name": "Big pupils",
+      "spriteRoot": "FaceParts/eyes_bigpupil",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.22,
+      "aspect": 1.25,
+      "tags": [
+        "kawaii",
+        "cute",
+        "big"
+      ]
+    },
+    {
+      "id": "eyes_narrow",
+      "feature": "eyes",
+      "name": "Narrow (stern)",
+      "spriteRoot": "FaceParts/eyes_narrow",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.22,
+      "aspect": 0.875,
+      "tags": [
+        "stern",
+        "old",
+        "tough"
+      ]
+    },
+    {
+      "id": "eyes_lashes",
+      "feature": "eyes",
+      "name": "Lashes",
+      "spriteRoot": "FaceParts/eyes_lashes",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "mirror": true,
+      "size": 0.24,
+      "aspect": 1.227,
+      "tags": [
+        "doll",
+        "feminine"
+      ]
+    },
+    {
+      "id": "mouth_line",
+      "feature": "mouth",
+      "name": "Simple",
+      "spriteRoot": "FaceParts/mouth_line",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.24,
+      "aspect": 0.6,
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "mouth_cartoon",
+      "feature": "mouth",
+      "name": "Cartoon",
+      "spriteRoot": "FaceParts/mouth_cartoon",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.28,
+      "aspect": 0.656,
+      "tags": [
+        "expressive"
+      ]
+    },
+    {
+      "id": "mouth_cat",
+      "feature": "mouth",
+      "name": "Cat",
+      "spriteRoot": "FaceParts/mouth_cat",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.22,
+      "aspect": 0.643,
+      "tags": [
+        "cute",
+        "animal"
+      ]
+    },
+    {
+      "id": "mouth_toothy",
+      "feature": "mouth",
+      "name": "Toothy grin",
+      "spriteRoot": "FaceParts/mouth_toothy",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.32,
+      "aspect": 0.606,
+      "tags": [
+        "bold",
+        "villain"
+      ]
+    },
+    {
+      "id": "mouth_small",
+      "feature": "mouth",
+      "name": "Small",
+      "spriteRoot": "FaceParts/mouth_small",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.14,
+      "aspect": 0.8,
+      "tags": [
+        "cute",
+        "tiny"
+      ]
+    },
+    {
+      "id": "mouth_smirk",
+      "feature": "mouth",
+      "name": "Smirk",
+      "spriteRoot": "FaceParts/mouth_smirk",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.24,
+      "aspect": 0.6,
+      "tags": [
+        "rogue",
+        "confident"
+      ]
+    },
+    {
+      "id": "mouth_lips",
+      "feature": "mouth",
+      "name": "Lips",
+      "spriteRoot": "FaceParts/mouth_lips",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.22,
+      "aspect": 0.633,
+      "tags": [
+        "feminine",
+        "lips"
+      ]
+    },
+    {
+      "id": "mouth_fangs",
+      "feature": "mouth",
+      "name": "Fangs",
+      "spriteRoot": "FaceParts/mouth_fangs",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.26,
+      "aspect": 0.645,
+      "tags": [
+        "monster",
+        "villain"
+      ]
+    },
+    {
+      "id": "mouth_mustache",
+      "feature": "mouth",
+      "name": "Mustache",
+      "spriteRoot": "FaceParts/mouth_mustache",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.36,
+      "aspect": 0.629,
+      "tags": [
+        "old",
+        "dwarf",
+        "facial hair"
+      ]
+    },
+    {
+      "id": "nose_dot",
+      "feature": "nose",
+      "name": "Dot",
+      "spriteRoot": "FaceParts/nose_dot",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.06,
+      "aspect": 1,
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "nose_button",
+      "feature": "nose",
+      "name": "Button",
+      "spriteRoot": "FaceParts/nose_button",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.1,
+      "aspect": 1,
+      "tags": [
+        "cute"
+      ]
+    },
+    {
+      "id": "nose_hook",
+      "feature": "nose",
+      "name": "Hook",
+      "spriteRoot": "FaceParts/nose_hook",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.09,
+      "aspect": 1,
+      "tags": [
+        "profile"
+      ]
+    },
+    {
+      "id": "nose_triangle",
+      "feature": "nose",
+      "name": "Shadow",
+      "spriteRoot": "FaceParts/nose_triangle",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.09,
+      "aspect": 1,
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "nose_nostrils",
+      "feature": "nose",
+      "name": "Nostrils",
+      "spriteRoot": "FaceParts/nose_nostrils",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.11,
+      "aspect": 1,
+      "tags": [
+        "animal",
+        "pig"
+      ]
+    },
+    {
+      "id": "nose_long",
+      "feature": "nose",
+      "name": "Long",
+      "spriteRoot": "FaceParts/nose_long",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.09,
+      "aspect": 1,
+      "tags": [
+        "adult",
+        "elegant"
+      ]
+    },
+    {
+      "id": "nose_wide",
+      "feature": "nose",
+      "name": "Wide",
+      "spriteRoot": "FaceParts/nose_wide",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.13,
+      "aspect": 1,
+      "tags": [
+        "broad",
+        "strong"
+      ]
+    },
+    {
+      "id": "nose_snub",
+      "feature": "nose",
+      "name": "Snub",
+      "spriteRoot": "FaceParts/nose_snub",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.08,
+      "aspect": 1,
+      "tags": [
+        "cute",
+        "upturned"
+      ]
+    },
+    {
+      "id": "nose_pointy",
+      "feature": "nose",
+      "name": "Pointy",
+      "spriteRoot": "FaceParts/nose_pointy",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.11,
+      "aspect": 1,
+      "tags": [
+        "goblin",
+        "witch"
+      ]
+    },
+    {
+      "id": "nose_line",
+      "feature": "nose",
+      "name": "Line",
+      "spriteRoot": "FaceParts/nose_line",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.07,
+      "aspect": 1,
+      "tags": [
+        "minimal",
+        "manga"
+      ]
+    }
+  ]
+}

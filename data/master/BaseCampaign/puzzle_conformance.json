@@ -1,0 +1,2649 @@
+{
+  "generatedBy": "EpochTools puzzle-creator (npm run puzzles:export)",
+  "source": "puzzles.json",
+  "formatVersion": 1,
+  "abilities": [
+    {
+      "id": "jump",
+      "name": "Jump",
+      "description": "Hop up one elevation level (about one mini cliff).",
+      "baseline": true
+    },
+    {
+      "id": "push",
+      "name": "Push",
+      "description": "Shove loose boulders and crates along the ground.",
+      "baseline": true
+    },
+    {
+      "id": "climb",
+      "name": "Climb",
+      "description": "Scale vines, cracks and rough walls. Requires climbing gear.",
+      "baseline": false,
+      "grantedByKeyTags": [
+        "scale_walls"
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "puzzleId": "high_cliff_ascent",
+      "cases": [
+        {
+          "name": "route:boulder_step",
+          "kept": [
+            "boulder_step"
+          ],
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "boulder"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "boulder_down",
+              "boulder_hop",
+              "boulder_push",
+              "ledge_jump",
+              "ledge_jump_down"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "boulder": "loose"
+            }
+          },
+          "availableAtStart": {
+            "boulder_push": "ok",
+            "boulder_hop": "blocked"
+          },
+          "steps": [
+            {
+              "move": "boulder_push",
+              "state": {
+                "zone": "cliff_base",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place"
+                }
+              }
+            },
+            {
+              "move": "boulder_hop",
+              "state": {
+                "zone": "mid_ledge",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place"
+                }
+              }
+            },
+            {
+              "move": "ledge_jump",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:vine_climb",
+          "kept": [
+            "vine_climb"
+          ],
+          "loadout": {
+            "keyTags": [],
+            "abilities": [
+              "climb"
+            ]
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "vine_wall"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "vine_wall"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "vine_wall": "ready"
+            }
+          },
+          "availableAtStart": {
+            "vine_wall": "ok"
+          },
+          "steps": [
+            {
+              "move": "vine_wall",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "vine_wall": "ready"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:sand_stairs",
+          "kept": [
+            "sand_stairs"
+          ],
+          "loadout": {
+            "keyTags": [
+              "clear_sand"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "sand_stairs"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "boulder_down",
+              "ledge_jump",
+              "ledge_jump_down",
+              "sand_stairs",
+              "sand_stairs_clear"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "sand_stairs": "blocked"
+            }
+          },
+          "availableAtStart": {
+            "sand_stairs_clear": "ok",
+            "sand_stairs": "blocked"
+          },
+          "steps": [
+            {
+              "move": "sand_stairs_clear",
+              "state": {
+                "zone": "cliff_base",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "sand_stairs": "cleared"
+                }
+              }
+            },
+            {
+              "move": "sand_stairs",
+              "state": {
+                "zone": "mid_ledge",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "sand_stairs": "cleared"
+                }
+              }
+            },
+            {
+              "move": "ledge_jump",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "sand_stairs": "cleared"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:old_lift",
+          "kept": [
+            "old_lift"
+          ],
+          "loadout": {
+            "keyTags": [
+              "wind_up_mechanism"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "old_lift"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "old_lift",
+              "old_lift_power"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "old_lift": "seized"
+            }
+          },
+          "availableAtStart": {
+            "old_lift_power": "ok",
+            "old_lift": "blocked"
+          },
+          "steps": [
+            {
+              "move": "old_lift_power",
+              "state": {
+                "zone": "cliff_base",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "old_lift": "running"
+                }
+              }
+            },
+            {
+              "move": "old_lift",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "old_lift": "running"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:everything",
+          "kept": null,
+          "loadout": {
+            "keyTags": [
+              "clear_sand",
+              "wind_up_mechanism"
+            ],
+            "abilities": [
+              "climb"
+            ]
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "boulder",
+              "old_lift",
+              "sand_stairs",
+              "vine_wall"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "boulder_down",
+              "boulder_hop",
+              "boulder_push",
+              "ledge_jump",
+              "ledge_jump_down",
+              "old_lift",
+              "old_lift_power",
+              "sand_stairs",
+              "sand_stairs_clear",
+              "vine_wall"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "boulder": "loose",
+              "old_lift": "seized",
+              "sand_stairs": "blocked",
+              "vine_wall": "ready"
+            }
+          },
+          "availableAtStart": {
+            "boulder_push": "ok",
+            "boulder_hop": "blocked",
+            "sand_stairs_clear": "ok",
+            "sand_stairs": "blocked",
+            "old_lift_power": "ok",
+            "old_lift": "blocked",
+            "vine_wall": "ok"
+          },
+          "steps": [
+            {
+              "move": "vine_wall",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "loose",
+                  "old_lift": "seized",
+                  "sand_stairs": "blocked",
+                  "vine_wall": "ready"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:baseline-only",
+          "kept": null,
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "boulder",
+              "old_lift",
+              "sand_stairs",
+              "vine_wall"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "boulder_down",
+              "boulder_hop",
+              "boulder_push",
+              "ledge_jump",
+              "ledge_jump_down",
+              "old_lift",
+              "old_lift_power",
+              "sand_stairs",
+              "sand_stairs_clear",
+              "vine_wall"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "cliff_base",
+            "cell": null,
+            "epoch": null,
+            "states": {
+              "boulder": "loose",
+              "old_lift": "seized",
+              "sand_stairs": "blocked",
+              "vine_wall": "ready"
+            }
+          },
+          "availableAtStart": {
+            "boulder_push": "ok",
+            "boulder_hop": "blocked",
+            "sand_stairs_clear": "blocked",
+            "sand_stairs": "blocked",
+            "old_lift_power": "blocked",
+            "old_lift": "blocked",
+            "vine_wall": "blocked"
+          },
+          "steps": [
+            {
+              "move": "boulder_push",
+              "state": {
+                "zone": "cliff_base",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place",
+                  "old_lift": "seized",
+                  "sand_stairs": "blocked",
+                  "vine_wall": "ready"
+                }
+              }
+            },
+            {
+              "move": "boulder_hop",
+              "state": {
+                "zone": "mid_ledge",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place",
+                  "old_lift": "seized",
+                  "sand_stairs": "blocked",
+                  "vine_wall": "ready"
+                }
+              }
+            },
+            {
+              "move": "ledge_jump",
+              "state": {
+                "zone": "cliff_top",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "boulder": "in_place",
+                  "old_lift": "seized",
+                  "sand_stairs": "blocked",
+                  "vine_wall": "ready"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        }
+      ]
+    },
+    {
+      "puzzleId": "crate_courtyard",
+      "cases": [
+        {
+          "name": "route:crate_bridge",
+          "kept": [
+            "crate_bridge"
+          ],
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "side_door"
+            ],
+            "blocks": [
+              "crate_b"
+            ],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "side_door"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "crate_b": "4,2",
+              "side_door": "open"
+            }
+          },
+          "availableAtStart": {
+            "side_door": "blocked",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,4",
+                "epoch": null,
+                "states": {
+                  "crate_b": "4,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "crate_b": "4,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "crate_b": "4,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "crate_b": "4,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "crate_b": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "crate_b": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "crate_b": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "crate_b": "5,3",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,3",
+                "epoch": null,
+                "states": {
+                  "crate_b": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,4",
+                "epoch": null,
+                "states": {
+                  "crate_b": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "side_door",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "crate_b": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:long_crate_bridge",
+          "kept": [
+            "long_crate_bridge"
+          ],
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "side_door"
+            ],
+            "blocks": [
+              "crate_a"
+            ],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "side_door"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "crate_a": "2,2",
+              "side_door": "open"
+            }
+          },
+          "availableAtStart": {
+            "side_door": "blocked",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "1,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "1,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "3,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "4,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "5,2",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "5,3",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            },
+            {
+              "move": "side_door",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "crate_a": "sunk:5,4",
+                  "side_door": "open"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:weigh_plates",
+          "kept": [
+            "weigh_plates"
+          ],
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "vault_gate"
+            ],
+            "blocks": [
+              "crate_a",
+              "crate_b"
+            ],
+            "plates": [
+              "plate_e",
+              "plate_w"
+            ],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "vault_gate"
+            ],
+            "triggers": [
+              "plates_open_gate"
+            ]
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "crate_a": "2,2",
+              "crate_b": "4,2",
+              "plate_e": "up",
+              "plate_w": "up",
+              "vault_gate": "closed"
+            }
+          },
+          "availableAtStart": {
+            "vault_gate": "blocked",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "4,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "5,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "5,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "5,2",
+                  "plate_e": "up",
+                  "plate_w": "pressed",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "5,1",
+                  "plate_e": "pressed",
+                  "plate_w": "pressed",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "vault_gate",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "crate_a": "1,1",
+                  "crate_b": "5,1",
+                  "plate_e": "pressed",
+                  "plate_w": "pressed",
+                  "vault_gate": "open"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:ricochet_switch",
+          "kept": [
+            "ricochet_switch"
+          ],
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "gate_switch",
+              "vault_gate"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "gate_switch_hit",
+              "vault_gate"
+            ],
+            "triggers": []
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "gate_switch": "up",
+              "vault_gate": "closed"
+            }
+          },
+          "availableAtStart": {
+            "vault_gate": "blocked",
+            "gate_switch_hit": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "gate_switch_hit",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,4",
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "vault_gate",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "gate_switch": "down",
+                  "vault_gate": "open"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:everything",
+          "kept": null,
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "gate_switch",
+              "side_door",
+              "vault_gate"
+            ],
+            "blocks": [
+              "crate_a",
+              "crate_b"
+            ],
+            "plates": [
+              "plate_e",
+              "plate_w"
+            ],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "gate_switch_hit",
+              "side_door",
+              "vault_gate"
+            ],
+            "triggers": [
+              "plates_open_gate"
+            ]
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "crate_a": "2,2",
+              "crate_b": "4,2",
+              "gate_switch": "up",
+              "plate_e": "up",
+              "plate_w": "up",
+              "side_door": "open",
+              "vault_gate": "closed"
+            }
+          },
+          "availableAtStart": {
+            "vault_gate": "blocked",
+            "gate_switch_hit": "ok",
+            "side_door": "blocked",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "gate_switch_hit",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,1",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,1",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            },
+            {
+              "move": "vault_gate",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,1",
+                  "gate_switch": "down",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "open"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:baseline-only",
+          "kept": null,
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "gate_switch",
+              "side_door",
+              "vault_gate"
+            ],
+            "blocks": [
+              "crate_a",
+              "crate_b"
+            ],
+            "plates": [
+              "plate_e",
+              "plate_w"
+            ],
+            "lasers": [],
+            "mirrors": [],
+            "sensors": [],
+            "actions": [
+              "gate_switch_hit",
+              "side_door",
+              "vault_gate"
+            ],
+            "triggers": [
+              "plates_open_gate"
+            ]
+          },
+          "start": {
+            "zone": "courtyard",
+            "cell": "3,4",
+            "epoch": null,
+            "states": {
+              "crate_a": "2,2",
+              "crate_b": "4,2",
+              "gate_switch": "up",
+              "plate_e": "up",
+              "plate_w": "up",
+              "side_door": "open",
+              "vault_gate": "closed"
+            }
+          },
+          "availableAtStart": {
+            "vault_gate": "blocked",
+            "gate_switch_hit": "blocked",
+            "side_door": "blocked",
+            "@walk:E": "ok",
+            "@walk:W": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,2",
+                  "crate_b": "4,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_a:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "4,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "4,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "5,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "courtyard",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "5,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "5,2",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,2",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "5,3",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@push:crate_b:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,3",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "sunk:5,4",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "courtyard",
+                "cell": "5,4",
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "sunk:5,4",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            },
+            {
+              "move": "side_door",
+              "state": {
+                "zone": "vault",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "crate_a": "2,1",
+                  "crate_b": "sunk:5,4",
+                  "gate_switch": "up",
+                  "plate_e": "up",
+                  "plate_w": "up",
+                  "side_door": "open",
+                  "vault_gate": "closed"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        }
+      ]
+    },
+    {
+      "puzzleId": "sunbeam_sanctum",
+      "cases": [
+        {
+          "name": "route:shield_ricochet",
+          "kept": [
+            "shield_ricochet"
+          ],
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "sanctum_door"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [
+              "sun_lens"
+            ],
+            "mirrors": [],
+            "sensors": [
+              "north_crystal"
+            ],
+            "actions": [
+              "sanctum_door"
+            ],
+            "triggers": [
+              "light_opens_door_1",
+              "light_opens_door_3"
+            ]
+          },
+          "start": {
+            "zone": "beam_hall",
+            "cell": "4,5",
+            "epoch": null,
+            "states": {
+              "@shield": "down",
+              "north_crystal": "dark",
+              "sanctum_door": "closed",
+              "sun_lens": "on"
+            }
+          },
+          "availableAtStart": {
+            "sanctum_door": "blocked",
+            "@walk:N": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok",
+            "@shield:/": "ok",
+            "@shield:\\": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@shield:/",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "lit",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            },
+            {
+              "move": "sanctum_door",
+              "state": {
+                "zone": "sanctum",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "on"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:backfire",
+          "kept": [
+            "backfire"
+          ],
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "sanctum_door"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [
+              "sun_lens"
+            ],
+            "mirrors": [
+              "wall_mirror"
+            ],
+            "sensors": [],
+            "actions": [
+              "sanctum_door"
+            ],
+            "triggers": [
+              "light_opens_door_3"
+            ]
+          },
+          "start": {
+            "zone": "beam_hall",
+            "cell": "4,5",
+            "epoch": null,
+            "states": {
+              "@shield": "down",
+              "sanctum_door": "closed",
+              "sun_lens": "on",
+              "wall_mirror": "|"
+            }
+          },
+          "availableAtStart": {
+            "sanctum_door": "blocked",
+            "@walk:N": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok",
+            "@shield:/": "ok",
+            "@shield:\\": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "|"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "|"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "|"
+                }
+              }
+            },
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "|"
+                }
+              }
+            },
+            {
+              "move": "@walk:W",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "|"
+                }
+              }
+            },
+            {
+              "move": "@rotate:wall_mirror",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@shield:/",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "2,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "2,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "3,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            },
+            {
+              "move": "sanctum_door",
+              "state": {
+                "zone": "sanctum",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "wall_mirror": "-"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "route:mirror_bank_shot",
+          "kept": [
+            "mirror_bank_shot"
+          ],
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "sanctum_door"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [
+              "sun_lens"
+            ],
+            "mirrors": [
+              "turning_mirror"
+            ],
+            "sensors": [
+              "west_crystal"
+            ],
+            "actions": [
+              "sanctum_door"
+            ],
+            "triggers": [
+              "light_opens_door_2",
+              "light_opens_door_3"
+            ]
+          },
+          "start": {
+            "zone": "beam_hall",
+            "cell": "4,5",
+            "epoch": null,
+            "states": {
+              "@shield": "down",
+              "sanctum_door": "closed",
+              "sun_lens": "on",
+              "turning_mirror": "/",
+              "west_crystal": "dark"
+            }
+          },
+          "availableAtStart": {
+            "sanctum_door": "blocked",
+            "@walk:N": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok",
+            "@shield:/": "ok",
+            "@shield:\\": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "5,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@rotate:turning_mirror",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:S",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,5",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@shield:/",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,5",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "lit"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "sanctum_door",
+              "state": {
+                "zone": "sanctum",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "@shield": "/",
+                  "sanctum_door": "open",
+                  "sun_lens": "on",
+                  "turning_mirror": "\\",
+                  "west_crystal": "dark"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:everything",
+          "kept": null,
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ],
+            "abilities": []
+          },
+          "solvable": true,
+          "built": {
+            "elements": [
+              "sanctum_door"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [
+              "sun_lens"
+            ],
+            "mirrors": [
+              "turning_mirror",
+              "wall_mirror"
+            ],
+            "sensors": [
+              "north_crystal",
+              "west_crystal"
+            ],
+            "actions": [
+              "sanctum_door"
+            ],
+            "triggers": [
+              "light_opens_door_1",
+              "light_opens_door_2",
+              "light_opens_door_3"
+            ]
+          },
+          "start": {
+            "zone": "beam_hall",
+            "cell": "4,5",
+            "epoch": null,
+            "states": {
+              "@shield": "down",
+              "north_crystal": "dark",
+              "sanctum_door": "closed",
+              "sun_lens": "on",
+              "turning_mirror": "/",
+              "wall_mirror": "|",
+              "west_crystal": "dark"
+            }
+          },
+          "availableAtStart": {
+            "sanctum_door": "blocked",
+            "@walk:N": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok",
+            "@shield:/": "ok",
+            "@shield:\\": "ok"
+          },
+          "steps": [
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,4",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,3",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,2",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:N",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "4,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "5,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "down",
+                  "north_crystal": "dark",
+                  "sanctum_door": "closed",
+                  "sun_lens": "on",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@shield:\\",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "6,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "\\",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "@walk:E",
+              "state": {
+                "zone": "beam_hall",
+                "cell": "7,1",
+                "epoch": null,
+                "states": {
+                  "@shield": "\\",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            },
+            {
+              "move": "sanctum_door",
+              "state": {
+                "zone": "sanctum",
+                "cell": null,
+                "epoch": null,
+                "states": {
+                  "@shield": "\\",
+                  "north_crystal": "dark",
+                  "sanctum_door": "open",
+                  "sun_lens": "broken",
+                  "turning_mirror": "/",
+                  "wall_mirror": "|",
+                  "west_crystal": "dark"
+                }
+              }
+            }
+          ],
+          "goalReached": true
+        },
+        {
+          "name": "full:baseline-only",
+          "kept": null,
+          "loadout": {
+            "keyTags": [],
+            "abilities": []
+          },
+          "solvable": false,
+          "built": {
+            "elements": [
+              "sanctum_door"
+            ],
+            "blocks": [],
+            "plates": [],
+            "lasers": [
+              "sun_lens"
+            ],
+            "mirrors": [
+              "turning_mirror",
+              "wall_mirror"
+            ],
+            "sensors": [
+              "north_crystal",
+              "west_crystal"
+            ],
+            "actions": [
+              "sanctum_door"
+            ],
+            "triggers": [
+              "light_opens_door_1",
+              "light_opens_door_2",
+              "light_opens_door_3"
+            ]
+          },
+          "start": {
+            "zone": "beam_hall",
+            "cell": "4,5",
+            "epoch": null,
+            "states": {
+              "@shield": "down",
+              "north_crystal": "dark",
+              "sanctum_door": "closed",
+              "sun_lens": "on",
+              "turning_mirror": "/",
+              "wall_mirror": "|",
+              "west_crystal": "dark"
+            }
+          },
+          "availableAtStart": {
+            "sanctum_door": "blocked",
+            "@walk:N": "ok",
+            "@walk:E": "ok",
+            "@walk:W": "ok",
+            "@shield:/": "blocked",
+            "@shield:\\": "blocked"
+          },
+          "steps": [],
+          "goalReached": false
+        }
+      ]
+    }
+  ]
+}

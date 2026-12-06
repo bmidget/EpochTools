@@ -1,10 +1,17 @@
-// "Sprite from Image" wizard: static image → background removal → views/parts →
-// cutting → joints & fills → live preview → save to the playground.
+// The Create / Edit workspace. One document at a time — an import session (a puppet being
+// built from an image) or a saved puppet — walks through:
+//   Build:   source → background → views & layers → cut → joints   (import sessions only)
+//   Dress:   outfit & layers (garments, fit, body type)              (sections/outfit.js)
+//   Face:    eyes / nose / mouth sets and placement                   (sections/face.js)
+//   Animate: clips with stops & holds, the ideal animation set        (sections/animate.js)
+//   Finish:  save (name, replaces, export)
+// The Dress / Face / Animate sections are separate modules rendered through `host()`.
 import { SheetView, paintChecker, loadImage, imageData, colorizeMap, outlineMap } from './sheetview.js';
 import { renderPuppetFrame, preloadPuppet, makePoseFrame, loadImg, whenLoaded, drawJointedSprite, flapAngle } from './renderer.js';
 import { seamDiagram, SEAM_HELP, SEAM_EXTEND, GUIDE_ORDER, badReason, toolExample, hairDiagram, chestDiagram, chainDiagram, chainFor } from './seamguide.js';
 import { PLAN_INFO, PLAN_ORDER, PLAN_RECIPES, ADDON_RECIPES, GAIT_PATTERNS, creatureDiagram, gaitPhases } from './bodyplans.js';
 import { openArtGuide } from './artguide.js';
+import { formatStature } from '../src/engine/stature.ts';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -73,13 +80,21 @@ const PART_KINDS = [
 ];
 const planOf = () => S.settings?.plan || 'humanoid';
 const STEPS = [
-  { id: 'source', title: 'Source image', sub: 'Pick, drop or paste a sheet' },
-  { id: 'background', title: 'Remove background', sub: 'Checker, solid colour or alpha' },
-  { id: 'layout', title: 'Views & parts', sub: 'Front, back and loose parts' },
-  { id: 'cut', title: 'Cut & define parts', sub: 'Seams, joints, lasso, extra parts' },
-  { id: 'rig', title: 'Joints & motion', sub: 'Pivots, layers, springs, flex test' },
-  { id: 'preview', title: 'Preview & save', sub: 'Every action, items, export' },
+  { id: 'source', group: 'Build', title: 'Source image', sub: 'Pick, drop or paste a sheet' },
+  { id: 'background', group: 'Build', title: 'Remove background', sub: 'Checker, solid colour or alpha' },
+  { id: 'layout', group: 'Build', title: 'Views & layers', sub: 'Front, back, garments, loose parts' },
+  { id: 'cut', group: 'Build', title: 'Cut & define parts', sub: 'Seams, joints, lasso, extra parts' },
+  { id: 'rig', group: 'Build', title: 'Joints & motion', sub: 'Pivots, layers, springs, flex test' },
+  { id: 'outfit', group: 'Dress', title: 'Outfit & layers', sub: 'Garments, fit, body type' },
+  { id: 'face', group: 'Face', title: 'Face', sub: 'Eyes, nose, mouth' },
+  { id: 'animate', group: 'Animate', title: 'Animations', sub: 'Stops & holds, the ideal set' },
+  { id: 'size', group: 'Finish', title: 'Height & lineup', sub: 'Feet & inches, side by side' },
+  { id: 'preview', group: 'Finish', title: 'Save', sub: 'Name, replaces, export' },
 ];
+/** Steps rendered by section modules (hooks.sections). */
+const EXT_STEPS = new Set(['outfit', 'face', 'animate', 'size']);
+/** Steps that need an import session (the image pipeline). */
+const BUILD_STEPS = new Set(['source', 'background', 'layout', 'cut', 'rig']);
 const BACKDROPS = [
   ['checker', 'Checker'], ['dark', 'Dark'], ['light', 'Light'], ['magenta', 'Magenta'],
   ['green', 'Green'], ['mask', 'Mask'], ['split', 'Before / After'],
@@ -93,6 +108,10 @@ const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const S = {
   session: null,
   settings: null,
+  /** A saved puppet opened without an import session: { puppet, editable }. */
+  doc: null,
+  /** Layered-sheet info from /layers (tags, fits, bands, garments). */
+  layers: null,
   step: 'source',
   view: 'front',
   library: null,
@@ -126,6 +145,7 @@ const S = {
   picking: false,
   bgTool: null,
   bgBrush: 14,
+  paintColor: '#2b1d16',
   isolate: false,
   brushRole: 'arm_l',
   brushSize: 14,
@@ -203,7 +223,7 @@ function toast(msg, kind = '') {
 // Settings sync (with undo / redo)
 // ---------------------------------------------------------------------------
 
-const STAGE_OF = { background: 0, assignments: 1, output: 1, parts: 2, cut: 2, fill: 3, rig: 3 };
+const STAGE_OF = { background: 0, assignments: 1, output: 1, parts: 2, cut: 2, fill: 3, rig: 3, meta: 3, layers: 3 };
 
 function invalidateFrom(stageIdx) {
   if (stageIdx <= 0) {
@@ -213,6 +233,7 @@ function invalidateFrom(stageIdx) {
   if (stageIdx <= 1) {
     S.layout = null;
   }
+  S.layers = null;
   if (stageIdx <= 2) {
     S.cut = { front: null, back: null };
   }
@@ -222,6 +243,8 @@ function invalidateFrom(stageIdx) {
 
 async function patchSettings(patch, { replace = false, record = true } = {}) {
   if (!S.session) return;
+  // garment tags / composition change which islands make up the body
+  if (patch.layers && ('tags' in patch.layers || 'composition' in patch.layers)) patch = { ...patch, assignments: patch.assignments ?? S.settings.assignments };
   if (record) {
     S.undo.push(JSON.stringify(S.settings));
     if (S.undo.length > 60) S.undo.shift();
@@ -262,6 +285,7 @@ function debounced(key, ms, fn) {
 // ---------------------------------------------------------------------------
 
 async function openSession(summary) {
+  S.doc = null;
   S.session = summary;
   S.settings = summary.settings;
   S.undo = [];
@@ -274,6 +298,7 @@ async function openSession(summary) {
 
 function closeSession() {
   S.session = null;
+  S.doc = null;
   S.settings = null;
   S.undo = [];
   S.redo = [];
@@ -317,6 +342,122 @@ async function importLibrary(item) {
     await openSession(summary);
     await goStep('background');
   });
+}
+
+// ---------------------------------------------------------------------------
+// Documents & the section host
+// ---------------------------------------------------------------------------
+
+/** Opens a saved puppet (no import session) — Dress / Face / Animate / Save only. */
+export async function openPuppetDoc(puppet, { editable = false, step = 'animate' } = {}) {
+  S.session = null;
+  S.settings = null;
+  S.undo = [];
+  S.redo = [];
+  invalidateFrom(0);
+  S.doc = { puppet, editable };
+  S.saved = puppet.origin === 'playground' ? puppet.id : null;
+  sessionStorage.removeItem('puppetMaker.importSession');
+  sessionStorage.setItem('puppetMaker.openPuppet', puppet.id);
+  await goStep(BUILD_STEPS.has(step) ? 'animate' : step);
+}
+
+/** Opens an import session by id (e.g. after "Edit" on a saved puppet). */
+export async function openSessionById(id, step = 'outfit') {
+  const summary = await api(`/api/import/sessions/${id}`);
+  sessionStorage.removeItem('puppetMaker.openPuppet');
+  await openSession(summary);
+  await goStep(step);
+}
+
+/** Starts over at the source step (new puppet from an image). */
+export function newFromImage() {
+  sessionStorage.removeItem('puppetMaker.openPuppet');
+  closeSession();
+}
+
+/** Puppet-level fields (face, outfit swaps, body type, replaces, animation choices). */
+function currentMeta() {
+  if (S.doc) {
+    const p = S.doc.puppet;
+    return { bodyType: p.bodyType, features: p.features, outfit: p.outfit, replaces: p.replaces, animations: p.animations, height: p.height, crown: p.rig?.crown };
+  }
+  return S.settings?.meta || {};
+}
+
+async function patchMeta(patch) {
+  if (S.session) {
+    await patchSettings({ meta: patch });
+    return true;
+  }
+  if (S.doc) {
+    if (!S.doc.editable) {
+      toast('This is a master puppet — it stays read-only. Build a new puppet and set "Replaces" to take its place.', 'bad');
+      return false;
+    }
+    const ok = await busy(async () => {
+      const res = await api(`/api/puppets/${S.doc.puppet.id}/meta`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      // keep the loaded rig (resolved sprite roots); take the rig fields a meta edit can change
+      const r = res.puppet.rig || {};
+      const rig = { ...S.doc.puppet.rig, pixelsPerUnit: r.pixelsPerUnit ?? S.doc.puppet.rig?.pixelsPerUnit };
+      if (r.crown) rig.crown = r.crown;
+      else delete rig.crown;
+      S.doc.puppet = { ...S.doc.puppet, ...res.puppet, rig };
+      return true;
+    });
+    if (ok) await refreshStep();
+    return !!ok;
+  }
+  return false;
+}
+
+/** Everything a section module needs (sections/*.js). */
+function host() {
+  return {
+    kind: S.session ? 'session' : S.doc ? 'puppet' : 'none',
+    step: S.step,
+    session: S.session,
+    settings: S.settings,
+    build: S.build,
+    layers: S.layers,
+    puppet: S.build?.puppet || S.doc?.puppet || null,
+    garments: S.build?.garments || [],
+    editable: S.session ? true : !!S.doc?.editable,
+    meta: currentMeta(),
+    patchMeta,
+    patchLayers: (patch) => patchSettings({ layers: patch }),
+    patchSettings,
+    goStep,
+    api,
+    busy,
+    toast,
+    sess: (sub) => sess(sub),
+    rerender: renderAll,
+    refresh: refreshStep,
+    ui: { el, card, slider, seg, kv, notesList, swatch },
+    dom: { controls: $('stepControls'), toolbar: $('toolbar'), viewport: $('viewport'), strip: $('strip'), inspector: $('inspector') },
+    sheetView: view,
+    sourceImg: S.sourceImg,
+  };
+}
+export function getHost() {
+  return host();
+}
+
+/** Builds the draft rig in the background (for the live preview dock). */
+export async function ensureDraft() {
+  if (!S.session || S.build) return S.build;
+  try {
+    await ensureBuild();
+    renderSteps();
+  } catch {
+    /* the cut may not be ready yet */
+  }
+  return S.build;
 }
 
 // ---------------------------------------------------------------------------
@@ -371,10 +512,19 @@ async function ensureBuild() {
   const root = `__import/${S.session.id}/${S.buildVersion}`;
   build.puppet.rig.spriteRoot = root;
   build.puppet.spriteRoot = root;
+  // garment drafts: version their folder too so edits never show stale sprites
+  for (const g of build.garments || []) g.spriteRoot = g.spriteRoot.replace(`__import/${S.session.id}/`, `${root}/`);
   S.build = build;
   S.preview.frames = {};
   S.preview.phys = {};
   await whenLoaded(preloadPuppet(build.puppet));
+  hooks.onBuild?.(build);
+}
+
+/** Layered-sheet info (garment tags, fits, bands, pieces). */
+async function ensureLayers() {
+  if (!S.session || S.layers) return;
+  S.layers = await api(sess('/layers'));
 }
 
 async function ensurePresetsAndItems() {
@@ -384,14 +534,38 @@ async function ensurePresetsAndItems() {
   S.items = data.items;
 }
 
+/** Draft from a saved puppet (no import session): same shape as a session build. */
+function docBuild() {
+  const p = S.doc.puppet;
+  return { puppet: p, garments: [], layered: p.composition === 'layered', views: [], sprites: [], notes: [], warnings: [], scale: 1 };
+}
+
 async function refreshStep() {
-  if (!S.session) {
+  if (!S.session && !S.doc) {
+    renderAll();
+    return;
+  }
+  if (S.doc) {
+    S.build = docBuild();
+    await busy(async () => {
+      if (S.step === 'preview') await ensurePresetsAndItems();
+      await hooks.sections?.enter?.(S.step, host());
+    });
     renderAll();
     return;
   }
   await busy(async () => {
     if (S.step === 'background') await ensureBackground();
-    if (S.step === 'layout') await ensureLayout();
+    if (S.step === 'layout') {
+      await ensureLayout();
+      await ensureLayers();
+      rebuildLayoutOverlay();
+    }
+    if (EXT_STEPS.has(S.step)) {
+      await ensureBuild();
+      await ensureLayers();
+      await hooks.sections?.enter?.(S.step, host());
+    }
     if (S.step === 'cut') await ensureCut(S.view);
     if (S.step === 'rig') {
       await ensureCut(S.view);
@@ -407,7 +581,8 @@ async function refreshStep() {
 }
 
 async function goStep(step) {
-  if (!S.session && step !== 'source') return;
+  if (!S.session && step !== 'source' && !(S.doc && !BUILD_STEPS.has(step))) return;
+  if (S.step !== step) hooks.sections?.leave?.(S.step);
   S.step = step;
   sessionStorage.setItem('puppetMaker.importStep', step);
   stopAnim();
@@ -421,6 +596,17 @@ async function goStep(step) {
 // ---------------------------------------------------------------------------
 
 function renderAll() {
+  hooks.onRender?.(host());
+  if (EXT_STEPS.has(S.step) && (S.session || S.doc)) {
+    renderSteps();
+    $('sheetCanvas').hidden = true;
+    stage.hidden = true;
+    const lib = $('libraryView');
+    if (lib) lib.hidden = true;
+    hooks.sections?.render?.(S.step, host());
+    return;
+  }
+  hooks.sections?.hide?.();
   renderSteps();
   renderControls();
   renderToolbar();
@@ -437,11 +623,18 @@ function renderSteps() {
   const ol = $('steps');
   ol.innerHTML = '';
   const cur = stepIndex(S.step);
+  let group = '';
   STEPS.forEach((st, i) => {
+    if (st.group !== group) {
+      group = st.group;
+      ol.appendChild(el('li', { class: 'group', text: group }));
+    }
     const li = document.createElement('li');
-    const locked = !S.session && i > 0;
-    li.className = (i === cur ? 'active' : i < cur ? 'done' : '') + (locked ? ' locked' : '');
-    li.innerHTML = `<span class="num">${i < cur ? '✓' : i + 1}</span><span><div>${st.title}</div><div class="sub">${st.sub}</div></span>`;
+    const locked = S.doc ? BUILD_STEPS.has(st.id) : !S.session && i > 0;
+    const done = S.session && i < cur;
+    li.className = (i === cur ? 'active' : done ? 'done' : '') + (locked ? ' locked' : '');
+    li.title = locked && S.doc ? 'This puppet was not built from an image in this studio (or is a master puppet): its cut is fixed.' : '';
+    li.innerHTML = `<span class="num">${locked && S.doc ? '🔒' : done ? '✓' : i + 1}</span><span><div>${st.title}</div><div class="sub">${st.sub}</div></span>`;
     li.addEventListener('click', () => !locked && goStep(st.id));
     ol.appendChild(li);
   });
@@ -568,6 +761,23 @@ function renderControls() {
     return;
   }
 
+  if (S.doc && S.step === 'preview') {
+    const p = S.doc.puppet;
+    add(card('Puppet', [kv([
+      ['Id', p.id],
+      ['Origin', p.origin || 'master'],
+      ['Composition', p.composition === 'layered' ? 'layered (wears outfits)' : 'single_image (no outfits)'],
+      ['Replaces', p.replaces || '—'],
+    ])]));
+    if (S.doc.editable) {
+      add(replacesCard(p.replaces || '', (v) => patchMeta({ replaces: v || null })));
+      add(el('p', { class: 'small muted', text: 'Face, outfit and animation choices save as you edit them.' }));
+    } else {
+      add(notesList([{ kind: 'info', text: 'Master puppets stay read-only. To change one, build a new puppet (from an image) and set "Replaces" to this id — the game then uses the new puppet wherever it asks for this one.' }]));
+      add(el('button', { class: 'pg', text: '+ New puppet from an image', onclick: () => hooks.onNew?.() }));
+    }
+    return;
+  }
   if (!S.session) return;
   const bgS = S.settings.background;
 
@@ -629,8 +839,14 @@ function renderControls() {
             setupViewport();
             renderControls();
           } }))),
-        S.bgTool === 'erase' || S.bgTool === 'restore'
-          ? slider('Brush size', { min: 2, max: 80, value: S.bgBrush, fmt: (v) => v + 'px', onInput: (v) => { S.bgBrush = v; view.requestDraw(); }, onChange: (v) => (S.bgBrush = v) })
+        S.bgTool === 'erase' || S.bgTool === 'restore' || S.bgTool === 'paint'
+          ? slider('Brush size', { min: 1, max: 80, value: S.bgBrush, fmt: (v) => v + 'px', onInput: (v) => { S.bgBrush = v; view.requestDraw(); }, onChange: (v) => (S.bgBrush = v) })
+          : null,
+        S.bgTool === 'paint'
+          ? el('label', { class: 'check' }, [
+              el('input', { type: 'color', value: S.paintColor, style: 'width:42px;height:26px;padding:0', oninput: (e) => { S.paintColor = e.target.value; } }),
+              'Colour · Alt+click the art to pick one',
+            ])
           : null,
         el('button', { class: 'ghost small', text: '🧹 Remove all captions & specks', title: 'Erase every island recognised as text or a speck (e.g. "FRONT VIEW")', onclick: removeCaptions }),
         el('div', { class: 'btnrow' }, [
@@ -649,8 +865,21 @@ function renderControls() {
   }
 
   if (S.step === 'layout') {
+    const L = S.layers;
+    const comp = S.settings.layers?.composition || 'auto';
     add(
-      el('p', { class: 'small muted', text: 'Each separate shape on the sheet is an island. Click one (or use the list) to say which view it belongs to and what it is. Whole bodies are cut into parts in the next step; loose arms/legs/heads are used as-is.' }),
+      card('What is this image?', [
+        seg(null, [['auto', 'Auto'], ['layered', 'Layered sheet'], ['single_image', 'Single image']], comp,
+          (v) => patchSettings({ layers: { composition: v === 'auto' ? null : v } })),
+        el('span', { class: 'small muted', html: L?.layered
+          ? '<b>Layered:</b> a bare base body plus separate garments (hair, shirt, jacket/cloak, pants, shoes, gloves, hat). The puppet can wear any wardrobe outfit.'
+          : '<b>Single image:</b> clothes and hair are part of the body art. The puppet is stamped <code>single_image</code> — the game never draws outfits on it.' }),
+        L && L.layered ? el('div', { class: 'btnrow' }, [
+          el('span', { class: 'small muted', text: `${(L.tags || []).filter((t) => t.view !== 'ignore').length} garment drawing(s) · ${L.autoTags ? 'tagged automatically' : 'tagged by you'}` }),
+          !L.autoTags ? el('button', { class: 'ghost small', text: 'Auto-tag again', onclick: () => patchSettings({ layers: { tags: null } }) }) : null,
+        ]) : null,
+      ]),
+      el('p', { class: 'small muted', text: 'Each separate shape on the sheet is an island. Click one (or use the list) to say which view it belongs to and what it is. Whole bodies are cut into parts in the next step; loose arms/legs/heads are used as-is; garments are fitted onto the body in Outfit & layers.' }),
       seg('Back view', [['sheet', 'From sheet'], ['mirror', 'Mirror front'], ['same', 'Same as front']], S.settings.output.backView,
         (v) => patchSettings({ output: { backView: v } }),
         'Puppets flip to their back side mid-turn. Without a back drawing, mirror or reuse the front.'),
@@ -748,6 +977,12 @@ function renderControls() {
       layersCard(),
       S.rigSel ? motionCard(S.rigSel) : el('p', { class: 'small muted', text: 'Select a part (in the list or by clicking its pivot) to set how it moves.' }),
       gaitCard(),
+      card('Soft joints (stretch)', [
+        slider('Softness', { min: 0, max: 2, step: 0.05, value: f.softJoints ?? 1, fmt: (v) => (v ? Math.round(v * 100) + '%' : 'rigid'),
+          hint: 'Knees, elbows, ankles and wrists bend their art around the joint (and every garment with it), thighs stay pinned to the hips. 0 = rigid paper hinges.',
+          onChange: (v) => patchSettings({ fill: { softJoints: v } }) }),
+        el('span', { class: 'small muted', text: 'Keeps limbs and clothes connected at big angles. Try the Flex test or the stress poses in Animations.' }),
+      ]),
       card('Hidden fills', [
         slider('Joint cap', { min: 0, max: 1, step: 0.05, value: f.capDepth, fmt: (v) => Math.round(v * 100) + '%', hint: 'Rounded lip of original art kept by the part drawn on top. Invisible at rest.', onChange: (v) => patchSettings({ fill: { capDepth: v } }) }),
         slider('Underlap', { min: 0, max: 2, step: 0.05, value: f.underlapDepth, fmt: (v) => Math.round(v * 100) + '%', hint: 'Hidden extension of limbs under the body so rotating never opens a gap.', onChange: (v) => patchSettings({ fill: { underlapDepth: v } }) }),
@@ -780,19 +1015,48 @@ function renderControls() {
       card('Puppet', [
         el('label', { class: 'field' }, ['Name', nameInput]),
         el('label', { class: 'field' }, ['Puppet id (playground)', idInput]),
-        slider('World height', { min: 1, max: 4, step: 0.05, value: o.worldHeight, fmt: (v) => v.toFixed(2) + 'u', hint: 'Mortimer is 2.43, the bear 2.0.', onChange: (v) => patchSettings({ output: { worldHeight: v } }) }),
-        slider('Pixels per unit', { min: 120, max: 400, step: 10, value: o.pixelsPerUnit, hint: 'Sprite resolution. Existing rigs use ~250.', onChange: (v) => patchSettings({ output: { pixelsPerUnit: v } }) }),
+        S.settings.meta?.height
+          ? el('div', { class: 'small', html: `Height <b>${formatStature(S.settings.meta.height)}</b> → ${S.build?.puppet?.size?.height ?? '…'} world units (set in <i>Height &amp; lineup</i>).` })
+          : el('div', { class: 'small', style: 'color:var(--warn)', html: 'No height yet — set it in <i>Height &amp; lineup</i> so the puppet stands at the right size next to others.' }),
+        slider('Sprite resolution (rig height)', { min: 250, max: 1000, step: 10, value: Math.round(o.worldHeight * o.pixelsPerUnit), fmt: (v) => v + ' px', hint: 'How many pixels tall the exported rig is (existing rigs ≈ 550). The world size comes from the height in feet.', onChange: (v) => patchSettings({ output: { pixelsPerUnit: Math.round((v / o.worldHeight) * 10) / 10 } }) }),
         seg('Back view', [['sheet', 'From sheet'], ['mirror', 'Mirror'], ['same', 'Same']], o.backView, (v) => patchSettings({ output: { backView: v } })),
         seg('Character faces', [['right', 'Right →'], ['left', '← Left']], o.facing || 'right', (v) => patchSettings({ output: { facing: v } }), 'The natural walk and run stride toward this side.'),
       ]),
+      replacesCard(S.settings.meta?.replaces || '', (v) => patchSettings({ meta: { replaces: v || null } })),
+      saveSummaryCard(),
       el('button', { class: 'pg', text: S.saved ? `💾 Save again as "${o.id}"` : '💾 Save to playground', onclick: save }),
-      S.saved
-        ? el('button', { class: 'ghost', text: 'Open in Rig Tester →', onclick: () => hooks.onSaved?.(S.saved) })
-        : null,
-      el('p', { class: 'small muted', html: 'Saves sprites to <code>data/playground/sprites/Imported/&lt;id&gt;/</code> plus an import recipe, and adds the puppet to the playground. Master data is never touched.' }),
+      el('p', { class: 'small muted', html: 'Saves sprites to <code>data/playground/sprites/Imported/&lt;id&gt;/</code>, garments to the shared wardrobe (<code>Wardrobe/</code>) plus an import recipe, and adds the puppet to the playground. Master data is never touched.' }),
       navButtons('', null)
     );
   }
+}
+
+/** Picker for the master puppet this one stands in for (docs/puppets/format.md). */
+function replacesCard(value, onPick) {
+  const sel = el('select');
+  sel.add(new Option('— nothing (a new puppet)', ''));
+  for (const m of hooks.masterPuppets?.() || []) sel.add(new Option(`${m.name || m.id} (${m.id})`, m.id));
+  sel.value = value;
+  sel.addEventListener('change', () => onPick(sel.value));
+  return card('Replaces master puppet', [
+    sel,
+    el('span', { class: 'small muted', text: 'The game uses this puppet wherever it asks for the chosen master puppet. Master files are never changed.' }),
+  ]);
+}
+
+function saveSummaryCard() {
+  const b = S.build;
+  if (!b) return null;
+  const p = b.puppet;
+  const f = p.features;
+  const feats = f ? ['eyes', 'nose', 'mouth'].filter((k) => f[k]?.set).join(', ') || 'none' : 'none';
+  return card('What gets saved', [kv([
+    ['Composition', p.composition === 'layered' ? 'layered' : 'single_image'],
+    ['Garments', (b.garments || []).map((g) => g.name).join(', ') || '—'],
+    ['Face features', feats],
+    ['Body type', p.bodyType || '—'],
+    ['Own animation picks', Object.keys(p.animations || {}).length],
+  ])]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1876,6 +2140,7 @@ function showArtGuide() {
       await importFile(new File([blob], name, { type: 'image/png' }));
       if (plan && plan !== 'humanoid') await patchSettings({ plan });
     },
+    onTryLibrary: (libPath) => importLibrary({ path: libPath }),
   });
 }
 
@@ -1944,12 +2209,15 @@ function renderInspector() {
   const add = (...n) => box.append(...n.filter(Boolean));
   if (!S.session) {
     add(card('How it works', [notesList([
-      { kind: 'info', text: '1. Background: real transparency, a flat colour or a painted checkerboard is removed; white sticker borders are rebuilt cleanly.' },
-      { kind: 'info', text: '2. Views & parts: the front/back drawings (and any loose limbs) are found automatically.' },
-      { kind: 'info', text: '3. Cut: neck, shoulder and hip seams are proposed from the silhouette; drag to adjust, paint to fix.' },
-      { kind: 'info', text: '4. Joints: hidden fills keep joints closed while limbs swing; flex-test them live.' },
-      { kind: 'info', text: '5. Preview every action (walk, jump, chest, throw…) with held items, then save to the playground.' },
+      { kind: 'info', text: 'Build: the background is removed, the front / back drawings (and any garments or loose limbs) are found, the body is cut into parts and its joints set up.' },
+      { kind: 'info', text: 'Layered sheets (a bare body + separate hair, shirt, jacket / cloak, pants, shoes, gloves, hat) make puppets that can wear any outfit. A finished single image is stamped single_image.' },
+      { kind: 'info', text: 'Dress, Face, Animate: fit the garments, pick eyes / nose / mouth, and play or edit every animation of the ideal set — with a live preview all the way.' },
+      { kind: 'info', text: 'Save writes only to data/playground; master puppets stay read-only (a new puppet can replace one).' },
+      { kind: 'info', text: 'No layered sheet yet? The ✨ AI tools can split a finished character into layers with your own Gemini key.' },
     ])]));
+    add(card('Already have a puppet?', [
+      el('div', { class: 'small', text: 'Open it from the 📚 Library to edit its face, outfit or animations (or its cut, if it was built here).' }),
+    ]));
     return;
   }
   const a = S.session.analysis;
@@ -2040,28 +2308,71 @@ function renderInspector() {
   }
 }
 
+const GARMENT_CHOICES = [
+  ['hair', 'Hair'], ['hat', 'Hat'], ['shirt', 'Shirt'], ['jacket', 'Jacket'], ['jacket:cloak', 'Cloak'],
+  ['pants', 'Pants'], ['shoes', 'Shoes / boots'], ['gloves', 'Gloves / bracers'],
+];
+
+/** Sets (or clears) the garment tag of an island; tags become explicit from then on. */
+async function setGarmentTag(islandId, choice, viewName) {
+  const cur = (S.layers?.tags || []).map((t) => ({ ...t })).filter((t) => t.islandId !== islandId);
+  if (choice) {
+    const [slot, style] = choice.split(':');
+    cur.push({ islandId, slot, view: viewName === 'ignore' ? 'front' : viewName, ...(style ? { style } : {}) });
+  }
+  const asg = S.layout.assignments.map((a) => ({ ...a }));
+  const a = asg.find((x) => x.islandId === islandId);
+  if (choice && a) a.view = 'ignore';
+  await patchSettings({ layers: { tags: cur }, assignments: asg });
+}
+
 function renderLayoutInspector(add) {
   const L = S.layout;
   const asg = new Map(L.assignments.map((x) => [x.islandId, x]));
+  const layered = !!S.layers?.layered;
+  const tagOf = new Map((S.layers?.tags || []).map((t) => [t.islandId, t]));
   const list = el('div', { class: 'island-list' });
   const majors = L.islands.filter((i) => i.kind === 'major').sort((a, b) => b.area - a.area);
   const minors = L.islands.filter((i) => i.kind !== 'major');
   const row = (isl) => {
     const a = asg.get(isl.id) || { view: 'ignore', role: 'figure' };
+    const tag = layered ? tagOf.get(isl.id) : null;
+    const shownView = tag && tag.view !== 'ignore' ? tag.view : a.view;
     const viewSel = el('select');
     for (const [v, t] of [['front', 'Front'], ['back', 'Back'], ['ignore', 'Ignore']]) viewSel.add(new Option(t, v));
-    viewSel.value = a.view;
+    viewSel.value = shownView;
     const roleSel = el('select');
-    const pv = a.view === 'back' ? 'back' : 'front';
-    roleSel.add(new Option('Whole body', 'figure'));
+    const pv = shownView === 'back' ? 'back' : 'front';
+    roleSel.add(new Option(layered ? 'Base body' : 'Whole body', 'figure'));
     for (const p of viewParts(pv)) roleSel.add(new Option(p.label, p.id));
-    if (![...roleSel.options].some((o) => o.value === a.role)) roleSel.add(new Option(a.role, a.role));
-    roleSel.value = a.role;
-    roleSel.disabled = a.view === 'ignore';
-    const change = () => setAssignment(isl.id, viewSel.value, roleSel.value);
-    viewSel.addEventListener('change', change);
+    if (layered) {
+      const og = document.createElement('optgroup');
+      og.label = 'Garment';
+      for (const [k, t] of GARMENT_CHOICES) og.append(new Option(t, 'g:' + k));
+      roleSel.append(og);
+    }
+    const tagKey = tag ? 'g:' + tag.slot + (tag.style ? ':' + tag.style : '') : null;
+    const value = tag && tag.view !== 'ignore' ? tagKey : a.role;
+    if (![...roleSel.options].some((o) => o.value === value)) roleSel.add(new Option(value, value));
+    roleSel.value = value;
+    roleSel.disabled = shownView === 'ignore';
+    const change = () => {
+      const r = roleSel.value;
+      if (r.startsWith('g:')) return setGarmentTag(isl.id, r.slice(2), viewSel.value);
+      if (tag) {
+        // garment → body part: drop the tag, assign the island
+        const cur = (S.layers?.tags || []).filter((t) => t.islandId !== isl.id);
+        const asgs = S.layout.assignments.map((x) => (x.islandId === isl.id ? { ...x, view: viewSel.value, role: r } : { ...x }));
+        return patchSettings({ layers: { tags: cur }, assignments: asgs });
+      }
+      return setAssignment(isl.id, viewSel.value, r);
+    };
+    viewSel.addEventListener('change', () => {
+      if (tag) return setGarmentTag(isl.id, viewSel.value === 'ignore' ? null : tagKey.slice(2), viewSel.value);
+      change();
+    });
     roleSel.addEventListener('change', change);
-    const color = a.view === 'front' ? [56, 189, 248] : a.view === 'back' ? [251, 146, 60] : [100, 116, 139];
+    const color = tag && tag.view !== 'ignore' ? [168, 85, 247] : a.view === 'front' ? [56, 189, 248] : a.view === 'back' ? [251, 146, 60] : [100, 116, 139];
     const r = el('div', { class: 'island-row' + (S.selectedIsland === isl.id ? ' sel' : '') }, [
       el('span', { html: swatch(color) }),
       el('span', { text: `#${isl.id} ${isl.kind === 'major' ? '' : isl.kind} ${isl.bounds.width}×${isl.bounds.height}` }),
@@ -2273,13 +2584,16 @@ function paintBackgroundStep(ctx, v) {
 
 function rebuildLayoutOverlay() {
   const asg = new Map((S.layout?.assignments || []).map((a) => [a.islandId, a]));
+  const garments = new Set(S.layers?.layered ? (S.layers.tags || []).filter((t) => t.view !== 'ignore').map((t) => t.islandId) : []);
   const col = (id) => {
+    if (garments.has(id)) return [168, 85, 247, 55];
     const a = asg.get(id);
     if (!a || a.view === 'ignore') return [40, 40, 48, 170];
     return a.view === 'front' ? [56, 189, 248, 60] : [251, 146, 60, 60];
   };
   S.layoutOverlay = colorizeMap(S.layoutMap, col);
   S.layoutOutline = outlineMap(S.layoutMap, (id) => {
+    if (garments.has(id)) return [168, 85, 247];
     const a = asg.get(id);
     if (!a || a.view === 'ignore') return [100, 116, 139];
     return a.view === 'front' ? [56, 189, 248] : [251, 146, 60];
@@ -2309,6 +2623,7 @@ function paintLayoutStep(ctx, v) {
   ctx.textBaseline = 'bottom';
   for (const isl of S.layout.islands) {
     const a = asg.get(isl.id);
+    const tag = S.layers?.layered ? (S.layers.tags || []).find((t) => t.islandId === isl.id && t.view !== 'ignore') : null;
     const b = isl.bounds;
     const hot = S.hoverIsland === isl.id || S.selectedIsland === isl.id;
     if (hot) {
@@ -2319,9 +2634,12 @@ function paintLayoutStep(ctx, v) {
       ctx.setLineDash([]);
     }
     if (isl.kind !== 'major' && !hot) continue;
-    const label = !a || a.view === 'ignore' ? (isl.kind === 'major' ? 'ignored' : isl.kind) : `${a.view.toUpperCase()} · ${a.role === 'figure' ? 'whole body' : partLabel(a.role, a.view)}`;
+    const garmentName = tag ? (GARMENT_CHOICES.find(([k]) => k === tag.slot + (tag.style ? ':' + tag.style : ''))?.[1] || tag.slot) : null;
+    const label = tag
+      ? `${tag.view.toUpperCase()} · ${garmentName}`
+      : !a || a.view === 'ignore' ? (isl.kind === 'major' ? 'ignored' : isl.kind) : `${a.view.toUpperCase()} · ${a.role === 'figure' ? (S.layers?.layered ? 'base body' : 'whole body') : partLabel(a.role, a.view)}`;
     const tw = ctx.measureText(label).width;
-    const color = !a || a.view === 'ignore' ? '#475569' : a.view === 'front' ? '#0284c7' : '#ea580c';
+    const color = tag ? '#7c3aed' : !a || a.view === 'ignore' ? '#475569' : a.view === 'front' ? '#0284c7' : '#ea580c';
     ctx.fillStyle = color;
     ctx.fillRect(b.x, b.y - v.px(18), tw + v.px(10), v.px(17));
     ctx.fillStyle = '#fff';
@@ -2685,6 +3003,7 @@ const BG_TOOLS = {
   eraseLasso: { label: '⬚ Lasso erase', tip: 'Draw around an area to remove it' },
   restoreLasso: { label: '⬚ Lasso restore', tip: 'Draw around an area to bring it back' },
   eraseIsland: { label: '✖ Remove blob', tip: 'Click a caption, speck or leftover to remove the whole blob' },
+  paint: { label: '🎨 Paint', tip: 'Paint small fixes in a colour (Alt+click picks a colour from the art). Painting is part of the recipe: it survives every re-cut.' },
 };
 
 async function removeCaptions() {
@@ -2713,8 +3032,38 @@ async function removeCaptions() {
   toast(`Removed ${targets.length} caption/speck blobs.`, 'ok');
 }
 
-function bgEditColor(type) {
+function bgEditColor(type, rgb = null) {
+  if (type === 'paint') {
+    return (a) => {
+      const c = rgb || hexToRgb(S.paintColor);
+      return `rgba(${c[0]},${c[1]},${c[2]},${Math.max(a, 0.85)})`;
+    };
+  }
   return (a) => (type.startsWith('erase') ? `rgba(255,70,90,${a})` : `rgba(60,230,140,${a})`);
+}
+
+function hexToRgb(h) {
+  const v = (h || '#000000').replace('#', '');
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
+
+/** Colour of the source image at a sheet point (for the paint eyedropper). */
+function sourceColorAt(p) {
+  if (!S.sourceImg) return null;
+  if (!S.sourceData) {
+    const c = document.createElement('canvas');
+    c.width = S.sourceImg.naturalWidth;
+    c.height = S.sourceImg.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(S.sourceImg, 0, 0);
+    S.sourceData = g.getImageData(0, 0, c.width, c.height);
+  }
+  const x = Math.round(p.x);
+  const y = Math.round(p.y);
+  const d = S.sourceData;
+  if (x < 0 || y < 0 || x >= d.width || y >= d.height) return null;
+  const i = (y * d.width + x) * 4;
+  return '#' + [d.data[i], d.data[i + 1], d.data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
 function bgTool(type) {
@@ -2724,6 +3073,22 @@ function bgTool(type) {
   };
   if (type === 'erase' || type === 'restore') {
     return makeBrushTool({ radius: () => S.bgBrush, color: bgEditColor(type), onDone: (st) => add({ type, radius: st.radius, points: st.points }) });
+  }
+  if (type === 'paint') {
+    const brush = makeBrushTool({ radius: () => S.bgBrush, color: bgEditColor('paint'), onDone: (st) => add({ type: 'paint', radius: st.radius, points: st.points, color: hexToRgb(S.paintColor) }) });
+    const down = brush.down.bind(brush);
+    brush.down = (p, e) => {
+      if (e?.altKey) {
+        const c = sourceColorAt(p);
+        if (c) {
+          S.paintColor = c;
+          renderControls();
+        }
+        return;
+      }
+      down(p, e);
+    };
+    return brush;
   }
   if (type === 'eraseLasso' || type === 'restoreLasso') {
     return makeLassoTool({ color: bgEditColor(type), onDone: (polygon) => add({ type, polygon }) });
@@ -2739,6 +3104,7 @@ function bgTool(type) {
 function paintBgEdits(ctx, v) {
   // outline the manual edits so it is clear what was touched
   for (const e of S.settings.background.edits || []) {
+    if (e.type === 'paint') continue; // painted colour is already in the cutout
     ctx.strokeStyle = bgEditColor(e.type)(0.9);
     ctx.lineWidth = v.px(1);
     ctx.setLineDash([v.px(3), v.px(3)]);
@@ -3153,6 +3519,8 @@ function drawPreview() {
     S.preview.phys ||= {};
     renderPuppetFrame(ctx, frame, {
       puppet, itemDef, weaponHand: S.preview.hand, showGuides: S.preview.guides, clear: false,
+      garments: hooks.garmentsFor?.(puppet, S.build.garments) || [],
+      faceSets: hooks.faceSets?.() || [],
       physics: (S.preview.phys.main ||= {}),
       cx: W / 2, groundY: H * 0.88, scaleFactor: sf,
       forceSide: S.preview.side === 'auto' ? null : S.preview.side,
@@ -3171,6 +3539,8 @@ function drawPreview() {
     const f = fr[wrapIndex(S.preview.idx, fr.length)];
     renderPuppetFrame(gctx, f, {
       puppet, itemDef, weaponHand: S.preview.hand, clear: false,
+      garments: hooks.garmentsFor?.(puppet, S.build.garments) || [],
+      faceSets: hooks.faceSets?.() || [],
       physics: (g.phys ||= {}),
       cx: g.canvas.width / 2, groundY: g.canvas.height * 0.92,
       scaleFactor: previewScale(puppet, g.canvas.width, g.canvas.height * 0.72),
@@ -3235,20 +3605,14 @@ function stopAnim() {
 async function save() {
   // Saving writes into data/, which triggers the studio's hot reload — possibly
   // before this request even returns. Record where to land *first*.
-  const id = S.settings.output.id;
-  sessionStorage.setItem('puppetMaker.selectPuppet', id);
-  sessionStorage.setItem('puppetMaker.mode', 'tester');
+  // the session stays open (sessionStorage), so the page comes back to it after the reload
   const ok = await busy(async () => {
     const res = await api(sess('/save'), { method: 'POST' });
     S.saved = res.puppetId;
-    toast(`Saved "${res.puppetId}" to the playground (${res.sprites.length} sprites).`, 'ok');
+    toast(`Saved "${res.puppetId}" to the playground (${res.sprites.length} sprites${res.garments?.length ? `, ${res.garments.length} garments` : ''}).`, 'ok');
     return true;
   });
-  if (!ok) {
-    sessionStorage.removeItem('puppetMaker.selectPuppet');
-    sessionStorage.setItem('puppetMaker.mode', 'importer');
-    return;
-  }
+  if (!ok) return;
   renderControls();
   hooks.onSaved?.(S.saved);
 }
@@ -3367,11 +3731,23 @@ export async function showImporter() {
     initialized = true;
     // Deep link: ?import=<sessionId>&step=<step>&view=<front|back>
     const q = new URLSearchParams(location.search);
+    // Deep link: ?puppet=<id>[&step=<outfit|face|animate|preview>]
+    if (q.get('puppet') && hooks.restorePuppet) {
+      const pid = q.get('puppet');
+      const step = q.get('step');
+      history.replaceState(null, '', location.pathname);
+      if (await hooks.restorePuppet(pid, step)) return;
+    }
     if (q.get('import')) {
       sessionStorage.setItem('puppetMaker.importSession', q.get('import'));
       if (q.get('step')) sessionStorage.setItem('puppetMaker.importStep', q.get('step'));
       if (q.get('view')) sessionStorage.setItem('puppetMaker.importView', q.get('view'));
       history.replaceState(null, '', location.pathname);
+    }
+    const openPuppet = sessionStorage.getItem('puppetMaker.openPuppet');
+    if (openPuppet && !sessionStorage.getItem('puppetMaker.importSession') && hooks.restorePuppet) {
+      if (await hooks.restorePuppet(openPuppet)) return;
+      sessionStorage.removeItem('puppetMaker.openPuppet');
     }
     const id = sessionStorage.getItem('puppetMaker.importSession');
     if (id) {

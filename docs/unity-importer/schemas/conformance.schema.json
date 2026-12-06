@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/conformance.schema.json",
+  "title": "puzzle_conformance.json — rule runs a game-side interpreter must reproduce",
+  "type": "object",
+  "required": ["formatVersion", "puzzles"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "abilities": { "type": "array" },
+    "puzzles": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["puzzleId", "cases"],
+        "properties": {
+          "puzzleId": { "type": "string" },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "kept", "loadout", "solvable", "built", "start", "availableAtStart", "steps", "goalReached"],
+              "properties": {
+                "name": { "type": "string", "description": "route:<id> | full:everything | full:baseline-only" },
+                "kept": { "type": ["array", "null"], "items": { "type": "string" }, "description": "kept solution ids; null = all" },
+                "loadout": { "type": "object", "properties": { "keyTags": { "type": "array", "items": { "type": "string" } }, "abilities": { "type": "array", "items": { "type": "string" } } } },
+                "solvable": { "type": "boolean" },
+                "built": { "type": "object", "description": "ids present in the variant: elements, blocks, plates, lasers, mirrors, sensors, actions, triggers" },
+                "start": { "$ref": "#/$defs/state" },
+                "availableAtStart": { "type": "object", "additionalProperties": { "enum": ["ok", "blocked"] }, "description": "every offered (non no-op) move id at the start" },
+                "steps": { "type": "array", "items": { "type": "object", "required": ["move", "state"], "properties": { "move": { "type": "string" }, "state": { "$ref": "#/$defs/state" } } } },
+                "goalReached": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object", "required": ["zone", "cell", "epoch", "states"],
+      "properties": {
+        "zone": { "type": "string" }, "cell": { "type": ["string", "null"], "description": "\"x,y\" room cell" },
+        "epoch": { "type": ["string", "null"] }, "states": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  }
+}

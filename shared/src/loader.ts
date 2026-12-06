@@ -8,9 +8,11 @@ import type {
   EpochsFile,
   EventsFile,
   FactionsFile,
+  InteractableDefinition,
   InteractablesFile,
   ItemsFile,
   PuppetsFile,
+  PuzzlesFile,
   QuestsFile,
   SequenceEnemiesFile,
   SequenceRulesFile,
@@ -206,6 +208,7 @@ export function loadCampaign(campaignDir: string): CampaignBundle {
   const enemyCards = readOptionalJsonFile<CardsFile>(
     path.join(resolved, 'SequenceBattle', 'enemy_cards.json')
   );
+  const puzzles = readOptionalJsonFile<PuzzlesFile>(path.join(resolved, 'puzzles.json'));
 
   return {
     campaignDir: resolved,
@@ -224,6 +227,7 @@ export function loadCampaign(campaignDir: string): CampaignBundle {
     sequenceRules,
     sequenceEnemies,
     enemyCards,
+    ...(puzzles ? { puzzles } : {}),
   };
 }
 

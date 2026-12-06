@@ -1,0 +1,18 @@
+{
+  "siteKinds": [
+    { "id": "overworld", "name": "Overworld", "interior": false, "ceiling": null, "canAdd": ["cliff", "tallCliff", "castleWall", "stairs"],
+      "notes": "Open ground in a biome, scattered between landmarks. The generator may raise cliffs and walls." },
+    { "id": "cave", "name": "Cave", "interior": true, "ceiling": 7.2, "canAdd": ["cliff", "tallCliff", "castleWall"],
+      "notes": "Underground chambers. Rock shelves (cliffs) are natural; mind the ceiling." },
+    { "id": "house", "name": "House interior", "interior": true, "ceiling": 4.8, "canAdd": ["castleWall"],
+      "notes": "Rooms inside buildings: no cliffs, low ceiling. Room walls become interior walls." },
+    { "id": "monument", "name": "Monument stage", "interior": false, "ceiling": null, "canAdd": ["cliff", "tallCliff", "castleWall", "stairs"],
+      "notes": "Hand-designed landmark stages (monuments.json): size, elevation levels, backdrop." }
+  ],
+  "examples": [
+    { "id": "sample_cottage", "name": "Cottage interior", "kind": "house", "biomeId": "forest", "width": 16, "depth": 9 },
+    { "id": "sample_cave", "name": "Cave chamber", "kind": "cave", "biomeId": "tundra", "width": 24, "depth": 12 },
+    { "id": "sample_clearing", "name": "Overworld clearing", "kind": "overworld", "biomeId": "desert", "width": 30, "depth": 14 },
+    { "id": "sample_hovel", "name": "Small hut", "kind": "house", "biomeId": "fire_mountain", "width": 9, "depth": 6 }
+  ]
+}

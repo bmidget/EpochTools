@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "sunlit_glade",
+  "name": "The Sunlit Glade",
+  "status": "production",
+  "isMonument": true,
+  "monumentId": "sunlit_glade",
+  "biomeId": "forest",
+  "tags": ["forest", "haven", "runestone"],
+  "lore": [
+    {
+      "id": "sunlit_glade_first_warden",
+      "text": "Erana was the first warden of the glade; her runestone still remembers the sound of her voice."
+    },
+    {
+      "id": "sunlit_glade_tree_line",
+      "text": "Predators circle the glade but will not cross its tree line — even the hunters of the Epoch Bosses turn back at the sunbeams."
+    },
+    {
+      "id": "sunlit_glade_rest",
+      "text": "Travellers who rest beside the runestone wake with their wounds closed and one shadow fewer on their heart."
+    }
+  ],
+  "size": { "width": 34, "depth": 22 },
+  "legend": {
+    "base": { "_": null, "g": "grass", "p": "path", "w": "water" },
+    "overlay": { ".": null, "P": "pine", "T": "tree", "B": "bush", "A": "tall_grass", "F": "flowers" }
+  },
+  "layers": {
+    "base": [
+      "gggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "ggggggggggggggggggggggwwgggggggggg",
+      "gggggggggggggggggggggwwwwggggggggg",
+      "gggggggggggggggggggggwwwwggggggggg",
+      "ggggggggggggggggggggggwwgggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "ppppppppppggggggggggggggpppppppppp",
+      "gggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg",
+      "ggggggggggggggggppgggggggggggggggg"
+    ],
+    "overlay": [
+      "PPTPPTTPPTTPPPPPBBBB.PB.PPTPTTPTPT",
+      "PTPPPTTTBPBTTT..A.APP..T..BTPPTPPT",
+      "PTPPPPPB.PA.B......B.ATT..TTPPPPTT",
+      "TPPPPPTT...AAA..F.....B.B.PPPPPTTP",
+      "PPPPPTA.B.........FFF....BBPPTTPTP",
+      "PPPPTB......FFFFFFF.F....B..TTPPTP",
+      "PTPP....FF.F..A.F.FFF.....AB.TPTPT",
+      "TTT..BF..F.AF.............AB.A.TTP",
+      "TBT..A....F..........FFF.F....P..B",
+      "..........A..........F......A.P...",
+      "......................FF..........",
+      "...T.F.....A.........F.F.F...AP...",
+      ".TP..F...F..F........F.....F..TP..",
+      "PPT.....AAA..........F...F..BB..TT",
+      "TTB......A.FF.....F.F..F....T..TPT",
+      "PTP.....F...FFF.....F..AF...TTBTPP",
+      "PPPPBP.T.FF....F.....FAA.BTB.PTPTP",
+      "PPTPPPTA..BAA.............TPBTPPPT",
+      "PTPPPP.P...T...B...B.AT..PPTTPPPPP",
+      "TTPTTTBTP.TTTB.....TPTPPPTPPTTPTTT",
+      "PPPTP....BP.......TPPPPTPPPTPPPPPT",
+      "PPPPT.TT.PPTTTT...PPTTTTTPTPPPPPPP"
+    ],
+    "height": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "locks": [
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      ".............########.............",
+      ".............########.............",
+      ".............########.............",
+      ".............########.............",
+      ".............########.............",
+      ".............########.............",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      "..................................",
+      ".................................."
+    ]
+  },
+  "objects": [
+    {
+      "id": "eranas_runestone",
+      "type": "special",
+      "key": "sunlit_runestone",
+      "label": "Erana’s Runestone",
+      "x": 16,
+      "y": 9,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "facing": "south",
+      "locked": true
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "no_roaming_enemies",
+      "type": "no_enemies",
+      "label": "Whole monument",
+      "rects": [{ "x": 0, "y": 0, "w": 34, "h": 22 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "haven_rest",
+      "type": "safe_rest",
+      "label": "Sunbeams by the runestone",
+      "rects": [{ "x": 14, "y": 8, "w": 6, "h": 5 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "weary_traveler",
+      "type": "npc_anchor",
+      "label": "Hooded wanderer’s seat",
+      "rects": [{ "x": 19, "y": 11, "w": 2, "h": 1 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "sparkling_dig",
+      "type": "trigger_zone",
+      "label": "Sparkling dig-spot",
+      "rects": [{ "x": 13, "y": 9, "w": 1, "h": 2 }],
+      "params": {},
+      "locked": true,
+      "trigger": {
+        "setsFlags": ["sunlit_glade:dug_relic"],
+        "note": "Shovel dig-spot: needs the clear_sand key tag; the reward comes from the rolled scenario."
+      }
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "Hand-placed foliage only",
+      "rects": [{ "x": 0, "y": 0, "w": 34, "h": 22 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "south_entry",
+      "side": "south",
+      "start": 15,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": true,
+      "locked": false
+    },
+    {
+      "id": "west_entry",
+      "side": "west",
+      "start": 9,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "east_entry",
+      "side": "east",
+      "start": 9,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    }
+  ],
+  "connectors": [],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": true,
+      "connectors": false
+    }
+  },
+  "monument": {
+    "subtitle": "Erana's Peace Haven",
+    "kind": "Monument",
+    "initialState": "glade_serene",
+    "archetype": "haven",
+    "backdropType": "enclosure",
+    "dayNightBehavior": "calm_sanctuary",
+    "hasHiddenAlcove": false,
+    "requiredKeyTags": [],
+    "setsFlags": ["sunlit_glade:rested"],
+    "visualVariantPools": {
+      "paletteTints": ["#DCE8B8", "#E6DFB5", "#CFE6C5"],
+      "mistDensityRange": [0.05, 0.16],
+      "foliageJitter": 0.25,
+      "allowSlopeFlip": false
+    },
+    "scenarios": [
+      {
+        "id": "glade_quiet_sanctuary",
+        "title": "Quiet Sanctuary",
+        "kind": "dormant",
+        "weight": 45,
+        "description": "Warm diagonal sunbeams bathe the mossy runestone. Resting here restores HP and scrubs Corruption.",
+        "requiredKeyTag": "",
+        "rewardCardId": "quick_mend",
+        "npcId": "",
+        "encounterId": "",
+        "rumorText": "Peace lingers where the cardboard pines lean inward.",
+        "setsFlags": ["sunlit_glade:sanctuary_blessing"]
+      },
+      {
+        "id": "glade_weary_traveler",
+        "title": "Weary Traveler's Rumor",
+        "kind": "rumor",
+        "weight": 35,
+        "description": "A hooded wanderer sits beside the runestone, sketching a shortcut toward the ruling Epoch Boss.",
+        "requiredKeyTag": "",
+        "rewardCardId": "temporal_step",
+        "npcId": "wandering_chronicler",
+        "encounterId": "",
+        "rumorText": "When night falls over Strawland Orchard, the boarded farmhouse candle burns again.",
+        "setsFlags": ["sunlit_glade:heard_traveler_rumor"]
+      },
+      {
+        "id": "glade_sparkling_dig",
+        "title": "Sparkling Shovel Dig-Spot",
+        "kind": "ambient",
+        "weight": 20,
+        "description": "A glint of brass peeks through the paper wildflowers near the runestone roots.",
+        "requiredKeyTag": "clear_sand",
+        "rewardCardId": "sand_veil",
+        "npcId": "",
+        "encounterId": "",
+        "rumorText": "Something buried in an older loop still hums beneath the petals.",
+        "setsFlags": ["sunlit_glade:dug_relic"]
+      }
+    ],
+    "epochSkins": {
+      "stone_age": {
+        "paletteHex": "#A6C47E",
+        "accentHex": "#E8D58A",
+        "propTheme": "mossy_megalith",
+        "loreText": "Before roads were cut, nomads knelt by this sun-warmed standing stone to shed the dread of the wilds."
+      },
+      "fantasy": {
+        "paletteHex": "#88B973",
+        "accentHex": "#F2DC88",
+        "propTheme": "runestone_shrine",
+        "loreText": "Erana's warded runestone holds back every roaming predator; even Corruption softens in its golden shafts."
+      },
+      "sci_fi": {
+        "paletteHex": "#7AB89E",
+        "accentHex": "#8CE8D8",
+        "propTheme": "overgrown_relay",
+        "loreText": "An ivy-draped chrono-stabilizer still hums with quiet solar power, scrubbing temporal static from anyone who rests."
+      }
+    }
+  },
+  "publishedMonumentId": "sunlit_glade",
+  "canBeMirrored": true,
+  "kind": "area"
+}

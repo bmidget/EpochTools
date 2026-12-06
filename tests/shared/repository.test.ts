@@ -37,7 +37,10 @@ describe('DataRepository — Master vs. Playground Separation & Export Guard', (
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'epoch-unity-export-'));
     try {
       const result = repo.exportMasterToUnity(outDir);
-      assert.equal(result.exportedFiles.length, 12);
+      // 12 core campaign files + puzzles.json + the puzzle world files (prefabs, sites, kits, conformance).
+      assert.equal(result.exportedFiles.length, 17);
+      assert.ok(fs.existsSync(path.join(outDir, 'puzzle_kits.json')));
+      assert.ok(fs.existsSync(path.join(outDir, 'puzzles.json')));
       assert.ok(fs.existsSync(path.join(outDir, 'manifest.json')));
       assert.ok(fs.existsSync(path.join(outDir, 'cards.json')));
     } finally {

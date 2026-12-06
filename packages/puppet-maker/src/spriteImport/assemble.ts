@@ -1,4 +1,12 @@
-import type { PuppetDefinition, PuppetRigData, PuppetRigNodeData } from '../../../../shared/src/schemas.ts';
+import type {
+  GarmentDefinition,
+  GarmentPieceData,
+  PuppetDefinition,
+  PuppetRigData,
+  PuppetRigNodeData,
+} from '../../../../shared/src/schemas.ts';
+import type { BuiltGarment } from './garments.ts';
+import { DEFAULT_BEND } from '../engine/skin.ts';
 import { onionFill } from './background.ts';
 import { type CutResult, type SeamChord, seamParts } from './cutter.ts';
 import type { ViewName } from './layout.ts';
@@ -51,6 +59,11 @@ export interface JointFillSettings {
   /** Rows of overlap drawn past elbow/knee cuts when single-sprite limbs bend. */
   jointOverlap: number;
   /**
+   * Soft joints (0 = rigid paper hinges, 1 = the default softness per joint, up to 2): segmented
+   * limbs bend their art around knees, elbows, ankles and wrists, thighs stay pinned to the hips.
+   */
+  softJoints?: number;
+  /**
    * Fill a part completely underneath any part lying on top of it inside its
    * outline (a wing or a leg drawn over the body, an arm across the chest), so
    * moving that part never opens a hole.
@@ -66,6 +79,7 @@ export const DEFAULT_JOINT_FILL: JointFillSettings = {
   hiddenFill: 8,
   jointOverlap: 6,
   fillEnclosed: true,
+  softJoints: 1,
 };
 
 export type BackViewMode = 'sheet' | 'mirror' | 'same';
@@ -1125,18 +1139,37 @@ export interface RigBuildResult {
   sprites: ExportedSprite[];
   scale: number;
   warnings: string[];
+  /** Garments cut from a layered sheet (sprite roots point at the draft / wardrobe folder). */
+  garments: Array<{ def: GarmentDefinition; sprites: ExportedSprite[] }>;
 }
 
-const KIND_BEND: Partial<Record<string, number>> = {
-  arm: 0.4,
-  extra_arm: 0.4,
-  forearm: 0.4,
-  leg: 0.3,
-  extra_leg: 0.3,
-  shin: 0.3,
-  torso: 0.25,
-  head: 0,
-};
+/**
+ * Thickness of a part across its bone (sprite px): opaque pixels on lines perpendicular to the
+ * axis at 35 %, 50 % and 65 % of the length (median). Used to resize garments to other bodies.
+ */
+export function measureWidth(sprite: RgbaImage, pivot: Point, axisDeg: number, length: number): number {
+  const a = (axisDeg * Math.PI) / 180;
+  const dir = { x: Math.cos(a), y: -Math.sin(a) };
+  const perp = { x: -dir.y, y: dir.x };
+  const reach = Math.max(sprite.width, sprite.height);
+  const widths: number[] = [];
+  for (const t of [0.35, 0.5, 0.65]) {
+    const c = { x: pivot.x + dir.x * length * t, y: pivot.y + dir.y * length * t };
+    let n = 0;
+    for (let k = -reach; k <= reach; k++) {
+      const x = Math.round(c.x + perp.x * k);
+      const y = Math.round(c.y + perp.y * k);
+      if (x < 0 || y < 0 || x >= sprite.width || y >= sprite.height) continue;
+      if (sprite.data[(y * sprite.width + x) * 4 + 3]! >= 128) n++;
+    }
+    widths.push(n);
+  }
+  widths.sort((p, q) => p - q);
+  return widths[1] ?? 0;
+}
+
+/** Joint softness per part kind (engine/skin.ts); parts not listed bend rigidly. */
+const KIND_BEND: Partial<Record<string, number>> = DEFAULT_BEND;
 
 /** Legacy ids the renderer already knows keep `role === id` for Unity parity. */
 const LEGACY_IDS = new Set(['torso', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r']);
@@ -1147,7 +1180,15 @@ const LEGACY_IDS = new Set(['torso', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r']
  * `motion`, `kind`, `sole`), so the renderer, animation presets and held-item
  * grips work unchanged.
  */
-export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFillSettings): RigBuildResult {
+export interface RigBuildOptions {
+  /** `layered` tags base nodes and exports garments. */
+  composition?: 'layered' | 'single_image';
+  garments?: BuiltGarment[];
+  /** Sprite root of the garments (`Wardrobe` when saved; a draft folder while editing). */
+  garmentRoot?: (garmentId: string) => string;
+}
+
+export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFillSettings, opts: RigBuildOptions = {}): RigBuildResult {
   const warnings: string[] = [];
   const ref = views.find((v) => v.view === 'front') ?? views[0];
   if (!ref) throw new Error('No views to build');
@@ -1211,7 +1252,13 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
         node.length = round(p.sprite.height * scale * (sp.kind === 'torso' ? 0.75 : 0.8));
       }
       node.bendStart = 8;
-      node.bend = KIND_BEND[sp.kind] ?? 0.3;
+      node.bend = KIND_BEND[sp.kind] ?? 0;
+      if (node.length && node.axis != null) {
+        const pv = { x: (p.pivot.x - p.origin.x) * scale, y: (p.pivot.y - p.origin.y) * scale };
+        const spr = scale === 1 ? p.sprite : sprites[sprites.length - 1]!.image;
+        node.width = round(measureWidth(spr, pv, node.axis, node.length));
+      }
+      if (opts.composition === 'layered') node.layer = 'base';
       if (p.joints) {
         const j = p.joints.map((q) => ({ x: Math.round((q.x - p.origin.x) * scale), y: Math.round((q.y - p.origin.y) * scale) }));
         const arm = sp.kind === 'arm' || sp.kind === 'extra_arm';
@@ -1241,12 +1288,66 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
     if (!ids.has('torso')) warnings.push(`${v.view} view has no torso.`);
   }
 
+  // Garments: pieces ride the bones of this body; metrics recorded for refitting to other bodies
+  const garments: RigBuildResult['garments'] = [];
+  if (opts.composition === 'layered') {
+    for (const g of opts.garments ?? []) {
+      const id = `${out.id}_${g.key}`.replace(/[^a-z0-9_]/g, '_');
+      const spriteRoot = opts.garmentRoot ? opts.garmentRoot(id) : `Wardrobe/${id}`;
+      const def: GarmentDefinition = {
+        id,
+        name: g.name,
+        slot: g.slot,
+        family: id,
+        ...(g.style ? { style: g.style } : {}),
+        ...(g.stiff ? { stiff: true } : {}),
+        spriteRoot,
+        reference: { puppet: out.id, rigHeight: Math.round(targetHeight), pixelsPerUnit: out.pixelsPerUnit },
+        views: {},
+      };
+      const gs: ExportedSprite[] = [];
+      for (const v of views) {
+        const gv = g.views[v.view];
+        if (!gv) continue;
+        const nodesById = new Map((rigViews[v.view]?.nodes ?? []).map((n) => [n.id, n]));
+        const toRig = (q: Point) => ({ x: round((q.x - v.originX) * scale), y: round((v.groundY - q.y) * scale) });
+        const pieces: GarmentPieceData[] = [];
+        gv.pieces.forEach((pc, i) => {
+          const name = `${v.view}_${pc.bone}_${pc.band}${i ? '_' + i : ''}`;
+          const sw = Math.max(1, Math.round(pc.sprite.width * scale));
+          const sh = Math.max(1, Math.round(pc.sprite.height * scale));
+          gs.push({ name, image: scale === 1 ? pc.sprite : resizeImage(pc.sprite, sw, sh) });
+          const pivot = pc.own ? pc.own.pivot : pc.pivot;
+          const bone = nodesById.get(pc.bone);
+          const piece: GarmentPieceData = {
+            bone: pc.bone,
+            sprite: name,
+            pivotX: round((pivot.x - pc.origin.x) / pc.sprite.width, 10000),
+            pivotY: round(1 - (pivot.y - pc.origin.y) / pc.sprite.height, 10000),
+            band: pc.band,
+          };
+          if (bone?.length && bone.axis != null) piece.ref = { length: bone.length, width: bone.width ?? 0, axis: bone.axis };
+          if (pc.own) {
+            const a = toRig(pc.own.pivot);
+            const b = toRig(pc.pivot);
+            piece.at = [round(a.x - b.x), round(a.y - b.y)];
+            piece.motion = pc.own.motion;
+          }
+          pieces.push(piece);
+        });
+        def.views[v.view] = { pieces };
+      }
+      garments.push({ def, sprites: gs });
+    }
+  }
+
   const rig: PuppetRigData & Record<string, unknown> = {
     pixelsPerUnit: out.pixelsPerUnit,
     height: Math.round(targetHeight),
     spriteRoot: `Imported/${out.id}/rig`,
     autoMask: false,
     motion: { gait: 'natural', facing: out.facing === 'left' ? -1 : 1 },
+    ...((fill.softJoints ?? 1) > 0 ? { skin: fill.softJoints ?? 1 } : {}),
     views: rigViews,
     source: 'sprite-import',
   };
@@ -1260,6 +1361,12 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
       footprint: round(maxWidth / out.pixelsPerUnit, 100),
     },
     rig,
+    composition: opts.composition === 'layered' ? 'layered' : 'single_image',
   };
-  return { puppet, rig, sprites, scale, warnings };
+  if (opts.composition === 'layered') {
+    const outfit: Record<string, string> = {};
+    for (const g of garments) if (!outfit[g.def.slot]) outfit[g.def.slot] = g.def.id;
+    puppet.outfit = outfit;
+  }
+  return { puppet, rig, sprites, scale, warnings, garments };
 }

@@ -7,6 +7,7 @@ import { DataRepository } from '../../../shared/src/repository.ts';
 import type { DataScope, PuppetDefinition } from '../../../shared/src/schemas.ts';
 import { ActionChoreographer } from './choreographer.ts';
 import { handleImportRequest } from './importApi.ts';
+import { handleStudioRequest } from './studioApi.ts';
 import { PuppetImageSlicer } from './slicer.ts';
 import { ImportSessionStore } from './spriteImport/session.ts';
 import { encodePng } from './spriteImport/raster.ts';
@@ -37,16 +38,9 @@ function loadRigJson(repo: DataRepository, puppetId: string): unknown | null {
 }
 
 const UI_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'ui');
-const UI_FILES: Record<string, string> = {
-  'app.css': 'text/css; charset=utf-8',
-  'app.js': 'text/javascript; charset=utf-8',
-  'renderer.js': 'text/javascript; charset=utf-8',
-  'tester.js': 'text/javascript; charset=utf-8',
-  'importer.js': 'text/javascript; charset=utf-8',
-  'sheetview.js': 'text/javascript; charset=utf-8',
-  'seamguide.js': 'text/javascript; charset=utf-8',
-  'bodyplans.js': 'text/javascript; charset=utf-8',
-  'artguide.js': 'text/javascript; charset=utf-8',
+const UI_TYPES: Record<string, string> = {
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
 };
 
 /** The studio page (rig tester + sprite-from-image wizard). */
@@ -75,7 +69,9 @@ export function createPuppetMakerServer(repoRoot = process.cwd()): http.Server {
 
     if (req.method === 'GET' && url.pathname.startsWith('/ui/')) {
       const name = url.pathname.slice(4);
-      const type = UI_FILES[name];
+      const ext = name.slice(name.lastIndexOf('.'));
+      // plain file names, optionally one folder deep (ui/sections/*.js); nothing else is served
+      const type = /^([a-z0-9_-]+\/)?[a-z0-9_-]+\.(js|css)$/.test(name) && fs.existsSync(path.join(UI_DIR, name)) ? UI_TYPES[ext] : undefined;
       if (!type) {
         sendJson(res, 404, { error: 'Not found' });
         return;
@@ -89,6 +85,7 @@ export function createPuppetMakerServer(repoRoot = process.cwd()): http.Server {
       await handleImportRequest(req, res, url, { repo, store: importStore, readBody, sendJson });
       return;
     }
+    if (await handleStudioRequest(req, res, url, { repo, store: importStore, readBody, sendJson, mute: (f) => hotReload.muteFile(f) })) return;
 
     const scope: DataScope = url.searchParams.get('scope') === 'master' ? 'master' : 'merged';
     const bundle = repo.loadScope(scope);
@@ -96,6 +93,21 @@ export function createPuppetMakerServer(repoRoot = process.cwd()): http.Server {
 
     if (req.method === 'GET' && url.pathname === '/api/sprite') {
       const relPath = url.searchParams.get('path') ?? '';
+      // Draft garment sprites: __import/<sessionId>[/<version>]/g/<garmentId>/<name>.png
+      const gDraft = relPath.match(/^__import\/([a-z0-9]+)\/(?:[a-z0-9]+\/)?g\/([a-z0-9_]+)\/([a-z0-9_]+)\.png$/);
+      if (gDraft) {
+        const session = importStore.get(gDraft[1]!);
+        const g = session?.pipeline.rig(session.settings).garments.find((x) => x.def.id === gDraft[2]);
+        const sprite = g?.sprites.find((sp) => sp.name === gDraft[3]);
+        if (!sprite) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+        res.end(encodePng(sprite.image, true));
+        return;
+      }
       // Draft sprites of an import session: __import/<sessionId>[/<version>]/<name>.png
       const draft = relPath.match(/^__import\/([a-z0-9]+)\/(?:[a-z0-9]+\/)?([a-z0-9_]+)\.png$/);
       if (draft) {

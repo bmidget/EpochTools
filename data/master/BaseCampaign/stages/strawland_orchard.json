@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "id": "strawland_orchard",
+  "name": "Strawland Orchard",
+  "status": "production",
+  "isMonument": true,
+  "monumentId": "strawland_orchard",
+  "biomeId": "fire_mountain",
+  "tags": ["haunted_valley", "orchard", "graveyard"],
+  "lore": [
+    {
+      "id": "strawland_orchard_candle",
+      "text": "The farmhouse candle has burned every night since the family vanished. No one has ever seen who lights it."
+    },
+    { "id": "strawland_orchard_scarecrow", "text": "The scarecrow only answers riddles asked after sunset." },
+    {
+      "id": "strawland_orchard_apples",
+      "text": "Apples from the crooked rows taste of whatever the eater most recently lost."
+    }
+  ],
+  "size": { "width": 44, "depth": 26 },
+  "legend": {
+    "base": { "_": null, "g": "grass", "d": "dirt", "a": "ash", "p": "path", "b": "boards" },
+    "overlay": { ".": null, "F": "fence", "R": "rock", "T": "tree", "B": "bush", "A": "tall_grass", "C": "flowers" }
+  },
+  "layers": {
+    "base": [
+      "addddaddddaddddaddddaddddaddddaddddaddddaddd",
+      "daddddaddddaddddaddddaddddaddddaddddaddddadd",
+      "ddaggggggggggddddbbbbbbbbbbbddddaddddaddddad",
+      "dddggggggggggadddbbbbbbbbbbbaddddaddddadddda",
+      "dddggggggggggdaddbbbbbbbbbbbdaddddaddddadddd",
+      "addggggggggggddadbbbbbbbbbbbddaddddaddddaddd",
+      "dadggggggggggdddabbbbbbbbbbbdddaddddaddddadd",
+      "ddaggggggggggddddbbbbbbbbbbbddddaddddaddddad",
+      "dddggggggggggadddbbbbbbbbbbbaddddaddddadddda",
+      "ddddaddddaddddaddddappddaddddaddddaddddadddd",
+      "addddaddddaddddaddddppdddaddddaddddaddddaddd",
+      "daddddaddddaddddadddppddddaddddaddddaddddadd",
+      "pppppppppppppppppppppppppppppppppppppppppppp",
+      "pppppppppppppppppppppppppppppppppppppppppppp",
+      "ddddaddddaddddaddddappddaddddaddddaddddadddd",
+      "addddaddddaddddaddddppdddaddddaddddaddddaddd",
+      "daddddaddddaddddadddppddddaddddaddddaddddadd",
+      "ddaddddaddddaddddaddppaddddaddddaddddaddddad",
+      "dddaddddaddddaddddadppdaddddaddddaddddadddda",
+      "ddddaddddaddddaddddappddaddddaddddaddddadddd",
+      "addddaddddaddddaddddppdddaddddaddddaddddaddd",
+      "daddddaddddaddddadddppddddaddddaddddaddddadd",
+      "ddaddddaddddaddddaddppaddddaddddaddddaddddad",
+      "dddaddddaddddaddddadppdaddddaddddaddddadddda",
+      "ddddaddddaddddaddddappddaddddaddddaddddadddd",
+      "addddaddddaddddaddddppdddaddddaddddaddddaddd"
+    ],
+    "overlay": [
+      ".......B........A........RA.......B.A.......",
+      "......A.......................T.....T..TC.T.",
+      "...FFFFFFFFFF..................A...A........",
+      "...F........F.................T..T.CT..TA.T.",
+      "..AF.R.R.R.RFR.................B.......BB...",
+      ".RAF..A.....F.................T..T..T..T....",
+      "...F.R..R.R.F...............................",
+      "...F.R....A.F.................T..T..T..T..T.",
+      ".A.FFFF.AFFFF....................C.A........",
+      "..............................T..TACT..T..T.",
+      ".........................B......B...........",
+      "..........R......A............T..T..T..TB...",
+      "............................................",
+      "............................................",
+      "...C.........C........A....A.........B.B..A.",
+      "...T..T..T..T..T.............CTA.T..T..T..T.",
+      ".......B.....B............R.C........C......",
+      "..CT..T..T.....T..B...........T.....T..T..T.",
+      "....C....A.........B.........A.............A",
+      "..BT..T.AT.B...T..............T..T..T..T..T.",
+      "....A...C........B..........C..B....B.A.....",
+      "...T..T..T..T..T............A.T..T..T..T.CT.",
+      "..C.A..............................A.......C",
+      "...T..T..T..T.AT..............T..T..TCC...T.",
+      "...........C..B...............B.....B..B....",
+      ".A....B..TB.A..T........A.....T..T..TC.TA.T."
+    ],
+    "height": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "locks": [
+      "............................................",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "..############..#############...............",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................",
+      "............................................"
+    ]
+  },
+  "objects": [
+    {
+      "id": "weathered_farmhouse",
+      "type": "house",
+      "label": "Weathered farmhouse",
+      "x": 19,
+      "y": 2,
+      "w": 4,
+      "d": 3,
+      "height": 4,
+      "facing": "south",
+      "locked": true
+    },
+    {
+      "id": "crooked_scarecrow",
+      "type": "special",
+      "key": "crooked_scarecrow",
+      "label": "Crooked Scarecrow",
+      "x": 33,
+      "y": 17,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "west",
+      "locked": true
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "farmhouse_door",
+      "type": "trigger_zone",
+      "label": "Farmhouse door (night)",
+      "rects": [{ "x": 20, "y": 5, "w": 2, "h": 1 }],
+      "params": {},
+      "locked": true,
+      "when": { "flags": ["orchard:night"] },
+      "trigger": {
+        "setsFlags": ["strawland_orchard:entered_farmhouse"],
+        "note": "The door only opens at night: enter the farmhouse (game-defined interior)."
+      }
+    },
+    {
+      "id": "weeping_ghost",
+      "type": "npc_anchor",
+      "label": "Tilted headstone (ghost)",
+      "rects": [{ "x": 6, "y": 5, "w": 2, "h": 1 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "scarecrow_riddles",
+      "type": "npc_anchor",
+      "label": "Scarecrow’s riddles",
+      "rects": [{ "x": 32, "y": 17, "w": 1, "h": 1 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "nocturnal_ambush",
+      "type": "enemy_spawn",
+      "label": "Between the apple rows (night)",
+      "rects": [{ "x": 29, "y": 12, "w": 14, "h": 12 }],
+      "params": { "maxCount": 3 },
+      "locked": false,
+      "when": { "flags": ["orchard:night"] }
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "Hand-placed foliage only",
+      "rects": [{ "x": 0, "y": 0, "w": 44, "h": 26 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "south_entry",
+      "side": "south",
+      "start": 20,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": true,
+      "locked": false
+    },
+    {
+      "id": "west_entry",
+      "side": "west",
+      "start": 11,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "east_entry",
+      "side": "east",
+      "start": 11,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    }
+  ],
+  "connectors": [],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": true,
+      "connectors": false
+    }
+  },
+  "monument": {
+    "subtitle": "The Haunted Valley",
+    "kind": "Monument",
+    "initialState": "orchard_dusk",
+    "archetype": "haunted_valley",
+    "backdropType": "rolling_hills",
+    "dayNightBehavior": "night_only_doorway",
+    "hasHiddenAlcove": false,
+    "requiredKeyTags": [],
+    "setsFlags": ["strawland_orchard:visited"],
+    "visualVariantPools": {
+      "paletteTints": ["#8E7466", "#7D6A74", "#96765C"],
+      "mistDensityRange": [0.2, 0.38],
+      "foliageJitter": 0.25,
+      "allowSlopeFlip": true
+    },
+    "scenarios": [
+      {
+        "id": "orchard_weeping_ghost",
+        "title": "Weeping Ghost at the Grave",
+        "kind": "npc_encounter",
+        "weight": 40,
+        "description": "A translucent paper apparition hovers beside a tilted headstone, whispering about the farmhouse candle.",
+        "requiredKeyTag": "",
+        "rewardCardId": "echo_charm",
+        "npcId": "orchard_ghost",
+        "encounterId": "",
+        "rumorText": "Return after sundown—the boarded farmhouse door unlatches when the candle lights.",
+        "setsFlags": ["strawland_orchard:ghost_met"]
+      },
+      {
+        "id": "orchard_crooked_scarecrow",
+        "title": "Riddles of the Crooked Scarecrow",
+        "kind": "rumor",
+        "weight": 35,
+        "description": "A cardboard scarecrow leans among the gnarled apple rows, trading riddles for fallen fruit.",
+        "requiredKeyTag": "",
+        "rewardCardId": "sand_veil",
+        "npcId": "crooked_scarecrow",
+        "encounterId": "",
+        "rumorText": "Daytime is quiet, friend, but the orchard wakes with teeth when the sun drops.",
+        "setsFlags": ["strawland_orchard:scarecrow_riddle"]
+      },
+      {
+        "id": "orchard_nocturnal_ambush",
+        "title": "Nocturnal Orchard Ambush",
+        "kind": "set_guardian",
+        "weight": 25,
+        "description": "Shadowy silhouettes rustle between the fallen paper apples as dusk deepens over the graveyard.",
+        "requiredKeyTag": "",
+        "rewardCardId": "updraft_burst",
+        "npcId": "",
+        "encounterId": "orchard_stalker",
+        "rumorText": "By day the rows are eerily still; by night the orchard hunts.",
+        "setsFlags": ["strawland_orchard:ambush_survived"]
+      }
+    ],
+    "epochSkins": {
+      "stone_age": {
+        "paletteHex": "#8C6F5D",
+        "accentHex": "#D49B6A",
+        "propTheme": "cairn_grove",
+        "loreText": "Wild crabapple boughs droop over ancient barrow stones and a collapsed timber longhouse."
+      },
+      "fantasy": {
+        "paletteHex": "#7B6570",
+        "accentHex": "#E8B068",
+        "propTheme": "haunted_farmhouse",
+        "loreText": "Gnarled orchard rows, a crooked iron-fence graveyard, and a weathered farmhouse whose door only opens at night."
+      },
+      "sci_fi": {
+        "paletteHex": "#6E6A7A",
+        "accentHex": "#E0A86E",
+        "propTheme": "abandoned_hydro_farm",
+        "loreText": "Dead irrigation arches frame the withered orchard and a dark colonial homestead flickering with backup power."
+      }
+    }
+  },
+  "publishedMonumentId": "strawland_orchard",
+  "canBeMirrored": true,
+  "kind": "area"
+}

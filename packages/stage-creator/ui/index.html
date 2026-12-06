@@ -5,20 +5,179 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Stage Creator — EpochTools</title>
     <link rel="stylesheet" href="/ui/app.css" />
-    <!--HOT_RELOAD-->
   </head>
   <body>
-    <main class="stub-shell">
-      <header class="stub-header">
-        <span class="stub-badge">Stub</span>
+    <header class="topbar">
+      <div class="brand">
         <h1>Stage Creator</h1>
-        <p class="stub-subtitle">Authoring workspace for building and configuring game stages.</p>
-      </header>
-      <section class="stub-card">
-        <h2>Status</h2>
-        <p id="status-text">Checking server health…</p>
+      </div>
+      <div class="seg nav-seg">
+        <a class="seg-btn on" href="/" title="Top-down stages, interiors and caves">Stages</a>
+        <a class="seg-btn" href="/towns" title="2D side-view town layouts">🏘 Towns</a>
+      </div>
+      <div class="stage-title">
+        <input id="nameInput" class="name-input" placeholder="Stage name" spellcheck="false" />
+        <button id="idChip" type="button" class="chip mono" title="Stage id = file name. Click to rename.">—</button>
+        <span id="sizeChip" class="chip" title="Width × depth in bricks">—</span>
+        <span id="monumentChip" class="chip monument" hidden title="This stage defines a monument">★ Monument</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="seg status-seg" id="statusSeg" title="Only production-ready stages are exported to the world builder">
+          <button type="button" class="seg-btn" data-status="draft">Draft</button>
+          <button type="button" class="seg-btn" data-status="production">Production ready</button>
+        </div>
+        <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
+        <button id="revertBtn" type="button" class="ghost" disabled title="Discard unsaved edits">Revert</button>
+        <button id="saveBtn" type="button" disabled title="Save (Ctrl+S)">Save</button>
+        <button id="catalogueBtn" type="button" class="ghost" title="Edit the shared catalogue: terrain, overlay items, objects, special keys, hot-spot and connector types, grid">Catalogue</button>
+        <button id="exportBtn" type="button" class="ghost" title="Download stages.json for the world builder (production stages only)">Export</button>
+        <button id="helpBtn" type="button" class="ghost icon" title="Keyboard shortcuts">?</button>
+      </div>
+    </header>
+
+    <nav class="toolbar">
+      <div class="toolbar-row">
+        <div class="seg" id="modeSeg"></div>
+        <span class="tb-sep"></span>
+        <div class="seg" id="toolSeg"></div>
+        <label class="tb-label" id="brushWrap" title="Brush size ([ and ])">Brush
+          <input type="range" id="brushSize" min="1" max="9" value="1" />
+          <span id="brushVal" class="mono">1</span>
+        </label>
+        <span class="spacer"></span>
+        <button id="undoBtn" type="button" class="ghost icon" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button id="redoBtn" type="button" class="ghost icon" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="palette-row"><div id="palette" class="palette"></div></div>
+        <span class="tb-sep"></span>
+        <div class="seg" id="showSeg" title="What the views show"></div>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <aside class="library">
+        <div class="lib-head">
+          <input id="libSearch" class="text" placeholder="Search stages…" spellcheck="false" />
+          <button id="newBtn" type="button" class="small">+ New</button>
+        </div>
+        <div class="lib-filter seg" id="libFilter">
+          <button type="button" class="seg-btn on" data-filter="all">All</button>
+          <button type="button" class="seg-btn" data-filter="draft">Draft</button>
+          <button type="button" class="seg-btn" data-filter="production">Ready</button>
+          <button type="button" class="seg-btn" data-filter="monument" title="Monuments">★</button>
+          <button type="button" class="seg-btn" data-filter="interior" title="Interiors">🏠</button>
+          <button type="button" class="seg-btn" data-filter="cave" title="Caves">⛰</button>
+        </div>
+        <ul id="libList" class="lib-list"></ul>
+        <div class="lib-foot">
+          <button id="dupBtn" type="button" class="ghost small">Duplicate</button>
+          <button id="delBtn" type="button" class="ghost small danger">Delete</button>
+        </div>
+      </aside>
+
+      <section class="views" id="views">
+        <div class="view" id="mapPane">
+          <div class="view-head">
+            <strong>Top-down map</strong>
+            <span id="hoverInfo" class="muted mono"></span>
+            <span class="spacer"></span>
+            <button id="mapFit" type="button" class="ghost small" title="Fit the map to the view">Fit</button>
+          </div>
+          <div class="canvas-box"><canvas id="mapCanvas"></canvas></div>
+        </div>
+        <div class="splitter" id="splitter" title="Drag to resize"></div>
+        <div class="view" id="brickPane">
+          <div class="view-head">
+            <strong>Brick topography</strong>
+            <span id="scaleInfo" class="muted"></span>
+            <span class="spacer"></span>
+            <button id="rotL" type="button" class="ghost small" title="Rotate left (Q)">⟲</button>
+            <button id="rotR" type="button" class="ghost small" title="Rotate right (Shift+Q)">⟳</button>
+            <button id="brickFit" type="button" class="ghost small" title="Fit the bricks to the view">Fit</button>
+          </div>
+          <div class="canvas-box"><canvas id="brickCanvas"></canvas></div>
+        </div>
+        <div id="variantBanner" class="variant-banner" hidden>
+          <span id="variantText"></span>
+          <button id="variantReroll" type="button" class="ghost small" title="Roll another seed">🎲 Another</button>
+          <button id="variantExit" type="button" class="small" title="Back to the authored stage (Esc)">Exit preview</button>
+        </div>
+        <div id="pasteBanner" class="variant-banner paste-banner" hidden>
+          <span id="pasteText"></span>
+          <button id="pasteRotate" type="button" class="ghost small" title="Rotate 90° (R)">⟳ Rotate</button>
+          <button id="pasteCancel" type="button" class="small" title="Esc">Cancel</button>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>
+          <h2>No stage open</h2>
+          <p>Create a stage (blank or from a monument) to start building.</p>
+          <button id="emptyNewBtn" type="button">+ New stage</button>
+        </div>
       </section>
+
+      <aside class="inspector" id="inspector">
+        <details class="panel" open id="selPanel" hidden>
+          <summary><h2 id="selTitle">Selection</h2></summary>
+          <div id="selBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="stagePanel">
+          <summary><h2>Stage</h2></summary>
+          <div id="stageBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="monumentPanel" hidden>
+          <summary><h2>★ Monument <span id="monumentSub" class="sub"></span></h2></summary>
+          <div id="monumentBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="npcPanel" hidden>
+          <summary><h2>NPCs <span id="npcCount" class="sub"></span></h2></summary>
+          <div id="npcBody"></div>
+        </details>
+        <details class="panel" open id="lorePanel">
+          <summary><h2>Lore <span id="loreCount" class="sub"></span></h2></summary>
+          <div id="loreBody"></div>
+        </details>
+        <details class="panel" open id="elementsPanel">
+          <summary><h2>Elements</h2></summary>
+          <div id="elementsBody"></div>
+        </details>
+        <details class="panel" open id="variationPanel">
+          <summary><h2>Variation &amp; locks</h2></summary>
+          <div id="variationBody" class="fields"></div>
+        </details>
+        <details class="panel" id="prefabPanel">
+          <summary><h2>Regions &amp; prefabs <span id="prefabCount" class="sub"></span></h2></summary>
+          <div id="prefabBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="validationPanel">
+          <summary><h2>Validation <span id="valCounts" class="sub"></span></h2></summary>
+          <ul id="valList" class="val-list"></ul>
+        </details>
+      </aside>
     </main>
+
+    <footer class="statusbar"><span id="statusLine">Loading…</span></footer>
+
+    <div id="stackPop" class="stack-pop" hidden></div>
+    <div id="cursorBadge" class="cursor-badge" hidden></div>
+
+    <dialog id="dialog">
+      <form method="dialog" id="dialogForm">
+        <h3 id="dialogTitle"></h3>
+        <div id="dialogBody"></div>
+        <div class="dialog-error" id="dialogError" hidden></div>
+        <div class="dialog-actions">
+          <button type="button" class="ghost" id="dialogCancel">Cancel</button>
+          <button type="submit" id="dialogOk">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/ui/model.js"></script>
+    <script src="/ui/draw.js"></script>
+    <script src="/ui/mapView.js"></script>
+    <script src="/ui/brickView.js"></script>
+    <script src="/ui/catalogue.js"></script>
     <script src="/ui/app.js"></script>
+    <!--HOT_RELOAD-->
   </body>
 </html>

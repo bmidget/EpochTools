@@ -35,9 +35,12 @@ export type StickerMode = 'auto' | 'rebuild' | 'remove' | 'off';
  *  - `erase` / `restore`: brush strokes (polyline + radius)
  *  - `eraseLasso` / `restoreLasso`: polygons
  *  - `eraseIsland`: removes the whole connected blob under `point` (captions, residue)
+ *  - `paint`: brush strokes in a colour (fixes small art defects; painted pixels become opaque).
+ *    Edits belong to the import recipe, so painting survives every re-cut and can be undone.
  */
 export type BackgroundEdit =
   | { type: 'erase' | 'restore'; radius: number; points: Point[] }
+  | { type: 'paint'; radius: number; points: Point[]; color: Rgb }
   | { type: 'eraseLasso' | 'restoreLasso'; polygon: Point[] }
   | { type: 'eraseIsland'; point: Point };
 
@@ -680,11 +683,18 @@ function runStageA(img: RgbaImage, analysis: BackgroundAnalysis, settings: Backg
 
 // --- Stage B: sticker + cleanup -------------------------------------------------
 
+/** Painted colour, premultiplied by its coverage. */
+interface PaintLayer {
+  cov: Float32Array;
+  rgb: Float32Array;
+}
+
 interface StageB {
   key: string;
   core: Uint8Array;
   force: Uint8Array | null;
   coverage: Float32Array | null;
+  paint: PaintLayer | null;
   editsApplied: number;
   stickerDetected: boolean;
   stickerWidth: number;
@@ -709,12 +719,26 @@ function applyEdits(
   w: number,
   h: number,
   edits: BackgroundEdit[]
-): { force: Uint8Array; coverage: Float32Array; applied: number } {
+): { force: Uint8Array; coverage: Float32Array; applied: number; paint: PaintLayer | null } {
   const n = w * h;
   const force = new Uint8Array(n);
   const coverage = new Float32Array(n);
+  let paint: PaintLayer | null = null;
   let applied = 0;
   for (const e of edits) {
+    if (e.type === 'paint') {
+      const pt = (paint ||= { cov: new Float32Array(n), rgb: new Float32Array(n * 3) });
+      forEachCovered(w, h, { points: e.points, radius: e.radius }, (i, cov) => {
+        if (cov >= 0.5) core[i] = 1;
+        force[i] = 2;
+        coverage[i] = Math.max(coverage[i]!, cov);
+        // premultiplied "over": later strokes paint over earlier ones
+        for (let c = 0; c < 3; c++) pt.rgb[i * 3 + c] = pt.rgb[i * 3 + c]! * (1 - cov) + e.color[c]! * cov;
+        pt.cov[i] = pt.cov[i]! * (1 - cov) + cov;
+      });
+      applied++;
+      continue;
+    }
     if (e.type === 'eraseIsland') {
       const x = Math.round(e.point.x);
       const y = Math.round(e.point.y);
@@ -766,7 +790,7 @@ function applyEdits(
     });
     applied++;
   }
-  return { force, coverage, applied };
+  return { force, coverage, applied, paint };
 }
 
 function runStageB(img: RgbaImage, settings: BackgroundSettings, a: StageA): StageB {
@@ -893,6 +917,7 @@ function runStageB(img: RgbaImage, settings: BackgroundSettings, a: StageA): Sta
     core,
     force: ed?.force ?? null,
     coverage: ed?.coverage ?? null,
+    paint: ed?.paint ?? null,
     editsApplied: ed?.applied ?? 0,
     stickerDetected,
     stickerWidth,
@@ -974,6 +999,15 @@ function runStageC(
       }
     }
     if (settings.decontaminate) onionFill(cutout, known, target, 3);
+  }
+  // painted colour goes on last (over decontaminated edges too)
+  if (b.paint) {
+    const { cov, rgb } = b.paint;
+    for (let i = 0; i < n; i++) {
+      const k = cov[i]!;
+      if (k <= 0) continue;
+      for (let c = 0; c < 3; c++) cutout.data[i * 4 + c] = Math.round(cutout.data[i * 4 + c]! * (1 - k) + rgb[i * 3 + c]!);
+    }
   }
   let foreground = 0;
   for (let i = 0; i < n; i++) {

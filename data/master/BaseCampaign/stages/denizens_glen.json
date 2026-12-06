@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "denizens_glen",
+  "name": "Denizen’s Glen",
+  "status": "production",
+  "isMonument": false,
+  "monumentId": null,
+  "biomeId": "forest",
+  "tags": ["forest", "glen", "stream", "denizens"],
+  "lore": [
+    {
+      "id": "denizens_glen_counted",
+      "text": "The denizens were living in the glen before the first loop, and they count every traveller who crosses their stream."
+    },
+    {
+      "id": "denizens_glen_moot_stone",
+      "text": "No one has seen a denizen’s face. They leave bread on the moot stone and take one small memory in return."
+    },
+    {
+      "id": "denizens_glen_moving_woods",
+      "text": "The woods of the glen are never the same twice: the denizens move the trees while travellers sleep."
+    }
+  ],
+  "size": { "width": 36, "depth": 24 },
+  "legend": { "base": { "_": null, "g": "grass", "w": "water", "p": "path", "d": "dirt" }, "overlay": { ".": null } },
+  "layers": {
+    "base": [
+      "ggggggggggggggppgwwggggggggggggggggg",
+      "ggggggggggggggppgwwggggggggggggggggg",
+      "gggggggggggggggppgwwgggggggggggggggg",
+      "gggggggggggggggppgwwgggggggggggggggg",
+      "ggggggggggggggggppgwwggggggggggggggg",
+      "ggggggggggggggggppgwwggggggggggggggg",
+      "ggggggggggggggggppgwwggggggggggggggg",
+      "gggggggggggggggppgwwgggggggggggggggg",
+      "gggggggggggggggppgwwgggggggggggggggg",
+      "gggggggggggggggppgwwggpppppppppppppp",
+      "ggggggggggggggppgwwggggggggggggggggg",
+      "ggggggggggggggppgwwggggggggggggggggg",
+      "gggggggggggggpppwwpppggggggggggggggg",
+      "gggggggggggggpggwwgppggggggggggggggg",
+      "ggggggggggggpggwwgppgggggggggggggggg",
+      "ggggggggggggpggwwgppgggggggggggggggg",
+      "gggggdddddggpggwwgppgggggggggggggggg",
+      "gggggddddpppppggwwgppggggggggggggggg",
+      "gggggdddddggggggwwgppggggggggggggggg",
+      "gggggdddddggggggwwgppggggggggggggggg",
+      "gggggggggggggggggwwgppgggggggggggggg",
+      "gggggggggggggggggwwgppgggggggggggggg",
+      "ggggggggggggggggggwwgppggggggggggggg",
+      "ggggggggggggggggggwwgppggggggggggggg"
+    ],
+    "overlay": [
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "...................................."
+    ],
+    "height": [
+      [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+    ],
+    "locks": [
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "...............####.................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "....................................",
+      "...................................."
+    ]
+  },
+  "objects": [
+    {
+      "id": "moot_stone",
+      "type": "statue",
+      "label": "Moot stone",
+      "x": 7,
+      "y": 17,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "facing": "east",
+      "locked": true
+    },
+    {
+      "id": "denizen_hut",
+      "type": "hut",
+      "label": "Denizen hut",
+      "x": 4,
+      "y": 12,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "denizen_hut_2",
+      "type": "hut",
+      "label": "Denizen hut",
+      "x": 26,
+      "y": 4,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "facing": "west",
+      "locked": false
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "glen_woods",
+      "type": "foliage",
+      "label": "Deep woods",
+      "rects": [{ "x": 0, "y": 0, "w": 9, "h": 24 }, { "x": 27, "y": 0, "w": 9, "h": 24 }],
+      "params": { "density": "large", "mix": "trees" },
+      "locked": false
+    },
+    {
+      "id": "glen_slopes",
+      "type": "foliage",
+      "label": "Slope undergrowth",
+      "rects": [{ "x": 9, "y": 0, "w": 4, "h": 24 }, { "x": 22, "y": 0, "w": 5, "h": 24 }],
+      "params": { "density": "medium", "mix": "undergrowth" },
+      "locked": false
+    },
+    {
+      "id": "stream_meadow",
+      "type": "foliage",
+      "label": "Stream meadow",
+      "rects": [{ "x": 13, "y": 0, "w": 9, "h": 24 }],
+      "params": { "density": "small", "mix": "meadow" },
+      "locked": false
+    },
+    {
+      "id": "moot_clearing",
+      "type": "foliage",
+      "label": "Moot clearing (no foliage)",
+      "rects": [{ "x": 3, "y": 14, "w": 9, "h": 8 }],
+      "params": { "density": "none", "mix": "any" },
+      "locked": false
+    },
+    {
+      "id": "hut_yards",
+      "type": "foliage",
+      "label": "Hut yards (no foliage)",
+      "rects": [{ "x": 3, "y": 11, "w": 4, "h": 4 }, { "x": 25, "y": 3, "w": 4, "h": 4 }],
+      "params": { "density": "none", "mix": "any" },
+      "locked": false
+    },
+    {
+      "id": "moot",
+      "type": "npc_anchor",
+      "label": "The moot (denizens gather)",
+      "rects": [{ "x": 6, "y": 16, "w": 3, "h": 3 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "footbridge_clear",
+      "type": "keep_clear",
+      "label": "Footbridge",
+      "rects": [{ "x": 14, "y": 11, "w": 6, "h": 3 }],
+      "params": {},
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "north_path",
+      "side": "north",
+      "start": 14,
+      "width": 2,
+      "tags": ["overworld", "forest_path"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "south_path",
+      "side": "south",
+      "start": 21,
+      "width": 2,
+      "tags": ["overworld", "forest_path"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "east_trail",
+      "side": "east",
+      "start": 8,
+      "width": 3,
+      "tags": ["overworld", "forest_path"],
+      "required": true,
+      "locked": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "glen_footbridge",
+      "type": "bridge",
+      "from": { "x": 15, "y": 12 },
+      "to": { "x": 18, "y": 12 },
+      "width": 1,
+      "locked": true
+    }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": true,
+      "entrances": false,
+      "connectors": false
+    }
+  },
+  "canBeMirrored": true,
+  "kind": "area"
+}

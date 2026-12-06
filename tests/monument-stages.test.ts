@@ -15,6 +15,7 @@ const EXPECTED_IDS = [
   'thunderfall_basin',
   'windgap_crossing',
   'strawland_orchard',
+  'the_harbor',
 ];
 
 function rollFourOfFive(monuments: MonumentDefinition[], seed: number): MonumentDefinition[] {
@@ -34,10 +35,10 @@ function rollFourOfFive(monuments: MonumentDefinition[], seed: number): Monument
 }
 
 describe('Cornerstone Monument Stage System', () => {
-  test('1. All 5 monuments load cleanly with required schema fields and 3 Epoch Echoes', () => {
+  test('1. All 6 monuments load cleanly with required schema fields and 3 Epoch Echoes', () => {
     const bundle = loadCampaign(MASTER_CAMPAIGN_DIR);
     const monuments = bundle.interactables.interactables;
-    expect(monuments.length).toBe(5);
+    expect(monuments.length).toBe(EXPECTED_IDS.length);
 
     const ids = monuments.map((m) => m.id);
     for (const id of EXPECTED_IDS) {
@@ -47,7 +48,7 @@ describe('Cornerstone Monument Stage System', () => {
     for (const m of monuments) {
       expect(m.displayName).toBeTruthy();
       expect(m.subtitle).toBeTruthy();
-      expect(['haven', 'landmark', 'basin', 'crossing', 'haunted_valley']).toContain(m.archetype);
+      expect(['haven', 'landmark', 'basin', 'crossing', 'haunted_valley', 'harbor']).toContain(m.archetype);
       expect(m.stageSize?.width).toBeGreaterThan(0);
       expect(m.stageSize?.depth).toBeGreaterThan(0);
       expect(m.elevationLevels?.length).toBeGreaterThan(0);
@@ -64,7 +65,7 @@ describe('Cornerstone Monument Stage System', () => {
     expect(unityText).toBe(masterText);
   });
 
-  test('2. Landmark-First generation consistently selects 4 of 5 monuments per seed and varies omitted monument', () => {
+  test('2. Landmark-First generation consistently selects 4 monuments per seed and varies the omitted ones', () => {
     const bundle = loadCampaign(MASTER_CAMPAIGN_DIR);
     const monuments = bundle.interactables.interactables;
     const omittedSet = new Set<string>();
@@ -74,9 +75,9 @@ describe('Cornerstone Monument Stage System', () => {
       expect(rolled.length).toBe(4);
       const uniqueIds = new Set(rolled.map((m) => m.id));
       expect(uniqueIds.size).toBe(4);
-      const omitted = monuments.find((m) => !uniqueIds.has(m.id));
-      expect(omitted).toBeDefined();
-      omittedSet.add(omitted!.id);
+      const omitted = monuments.filter((m) => !uniqueIds.has(m.id));
+      expect(omitted.length).toBe(monuments.length - 4);
+      for (const m of omitted) omittedSet.add(m.id);
     }
 
     // Across 40 seeds, multiple different monuments should be the omitted 5th
@@ -104,9 +105,13 @@ describe('Cornerstone Monument Stage System', () => {
   });
 
   test('4. Editing and saving a monument in EpochTools immediately reflects on reload', () => {
-    const tmpPlayground = fs.mkdtempSync(path.join(os.tmpdir(), 'epoch-monument-test-'));
+    // Work on a temporary copy of data/ — DataRepository writes playground records under <root>/data/playground,
+    // so pointing it at the real repository would leave a stray playground copy of the monument behind.
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'epoch-monument-test-'));
+    fs.cpSync(path.resolve(import.meta.dir, '..', 'data'), path.join(tmpRoot, 'data'), { recursive: true });
+    const tmpPlayground = tmpRoot;
     try {
-      const repo = new DataRepository(path.resolve(import.meta.dir, '..'), tmpPlayground);
+      const repo = new DataRepository(tmpRoot);
       const before = repo.loadScope('merged');
       const orchard = before.interactables.interactables.find((m) => m.id === 'strawland_orchard');
       expect(orchard).toBeDefined();

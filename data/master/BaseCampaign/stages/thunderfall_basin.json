@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "id": "thunderfall_basin",
+  "name": "Thunderfall Basin",
+  "status": "production",
+  "isMonument": true,
+  "monumentId": "thunderfall_basin",
+  "biomeId": "tundra",
+  "tags": ["tundra", "waterfall", "hidden_alcove"],
+  "lore": [
+    {
+      "id": "thunderfall_basin_never_freezes",
+      "text": "The falls never freeze, even in the deepest Rime; the locals say the water is too angry to stop."
+    },
+    {
+      "id": "thunderfall_basin_guardian",
+      "text": "A guardian has prowled the plunge pool since the first thaw, and it has never let two travellers pass together."
+    },
+    {
+      "id": "thunderfall_basin_hermit",
+      "text": "The hermit behind the falls trades relics for mechanisms. Nobody knows what he is building."
+    }
+  ],
+  "size": { "width": 38, "depth": 24 },
+  "legend": {
+    "base": { "_": null, "s": "snow", "a": "stone", "w": "water", "d": "dirt", "b": "deep_water" },
+    "overlay": { ".": null, "R": "rock", "P": "pine", "T": "tall_grass", "B": "bush" }
+  },
+  "layers": {
+    "base": [
+      "______________________________________",
+      "______________________________________",
+      "aassssssssaaaaaawwwwaaaaaaaaaaassssssa",
+      "aassssssssaaaaaawwwwaaaaaaaaaaassssssa",
+      "aaaaaaaaaaaaaaaawwwwaaaaaaaaaaassssssa",
+      "aaaaaaaaaaaaaaaawwwwaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaddddddddaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaddddddddaaaaaaaaaaaaaaaa",
+      "sssssaassssaaawwwwwwwwssssssssaaaaaaaa",
+      "sssssaasssaawwwwwwwwwwwaasssssaaaaaaaa",
+      "sssssaassaawwwbbbbbbbwwwaassssaaaaaaaa",
+      "sssssaassawwwbbbbbbbbbwwwassssaaaaaaaa",
+      "sssssaasaawwwbbbbbbbbbwwwaasssaaaaaaaa",
+      "sssssaassawwwbbbbbbbbbwwwassssaaaaaaaa",
+      "sssssssssaawwwbbbbbbbwwwaassssaaaaaaaa",
+      "ssssssssssaawwwwwwwwwwwaasssssaaaaaaaa",
+      "ssssssssssssaaawwwwwaaasssssssssssssss",
+      "ssssssssssssssssaaasssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss",
+      "ssssssssssssssssssssssssssssssssssssss"
+    ],
+    "overlay": [
+      "......................................",
+      "......................................",
+      "...R......R.............R.............",
+      "..R...P...P.............P...........PP",
+      "..................................R...",
+      "................................P..P..",
+      "................................PR....",
+      ".................................P....",
+      "..P...................................",
+      "...T................................R.",
+      "...........................B.....P....",
+      "...P.........................B..R.....",
+      "......................................",
+      "B.P.T........................T........",
+      "B...B.......................P........R",
+      "................................RPP...",
+      "..B..........R............T..T..TP....",
+      "T.................R..........P..P.....",
+      "..........................P.....T..PT.",
+      "..........................B..........T",
+      "........T......TB.....B.P............B",
+      ".....P...P.....BB.....................",
+      "..............T.P...P.........P...P...",
+      ".....P.P......PT....BP...P..........T."
+    ],
+    "height": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "locks": [
+      "......................................",
+      "......................................",
+      "...........############...............",
+      "...........############...............",
+      "...........############...............",
+      "...........############...............",
+      "...........############...............",
+      ".....##....############...............",
+      ".....##....############...............",
+      ".....##...............................",
+      ".....##...............................",
+      ".....##...............................",
+      ".....##...............................",
+      ".....##...............................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................"
+    ]
+  },
+  "objects": [],
+  "hotspots": [
+    {
+      "id": "no_roaming_enemies",
+      "type": "no_enemies",
+      "label": "Whole monument",
+      "rects": [{ "x": 0, "y": 0, "w": 38, "h": 24 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "hermit_alcove",
+      "type": "npc_anchor",
+      "label": "Hermit’s alcove",
+      "rects": [{ "x": 14, "y": 6, "w": 8, "h": 2 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "guardian_shore",
+      "type": "keep_clear",
+      "label": "Guardian’s pool shore",
+      "rects": [{ "x": 10, "y": 16, "w": 16, "h": 3 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "Hand-placed foliage only",
+      "rects": [{ "x": 0, "y": 0, "w": 38, "h": 24 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "south_entry",
+      "side": "south",
+      "start": 17,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": true,
+      "locked": false
+    },
+    {
+      "id": "west_entry",
+      "side": "west",
+      "start": 10,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "east_entry",
+      "side": "east",
+      "start": 10,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "ledge_stairs",
+      "type": "stairs",
+      "from": { "x": 5, "y": 13 },
+      "to": { "x": 5, "y": 7 },
+      "width": 2,
+      "locked": true
+    }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": true,
+      "connectors": false
+    }
+  },
+  "monument": {
+    "subtitle": "The Giant Waterfall",
+    "kind": "Monument",
+    "initialState": "falls_roaring",
+    "archetype": "basin",
+    "backdropType": "living_cliff",
+    "dayNightBehavior": "night_fairies_glow",
+    "hasHiddenAlcove": true,
+    "requiredKeyTags": ["wind_up_mechanism"],
+    "setsFlags": ["thunderfall_basin:discovered"],
+    "visualVariantPools": {
+      "paletteTints": ["#7BAAC7", "#8AB8C4", "#729AB8"],
+      "mistDensityRange": [0.22, 0.42],
+      "foliageJitter": 0.2,
+      "allowSlopeFlip": true
+    },
+    "scenarios": [
+      {
+        "id": "basin_guardian_clash",
+        "title": "Basin Guardian",
+        "kind": "set_guardian",
+        "weight": 40,
+        "description": "A territorial guardian prowls the misty Level 0 pool, guarding the path to the hidden alcove behind the falls.",
+        "requiredKeyTag": "",
+        "rewardCardId": "updraft_burst",
+        "npcId": "",
+        "encounterId": "basin_guardian",
+        "rumorText": "Defeat the guardian or slip behind the pleated waterfall curtain.",
+        "setsFlags": ["thunderfall_basin:guardian_cleared"]
+      },
+      {
+        "id": "basin_night_fairies",
+        "title": "Dancing Night Fairies",
+        "kind": "ambient",
+        "weight": 35,
+        "description": "Translucent paper motes swirl over the basin mist, illuminating the upper cliff ledge and hidden alcove.",
+        "requiredKeyTag": "",
+        "rewardCardId": "spring_guard",
+        "npcId": "",
+        "encounterId": "",
+        "rumorText": "Follow the glowing mist behind the waterfall curtain.",
+        "setsFlags": ["thunderfall_basin:fairy_blessing"]
+      },
+      {
+        "id": "basin_hidden_hermit",
+        "title": "Hidden Hermit Behind the Falls",
+        "kind": "npc_encounter",
+        "weight": 25,
+        "description": "Tucked inside the dry cardboard alcove behind the roaring waterfall, a hermit trades a relic for a geared mechanism.",
+        "requiredKeyTag": "wind_up_mechanism",
+        "rewardCardId": "gear_ricochet",
+        "npcId": "waterfall_hermit",
+        "encounterId": "",
+        "rumorText": "The hermit's lantern flickers faintly through the blue paper curtain.",
+        "setsFlags": ["thunderfall_basin:hermit_met"]
+      }
+    ],
+    "epochSkins": {
+      "stone_age": {
+        "paletteHex": "#6E9AB5",
+        "accentHex": "#C8E0EB",
+        "propTheme": "glacial_cascade",
+        "loreText": "Meltwater thunders down staggered rock shelves into a cold pool carved during the first thaw."
+      },
+      "fantasy": {
+        "paletteHex": "#6496BC",
+        "accentHex": "#AEE2F5",
+        "propTheme": "enchanted_falls",
+        "loreText": "Pleated ribbons of waterfall conceal a dry smugglers' alcove known only to those who brave the mist."
+      },
+      "sci_fi": {
+        "paletteHex": "#548AA8",
+        "accentHex": "#7CECF5",
+        "propTheme": "hydro_spillway",
+        "loreText": "Coolant-bright water cascades past rusted turbine intakes into the lower reservoir."
+      }
+    }
+  },
+  "publishedMonumentId": "thunderfall_basin",
+  "canBeMirrored": true,
+  "kind": "area"
+}

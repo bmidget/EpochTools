@@ -15,6 +15,9 @@ import type {
   LandmarkTransformation,
   MonumentScenario,
   PuppetDefinition,
+  PuzzleAbilityDefinition,
+  PuzzleDefinition,
+  PuzzlesFile,
   QuestDefinition,
   ScenariosFile,
   TownDefinition,
@@ -71,6 +74,33 @@ function mergeById<T extends { id: string }>(base: readonly T[], overlay: readon
     map.set(item.id, item);
   }
   return Array.from(map.values());
+}
+
+/**
+ * Layers a playground `puzzles.json` over master: puzzles and abilities merge by id
+ * (playground entries are tagged `origin: "playground"`), scalar settings are overridden.
+ */
+export function mergePuzzleFiles(
+  master: PuzzlesFile | undefined,
+  overlay: Partial<PuzzlesFile>
+): PuzzlesFile | undefined {
+  const hasOverlay = (overlay.puzzles?.length ?? 0) > 0 || (overlay.abilities?.length ?? 0) > 0 || overlay.levelHeight !== undefined;
+  if (!master && !hasOverlay) return undefined;
+  const tag = <T extends { origin?: DataOrigin }>(x: T): T => ({ ...x, origin: 'playground' as const });
+  const levelHeight = overlay.levelHeight ?? master?.levelHeight;
+  const world = overlay.world ?? master?.world;
+  return {
+    ...(levelHeight !== undefined ? { levelHeight } : {}),
+    ...(world !== undefined ? { world } : {}),
+    abilities: mergeById<PuzzleAbilityDefinition>(
+      (master?.abilities ?? []).map((x) => ({ ...x, origin: x.origin ?? ('master' as const) })),
+      (overlay.abilities ?? []).map(tag)
+    ),
+    puzzles: mergeById<PuzzleDefinition>(
+      (master?.puzzles ?? []).map((x) => ({ ...x, origin: x.origin ?? ('master' as const) })),
+      (overlay.puzzles ?? []).map(tag)
+    ),
+  };
 }
 
 /**
@@ -168,6 +198,9 @@ export class DataRepository {
       { landmarkTransformations: [] }
     );
 
+    const pgPuzzles = readOptionalJson<Partial<PuzzlesFile>>(path.join(this.playgroundDir, 'puzzles', 'puzzles.json'), {});
+    const mergedPuzzles = mergePuzzleFiles(master.puzzles, pgPuzzles);
+
     const mergedInteractables = mergeById(
       master.interactables.interactables,
       pgMonuments.monuments ?? pgMonuments.interactables ?? []
@@ -240,6 +273,7 @@ export class DataRepository {
       sequenceEnemies: {
         enemies: mergeById(master.sequenceEnemies?.enemies ?? [], pgEnemySequences.enemies),
       },
+      ...(mergedPuzzles ? { puzzles: mergedPuzzles } : {}),
     };
   }
 
@@ -370,6 +404,10 @@ export class DataRepository {
     for (const inter of bundle.interactables.interactables) {
       assertNoPlaygroundOrigin(inter.scenarios, `interactables[${inter.id}].scenarios`);
     }
+    if (bundle.puzzles) {
+      assertNoPlaygroundOrigin(bundle.puzzles.puzzles, 'puzzles.json');
+      assertNoPlaygroundOrigin(bundle.puzzles.abilities, 'puzzles.json abilities');
+    }
 
     const exportedFiles: string[] = [];
     const filesToWrite: Array<[string, unknown]> = [
@@ -386,9 +424,19 @@ export class DataRepository {
       ['interactables.json', bundle.interactables],
       ['puppets.json', bundle.puppets],
     ];
+    if (bundle.puzzles) filesToWrite.push(['puzzles.json', bundle.puzzles]);
 
     for (const [name, data] of filesToWrite) {
       exportedFiles.push(saveCampaignFile(targetUnityCampaignDir, name, data));
+    }
+    // Puzzle world translation files (production prefabs, site kinds, baked World Kits, conformance vectors)
+    // are copied verbatim when master has them.
+    if (!bundleOverride) {
+      for (const name of ['prefabs.json', 'sites.json', 'puzzle_kits.json', 'puzzle_conformance.json']) {
+        const src = path.join(this.masterCampaignDir, name);
+        if (!fs.existsSync(src)) continue;
+        exportedFiles.push(saveCampaignFile(targetUnityCampaignDir, name, JSON.parse(fs.readFileSync(src, 'utf8'))));
+      }
     }
 
     return {

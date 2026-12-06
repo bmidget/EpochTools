@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "id": "inn_lantern_rest",
+  "name": "The Lantern Rest (small inn)",
+  "kind": "interior",
+  "status": "draft",
+  "isMonument": false,
+  "monumentId": null,
+  "biomeId": "",
+  "tags": ["interior", "inn"],
+  "lore": [
+    {
+      "id": "lantern_rest_lantern",
+      "text": "A lantern burns in the Lantern Rest’s window every night, so that anyone lost in the loop can find a bed."
+    }
+  ],
+  "size": { "width": 17, "depth": 15 },
+  "legend": {
+    "base": { "_": null, "w": "wood_floor", "a": "wall", "c": "carpet", "b": "boards" },
+    "overlay": { ".": null, "S": "stool", "C": "candles" }
+  },
+  "layers": {
+    "base": [
+      "aaaaaaaaaaaaaaaaa",
+      "accccaccccaccccca",
+      "accccaccccaccccca",
+      "accccaccccaccccca",
+      "accccaccccaccccca",
+      "accccaccccaccccca",
+      "aawaaaawaaaawaaaa",
+      "awwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwbbbba",
+      "awwwwwwwwwwwbbbba",
+      "awwwwwwwwwwwbbbba",
+      "awwwwwwwwwwwbbbba",
+      "awwwwwwwwwwwbbbba",
+      "awwwwwwwwwwwwwwwa",
+      "aaaaaaawwaaaaaaaa"
+    ],
+    "overlay": [
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".........C.......",
+      "..S.S............",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      "................."
+    ],
+    "height": [
+      [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      [5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5],
+      [5, 5, 0, 5, 5, 5, 5, 0, 5, 5, 5, 5, 0, 5, 5, 5, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 5, 5, 5, 5, 5, 5, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5]
+    ],
+    "locks": [
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      ".................",
+      "................."
+    ]
+  },
+  "objects": [
+    {
+      "id": "guest_bed_1",
+      "type": "bed",
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "d": 2,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "guest_wardrobe_1",
+      "type": "wardrobe",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "guest_bed_2",
+      "type": "bed",
+      "x": 6,
+      "y": 1,
+      "w": 1,
+      "d": 2,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "guest_wardrobe_2",
+      "type": "wardrobe",
+      "x": 9,
+      "y": 1,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "guest_bed_3",
+      "type": "bed",
+      "x": 11,
+      "y": 1,
+      "w": 1,
+      "d": 2,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "guest_wardrobe_3",
+      "type": "wardrobe",
+      "x": 15,
+      "y": 1,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "reception",
+      "type": "reception_desk",
+      "x": 6,
+      "y": 10,
+      "w": 3,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "hearth",
+      "type": "fireplace",
+      "x": 1,
+      "y": 11,
+      "w": 1,
+      "d": 2,
+      "height": 3,
+      "facing": "east",
+      "locked": false
+    },
+    {
+      "id": "inn_table",
+      "type": "table",
+      "x": 3,
+      "y": 9,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "loft_bed",
+      "type": "bed",
+      "x": 14,
+      "y": 8,
+      "w": 1,
+      "d": 2,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "loft_bed_2",
+      "type": "bed",
+      "x": 14,
+      "y": 11,
+      "w": 1,
+      "d": 2,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "guest_room_1",
+      "type": "safe_rest",
+      "label": "Guest room 1",
+      "rects": [{ "x": 1, "y": 3, "w": 4, "h": 3 }],
+      "params": {},
+      "locked": false
+    },
+    {
+      "id": "guest_room_2",
+      "type": "safe_rest",
+      "label": "Guest room 2",
+      "rects": [{ "x": 6, "y": 3, "w": 4, "h": 3 }],
+      "params": {},
+      "locked": false
+    },
+    {
+      "id": "guest_room_3",
+      "type": "safe_rest",
+      "label": "Guest room 3",
+      "rects": [{ "x": 11, "y": 3, "w": 5, "h": 3 }],
+      "params": {},
+      "locked": false
+    },
+    {
+      "id": "loft_dormitory",
+      "type": "safe_rest",
+      "label": "Loft dormitory",
+      "rects": [{ "x": 12, "y": 9, "w": 2, "h": 2 }],
+      "params": {},
+      "locked": false
+    },
+    {
+      "id": "innkeeper",
+      "type": "npc_anchor",
+      "label": "Behind the desk",
+      "rects": [{ "x": 6, "y": 9, "w": 3, "h": 1 }],
+      "params": { "required": true, "chance": 100, "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "maid",
+      "type": "npc_anchor",
+      "label": "Maid — corridor",
+      "rects": [{ "x": 3, "y": 7, "w": 6, "h": 1 }],
+      "params": { "required": false, "chance": 60, "group": "maid", "weight": 2 },
+      "locked": false
+    },
+    {
+      "id": "maid_loft",
+      "type": "npc_anchor",
+      "label": "Maid — loft",
+      "rects": [{ "x": 12, "y": 11, "w": 2, "h": 1 }],
+      "params": { "required": false, "chance": 60, "group": "maid", "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "traveller",
+      "type": "npc_anchor",
+      "label": "Traveller by the hearth",
+      "rects": [{ "x": 2, "y": 11, "w": 2, "h": 2 }],
+      "params": { "required": false, "chance": 40, "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "No random foliage indoors",
+      "rects": [{ "x": 0, "y": 0, "w": 17, "h": 15 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "front_door",
+      "side": "south",
+      "start": 7,
+      "width": 2,
+      "tags": ["door", "street"],
+      "required": true,
+      "locked": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "loft_ladder",
+      "type": "ladder",
+      "from": { "x": 11, "y": 10 },
+      "to": { "x": 12, "y": 10 },
+      "width": 1,
+      "locked": true
+    }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": false,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": false,
+      "connectors": false
+    }
+  },
+  "canBeMirrored": true
+}

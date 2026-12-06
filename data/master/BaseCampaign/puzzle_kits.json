@@ -1,0 +1,4350 @@
+{
+  "generatedBy": "EpochTools puzzle-creator (npm run puzzles:export)",
+  "source": "puzzles.json",
+  "formatVersion": 1,
+  "world": {
+    "cellSize": 1.2,
+    "jumpLevels": 1,
+    "playerHeight": 2.432,
+    "playerRadius": 0.5,
+    "beamHeight": 1.2,
+    "groundDepthCells": 3,
+    "bandDepthCells": 2
+  },
+  "levelHeight": 1.2,
+  "kits": [
+    {
+      "version": 1,
+      "puzzleId": "high_cliff_ascent",
+      "name": "The High Cliff",
+      "frame": {
+        "units": "m",
+        "x": "right",
+        "y": "up",
+        "z": "away from the camera",
+        "origin": "kit-local: x as authored, z = 0 at the front edge, y = 0 ground"
+      },
+      "grid": {
+        "cellSize": 1.2,
+        "levelHeight": 1.2,
+        "cols": [
+          -7,
+          7
+        ],
+        "rows": [
+          0,
+          7
+        ]
+      },
+      "footprint": {
+        "x0": -8.4,
+        "x1": 8.4,
+        "z0": 0,
+        "z1": 8.4,
+        "width": 16.8,
+        "depth": 8.4,
+        "cellsWide": 14,
+        "cellsDeep": 7
+      },
+      "areas": [
+        {
+          "id": "cliff_base",
+          "name": "Cliff Base",
+          "elevation": 0,
+          "y": 0,
+          "kind": "ground",
+          "start": true,
+          "goal": false,
+          "cells": 60,
+          "bounds": {
+            "c0": -7,
+            "c1": 7,
+            "r0": 0,
+            "r1": 5,
+            "x0": -8.4,
+            "x1": 8.4,
+            "z0": 0,
+            "z1": 6
+          },
+          "rows": [
+            {
+              "r": 0,
+              "c0": -7,
+              "c1": 7
+            },
+            {
+              "r": 1,
+              "c0": -7,
+              "c1": 7
+            },
+            {
+              "r": 2,
+              "c0": -7,
+              "c1": 7
+            },
+            {
+              "r": 3,
+              "c0": -7,
+              "c1": -6
+            },
+            {
+              "r": 3,
+              "c0": -1,
+              "c1": 7
+            },
+            {
+              "r": 4,
+              "c0": -7,
+              "c1": -6
+            },
+            {
+              "r": 4,
+              "c0": -1,
+              "c1": 7
+            }
+          ]
+        },
+        {
+          "id": "mid_ledge",
+          "name": "Mid Ledge",
+          "elevation": 2,
+          "y": 2.4,
+          "kind": "raised",
+          "start": false,
+          "goal": false,
+          "cells": 10,
+          "bounds": {
+            "c0": -6,
+            "c1": -1,
+            "r0": 3,
+            "r1": 5,
+            "x0": -7.2,
+            "x1": -1.2,
+            "z0": 3.6,
+            "z1": 6
+          },
+          "rows": [
+            {
+              "r": 3,
+              "c0": -6,
+              "c1": -1
+            },
+            {
+              "r": 4,
+              "c0": -6,
+              "c1": -1
+            }
+          ]
+        },
+        {
+          "id": "cliff_top",
+          "name": "Cliff Top",
+          "elevation": 3,
+          "y": 3.6,
+          "kind": "raised",
+          "start": false,
+          "goal": true,
+          "cells": 28,
+          "bounds": {
+            "c0": -7,
+            "c1": 7,
+            "r0": 5,
+            "r1": 7,
+            "x0": -8.4,
+            "x1": 8.4,
+            "z0": 6,
+            "z1": 8.4
+          },
+          "rows": [
+            {
+              "r": 5,
+              "c0": -7,
+              "c1": 7
+            },
+            {
+              "r": 6,
+              "c0": -7,
+              "c1": 7
+            }
+          ]
+        }
+      ],
+      "cells": [
+        {
+          "cell": [
+            -1,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            3
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            4
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            3
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            4
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            3
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            4
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            3
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            4
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            3
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            4
+          ],
+          "area": "mid_ledge",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -6,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            -7,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            0
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            1
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            2
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            3
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            4
+          ],
+          "area": "cliff_base",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            5
+          ],
+          "area": "cliff_top",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            6
+          ],
+          "area": "cliff_top",
+          "wall": false
+        }
+      ],
+      "terrain": [
+        {
+          "id": "mid_ledge_terrain",
+          "type": "cliff",
+          "x": -4.2,
+          "z": 4.8,
+          "width": 6,
+          "depth": 2.4,
+          "height": 2.4,
+          "zone": "mid_ledge",
+          "routes": [
+            "boulder_step",
+            "sand_stairs"
+          ]
+        },
+        {
+          "id": "cliff_top_terrain",
+          "type": "tallCliff",
+          "x": 0,
+          "z": 7.2,
+          "width": 16.8,
+          "depth": 2.4,
+          "height": 3.6,
+          "zone": "cliff_top",
+          "routes": null
+        }
+      ],
+      "room": null,
+      "objects": [
+        {
+          "id": "boulder",
+          "prefab": "boulder",
+          "name": "Loose Boulder",
+          "zone": "cliff_base",
+          "states": [
+            "loose",
+            "in_place"
+          ],
+          "initial": "loose",
+          "routes": [
+            "boulder_step"
+          ],
+          "source": "boulder",
+          "cell": [
+            1,
+            2
+          ],
+          "statePlaces": {
+            "loose": {
+              "cell": [
+                1,
+                2
+              ],
+              "position": [
+                1.8,
+                0,
+                3
+              ]
+            },
+            "in_place": {
+              "cell": [
+                -2,
+                2
+              ],
+              "position": [
+                -1.8,
+                0,
+                3
+              ]
+            }
+          },
+          "position": [
+            1.8,
+            0,
+            3
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "height": 1.2
+        },
+        {
+          "id": "sand_stairs",
+          "prefab": "stairs",
+          "name": "Sand-choked Stairs",
+          "zone": "cliff_base",
+          "states": [
+            "blocked",
+            "cleared"
+          ],
+          "initial": "blocked",
+          "routes": [
+            "sand_stairs"
+          ],
+          "source": "sand_stairs",
+          "variant": {
+            "blocker": "sand"
+          },
+          "cell": [
+            -5,
+            2
+          ],
+          "statePlaces": {
+            "blocked": {
+              "cell": [
+                -5,
+                2
+              ],
+              "position": [
+                -5.4,
+                0,
+                3
+              ]
+            },
+            "cleared": {
+              "cell": [
+                -5,
+                2
+              ],
+              "position": [
+                -5.4,
+                0,
+                3
+              ]
+            }
+          },
+          "position": [
+            -5.4,
+            0,
+            3
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "height": 2.4
+        },
+        {
+          "id": "old_lift",
+          "prefab": "lift",
+          "name": "Seized Clockwork Lift",
+          "zone": "cliff_base",
+          "states": [
+            "seized",
+            "running"
+          ],
+          "initial": "seized",
+          "routes": [
+            "old_lift"
+          ],
+          "source": "old_lift",
+          "cell": [
+            3,
+            4
+          ],
+          "statePlaces": {
+            "seized": {
+              "cell": [
+                3,
+                4
+              ],
+              "position": [
+                4.2,
+                0,
+                5.4
+              ]
+            },
+            "running": {
+              "cell": [
+                3,
+                4
+              ],
+              "position": [
+                4.2,
+                0,
+                5.4
+              ]
+            }
+          },
+          "position": [
+            4.2,
+            0,
+            5.4
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "height": 3.5999999999999996
+        },
+        {
+          "id": "vine_wall",
+          "prefab": "vines",
+          "name": "Vine Curtain",
+          "zone": "cliff_base",
+          "states": [
+            "ready"
+          ],
+          "initial": "ready",
+          "routes": [
+            "vine_climb"
+          ],
+          "source": "vine_wall",
+          "cell": [
+            5,
+            4
+          ],
+          "position": [
+            6.6,
+            0,
+            5.4
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "height": 3.5999999999999996
+        }
+      ],
+      "links": [
+        {
+          "id": "boulder_hop",
+          "from": "cliff_base",
+          "to": "mid_ledge",
+          "animation": "jump",
+          "twoWay": false,
+          "object": "boulder",
+          "needs": {
+            "abilities": [
+              "jump"
+            ],
+            "states": {
+              "boulder": "in_place"
+            }
+          },
+          "start": {
+            "cell": [
+              -2,
+              2
+            ],
+            "position": [
+              -1.8,
+              0,
+              3
+            ]
+          },
+          "end": {
+            "cell": [
+              -2,
+              3
+            ],
+            "position": [
+              -1.8,
+              2.4,
+              4.2
+            ]
+          },
+          "routes": [
+            "boulder_step"
+          ]
+        },
+        {
+          "id": "boulder_down",
+          "from": "mid_ledge",
+          "to": "cliff_base",
+          "animation": "drop",
+          "twoWay": false,
+          "object": null,
+          "needs": {},
+          "start": {
+            "cell": [
+              -2,
+              3
+            ],
+            "position": [
+              -1.8,
+              2.4,
+              4.2
+            ]
+          },
+          "end": {
+            "cell": [
+              -2,
+              2
+            ],
+            "position": [
+              -1.8,
+              0,
+              3
+            ]
+          },
+          "routes": null
+        },
+        {
+          "id": "sand_stairs",
+          "from": "cliff_base",
+          "to": "mid_ledge",
+          "animation": "walk",
+          "twoWay": true,
+          "object": "sand_stairs",
+          "needs": {
+            "states": {
+              "sand_stairs": "cleared"
+            }
+          },
+          "start": {
+            "cell": [
+              -5,
+              2
+            ],
+            "position": [
+              -5.4,
+              0,
+              3
+            ]
+          },
+          "end": {
+            "cell": [
+              -5,
+              3
+            ],
+            "position": [
+              -5.4,
+              2.4,
+              4.2
+            ]
+          },
+          "routes": [
+            "sand_stairs"
+          ]
+        },
+        {
+          "id": "ledge_jump",
+          "from": "mid_ledge",
+          "to": "cliff_top",
+          "animation": "jump",
+          "twoWay": false,
+          "object": null,
+          "needs": {
+            "abilities": [
+              "jump"
+            ]
+          },
+          "start": {
+            "cell": [
+              -2,
+              4
+            ],
+            "position": [
+              -1.8,
+              2.4,
+              5.4
+            ]
+          },
+          "end": {
+            "cell": [
+              -2,
+              5
+            ],
+            "position": [
+              -1.8,
+              3.6,
+              6.6
+            ]
+          },
+          "routes": null
+        },
+        {
+          "id": "ledge_jump_down",
+          "from": "cliff_top",
+          "to": "mid_ledge",
+          "animation": "drop",
+          "twoWay": false,
+          "object": null,
+          "needs": {},
+          "start": {
+            "cell": [
+              -4,
+              5
+            ],
+            "position": [
+              -4.2,
+              3.6,
+              6.6
+            ]
+          },
+          "end": {
+            "cell": [
+              -4,
+              4
+            ],
+            "position": [
+              -4.2,
+              2.4,
+              5.4
+            ]
+          },
+          "routes": null
+        },
+        {
+          "id": "old_lift",
+          "from": "cliff_base",
+          "to": "cliff_top",
+          "animation": "ride",
+          "twoWay": true,
+          "object": "old_lift",
+          "needs": {
+            "states": {
+              "old_lift": "running"
+            }
+          },
+          "start": {
+            "cell": [
+              3,
+              4
+            ],
+            "position": [
+              4.2,
+              0,
+              5.4
+            ]
+          },
+          "end": {
+            "cell": [
+              3,
+              5
+            ],
+            "position": [
+              4.2,
+              3.6,
+              6.6
+            ]
+          },
+          "routes": [
+            "old_lift"
+          ]
+        },
+        {
+          "id": "vine_wall",
+          "from": "cliff_base",
+          "to": "cliff_top",
+          "animation": "climb",
+          "twoWay": true,
+          "object": "vine_wall",
+          "needs": {
+            "abilities": [
+              "climb"
+            ]
+          },
+          "start": {
+            "cell": [
+              5,
+              4
+            ],
+            "position": [
+              6.6,
+              0,
+              5.4
+            ]
+          },
+          "end": {
+            "cell": [
+              5,
+              5
+            ],
+            "position": [
+              6.6,
+              3.6,
+              6.6
+            ]
+          },
+          "routes": [
+            "vine_climb"
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "id": "boulder_push",
+          "object": "boulder",
+          "zone": "cliff_base",
+          "needs": {
+            "abilities": [
+              "push"
+            ],
+            "states": {
+              "boulder": "loose"
+            }
+          },
+          "sets": {
+            "boulder": "in_place"
+          },
+          "animation": "push",
+          "routes": [
+            "boulder_step"
+          ],
+          "pushDir": "W",
+          "pushCells": 3,
+          "range": "adjacent",
+          "stand": {
+            "cell": [
+              2,
+              2
+            ],
+            "position": [
+              3,
+              0,
+              3
+            ]
+          }
+        },
+        {
+          "id": "sand_stairs_clear",
+          "object": "sand_stairs",
+          "zone": "cliff_base",
+          "needs": {
+            "keyTags": [
+              "clear_sand"
+            ],
+            "states": {
+              "sand_stairs": "blocked"
+            }
+          },
+          "sets": {
+            "sand_stairs": "cleared"
+          },
+          "animation": "use",
+          "routes": [
+            "sand_stairs"
+          ],
+          "range": "adjacent",
+          "stand": {
+            "cell": [
+              -5,
+              1
+            ],
+            "position": [
+              -5.4,
+              0,
+              1.8
+            ]
+          }
+        },
+        {
+          "id": "old_lift_power",
+          "object": "old_lift",
+          "zone": "cliff_base",
+          "needs": {
+            "keyTags": [
+              "wind_up_mechanism"
+            ],
+            "states": {
+              "old_lift": "seized"
+            }
+          },
+          "sets": {
+            "old_lift": "running"
+          },
+          "animation": "use",
+          "routes": [
+            "old_lift"
+          ],
+          "range": "adjacent",
+          "stand": {
+            "cell": [
+              3,
+              3
+            ],
+            "position": [
+              4.2,
+              0,
+              4.2
+            ]
+          }
+        }
+      ],
+      "edges": [
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -8.4,
+            6
+          ],
+          "to": [
+            -7.2,
+            6
+          ],
+          "cells": 1
+        },
+        {
+          "between": [
+            "cliff_top",
+            null
+          ],
+          "type": "ledge",
+          "side": "W",
+          "from": [
+            -8.4,
+            6
+          ],
+          "to": [
+            -8.4,
+            8.4
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "cliff_top",
+            null
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -8.4,
+            8.4
+          ],
+          "to": [
+            8.4,
+            8.4
+          ],
+          "cells": 14
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "E",
+          "from": [
+            -7.2,
+            3.6
+          ],
+          "to": [
+            -7.2,
+            6
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -7.2,
+            3.6
+          ],
+          "to": [
+            -6,
+            3.6
+          ],
+          "cells": 1
+        },
+        {
+          "between": [
+            "mid_ledge",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -7.2,
+            6
+          ],
+          "to": [
+            -4.8,
+            6
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -6,
+            3.6
+          ],
+          "to": [
+            -4.8,
+            3.6
+          ],
+          "cells": 1,
+          "link": "sand_stairs"
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -4.8,
+            3.6
+          ],
+          "to": [
+            -2.4,
+            3.6
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "mid_ledge",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -4.8,
+            6
+          ],
+          "to": [
+            -3.6,
+            6
+          ],
+          "cells": 1,
+          "link": "ledge_jump_down"
+        },
+        {
+          "between": [
+            "mid_ledge",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -3.6,
+            6
+          ],
+          "to": [
+            -2.4,
+            6
+          ],
+          "cells": 1
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -2.4,
+            3.6
+          ],
+          "to": [
+            -1.2,
+            3.6
+          ],
+          "cells": 1,
+          "link": "boulder_down"
+        },
+        {
+          "between": [
+            "mid_ledge",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -2.4,
+            6
+          ],
+          "to": [
+            -1.2,
+            6
+          ],
+          "cells": 1,
+          "link": "ledge_jump"
+        },
+        {
+          "between": [
+            "cliff_base",
+            "mid_ledge"
+          ],
+          "type": "ledge",
+          "side": "W",
+          "from": [
+            -1.2,
+            3.6
+          ],
+          "to": [
+            -1.2,
+            6
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            -1.2,
+            6
+          ],
+          "to": [
+            3.6,
+            6
+          ],
+          "cells": 4
+        },
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            3.6,
+            6
+          ],
+          "to": [
+            4.8,
+            6
+          ],
+          "cells": 1,
+          "link": "old_lift"
+        },
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            4.8,
+            6
+          ],
+          "to": [
+            6,
+            6
+          ],
+          "cells": 1
+        },
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            6,
+            6
+          ],
+          "to": [
+            7.2,
+            6
+          ],
+          "cells": 1,
+          "link": "vine_wall"
+        },
+        {
+          "between": [
+            "cliff_base",
+            "cliff_top"
+          ],
+          "type": "ledge",
+          "side": "N",
+          "from": [
+            7.2,
+            6
+          ],
+          "to": [
+            8.4,
+            6
+          ],
+          "cells": 1
+        },
+        {
+          "between": [
+            "cliff_top",
+            null
+          ],
+          "type": "ledge",
+          "side": "E",
+          "from": [
+            8.4,
+            6
+          ],
+          "to": [
+            8.4,
+            8.4
+          ],
+          "cells": 2
+        },
+        {
+          "between": [
+            "cliff_base",
+            null
+          ],
+          "type": "open",
+          "side": "W",
+          "from": [
+            -8.4,
+            0
+          ],
+          "to": [
+            -8.4,
+            6
+          ],
+          "cells": 5
+        },
+        {
+          "between": [
+            "cliff_base",
+            null
+          ],
+          "type": "open",
+          "side": "S",
+          "from": [
+            -8.4,
+            0
+          ],
+          "to": [
+            8.4,
+            0
+          ],
+          "cells": 14
+        },
+        {
+          "between": [
+            "cliff_base",
+            null
+          ],
+          "type": "open",
+          "side": "E",
+          "from": [
+            8.4,
+            0
+          ],
+          "to": [
+            8.4,
+            6
+          ],
+          "cells": 5
+        }
+      ],
+      "entry": {
+        "zone": "cliff_base",
+        "kind": "open_edges",
+        "sides": [
+          "W",
+          "S",
+          "E"
+        ],
+        "cell": [
+          0,
+          0
+        ],
+        "position": [
+          0.6,
+          0,
+          0.6
+        ]
+      },
+      "anchors": {
+        "spawn": {
+          "cell": [
+            0,
+            0
+          ],
+          "position": [
+            0.6,
+            0,
+            0.6
+          ]
+        },
+        "goal": {
+          "zone": "cliff_top",
+          "bounds": {
+            "c0": -7,
+            "c1": 7,
+            "r0": 5,
+            "r1": 7,
+            "x0": -8.4,
+            "x1": 8.4,
+            "z0": 6,
+            "z1": 8.4
+          }
+        },
+        "rewards": [
+          {
+            "id": "summit_cache",
+            "zone": "cliff_top",
+            "accepts": [
+              "Chest"
+            ],
+            "prefab": "chest",
+            "cell": [
+              0,
+              6
+            ],
+            "position": [
+              0.6,
+              3.6,
+              7.8
+            ]
+          }
+        ]
+      },
+      "requirements": {
+        "footprint": {
+          "width": 16.8,
+          "depth": 8.4
+        },
+        "maxHeight": 3.6,
+        "maxFloor": 3.6,
+        "clearance": 6.032,
+        "sites": [
+          "overworld",
+          "cave",
+          "monument"
+        ],
+        "prefabs": [
+          "boulder",
+          "chest",
+          "cliff",
+          "lift",
+          "stairs",
+          "tallCliff",
+          "vines"
+        ],
+        "animations": [
+          "climb",
+          "drop",
+          "jump",
+          "push",
+          "ride",
+          "use",
+          "walk"
+        ]
+      },
+      "issues": []
+    },
+    {
+      "version": 1,
+      "puzzleId": "crate_courtyard",
+      "name": "The Crate Courtyard",
+      "frame": {
+        "units": "m",
+        "x": "right",
+        "y": "up",
+        "z": "away from the camera",
+        "origin": "kit-local: x as authored, z = 0 at the front edge, y = 0 ground"
+      },
+      "grid": {
+        "cellSize": 1.2,
+        "levelHeight": 1.2,
+        "cols": [
+          -5,
+          7
+        ],
+        "rows": [
+          0,
+          6
+        ]
+      },
+      "footprint": {
+        "x0": -6,
+        "x1": 8.4,
+        "z0": 0,
+        "z1": 7.2,
+        "width": 14.4,
+        "depth": 7.2,
+        "cellsWide": 12,
+        "cellsDeep": 6
+      },
+      "areas": [
+        {
+          "id": "courtyard",
+          "name": "Courtyard",
+          "elevation": 0,
+          "y": 0,
+          "kind": "room",
+          "start": true,
+          "goal": false,
+          "cells": 19,
+          "bounds": {
+            "c0": -4,
+            "c1": 1,
+            "r0": 1,
+            "r1": 5,
+            "x0": -4.8,
+            "x1": 1.2,
+            "z0": 1.2,
+            "z1": 6
+          },
+          "rows": [
+            {
+              "r": 1,
+              "c0": -4,
+              "c1": 1
+            },
+            {
+              "r": 2,
+              "c0": -4,
+              "c1": -2
+            },
+            {
+              "r": 2,
+              "c0": -1,
+              "c1": 1
+            },
+            {
+              "r": 3,
+              "c0": -4,
+              "c1": 1
+            },
+            {
+              "r": 4,
+              "c0": -4,
+              "c1": 1
+            }
+          ]
+        },
+        {
+          "id": "vault",
+          "name": "Vault",
+          "elevation": 0,
+          "y": 0,
+          "kind": "exit",
+          "start": false,
+          "goal": true,
+          "cells": 25,
+          "bounds": {
+            "c0": 2,
+            "c1": 7,
+            "r0": 0,
+            "r1": 5,
+            "x0": 2.4,
+            "x1": 8.4,
+            "z0": 0,
+            "z1": 6
+          },
+          "rows": [
+            {
+              "r": 0,
+              "c0": 2,
+              "c1": 7
+            },
+            {
+              "r": 1,
+              "c0": 2,
+              "c1": 7
+            },
+            {
+              "r": 2,
+              "c0": 2,
+              "c1": 7
+            },
+            {
+              "r": 3,
+              "c0": 2,
+              "c1": 7
+            },
+            {
+              "r": 4,
+              "c0": 2,
+              "c1": 7
+            }
+          ]
+        }
+      ],
+      "cells": [
+        {
+          "cell": [
+            -1,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -1,
+            1
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            2
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            3
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            4
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -2,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -2,
+            1
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            2
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -2,
+            3
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            4
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -3,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -3,
+            1
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            2
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            3
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            4
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -4,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -4,
+            1
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            2
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            3
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            4
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            1
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            2
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            3
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            4
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            3
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            4
+          ],
+          "area": "courtyard",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            3
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            4
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            3
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            4
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            0
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            1
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            2
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            3
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            3,
+            4
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            0
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            1
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            2
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            3
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            4,
+            4
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            0
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            1
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            2
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            3
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            5,
+            4
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            0
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            1
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            2
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            3
+          ],
+          "area": "vault",
+          "wall": false
+        },
+        {
+          "cell": [
+            6,
+            4
+          ],
+          "area": "vault",
+          "wall": false
+        }
+      ],
+      "terrain": [
+        {
+          "id": "courtyard_walls",
+          "type": "castleWall",
+          "enclosure": true,
+          "x": -1.8,
+          "z": 3.6,
+          "width": 8.4,
+          "depth": 7.2,
+          "height": 2.6,
+          "zone": "courtyard",
+          "routes": null,
+          "note": "Built from room_wall tiles (see room); listed so a host knows the room needs walls."
+        }
+      ],
+      "room": {
+        "zone": "courtyard",
+        "cols": 7,
+        "rows": 6,
+        "origin": [
+          -5,
+          0
+        ],
+        "map": [
+          "#######",
+          "#.....#",
+          "#.....#",
+          "#..#..#",
+          "#....~#",
+          "#######"
+        ],
+        "cellToKit": "kit cell = [origin[0] + x, origin[1] + (rows - 1 - y)] for room cell [x, y] (y = 0 is the far / north row)",
+        "tiles": {
+          "#": "room_wall",
+          ".": "room_floor",
+          "~": "pit"
+        },
+        "beamHeight": 1.2,
+        "resettable": true,
+        "shield": null
+      },
+      "objects": [
+        {
+          "id": "vault_gate",
+          "prefab": "gate",
+          "name": "Vault Gate",
+          "zone": "courtyard",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "initial": "closed",
+          "routes": [
+            "ricochet_switch",
+            "weigh_plates"
+          ],
+          "source": "vault_gate",
+          "cell": [
+            1,
+            3
+          ],
+          "position": [
+            1.8,
+            0,
+            4.2
+          ],
+          "faces": "W",
+          "mount": "wall",
+          "height": 2.4
+        },
+        {
+          "id": "gate_switch",
+          "prefab": "wall_switch",
+          "name": "Gate Switch",
+          "zone": "courtyard",
+          "states": [
+            "up",
+            "down"
+          ],
+          "initial": "up",
+          "routes": [
+            "ricochet_switch"
+          ],
+          "source": "gate_switch",
+          "cell": [
+            0,
+            5
+          ],
+          "position": [
+            0.6,
+            0,
+            6.6
+          ],
+          "faces": "S",
+          "mount": "wall",
+          "height": 1
+        },
+        {
+          "id": "side_door",
+          "prefab": "doorway",
+          "name": "Side Door",
+          "zone": "courtyard",
+          "states": [
+            "open"
+          ],
+          "initial": "open",
+          "routes": [
+            "crate_bridge",
+            "long_crate_bridge"
+          ],
+          "source": "side_door",
+          "cell": [
+            1,
+            1
+          ],
+          "position": [
+            1.8,
+            0,
+            1.8
+          ],
+          "faces": "W",
+          "mount": "wall",
+          "height": 2.4
+        },
+        {
+          "id": "crate_a",
+          "prefab": "crate",
+          "name": "West Crate",
+          "zone": "courtyard",
+          "cell": [
+            -3,
+            3
+          ],
+          "gridCell": [
+            2,
+            2
+          ],
+          "position": [
+            -3,
+            0,
+            4.2
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "long_crate_bridge",
+            "weigh_plates"
+          ],
+          "source": null,
+          "gridMover": true,
+          "states": [
+            "cell"
+          ],
+          "initial": "cell"
+        },
+        {
+          "id": "crate_b",
+          "prefab": "crate",
+          "name": "East Crate",
+          "zone": "courtyard",
+          "cell": [
+            -1,
+            3
+          ],
+          "gridCell": [
+            4,
+            2
+          ],
+          "position": [
+            -0.6,
+            0,
+            4.2
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "crate_bridge",
+            "weigh_plates"
+          ],
+          "source": null,
+          "gridMover": true,
+          "states": [
+            "cell"
+          ],
+          "initial": "cell"
+        },
+        {
+          "id": "plate_w",
+          "prefab": "pressure_plate",
+          "name": "West Plate",
+          "zone": "courtyard",
+          "cell": [
+            -4,
+            4
+          ],
+          "gridCell": [
+            1,
+            1
+          ],
+          "position": [
+            -4.2,
+            0,
+            5.4
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "weigh_plates"
+          ],
+          "source": null,
+          "variant": {
+            "weight": "heavy"
+          },
+          "states": [
+            "up",
+            "pressed"
+          ],
+          "initial": "up"
+        },
+        {
+          "id": "plate_e",
+          "prefab": "pressure_plate",
+          "name": "East Plate",
+          "zone": "courtyard",
+          "cell": [
+            0,
+            4
+          ],
+          "gridCell": [
+            5,
+            1
+          ],
+          "position": [
+            0.6,
+            0,
+            5.4
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "weigh_plates"
+          ],
+          "source": null,
+          "variant": {
+            "weight": "heavy"
+          },
+          "states": [
+            "up",
+            "pressed"
+          ],
+          "initial": "up"
+        }
+      ],
+      "links": [
+        {
+          "id": "vault_gate",
+          "from": "courtyard",
+          "to": "vault",
+          "animation": "walk",
+          "twoWay": true,
+          "object": "vault_gate",
+          "needs": {
+            "states": {
+              "vault_gate": "open"
+            }
+          },
+          "start": {
+            "cell": [
+              0,
+              3
+            ],
+            "position": [
+              0.6,
+              0,
+              4.2
+            ]
+          },
+          "end": {
+            "cell": [
+              2,
+              3
+            ],
+            "position": [
+              3,
+              0,
+              4.2
+            ]
+          },
+          "routes": [
+            "ricochet_switch",
+            "weigh_plates"
+          ],
+          "through": {
+            "cell": [
+              1,
+              3
+            ],
+            "position": [
+              1.8,
+              0,
+              4.2
+            ]
+          }
+        },
+        {
+          "id": "side_door",
+          "from": "courtyard",
+          "to": "vault",
+          "animation": "walk",
+          "twoWay": true,
+          "object": "side_door",
+          "needs": {},
+          "start": {
+            "cell": [
+              0,
+              1
+            ],
+            "position": [
+              0.6,
+              0,
+              1.8
+            ]
+          },
+          "end": {
+            "cell": [
+              2,
+              1
+            ],
+            "position": [
+              3,
+              0,
+              1.8
+            ]
+          },
+          "routes": [
+            "crate_bridge",
+            "long_crate_bridge"
+          ],
+          "through": {
+            "cell": [
+              1,
+              1
+            ],
+            "position": [
+              1.8,
+              0,
+              1.8
+            ]
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "gate_switch_hit",
+          "object": "gate_switch",
+          "zone": "courtyard",
+          "needs": {
+            "states": {
+              "gate_switch": "up"
+            },
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "sets": {
+            "gate_switch": "down",
+            "vault_gate": "open"
+          },
+          "animation": "throw",
+          "routes": [
+            "ricochet_switch",
+            "weigh_plates"
+          ],
+          "range": "area",
+          "stand": null
+        }
+      ],
+      "edges": [
+        {
+          "between": [
+            "vault",
+            null
+          ],
+          "type": "wall",
+          "side": "S",
+          "from": [
+            2.4,
+            0
+          ],
+          "to": [
+            8.4,
+            0
+          ],
+          "cells": 5
+        },
+        {
+          "between": [
+            "vault",
+            null
+          ],
+          "type": "wall",
+          "side": "N",
+          "from": [
+            2.4,
+            6
+          ],
+          "to": [
+            8.4,
+            6
+          ],
+          "cells": 5
+        },
+        {
+          "between": [
+            "vault",
+            null
+          ],
+          "type": "wall",
+          "side": "E",
+          "from": [
+            8.4,
+            0
+          ],
+          "to": [
+            8.4,
+            6
+          ],
+          "cells": 5
+        }
+      ],
+      "entry": {
+        "zone": "courtyard",
+        "kind": "room_door",
+        "cell": [
+          -2,
+          1
+        ],
+        "through": [
+          -2,
+          0
+        ],
+        "side": "S",
+        "position": [
+          -1.8,
+          0,
+          1.8
+        ],
+        "note": "Open the front (camera-side) wall cell below the entry: the player walks in from the host here."
+      },
+      "anchors": {
+        "spawn": {
+          "cell": [
+            -2,
+            1
+          ],
+          "position": [
+            -1.8,
+            0,
+            1.8
+          ]
+        },
+        "goal": {
+          "zone": "vault",
+          "bounds": {
+            "c0": 2,
+            "c1": 7,
+            "r0": 0,
+            "r1": 5,
+            "x0": 2.4,
+            "x1": 8.4,
+            "z0": 0,
+            "z1": 6
+          }
+        },
+        "rewards": [
+          {
+            "id": "vault_cache",
+            "zone": "vault",
+            "accepts": [
+              "Chest"
+            ],
+            "prefab": "chest",
+            "cell": [
+              4,
+              4
+            ],
+            "position": [
+              5.4,
+              0,
+              5.4
+            ]
+          }
+        ]
+      },
+      "requirements": {
+        "footprint": {
+          "width": 14.4,
+          "depth": 7.2
+        },
+        "maxHeight": 2.6,
+        "maxFloor": 0,
+        "clearance": 2.6,
+        "sites": [
+          "overworld",
+          "cave",
+          "house",
+          "monument"
+        ],
+        "prefabs": [
+          "area_wall",
+          "chest",
+          "crate",
+          "doorway",
+          "gate",
+          "pit",
+          "pressure_plate",
+          "room_floor",
+          "room_wall",
+          "wall_switch"
+        ],
+        "animations": [
+          "push",
+          "throw",
+          "walk"
+        ]
+      },
+      "issues": []
+    },
+    {
+      "version": 1,
+      "puzzleId": "sunbeam_sanctum",
+      "name": "The Sunbeam Sanctum",
+      "frame": {
+        "units": "m",
+        "x": "right",
+        "y": "up",
+        "z": "away from the camera",
+        "origin": "kit-local: x as authored, z = 0 at the front edge, y = 0 ground"
+      },
+      "grid": {
+        "cellSize": 1.2,
+        "levelHeight": 1.2,
+        "cols": [
+          -6,
+          3
+        ],
+        "rows": [
+          0,
+          10
+        ]
+      },
+      "footprint": {
+        "x0": -7.2,
+        "x1": 3.6,
+        "z0": 0,
+        "z1": 12,
+        "width": 10.8,
+        "depth": 12,
+        "cellsWide": 9,
+        "cellsDeep": 10
+      },
+      "areas": [
+        {
+          "id": "beam_hall",
+          "name": "Beam Hall",
+          "elevation": 0,
+          "y": 0,
+          "kind": "room",
+          "start": true,
+          "goal": false,
+          "cells": 35,
+          "bounds": {
+            "c0": -5,
+            "c1": 2,
+            "r0": 1,
+            "r1": 6,
+            "x0": -6,
+            "x1": 2.4,
+            "z0": 1.2,
+            "z1": 7.2
+          },
+          "rows": [
+            {
+              "r": 1,
+              "c0": -5,
+              "c1": 2
+            },
+            {
+              "r": 2,
+              "c0": -5,
+              "c1": 2
+            },
+            {
+              "r": 3,
+              "c0": -5,
+              "c1": 2
+            },
+            {
+              "r": 4,
+              "c0": -5,
+              "c1": 2
+            },
+            {
+              "r": 5,
+              "c0": -5,
+              "c1": 2
+            }
+          ]
+        },
+        {
+          "id": "sanctum",
+          "name": "Sanctum",
+          "elevation": 0,
+          "y": 0,
+          "kind": "exit",
+          "start": false,
+          "goal": true,
+          "cells": 12,
+          "bounds": {
+            "c0": -1,
+            "c1": 3,
+            "r0": 7,
+            "r1": 10,
+            "x0": -1.2,
+            "x1": 3.6,
+            "z0": 8.4,
+            "z1": 12
+          },
+          "rows": [
+            {
+              "r": 7,
+              "c0": -1,
+              "c1": 3
+            },
+            {
+              "r": 8,
+              "c0": -1,
+              "c1": 3
+            },
+            {
+              "r": 9,
+              "c0": -1,
+              "c1": 3
+            }
+          ]
+        }
+      ],
+      "cells": [
+        {
+          "cell": [
+            -1,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -1,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -1,
+            7
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            8
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            -1,
+            9
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -2,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -2,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -3,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -3,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -3,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -4,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -4,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -4,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -5,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            -5,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            1
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            2
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            3
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            4
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            -6,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            0,
+            7
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            8
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            0,
+            9
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            3
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            4
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            5
+          ],
+          "area": "beam_hall",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            1,
+            7
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            8
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            1,
+            9
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            0
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            2
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            3
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            4
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            5
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            6
+          ],
+          "area": null,
+          "wall": true
+        },
+        {
+          "cell": [
+            2,
+            7
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            8
+          ],
+          "area": "sanctum",
+          "wall": false
+        },
+        {
+          "cell": [
+            2,
+            9
+          ],
+          "area": "sanctum",
+          "wall": false
+        }
+      ],
+      "terrain": [
+        {
+          "id": "beam_hall_walls",
+          "type": "castleWall",
+          "enclosure": true,
+          "x": -1.8,
+          "z": 4.2,
+          "width": 10.8,
+          "depth": 8.4,
+          "height": 2.6,
+          "zone": "beam_hall",
+          "routes": null,
+          "note": "Built from room_wall tiles (see room); listed so a host knows the room needs walls."
+        }
+      ],
+      "room": {
+        "zone": "beam_hall",
+        "cols": 9,
+        "rows": 7,
+        "origin": [
+          -6,
+          0
+        ],
+        "map": [
+          "#########",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#########"
+        ],
+        "cellToKit": "kit cell = [origin[0] + x, origin[1] + (rows - 1 - y)] for room cell [x, y] (y = 0 is the far / north row)",
+        "tiles": {
+          "#": "room_wall",
+          ".": "room_floor",
+          "~": "pit"
+        },
+        "beamHeight": 1.2,
+        "resettable": false,
+        "shield": {
+          "keyTag": "hit_distant_switch"
+        }
+      },
+      "objects": [
+        {
+          "id": "sanctum_door",
+          "prefab": "gate",
+          "name": "Sanctum Door",
+          "zone": "beam_hall",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "initial": "closed",
+          "routes": null,
+          "source": "sanctum_door",
+          "cell": [
+            1,
+            6
+          ],
+          "position": [
+            1.8,
+            0,
+            7.8
+          ],
+          "faces": "S",
+          "mount": "wall",
+          "height": 2.4
+        },
+        {
+          "id": "sun_lens",
+          "prefab": "beam_emitter",
+          "name": "Sun Lens",
+          "zone": "beam_hall",
+          "cell": [
+            -6,
+            3
+          ],
+          "gridCell": [
+            0,
+            3
+          ],
+          "position": [
+            -6.6,
+            0,
+            4.2
+          ],
+          "faces": "E",
+          "mount": "wall",
+          "routes": null,
+          "source": null,
+          "beamDir": "E",
+          "breakable": true,
+          "states": [
+            "on",
+            "broken"
+          ],
+          "initial": "on"
+        },
+        {
+          "id": "turning_mirror",
+          "prefab": "mirror",
+          "name": "Turning Mirror",
+          "zone": "beam_hall",
+          "cell": [
+            0,
+            3
+          ],
+          "gridCell": [
+            6,
+            3
+          ],
+          "position": [
+            0.6,
+            0,
+            4.2
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "mirror_bank_shot"
+          ],
+          "source": null,
+          "states": [
+            "/",
+            "\\"
+          ],
+          "initial": "/",
+          "variant": {
+            "turnable": "turnable"
+          }
+        },
+        {
+          "id": "wall_mirror",
+          "prefab": "mirror",
+          "name": "Wall Mirror",
+          "zone": "beam_hall",
+          "cell": [
+            -4,
+            5
+          ],
+          "gridCell": [
+            2,
+            1
+          ],
+          "position": [
+            -4.2,
+            0,
+            6.6
+          ],
+          "faces": "S",
+          "mount": "floor",
+          "routes": [
+            "backfire"
+          ],
+          "source": null,
+          "states": [
+            "|",
+            "-"
+          ],
+          "initial": "|",
+          "variant": {
+            "turnable": "turnable"
+          }
+        },
+        {
+          "id": "north_crystal",
+          "prefab": "light_crystal",
+          "name": "North Crystal",
+          "zone": "beam_hall",
+          "cell": [
+            -3,
+            6
+          ],
+          "gridCell": [
+            3,
+            0
+          ],
+          "position": [
+            -3,
+            0,
+            7.8
+          ],
+          "faces": "S",
+          "mount": "wall",
+          "routes": [
+            "shield_ricochet"
+          ],
+          "source": null,
+          "states": [
+            "dark",
+            "lit"
+          ],
+          "initial": "dark"
+        },
+        {
+          "id": "west_crystal",
+          "prefab": "light_crystal",
+          "name": "West Crystal",
+          "zone": "beam_hall",
+          "cell": [
+            -6,
+            1
+          ],
+          "gridCell": [
+            0,
+            5
+          ],
+          "position": [
+            -6.6,
+            0,
+            1.8
+          ],
+          "faces": "E",
+          "mount": "wall",
+          "routes": [
+            "mirror_bank_shot"
+          ],
+          "source": null,
+          "states": [
+            "dark",
+            "lit"
+          ],
+          "initial": "dark"
+        }
+      ],
+      "links": [
+        {
+          "id": "sanctum_door",
+          "from": "beam_hall",
+          "to": "sanctum",
+          "animation": "walk",
+          "twoWay": true,
+          "object": "sanctum_door",
+          "needs": {
+            "states": {
+              "sanctum_door": "open"
+            }
+          },
+          "start": {
+            "cell": [
+              1,
+              5
+            ],
+            "position": [
+              1.8,
+              0,
+              6.6
+            ]
+          },
+          "end": {
+            "cell": [
+              1,
+              7
+            ],
+            "position": [
+              1.8,
+              0,
+              9
+            ]
+          },
+          "routes": null,
+          "through": {
+            "cell": [
+              1,
+              6
+            ],
+            "position": [
+              1.8,
+              0,
+              7.8
+            ]
+          }
+        }
+      ],
+      "interactions": [],
+      "edges": [
+        {
+          "between": [
+            "sanctum",
+            null
+          ],
+          "type": "wall",
+          "side": "W",
+          "from": [
+            -1.2,
+            8.4
+          ],
+          "to": [
+            -1.2,
+            12
+          ],
+          "cells": 3
+        },
+        {
+          "between": [
+            "sanctum",
+            null
+          ],
+          "type": "wall",
+          "side": "N",
+          "from": [
+            -1.2,
+            12
+          ],
+          "to": [
+            3.6,
+            12
+          ],
+          "cells": 4
+        },
+        {
+          "between": [
+            "sanctum",
+            null
+          ],
+          "type": "wall",
+          "side": "E",
+          "from": [
+            3.6,
+            8.4
+          ],
+          "to": [
+            3.6,
+            12
+          ],
+          "cells": 3
+        }
+      ],
+      "entry": {
+        "zone": "beam_hall",
+        "kind": "room_door",
+        "cell": [
+          -2,
+          1
+        ],
+        "through": [
+          -2,
+          0
+        ],
+        "side": "S",
+        "position": [
+          -1.8,
+          0,
+          1.8
+        ],
+        "note": "Open the front (camera-side) wall cell below the entry: the player walks in from the host here."
+      },
+      "anchors": {
+        "spawn": {
+          "cell": [
+            -2,
+            1
+          ],
+          "position": [
+            -1.8,
+            0,
+            1.8
+          ]
+        },
+        "goal": {
+          "zone": "sanctum",
+          "bounds": {
+            "c0": -1,
+            "c1": 3,
+            "r0": 7,
+            "r1": 10,
+            "x0": -1.2,
+            "x1": 3.6,
+            "z0": 8.4,
+            "z1": 12
+          }
+        },
+        "rewards": [
+          {
+            "id": "sanctum_cache",
+            "zone": "sanctum",
+            "accepts": [
+              "Chest"
+            ],
+            "prefab": "chest",
+            "cell": [
+              1,
+              9
+            ],
+            "position": [
+              1.8,
+              0,
+              11.4
+            ]
+          }
+        ]
+      },
+      "requirements": {
+        "footprint": {
+          "width": 10.8,
+          "depth": 12
+        },
+        "maxHeight": 2.6,
+        "maxFloor": 0,
+        "clearance": 2.6,
+        "sites": [
+          "cave",
+          "house",
+          "monument",
+          "overworld"
+        ],
+        "prefabs": [
+          "area_wall",
+          "beam_emitter",
+          "chest",
+          "doorway",
+          "gate",
+          "light_crystal",
+          "mirror",
+          "room_floor",
+          "room_wall"
+        ],
+        "animations": [
+          "rotate",
+          "shield",
+          "walk"
+        ]
+      },
+      "issues": []
+    }
+  ]
+}

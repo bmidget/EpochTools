@@ -1,0 +1,454 @@
+{
+  "tool": "puppet-maker/sprite-import",
+  "savedAt": "2026-12-06T15:05:04.664Z",
+  "sourceName": "mortimer_sheet.jpg",
+  "sourcePath": "Characters/mortimer/mortimer_sheet.jpg",
+  "sessionId": "mxbz3ekc9x2g0d",
+  "settings": {
+    "background": {},
+    "assignments": null,
+    "parts": {
+      "front": {
+        "edits": {
+          "forearm_r": {
+            "order": 4.5
+          }
+        }
+      }
+    },
+    "cut": {
+      "front": {
+        "seams": [
+          {
+            "id": "neck",
+            "points": [
+              {
+                "x": 184,
+                "y": 205
+              },
+              {
+                "x": 214,
+                "y": 206
+              },
+              {
+                "x": 232,
+                "y": 213
+              },
+              {
+                "x": 262,
+                "y": 229
+              },
+              {
+                "x": 290,
+                "y": 241
+              },
+              {
+                "x": 315,
+                "y": 237
+              },
+              {
+                "x": 333,
+                "y": 222
+              },
+              {
+                "x": 346,
+                "y": 208
+              }
+            ],
+            "extendStart": true,
+            "extendEnd": true,
+            "parent": "torso",
+            "child": "head"
+          },
+          {
+            "id": "shoulder_l",
+            "points": [
+              {
+                "x": 201.8,
+                "y": 282.36
+              },
+              {
+                "x": 167.67220203711275,
+                "y": 233.620453364805
+              }
+            ],
+            "extendStart": true,
+            "extendEnd": true,
+            "parent": "torso",
+            "child": "arm_l"
+          },
+          {
+            "id": "shoulder_r",
+            "points": [
+              {
+                "x": 324.2,
+                "y": 282.36
+              },
+              {
+                "x": 353.4523982539033,
+                "y": 240.58324574126144
+              }
+            ],
+            "extendStart": true,
+            "extendEnd": true,
+            "parent": "torso",
+            "child": "arm_r"
+          },
+          {
+            "id": "hip_l",
+            "points": [
+              {
+                "x": 132.5,
+                "y": 428.24
+              },
+              {
+                "x": 283,
+                "y": 428.24
+              }
+            ],
+            "extendStart": true,
+            "extendEnd": false,
+            "parent": "torso",
+            "child": "leg_l"
+          },
+          {
+            "id": "hip_r",
+            "points": [
+              {
+                "x": 283,
+                "y": 428.24
+              },
+              {
+                "x": 360,
+                "y": 428.24
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": true,
+            "parent": "torso",
+            "child": "leg_r"
+          },
+          {
+            "id": "crotch",
+            "points": [
+              {
+                "x": 283,
+                "y": 428.24
+              },
+              {
+                "x": 283,
+                "y": 460
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": true,
+            "parent": "leg_l",
+            "child": "leg_r"
+          },
+          {
+            "id": "elbow_l",
+            "points": [
+              {
+                "x": 191.05827577690678,
+                "y": 334.08360945411886
+              },
+              {
+                "x": 141.16957981323492,
+                "y": 302.5857045230872
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "arm_l",
+            "child": "forearm_l"
+          },
+          {
+            "id": "elbow_r",
+            "points": [
+              {
+                "x": 334,
+                "y": 318
+              },
+              {
+                "x": 370,
+                "y": 298
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "arm_r",
+            "child": "forearm_r"
+          },
+          {
+            "id": "knee_l",
+            "points": [
+              {
+                "x": 256.4257747986381,
+                "y": 487.7907233403695
+              },
+              {
+                "x": 181.53181080058368,
+                "y": 483.80397571127025
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "leg_l",
+            "child": "shin_l"
+          },
+          {
+            "id": "ankle_l",
+            "points": [
+              {
+                "x": 255.4243609852788,
+                "y": 521.8438799754242
+              },
+              {
+                "x": 155.56574232120627,
+                "y": 516.5282164699585
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "shin_l",
+            "child": "foot_l"
+          },
+          {
+            "id": "knee_r",
+            "points": [
+              {
+                "x": 360.30203033651514,
+                "y": 477.1338836081189
+              },
+              {
+                "x": 290.7982235740818,
+                "y": 493.9109764888989
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "leg_r",
+            "child": "shin_r"
+          },
+          {
+            "id": "ankle_r",
+            "points": [
+              {
+                "x": 396.00634492014245,
+                "y": 503.4465109213744
+              },
+              {
+                "x": 291.0215738663969,
+                "y": 528.7881337343009
+              }
+            ],
+            "extendStart": false,
+            "extendEnd": false,
+            "parent": "shin_r",
+            "child": "foot_r"
+          }
+        ],
+        "paint": [
+          {
+            "role": "erase",
+            "polygon": [
+              {
+                "x": 126,
+                "y": 424
+              },
+              {
+                "x": 182,
+                "y": 426
+              },
+              {
+                "x": 182,
+                "y": 470
+              },
+              {
+                "x": 168,
+                "y": 482
+              },
+              {
+                "x": 140,
+                "y": 480
+              },
+              {
+                "x": 126,
+                "y": 458
+              }
+            ]
+          },
+          {
+            "role": "forearm_r",
+            "polygon": [
+              {
+                "x": 343,
+                "y": 316
+              },
+              {
+                "x": 372,
+                "y": 300
+              },
+              {
+                "x": 395,
+                "y": 316
+              },
+              {
+                "x": 410,
+                "y": 346
+              },
+              {
+                "x": 417,
+                "y": 375
+              },
+              {
+                "x": 415,
+                "y": 402
+              },
+              {
+                "x": 396,
+                "y": 414
+              },
+              {
+                "x": 372,
+                "y": 412
+              },
+              {
+                "x": 362,
+                "y": 402
+              },
+              {
+                "x": 356,
+                "y": 386
+              },
+              {
+                "x": 351,
+                "y": 370
+              },
+              {
+                "x": 346,
+                "y": 346
+              }
+            ]
+          },
+          {
+            "role": "arm_r",
+            "polygon": [
+              {
+                "x": 338,
+                "y": 255
+              },
+              {
+                "x": 352,
+                "y": 243
+              },
+              {
+                "x": 366,
+                "y": 252
+              },
+              {
+                "x": 368,
+                "y": 300
+              },
+              {
+                "x": 338,
+                "y": 314
+              },
+              {
+                "x": 334,
+                "y": 290
+              }
+            ]
+          },
+          {
+            "role": "forearm_l",
+            "polygon": [
+              {
+                "x": 126,
+                "y": 368
+              },
+              {
+                "x": 195,
+                "y": 372
+              },
+              {
+                "x": 203,
+                "y": 396
+              },
+              {
+                "x": 194,
+                "y": 424
+              },
+              {
+                "x": 160,
+                "y": 428
+              },
+              {
+                "x": 128,
+                "y": 418
+              },
+              {
+                "x": 122,
+                "y": 394
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "fill": {
+      "capDepth": 0.35,
+      "underlapFill": "extrude",
+      "underlapDepth": 1,
+      "neckUnderlap": 0.5,
+      "hiddenFill": 8,
+      "jointOverlap": 6,
+      "fillEnclosed": true,
+      "softJoints": 1
+    },
+    "rig": {},
+    "output": {
+      "id": "pg_mortimer",
+      "name": "Mortimer",
+      "worldHeight": 2.2,
+      "pixelsPerUnit": 250,
+      "backView": "sheet",
+      "facing": "right"
+    },
+    "meta": {
+      "height": {
+        "feet": 5,
+        "inches": 9
+      },
+      "replaces": "mortimer",
+      "features": {
+        "eyes": {
+          "set": "eyes_bead",
+          "x": 0.56,
+          "y": 0.61,
+          "size": 1.3,
+          "width": 1,
+          "spacing": 0.26,
+          "rotation": 0
+        },
+        "nose": {
+          "set": "nose_dot",
+          "x": 0.57,
+          "y": 0.7,
+          "size": 0.8,
+          "width": 1,
+          "rotation": 0
+        },
+        "mouth": {
+          "set": "mouth_line",
+          "x": 0.57,
+          "y": 0.78,
+          "size": 0.8,
+          "width": 1,
+          "rotation": 0
+        }
+      },
+      "crown": 505
+    }
+  }
+}

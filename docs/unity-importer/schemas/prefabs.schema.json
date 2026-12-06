@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/prefabs.schema.json",
+  "title": "prefabs.json — the production list (objects and animations puzzles need)",
+  "type": "object",
+  "required": ["prefabs", "animations"],
+  "properties": {
+    "prefabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "status", "size", "collision", "states"],
+        "properties": {
+          "id": { "type": "string", "description": "element kind / kit object prefab id" },
+          "name": { "type": "string" },
+          "category": { "type": "string", "examples": ["pushable", "traversal", "door", "mechanism", "switch", "beam", "room", "terrain", "boundary", "reward"] },
+          "status": { "enum": ["needed", "in_progress", "ready", "procedural"] },
+          "unity": { "type": "object", "properties": { "prefab": { "type": "string", "description": "your prefab path / addressable key" }, "notes": { "type": "string" } } },
+          "size": {
+            "type": "object", "required": ["cells", "height"],
+            "properties": {
+              "cells": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "[along x, along z]" },
+              "height": { "oneOf": [{ "type": "number" }, { "const": "parametric" }] }
+            }
+          },
+          "collision": { "enum": ["solid", "walkable_top", "trigger", "none"] },
+          "gridMover": { "type": "boolean" },
+          "states": { "type": "object", "additionalProperties": { "type": "string" }, "description": "state name → what it looks like" },
+          "variants": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "animations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "puppetState", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "link / interaction animation id" },
+          "name": { "type": "string" },
+          "puppetState": { "type": "string", "description": "PuppetStateName (Walk, Jump, Climb, Push, Idle, InteractChest, Attack, Defend …)" },
+          "itemAction": { "type": "string", "description": "held item action to play (ItemDefinition.held.actions key)" },
+          "status": { "enum": ["needed", "in_progress", "ready"] },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -3,22 +3,157 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Puzzle Creator — EpochTools</title>
+    <title>Puzzle Builder — EpochTools</title>
     <link rel="stylesheet" href="/ui/app.css" />
     <!--HOT_RELOAD-->
   </head>
   <body>
-    <main class="stub-shell">
-      <header class="stub-header">
-        <span class="stub-badge">Stub</span>
-        <h1>Puzzle Creator</h1>
-        <p class="stub-subtitle">Authoring workspace for designing and testing combat and world puzzles.</p>
-      </header>
-      <section class="stub-card">
-        <h2>Status</h2>
-        <p id="status-text">Checking server health…</p>
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Puzzle Builder</h1>
+        <select id="puzzleSelect" title="Puzzle to edit"></select>
+        <span id="originChip" class="chip">—</span>
+        <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
+      </div>
+      <div class="topbar-controls">
+        <button id="newBtn" type="button" class="ghost" title="Start a new puzzle from the template">+ New</button>
+        <button id="dupBtn" type="button" class="ghost" title="Copy this puzzle under a new id">Duplicate</button>
+        <span class="tb-sep"></span>
+        <button id="productionBtn" type="button" class="ghost" title="Every production object (prefab) and animation puzzles need">📦 Production list</button>
+        <span class="tb-sep"></span>
+        <button id="revertBtn" type="button" class="ghost" title="Discard unsaved edits, or drop the playground copy">Revert</button>
+        <button id="saveBtn" type="button" title="Validate and save to data/playground/puzzles/puzzles.json (Ctrl+S)">Save to Playground</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-col">
+        <div class="stage-hud">
+          <div class="hud-left">
+            <span class="seg" title="Play the puzzle, or arrange areas and pieces by dragging them">
+              <button id="modePlay" type="button" class="on">▶ Play</button>
+              <button id="modeArrange" type="button">✎ Arrange</button>
+              <button id="modePlan" type="button" title="The World Kit: how this puzzle is laid out on the 3D grid, seen from above">⬚ 3D plan</button>
+            </span>
+            <span id="arrangeViews" class="seg" hidden>
+              <button id="viewSide" type="button" class="on">Side view</button>
+              <button id="viewRoom" type="button">Room</button>
+            </span>
+            <div id="goalLine" class="hud-goal">—</div>
+          </div>
+          <div class="hud-right">
+            <span id="epochChip" class="chip" hidden>—</span>
+            <span id="zoneChip" class="chip">—</span>
+            <span id="stepChip" class="chip">0 steps</span>
+            <button id="undoBtn" type="button" class="ghost" title="Undo the last action (Ctrl+Z)">↶ Undo</button>
+            <button id="resetBtn" type="button" class="ghost" title="Back to the start">⟲ Reset</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas" tabindex="0" title="Click to focus: arrow keys / WASD move the player in push-block rooms"></canvas>
+          <canvas id="planCanvas" hidden></canvas>
+          <div id="planLegend" class="plan-legend" hidden>
+            <span><i class="lg open"></i>open to the host</span><span><i class="lg wall"></i>wall (gated)</span><span><i class="lg ledge"></i>ledge (gated)</span>
+            <span><i class="lg link"></i>link / door</span><span id="planHover" class="plan-hover"></span>
+          </div>
+          <div id="banner" class="banner" hidden></div>
+          <div class="canvas-hint play-hint">Click a glowing object or ledge to act on it · or use the actions below</div>
+          <div class="canvas-hint arrange-hint">Arrange: drag an area to move it, its corners to resize, ↕ to change its height · drag piece knobs · in a room, click / drag to paint with the Build › Room tool</div>
+        </div>
+        <div class="play-panels">
+          <section class="panel">
+            <h2>Loadout <span class="muted" id="abilitySummary"></span></h2>
+            <div id="baselineRow" class="chip-row"></div>
+            <div id="itemRow" class="item-row"></div>
+            <div id="aheadRow" class="chip-row"></div>
+          </section>
+          <section class="panel">
+            <h2>Actions here <span class="muted" id="actionsHint"></span></h2>
+            <div id="actionList" class="action-list"></div>
+          </section>
+        </div>
       </section>
+
+      <aside class="side">
+        <nav class="tabs" id="tabs">
+          <button type="button" data-tab="build" class="active">Build</button>
+          <button type="button" data-tab="test">Test</button>
+          <button type="button" data-tab="world" title="The puzzle in the 3D game world, and where it can be placed">World</button>
+          <button type="button" data-tab="advanced" title="The raw rules the pieces generate, and hand-written rules">Advanced</button>
+          <button type="button" data-tab="json">JSON</button>
+          <button type="button" data-tab="issues">Issues <span id="issueCount" class="count"></span></button>
+        </nav>
+        <div class="tab-body form-tab" data-tab="build">
+          <div id="buildRoot" class="form-root"></div>
+        </div>
+        <div class="tab-body" data-tab="test" hidden>
+          <p class="help">Each route is checked on its own (core + its parts, its loadout). Untick a route to preview the puzzle without it — the same way the generator drops routes per seed. <span id="routeStatus" class="analysing"></span></p>
+          <div id="routeList"></div>
+          <div id="analysisBox" class="analysis"></div>
+        </div>
+        <div class="tab-body form-tab" data-tab="advanced" hidden>
+          <div id="formRoot" class="form-root"></div>
+        </div>
+        <div class="tab-body" data-tab="world" hidden>
+          <p class="help">How this puzzle becomes 3D: the World Kit lays it out on the locked grid (see ⬚ 3D plan above the stage) — areas, objects (production prefabs), traversal links and gated edges.</p>
+          <div id="worldBox" class="plan"></div>
+          <h3 class="world-h">Place it in a site</h3>
+          <p class="help">What the game's generator does: roll routes for a seed, check the site (kind, size, headroom) and list the terrain it must add.</p>
+          <div class="form-grid">
+            <label>Host <select id="hostSelect"></select></label>
+            <label>Seed <input id="seedInput" class="text" value="LOOP_1" spellcheck="false" /></label>
+            <label class="check"><input type="checkbox" id="guaranteeCheck" checked /> Keep a route playable with the current loadout</label>
+            <div class="btn-row">
+              <button id="rollBtn" type="button">Roll</button>
+              <button id="applyRollBtn" type="button" class="ghost" disabled>Preview these routes</button>
+            </div>
+          </div>
+          <div id="planBox" class="plan"></div>
+        </div>
+        <div class="tab-body" data-tab="json" hidden>
+          <div class="btn-row">
+            <button id="formatBtn" type="button" class="ghost">Format</button>
+            <span id="jsonStatus" class="json-status"></span>
+          </div>
+          <textarea id="jsonEditor" spellcheck="false"></textarea>
+        </div>
+        <div class="tab-body" data-tab="issues" hidden>
+          <div id="issueList"></div>
+        </div>
+      </aside>
     </main>
+    <div id="toast" class="toast" hidden></div>
+    <div id="productionModal" class="modal-backdrop" hidden>
+      <div class="modal wide" role="dialog" aria-labelledby="prodTitle">
+        <div class="modal-head">
+          <h2 id="prodTitle">Production list</h2>
+          <button id="productionClose" type="button" class="ghost">Close</button>
+        </div>
+        <p class="help">Every object a puzzle can use needs a Unity prefab, and every puzzle action needs an animation. This list is <code>prefabs.json</code>; edits save to the playground copy. “Used by” comes from baking every puzzle.</p>
+        <div id="productionBody" class="production"></div>
+      </div>
+    </div>
+    <div id="newModal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-labelledby="newTitle">
+        <h2 id="newTitle">New puzzle</h2>
+        <p class="help">Start from a working example — you can change everything afterwards in Build.</p>
+        <div id="templateList" class="tpl-list"></div>
+        <div class="form-grid">
+          <label>Name <input id="newName" class="text" placeholder="The Sunken Stair" spellcheck="false" /></label>
+          <label>Id <input id="newId" class="text" placeholder="the_sunken_stair" spellcheck="false" /></label>
+        </div>
+        <div id="newError" class="json-status bad"></div>
+        <div class="btn-row modal-buttons">
+          <button id="newCancel" type="button" class="ghost">Cancel</button>
+          <button id="newCreate" type="button">Create</button>
+        </div>
+      </div>
+    </div>
+    <script src="/ui/engine.js"></script>
+    <script src="/ui/stage.js"></script>
+    <script src="/ui/form.js"></script>
+    <script src="/ui/build.js"></script>
+    <script src="/ui/plan.js"></script>
     <script src="/ui/app.js"></script>
   </body>
 </html>

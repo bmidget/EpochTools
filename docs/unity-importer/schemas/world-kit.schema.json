@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/world-kit.schema.json",
+  "title": "puzzle_kits.json — World Kits (puzzles baked into the 3D grid)",
+  "type": "object",
+  "required": ["formatVersion", "kits"],
+  "properties": {
+    "generatedBy": { "type": "string" },
+    "source": { "type": "string" },
+    "formatVersion": { "const": 1 },
+    "world": { "$ref": "#/$defs/world" },
+    "levelHeight": { "type": "number" },
+    "kits": { "type": "array", "items": { "$ref": "#/$defs/kit" } }
+  },
+  "$defs": {
+    "cell": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "[c, r]: x ∈ [c·s,(c+1)·s), z ∈ [r·s,(r+1)·s)" },
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] kit-local units" },
+    "compass": { "enum": ["N", "E", "S", "W"], "description": "N = +z (away from the camera), S = −z, E = +x, W = −x" },
+    "routes": { "type": ["array", "null"], "items": { "type": "string" }, "description": "null = always spawn; else spawn only if one of these solutions is kept" },
+    "anchor": { "type": "object", "required": ["cell", "position"], "properties": { "cell": { "$ref": "#/$defs/cell" }, "position": { "$ref": "#/$defs/vec3" } } },
+    "world": {
+      "type": ["object", "null"],
+      "properties": {
+        "cellSize": { "type": "number" }, "jumpLevels": { "type": "integer" }, "playerHeight": { "type": "number" },
+        "playerRadius": { "type": "number" }, "beamHeight": { "type": "number" }, "groundDepthCells": { "type": "integer" }, "bandDepthCells": { "type": "integer" }
+      }
+    },
+    "needs": {
+      "type": "object",
+      "properties": {
+        "abilities": { "type": "array", "items": { "type": "string" } },
+        "keyTags": { "type": "array", "items": { "type": "string" } },
+        "states": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] } },
+        "epochs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "kit": {
+      "type": "object",
+      "required": ["version", "puzzleId", "grid", "footprint", "areas", "cells", "terrain", "objects", "links", "interactions", "edges", "entry", "anchors", "requirements", "issues"],
+      "properties": {
+        "version": { "const": 1 },
+        "puzzleId": { "type": "string" },
+        "name": { "type": "string" },
+        "frame": { "type": "object" },
+        "grid": {
+          "type": "object", "required": ["cellSize", "levelHeight", "cols", "rows"],
+          "properties": { "cellSize": { "type": "number" }, "levelHeight": { "type": "number" },
+            "cols": { "type": "array", "items": { "type": "integer" }, "description": "[first, end) column indices" },
+            "rows": { "type": "array", "items": { "type": "integer" }, "description": "[0, end) row indices" } }
+        },
+        "footprint": {
+          "type": "object",
+          "properties": { "x0": { "type": "number" }, "x1": { "type": "number" }, "z0": { "type": "number" }, "z1": { "type": "number" },
+            "width": { "type": "number" }, "depth": { "type": "number" }, "cellsWide": { "type": "integer" }, "cellsDeep": { "type": "integer" } }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "elevation", "y", "kind", "cells", "rows"],
+            "properties": {
+              "id": { "type": "string", "description": "= zone id in puzzles.json" }, "name": { "type": "string" },
+              "elevation": { "type": "integer" }, "y": { "type": "number", "description": "floor height (units)" },
+              "kind": { "enum": ["ground", "raised", "room", "exit"] },
+              "start": { "type": "boolean" }, "goal": { "type": "boolean" }, "cells": { "type": "integer" },
+              "bounds": { "type": ["object", "null"] },
+              "rows": { "type": "array", "items": { "type": "object", "properties": { "r": { "type": "integer" }, "c0": { "type": "integer" }, "c1": { "type": "integer", "description": "exclusive" } } } }
+            }
+          }
+        },
+        "cells": { "type": "array", "items": { "type": "object", "properties": { "cell": { "$ref": "#/$defs/cell" }, "area": { "type": ["string", "null"] }, "wall": { "type": "boolean" } } } },
+        "terrain": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "type", "x", "z", "width", "depth", "height"],
+            "properties": {
+              "id": { "type": "string" }, "type": { "type": "string", "description": "Stage Studio set-piece type: cliff | tallCliff | castleWall | …" },
+              "x": { "type": "number", "description": "centre" }, "z": { "type": "number", "description": "centre" }, "width": { "type": "number" }, "depth": { "type": "number" },
+              "height": { "type": "number" }, "zone": { "type": ["string", "null"] }, "enclosure": { "type": "boolean", "description": "room walls: built from room_wall tiles" },
+              "routes": { "$ref": "#/$defs/routes" }
+            }
+          }
+        },
+        "room": {
+          "type": ["object", "null"],
+          "properties": {
+            "zone": { "type": "string" }, "cols": { "type": "integer" }, "rows": { "type": "integer" },
+            "origin": { "$ref": "#/$defs/cell", "description": "kit cell of room cell [0, rows-1] (front-left)" },
+            "map": { "type": "array", "items": { "type": "string", "pattern": "^[#.~]*$" }, "description": "row 0 = far (north)" },
+            "tiles": { "type": "object", "additionalProperties": { "type": "string" } },
+            "beamHeight": { "type": "number" }, "resettable": { "type": "boolean" },
+            "shield": { "type": ["object", "null"], "properties": { "keyTag": { "type": "string" }, "angles": { "type": "array", "items": { "type": "string" } } } }
+          }
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "prefab", "zone", "cell", "position", "faces", "mount", "routes"],
+            "properties": {
+              "id": { "type": "string", "description": "= element / grid object id in the rules" },
+              "prefab": { "type": "string", "description": "prefabs.json id" }, "name": { "type": "string" }, "zone": { "type": "string" },
+              "cell": { "$ref": "#/$defs/cell" }, "gridCell": { "$ref": "#/$defs/cell", "description": "room coordinates (room objects)" },
+              "position": { "$ref": "#/$defs/vec3" }, "faces": { "$ref": "#/$defs/compass" }, "mount": { "enum": ["floor", "wall"] },
+              "states": { "type": "array", "items": { "type": "string" } }, "initial": { "type": "string" },
+              "statePlaces": { "type": "object", "additionalProperties": { "$ref": "#/$defs/anchor" } },
+              "variant": { "type": "object", "additionalProperties": { "type": "string" } },
+              "gridMover": { "type": "boolean" }, "beamDir": { "$ref": "#/$defs/compass" }, "breakable": { "type": "boolean" },
+              "height": { "type": "number" }, "routes": { "$ref": "#/$defs/routes" }, "source": { "type": ["string", "null"], "description": "designer piece id" }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "from", "to", "animation", "twoWay", "start", "end", "routes"],
+            "properties": {
+              "id": { "type": "string", "description": "= action id; the reverse of a twoWay link is id + \"@back\"" },
+              "from": { "type": "string" }, "to": { "type": "string" }, "animation": { "type": "string" }, "twoWay": { "type": "boolean" },
+              "object": { "type": ["string", "null"] }, "needs": { "$ref": "#/$defs/needs" },
+              "start": { "$ref": "#/$defs/anchor" }, "end": { "$ref": "#/$defs/anchor" }, "through": { "$ref": "#/$defs/anchor" },
+              "routes": { "$ref": "#/$defs/routes" }
+            }
+          }
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "range", "animation", "routes"],
+            "properties": {
+              "id": { "type": "string", "description": "= action id" }, "object": { "type": ["string", "null"] }, "zone": { "type": ["string", "null"] },
+              "range": { "enum": ["adjacent", "cell", "area"] }, "stand": { "oneOf": [{ "$ref": "#/$defs/anchor" }, { "type": "null" }] },
+              "animation": { "type": "string" }, "needs": { "$ref": "#/$defs/needs" },
+              "sets": { "type": "object", "additionalProperties": { "type": "string" } },
+              "pushDir": { "$ref": "#/$defs/compass" }, "pushCells": { "type": "integer" }, "routes": { "$ref": "#/$defs/routes" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["between", "type", "from", "to"],
+            "properties": {
+              "between": { "type": "array", "items": { "type": ["string", "null"] }, "description": "[area, other area or null = outside]" },
+              "type": { "enum": ["open", "wall", "ledge"] }, "side": { "$ref": "#/$defs/compass" },
+              "from": { "type": "array", "items": { "type": "number" }, "description": "[x, z] units" },
+              "to": { "type": "array", "items": { "type": "number" } }, "cells": { "type": "integer" },
+              "link": { "type": "string", "description": "a link crosses here: leave a gap" }
+            }
+          }
+        },
+        "entry": { "type": ["object", "null"], "properties": { "zone": { "type": "string" }, "kind": { "enum": ["open_edges", "room_door"] } } },
+        "anchors": { "type": "object" },
+        "requirements": {
+          "type": "object",
+          "properties": {
+            "footprint": { "type": "object" }, "maxHeight": { "type": "number" }, "maxFloor": { "type": "number" }, "clearance": { "type": "number" },
+            "sites": { "type": ["array", "null"], "items": { "type": "string" } },
+            "prefabs": { "type": "array", "items": { "type": "string" } }, "animations": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "issues": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "message": { "type": "string" }, "severity": { "enum": ["error", "warning"] }, "ref": { "type": ["string", "null"] } } } }
+      }
+    }
+  }
+}

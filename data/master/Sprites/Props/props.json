@@ -1,0 +1,77 @@
+{
+  "props": [
+    {
+      "id": "treasure_chest",
+      "name": "Treasure Chest",
+      "kind": "chest",
+      "size": [
+        0.95,
+        0.6
+      ],
+      "sprites": {
+        "base": "Props/treasure_chest/base",
+        "inside": "Props/treasure_chest/inside",
+        "lid": "Props/treasure_chest/lid"
+      },
+      "handle": [
+        0,
+        0.56
+      ],
+      "handleOpen": [
+        -0.02,
+        0.81
+      ],
+      "layer": "between"
+    },
+    {
+      "id": "wooden_door",
+      "name": "Wooden Door",
+      "kind": "door",
+      "size": [
+        1.75,
+        2.85
+      ],
+      "sprites": {
+        "frame": "Props/wooden_door/frame",
+        "light": "Props/wooden_door/light",
+        "panel": "Props/wooden_door/panel"
+      },
+      "handle": [
+        0.38,
+        0.78
+      ],
+      "handleOpen": [
+        -0.43,
+        0.78
+      ],
+      "layer": "behind"
+    }
+  ],
+  "items": [
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword (reference)",
+      "grip": "one_hand_blade",
+      "held": {
+        "height": 0.95,
+        "hold": "hang",
+        "views": {
+          "front": {
+            "sprite": "Items/iron_sword/front",
+            "grip": [
+              60,
+              400
+            ]
+          },
+          "back": {
+            "sprite": "Items/iron_sword/back",
+            "grip": [
+              60,
+              400
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

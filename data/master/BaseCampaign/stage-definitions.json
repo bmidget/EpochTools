@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "grid": { "brickPx": 100, "bricksPerStory": 3, "maxStories": 4, "minSize": 4, "maxSize": 128 },
+  "traversal": { "maxJumpUp": 1, "maxDropDown": 3 },
+  "terrain": [
+    { "id": "grass", "label": "Grass", "color": "#7FB069", "walkable": true },
+    { "id": "dirt", "label": "Dirt", "color": "#B08968", "walkable": true },
+    { "id": "path", "label": "Path", "color": "#D4B483", "walkable": true },
+    { "id": "stone", "label": "Stone", "color": "#9A9A9A", "walkable": true },
+    { "id": "rock_wall", "label": "Rock wall (cliff)", "color": "#6F6257", "walkable": false },
+    { "id": "cobble", "label": "Cobble", "color": "#8B8680", "walkable": true },
+    { "id": "sand", "label": "Sand", "color": "#E6D3A3", "walkable": true },
+    { "id": "snow", "label": "Snow", "color": "#EEF2F7", "walkable": true },
+    { "id": "ash", "label": "Ash", "color": "#5B5656", "walkable": true },
+    { "id": "boards", "label": "Boards", "color": "#A9744F", "walkable": true },
+    { "id": "water", "label": "Water", "color": "#4A90C2", "walkable": false, "liquid": true },
+    { "id": "deep_water", "label": "Deep water", "color": "#2F6690", "walkable": false, "liquid": true },
+    { "id": "lava", "label": "Lava", "color": "#E4572E", "walkable": false, "liquid": true },
+    { "id": "wood_floor", "label": "Wood floor", "color": "#9C6B43", "walkable": true },
+    { "id": "carpet", "label": "Carpet", "color": "#8E2F3A", "walkable": true },
+    { "id": "flagstone", "label": "Flagstone", "color": "#7D7A74", "walkable": true },
+    { "id": "wall", "label": "Wall", "color": "#4B4540", "walkable": false },
+    { "id": "cave_floor", "label": "Cave floor", "color": "#5E554C", "walkable": true }
+  ],
+  "overlay": [
+    { "id": "tree", "label": "Tree", "color": "#2F6B3A", "blocksMovement": true, "height": 3, "glyph": "tree" },
+    { "id": "pine", "label": "Pine", "color": "#24553A", "blocksMovement": true, "height": 3, "glyph": "pine" },
+    { "id": "bush", "label": "Bush", "color": "#4E8F4A", "blocksMovement": false, "height": 0.6, "glyph": "bush" },
+    { "id": "rock", "label": "Rock", "color": "#6E6E6E", "blocksMovement": true, "height": 0.8, "glyph": "rock" },
+    {
+      "id": "tall_grass",
+      "label": "Tall grass",
+      "color": "#A7C957",
+      "blocksMovement": false,
+      "height": 0.4,
+      "glyph": "grass"
+    },
+    {
+      "id": "flowers",
+      "label": "Flowers",
+      "color": "#F4A3C0",
+      "blocksMovement": false,
+      "height": 0.3,
+      "glyph": "flowers"
+    },
+    { "id": "fence", "label": "Fence", "color": "#8C6A4A", "blocksMovement": true, "height": 0.8, "glyph": "fence" },
+    { "id": "crate", "label": "Crate", "color": "#B5835A", "blocksMovement": true, "height": 1, "glyph": "crate" },
+    { "id": "barrel", "label": "Barrel", "color": "#8A5A34", "blocksMovement": true, "height": 1, "glyph": "crate" },
+    { "id": "stool", "label": "Stool", "color": "#A07850", "blocksMovement": false, "height": 0.5, "glyph": "bush" },
+    {
+      "id": "candles",
+      "label": "Candles",
+      "color": "#F4D58D",
+      "blocksMovement": false,
+      "height": 0.4,
+      "glyph": "flowers"
+    },
+    {
+      "id": "stalagmite",
+      "label": "Stalagmite",
+      "color": "#8B8178",
+      "blocksMovement": true,
+      "height": 1.6,
+      "glyph": "pine"
+    },
+    {
+      "id": "mushrooms",
+      "label": "Glow mushrooms",
+      "color": "#7FD6C2",
+      "blocksMovement": false,
+      "height": 0.5,
+      "glyph": "flowers"
+    },
+    {
+      "id": "crystals",
+      "label": "Crystals",
+      "color": "#A78BFA",
+      "blocksMovement": true,
+      "height": 1.2,
+      "glyph": "rock"
+    },
+    { "id": "rubble", "label": "Rubble", "color": "#77706A", "blocksMovement": false, "height": 0.3, "glyph": "rock" }
+  ],
+  "objects": [
+    {
+      "id": "house",
+      "label": "House",
+      "color": "#C9A66B",
+      "footprint": { "w": 3, "d": 3 },
+      "height": 4,
+      "blocksMovement": true
+    },
+    {
+      "id": "warehouse",
+      "label": "Warehouse",
+      "color": "#A77B52",
+      "footprint": { "w": 4, "d": 3 },
+      "height": 4,
+      "blocksMovement": true
+    },
+    {
+      "id": "hut",
+      "label": "Hut",
+      "color": "#B08D57",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "tower",
+      "label": "Tower",
+      "color": "#8E8E9A",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 8,
+      "blocksMovement": true
+    },
+    {
+      "id": "lighthouse",
+      "label": "Lighthouse",
+      "color": "#E8E2D6",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 10,
+      "blocksMovement": true
+    },
+    {
+      "id": "big_rock",
+      "label": "Big rock",
+      "color": "#7A7A7A",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 2,
+      "blocksMovement": true
+    },
+    {
+      "id": "ruin_wall",
+      "label": "Ruin wall",
+      "color": "#9C9284",
+      "footprint": { "w": 4, "d": 1 },
+      "height": 2,
+      "blocksMovement": true
+    },
+    {
+      "id": "fallen_log",
+      "label": "Fallen log",
+      "color": "#7B5B3A",
+      "footprint": { "w": 3, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "tent",
+      "label": "Tent",
+      "color": "#D9C7A3",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 2,
+      "blocksMovement": true
+    },
+    {
+      "id": "statue",
+      "label": "Statue",
+      "color": "#B8B8B0",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "well",
+      "label": "Well",
+      "color": "#8F8A80",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "dock_crane",
+      "label": "Dock crane",
+      "color": "#8A6A45",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 5,
+      "blocksMovement": true
+    },
+    {
+      "id": "bar_counter",
+      "label": "Bar counter",
+      "color": "#6E4327",
+      "footprint": { "w": 4, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "table",
+      "label": "Table",
+      "color": "#8B5E3C",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "long_table",
+      "label": "Long table",
+      "color": "#7A5234",
+      "footprint": { "w": 4, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "bed",
+      "label": "Bed",
+      "color": "#C9B89A",
+      "footprint": { "w": 1, "d": 2 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "fireplace",
+      "label": "Fireplace",
+      "color": "#5A4A40",
+      "footprint": { "w": 2, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "bookshelf",
+      "label": "Bookshelf",
+      "color": "#5C3D2A",
+      "footprint": { "w": 2, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "wardrobe",
+      "label": "Wardrobe",
+      "color": "#6B4A33",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "throne",
+      "label": "Throne",
+      "color": "#B8913B",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 2,
+      "blocksMovement": true
+    },
+    {
+      "id": "pillar",
+      "label": "Pillar",
+      "color": "#A9A49A",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 6,
+      "blocksMovement": true
+    },
+    {
+      "id": "chest",
+      "label": "Chest",
+      "color": "#9C6B2F",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "reception_desk",
+      "label": "Reception desk",
+      "color": "#7A5234",
+      "footprint": { "w": 3, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "altar",
+      "label": "Altar",
+      "color": "#CFC8B8",
+      "footprint": { "w": 2, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "kitchen_range",
+      "label": "Kitchen range",
+      "color": "#3F3A36",
+      "footprint": { "w": 2, "d": 1 },
+      "height": 2,
+      "blocksMovement": true
+    }
+  ],
+  "specialObjects": [
+    {
+      "key": "big_talking_tree",
+      "label": "Big Talking Tree",
+      "color": "#3E7C3A",
+      "description": "Ancient tree that speaks to the player. Dialogue and behaviour are defined in the game.",
+      "footprint": { "w": 3, "d": 3 },
+      "height": 9,
+      "blocksMovement": true
+    },
+    {
+      "key": "harbor_ship",
+      "label": "Harbor Ship",
+      "color": "#7A4E2D",
+      "description": "A ship moored at the harbor. Whether it is there depends on the stage conditions; boarding it is a trigger the game defines (passage, shop, event).",
+      "footprint": { "w": 3, "d": 6 },
+      "height": 6,
+      "blocksMovement": true
+    },
+    {
+      "key": "sunlit_runestone",
+      "label": "Erana’s Runestone",
+      "color": "#8FA98A",
+      "description": "The mossy runestone of the Sunlit Glade. Resting beside it restores HP and scrubs Corruption (game-defined); its look follows the epoch skin.",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "key": "crooked_scarecrow",
+      "label": "Crooked Scarecrow",
+      "color": "#C9A24D",
+      "description": "A cardboard scarecrow that trades riddles for fallen fruit (game-defined dialogue).",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "key": "statue_of_val",
+      "label": "Statue of Val",
+      "color": "#B9B2A3",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 5,
+      "blocksMovement": true,
+      "sideView": { "w": 3, "h": 5 },
+      "description": "The statue of Val, an in-town monument (game-defined story and interactions)."
+    },
+    {
+      "key": "trigs_fountain_of_yufe",
+      "label": "Trig’s Fountain of Yufe",
+      "color": "#7FB7D9",
+      "footprint": { "w": 3, "d": 3 },
+      "height": 2,
+      "blocksMovement": true,
+      "sideView": { "w": 5, "h": 3 },
+      "description": "Trig’s Fountain of Yufe, an in-town monument (game-defined story and interactions)."
+    },
+    {
+      "key": "ember_anvil",
+      "label": "The Great Anvil",
+      "color": "#6B5B52",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 2,
+      "blocksMovement": true,
+      "sideView": { "w": 4, "h": 3 },
+      "description": "Cinder Watch’s monument: the anvil the first smiths forged the town on (proposed)."
+    },
+    {
+      "key": "frost_bell",
+      "label": "The Frost Bell",
+      "color": "#CFE8F2",
+      "footprint": { "w": 2, "d": 2 },
+      "height": 6,
+      "blocksMovement": true,
+      "sideView": { "w": 3, "h": 6 },
+      "description": "Rime Outpost’s monument: a bell of frostglass that rings before storms (proposed)."
+    }
+  ],
+  "hotspotTypes": [
+    {
+      "id": "no_enemies",
+      "label": "No enemies",
+      "color": "#22C55E",
+      "description": "Enemies never spawn or roam here.",
+      "params": {}
+    },
+    {
+      "id": "enemy_spawn",
+      "label": "Enemy spawn",
+      "color": "#EF4444",
+      "description": "Enemies may spawn here.",
+      "params": {
+        "factionId": { "type": "ref", "ref": "factions", "optional": true },
+        "maxCount": { "type": "int", "min": 1, "max": 3, "default": 1 }
+      }
+    },
+    {
+      "id": "safe_rest",
+      "label": "Rest point",
+      "color": "#FACC15",
+      "description": "Players can rest here.",
+      "params": {}
+    },
+    {
+      "id": "event_trigger",
+      "label": "Event trigger",
+      "color": "#A855F7",
+      "description": "Entering fires an event.",
+      "params": { "eventId": { "type": "ref", "ref": "events" } }
+    },
+    {
+      "id": "trigger_zone",
+      "label": "Trigger zone",
+      "color": "#F472B6",
+      "description": "Entering (or using) it fires its trigger: an event and / or flags.",
+      "params": {}
+    },
+    {
+      "id": "keep_clear",
+      "label": "Keep clear",
+      "color": "#94A3B8",
+      "description": "The generator places nothing here.",
+      "params": {}
+    },
+    {
+      "id": "npc_anchor",
+      "label": "NPC place",
+      "color": "#38BDF8",
+      "description": "A place where an NPC stands. Required = always there; otherwise it appears with the given chance. Places that share a group are alternatives for one NPC: it appears at just one of them, picked by weight.",
+      "params": {
+        "npcId": { "type": "ref", "ref": "npcs", "optional": true },
+        "required": { "type": "bool", "default": false },
+        "chance": { "type": "int", "min": 0, "max": 100, "default": 100 },
+        "group": { "type": "string", "optional": true },
+        "weight": { "type": "int", "min": 1, "max": 100, "default": 1 }
+      }
+    },
+    {
+      "id": "foliage",
+      "label": "Foliage",
+      "color": "#65A30D",
+      "description": "Random foliage the world builder scatters here: none, small, medium or large amounts, from a mix. Later zones win where they overlap; cells outside every zone get the default level. Use \"none\" where trees and fences are placed by hand.",
+      "params": {
+        "density": { "type": "enum", "values": ["none", "small", "medium", "large"], "default": "medium" },
+        "mix": {
+          "type": "enum",
+          "values": ["any", "trees", "undergrowth", "meadow", "rocky"],
+          "default": "any",
+          "optional": true
+        }
+      }
+    },
+    {
+      "id": "loot",
+      "label": "Loot",
+      "color": "#EAB308",
+      "description": "A treasure spot (cave chests, hidden caches). The game decides the contents by tier.",
+      "params": { "tier": { "type": "int", "min": 1, "max": 3, "default": 1 } }
+    }
+  ],
+  "connectorTypes": [
+    {
+      "id": "stairs",
+      "label": "Stairs",
+      "color": "#C8A27A",
+      "style": "steps",
+      "minRise": 1,
+      "maxRisePerCell": 1,
+      "needsGround": true,
+      "fillBetween": true
+    },
+    {
+      "id": "ramp",
+      "label": "Ramp",
+      "color": "#B99470",
+      "style": "slope",
+      "minRise": 1,
+      "maxRisePerCell": 1,
+      "minRun": 2,
+      "needsGround": true,
+      "fillBetween": true
+    },
+    {
+      "id": "ladder",
+      "label": "Ladder",
+      "color": "#9C6B3C",
+      "style": "ladder",
+      "adjacentOnly": true,
+      "minRise": 1,
+      "maxRise": 12
+    },
+    {
+      "id": "bridge",
+      "label": "Bridge",
+      "color": "#A0703F",
+      "style": "planks",
+      "sameLevel": true,
+      "crossesGap": true,
+      "maxSpan": 8
+    },
+    {
+      "id": "rope_bridge",
+      "label": "Rope bridge",
+      "color": "#C4A574",
+      "style": "rope",
+      "sameLevel": true,
+      "crossesGap": true,
+      "maxSpan": 14
+    }
+  ],
+  "foliage": {
+    "densities": { "none": 0, "small": 0.08, "medium": 0.2, "large": 0.38 },
+    "defaultDensity": "small",
+    "avoidTerrain": ["path", "boards", "cobble"],
+    "mixes": {
+      "any": ["tree", "pine", "bush", "tall_grass", "flowers", "rock"],
+      "trees": ["tree", "pine"],
+      "undergrowth": ["bush", "tall_grass"],
+      "meadow": ["tall_grass", "flowers", "bush"],
+      "rocky": ["rock", "tall_grass"]
+    }
+  },
+  "townBuildings": [
+    { "id": "tavern", "label": "Tavern", "color": "#A0693E", "w": 7, "h": 5, "door": 3, "interiorKind": "tavern" },
+    { "id": "inn", "label": "Inn", "color": "#B88A58", "w": 6, "h": 6, "door": 2, "interiorKind": "inn" },
+    { "id": "smithy", "label": "Smithy", "color": "#6F5F55", "w": 6, "h": 4, "door": 2, "interiorKind": null },
+    { "id": "shop", "label": "Shop", "color": "#C29A62", "w": 5, "h": 4, "door": 2, "interiorKind": null },
+    { "id": "house", "label": "House", "color": "#C9A66B", "w": 4, "h": 4, "door": 1, "interiorKind": null },
+    { "id": "chapel", "label": "Chapel", "color": "#D6CFC0", "w": 5, "h": 7, "door": 2, "interiorKind": null },
+    { "id": "watchtower", "label": "Watchtower", "color": "#8E8E9A", "w": 3, "h": 9, "door": 1, "interiorKind": null },
+    { "id": "stable", "label": "Stable", "color": "#9C7A4E", "w": 6, "h": 3, "door": 3, "interiorKind": null },
+    {
+      "id": "market_stall",
+      "label": "Market stall",
+      "color": "#D9A441",
+      "w": 3,
+      "h": 3,
+      "door": 1,
+      "interiorKind": null
+    },
+    {
+      "id": "castle_gate",
+      "label": "Castle gate",
+      "color": "#8A8478",
+      "w": 8,
+      "h": 8,
+      "door": 3,
+      "interiorKind": "castle"
+    },
+    { "id": "workshop", "label": "Workshop", "color": "#8F7A5C", "w": 5, "h": 4, "door": 2, "interiorKind": null }
+  ]
+}

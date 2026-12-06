@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Town Layouts — Stage Creator</title>
+    <link rel="stylesheet" href="/ui/app.css" />
+  </head>
+  <body class="town-page">
+    <header class="topbar">
+      <div class="brand"><h1>Stage Creator</h1></div>
+      <div class="seg nav-seg">
+        <a class="seg-btn" href="/" title="Top-down stages, interiors and caves">Stages</a>
+        <a class="seg-btn on" href="/towns" title="2D side-view town layouts">🏘 Towns</a>
+      </div>
+      <div class="stage-title">
+        <input id="nameInput" class="name-input" placeholder="Town name" spellcheck="false" />
+        <span id="idChip" class="chip mono">—</span>
+        <span id="sizeChip" class="chip" title="Width × height in bricks (side view)">—</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="seg status-seg" id="statusSeg">
+          <button type="button" class="seg-btn" data-status="draft">Draft</button>
+          <button type="button" class="seg-btn" data-status="production">Production ready</button>
+        </div>
+        <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
+        <button id="revertBtn" type="button" class="ghost" disabled>Revert</button>
+        <button id="saveBtn" type="button" disabled title="Save (Ctrl+S)">Save</button>
+      </div>
+    </header>
+
+    <nav class="toolbar">
+      <div class="toolbar-row">
+        <div class="seg" id="toolSeg"></div>
+        <span class="spacer"></span>
+        <button id="undoBtn" type="button" class="ghost icon" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button id="redoBtn" type="button" class="ghost icon" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+        <span class="tb-sep"></span>
+        <div class="seg" id="showSeg"></div>
+      </div>
+      <div class="toolbar-row">
+        <div class="palette-row"><div id="palette" class="palette"></div></div>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <aside class="library">
+        <div class="lib-head">
+          <input id="libSearch" class="text" placeholder="Search towns…" spellcheck="false" />
+          <button id="newBtn" type="button" class="small">+ New</button>
+        </div>
+        <ul id="libList" class="lib-list"></ul>
+        <div class="lib-foot">
+          <button id="delBtn" type="button" class="ghost small danger">Delete</button>
+        </div>
+      </aside>
+
+      <section class="views" id="views">
+        <div class="view" style="flex: 1 1 100%">
+          <div class="view-head">
+            <strong>Town — side view</strong>
+            <span id="hoverInfo" class="muted mono"></span>
+            <span class="spacer"></span>
+            <button id="fitBtn" type="button" class="ghost small">Fit</button>
+          </div>
+          <div class="canvas-box"><canvas id="townCanvas"></canvas></div>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>
+          <h2>No town layout open</h2>
+          <p>Create a town layout (blank or from a towns.json town).</p>
+          <button id="emptyNewBtn" type="button">+ New town layout</button>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <details class="panel" open id="selPanel" hidden>
+          <summary><h2 id="selTitle">Selection</h2></summary>
+          <div id="selBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="townPanel">
+          <summary><h2>Town</h2></summary>
+          <div id="townBody" class="fields"></div>
+        </details>
+        <details class="panel" open id="elementsPanel">
+          <summary><h2>Buildings &amp; monuments</h2></summary>
+          <div id="elementsBody"></div>
+        </details>
+        <details class="panel" open id="npcPanel">
+          <summary><h2>NPCs &amp; perches <span id="npcCount" class="sub"></span></h2></summary>
+          <div id="npcBody"></div>
+        </details>
+        <details class="panel" open id="lorePanel">
+          <summary><h2>Lore <span id="loreCount" class="sub"></span></h2></summary>
+          <div id="loreBody"></div>
+        </details>
+        <details class="panel" open id="validationPanel">
+          <summary><h2>Validation <span id="valCounts" class="sub"></span></h2></summary>
+          <ul id="valList" class="val-list"></ul>
+        </details>
+      </aside>
+    </main>
+
+    <footer class="statusbar"><span id="statusLine">Loading…</span></footer>
+
+    <dialog id="dialog">
+      <form method="dialog" id="dialogForm">
+        <h3 id="dialogTitle"></h3>
+        <div id="dialogBody"></div>
+        <div class="dialog-error" id="dialogError" hidden></div>
+        <div class="dialog-actions">
+          <button type="button" class="ghost" id="dialogCancel">Cancel</button>
+          <button type="submit" id="dialogOk">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/ui/model.js"></script>
+    <script src="/ui/town-model.js"></script>
+    <script src="/ui/draw.js"></script>
+    <script src="/ui/townView.js"></script>
+    <script src="/ui/townApp.js"></script>
+    <!--HOT_RELOAD-->
+  </body>
+</html>

@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { PuppetDefinition } from '../../../../shared/src/schemas.ts';
+import { DEFAULT_STATURE } from '../engine/stature.ts';
 import { decodeJpeg } from './jpeg.ts';
-import { type ImportSettings, SpriteImportPipeline, defaultImportSettings } from './pipeline.ts';
+import type { LayerSettings } from './garments.ts';
+import { type ImportSettings, type PuppetMeta, SpriteImportPipeline, defaultImportSettings } from './pipeline.ts';
 import { type RgbaImage, decodePng, encodePng, isJpeg, isPng } from './raster.ts';
 
 /**
@@ -56,6 +58,10 @@ export class ImportSession {
       rig: patch.rig ? { ...cur.rig, ...patch.rig } : cur.rig,
       output: patch.output ? { ...cur.output, ...patch.output } : cur.output,
     };
+    const layers = mergeLayers(cur.layers, patch.layers);
+    if (layers) next.layers = layers;
+    const meta = mergeMeta(cur.meta, patch.meta);
+    if (meta) next.meta = meta;
     // Strip nulls from background so "auto" values fall back to defaults.
     for (const [k, v] of Object.entries(next.background)) {
       if (v === undefined) delete (next.background as Record<string, unknown>)[k];
@@ -77,6 +83,8 @@ export class ImportSession {
       fill: { ...d.fill, ...(full.fill ?? {}) },
       rig: full.rig ?? {},
       output: { ...d.output, ...(full.output ?? {}) },
+      ...(full.layers ? { layers: full.layers } : {}),
+      ...(full.meta ? { meta: full.meta } : {}),
     };
     this.info = { ...this.info, settings: next, updatedAt: Date.now() };
     this.persist();
@@ -87,6 +95,46 @@ export class ImportSession {
     fs.mkdirSync(this.dir, { recursive: true });
     fs.writeFileSync(path.join(this.dir, 'session.json'), JSON.stringify(this.info, null, 2), 'utf8');
   }
+}
+
+/**
+ * Layer settings merge: `tags` and `composition` replace (null tags = automatic again); `fit`,
+ * `bands` and `names` merge per key (a null value removes that key).
+ */
+export function mergeLayers(cur: LayerSettings | undefined, patch: Partial<LayerSettings> | undefined): LayerSettings | undefined {
+  if (!patch) return cur;
+  const out: LayerSettings = { ...(cur ?? {}) };
+  if ('composition' in patch) {
+    if (patch.composition) out.composition = patch.composition;
+    else delete out.composition;
+  }
+  if ('tags' in patch) {
+    if (patch.tags) out.tags = patch.tags;
+    else delete out.tags;
+  }
+  for (const k of ['fit', 'bands', 'names', 'stiff'] as const) {
+    const p = patch[k] as Record<string, unknown> | undefined;
+    if (!p) continue;
+    const merged: Record<string, unknown> = { ...((out[k] as Record<string, unknown> | undefined) ?? {}) };
+    for (const [key, v] of Object.entries(p)) {
+      if (v === null) delete merged[key];
+      else merged[key] = v;
+    }
+    (out as Record<string, unknown>)[k] = merged;
+  }
+  return out;
+}
+
+/** Meta merge: keys replace (null removes); `outfit` merges per slot. */
+export function mergeMeta(cur: PuppetMeta | undefined, patch: Partial<PuppetMeta> | undefined): PuppetMeta | undefined {
+  if (!patch) return cur;
+  const out: Record<string, unknown> = { ...(cur ?? {}) };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === null) delete out[k];
+    else if (k === 'outfit' && v && typeof v === 'object') out[k] = { ...((out[k] as object | undefined) ?? {}), ...(v as object) };
+    else out[k] = v;
+  }
+  return out as PuppetMeta;
 }
 
 export function decodeImageBytes(bytes: Uint8Array): RgbaImage {
@@ -120,6 +168,8 @@ export class ImportSessionStore {
     const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'character';
     settings.output.id = `pg_${slug}`;
     settings.output.name = base.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    // every new puppet gets a height (docs/puppets/format.md#height); the user adjusts it
+    settings.meta = { height: { ...DEFAULT_STATURE } };
     const now = Date.now();
     const info: SessionInfo = {
       id,
@@ -161,6 +211,32 @@ export class ImportSessionStore {
     };
     const session = new ImportSession(info, decodePng(fs.readFileSync(srcPath)), dir);
     this.remember(session);
+    return session;
+  }
+
+  /** Recent sessions (newest first), read from disk without decoding their images. */
+  public list(limit = 30): SessionInfo[] {
+    if (!fs.existsSync(this.root)) return [];
+    const out: SessionInfo[] = [];
+    for (const id of fs.readdirSync(this.root)) {
+      if (!/^[a-z0-9]+$/.test(id)) continue;
+      const f = path.join(this.root, id, 'session.json');
+      if (!fs.existsSync(f)) continue;
+      try {
+        out.push(JSON.parse(fs.readFileSync(f, 'utf8')) as SessionInfo);
+      } catch {
+        /* skip broken sessions */
+      }
+    }
+    return out.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, limit);
+  }
+
+  /** A new session from a saved import (its source image and recipe), for editing a saved puppet. */
+  public createFromSaved(image: RgbaImage, sourceName: string, sourcePath: string | null, settings: Partial<ImportSettings>, savedAs: string): ImportSession {
+    const session = this.create(image, sourceName, sourcePath);
+    session.replaceSettings(settings);
+    session.info.savedAs = savedAs;
+    session.persist();
     return session;
   }
 

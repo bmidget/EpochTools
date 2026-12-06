@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "prefabs": [
+    {
+      "id": "collapsed_shrine",
+      "name": "Collapsed Shrine",
+      "tags": ["cave_chamber", "shrine"],
+      "clip": {
+        "schemaVersion": 1,
+        "size": { "width": 9, "depth": 7 },
+        "legend": {
+          "base": { "_": null, "c": "cave_floor", "f": "flagstone" },
+          "overlay": { ".": null, "C": "candles", "R": "rubble" }
+        },
+        "layers": {
+          "base": [
+            "__ccccc__",
+            "_cfffffc_",
+            "ccfffffcc",
+            "ccfffffcc",
+            "ccfffffcc",
+            "_cfffffc_",
+            "__ccccc__"
+          ],
+          "overlay": [
+            ".........",
+            ".........",
+            "...C.....",
+            ".......R.",
+            "......R..",
+            "..R......",
+            "........."
+          ],
+          "height": [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          ],
+          "locks": [
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        "objects": [
+          {
+            "id": "shrine_pillar",
+            "type": "pillar",
+            "x": 2,
+            "y": 1,
+            "w": 1,
+            "d": 1,
+            "height": 4,
+            "facing": "south",
+            "locked": false
+          },
+          {
+            "id": "shrine_pillar_2",
+            "type": "pillar",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "d": 1,
+            "height": 4,
+            "facing": "south",
+            "locked": false
+          },
+          {
+            "id": "shrine_altar",
+            "type": "altar",
+            "x": 4,
+            "y": 1,
+            "w": 2,
+            "d": 1,
+            "height": 1,
+            "facing": "south",
+            "locked": false
+          }
+        ],
+        "hotspots": [],
+        "connectors": [],
+        "entrances": []
+      }
+    },
+    {
+      "id": "crystal_grotto",
+      "name": "Crystal Grotto",
+      "tags": ["cave_chamber", "crystal"],
+      "clip": {
+        "schemaVersion": 1,
+        "size": { "width": 9, "depth": 7 },
+        "legend": { "base": { "_": null, "c": "cave_floor" }, "overlay": { ".": null, "C": "crystals", "M": "mushrooms" } },
+        "layers": {
+          "base": [
+            "__ccccc__",
+            "_ccccccc_",
+            "ccccccccc",
+            "ccccccccc",
+            "ccccccccc",
+            "_ccccccc_",
+            "__ccccc__"
+          ],
+          "overlay": [
+            ".........",
+            "...C.C...",
+            ".C.....C.",
+            ".........",
+            ".M.....M.",
+            "..C...C..",
+            "........."
+          ],
+          "height": [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 1, 1, 1, 0, 0, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          ],
+          "locks": [
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        "objects": [],
+        "hotspots": [
+          {
+            "id": "crystal_glow",
+            "type": "trigger_zone",
+            "label": "Crystal glow",
+            "rects": [{ "x": 4, "y": 1, "w": 1, "h": 1 }],
+            "params": {},
+            "locked": false,
+            "trigger": { "note": "The crystals light up when touched (game-defined)." }
+          }
+        ],
+        "connectors": [],
+        "entrances": []
+      }
+    },
+    {
+      "id": "mushroom_hollow",
+      "name": "Mushroom Hollow",
+      "tags": ["cave_chamber", "mushrooms"],
+      "clip": {
+        "schemaVersion": 1,
+        "size": { "width": 8, "depth": 8 },
+        "legend": {
+          "base": { "_": null, "c": "cave_floor", "w": "water" },
+          "overlay": { ".": null, "M": "mushrooms", "S": "stalagmite" }
+        },
+        "layers": {
+          "base": [
+            "__cccc__",
+            "_cccccc_",
+            "cccccccc",
+            "cccccccc",
+            "cccccccc",
+            "cccccwwc",
+            "_ccccwc_",
+            "__cccc__"
+          ],
+          "overlay": [
+            "........",
+            "..M..M..",
+            ".M....M.",
+            "..M...S.",
+            "........",
+            ".M......",
+            "...M....",
+            "........"
+          ],
+          "height": [
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0]
+          ],
+          "locks": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ]
+        },
+        "objects": [],
+        "hotspots": [],
+        "connectors": [],
+        "entrances": []
+      }
+    },
+    {
+      "id": "stalagmite_forest",
+      "name": "Stalagmite Forest",
+      "tags": ["cave_chamber", "stalagmites"],
+      "clip": {
+        "schemaVersion": 1,
+        "size": { "width": 9, "depth": 6 },
+        "legend": { "base": { "_": null, "c": "cave_floor" }, "overlay": { ".": null, "S": "stalagmite", "R": "rubble" } },
+        "layers": {
+          "base": [
+            "__ccccc__",
+            "cccccccc_",
+            "ccccccccc",
+            "ccccccccc",
+            "_cccccccc",
+            "__ccccc__"
+          ],
+          "overlay": [
+            ".........",
+            "...S..S..",
+            ".S...S...",
+            "..R....S.",
+            "...S..R..",
+            "........."
+          ],
+          "height": [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          ],
+          "locks": [
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+          ]
+        },
+        "objects": [],
+        "hotspots": [],
+        "connectors": [],
+        "entrances": []
+      }
+    }
+  ]
+}

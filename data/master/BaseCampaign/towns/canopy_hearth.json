@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "canopy_hearth",
+  "name": "Canopy Hearth",
+  "status": "draft",
+  "townId": "town_canopy_hearth",
+  "biomeId": "forest",
+  "tags": ["forest", "tree_town", "canopy"],
+  "lore": [
+    {
+      "id": "canopy_val",
+      "text": "The Statue of Val faces the canopy stairs, so that whoever climbs them is watched over."
+    },
+    {
+      "id": "canopy_walkways",
+      "text": "Canopy Hearth’s walkways are re-tied every spring; the knots are older than the town."
+    }
+  ],
+  "size": { "width": 72, "height": 18 },
+  "groundTerrain": "grass",
+  "ground": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "platforms": [
+    { "id": "lower_canopy", "x": 18, "y": 7, "w": 17, "material": "wood" },
+    { "id": "upper_canopy", "x": 35, "y": 11, "w": 14, "material": "wood" }
+  ],
+  "stairs": [{ "id": "canopy_stairs", "x": 31, "y": 7, "run": 4, "dir": "right" }],
+  "ladders": [{ "id": "canopy_ladder", "x": 18, "y0": 2, "y1": 7 }],
+  "buildings": [
+    { "id": "root_archive", "type": "chapel", "x": 22, "y": 7, "required": true, "label": "The Root Archive" },
+    {
+      "id": "hearth_tavern",
+      "type": "tavern",
+      "x": 51,
+      "y": 2,
+      "required": true,
+      "label": "The Tipsy Cog",
+      "interiorStageId": "tavern_tipsy_cog"
+    },
+    { "id": "tree_house_1", "type": "house", "x": 38, "y": 11, "required": false, "chance": 60, "label": "Tree-house" },
+    { "id": "tree_house_2", "type": "house", "x": 43, "y": 11, "required": false, "chance": 50, "label": "Tree-house" },
+    { "id": "herb_shop", "type": "shop", "x": 60, "y": 2, "required": false, "chance": 70, "label": "Herbalist" },
+    { "id": "lookout", "type": "watchtower", "x": 2, "y": 2, "required": false, "chance": 50, "label": "Lookout" },
+    {
+      "id": "stable",
+      "type": "stable",
+      "x": 65,
+      "y": 2,
+      "required": false,
+      "chance": 40,
+      "label": "Stag stable",
+      "w": 6
+    }
+  ],
+  "landmarks": [{ "id": "statue_of_val", "key": "statue_of_val", "x": 8, "y": 2, "required": true }],
+  "spots": [
+    {
+      "id": "sylva",
+      "kind": "npc",
+      "x": 28,
+      "y": 7,
+      "label": "Sylva at the archive",
+      "params": { "npcId": "npc_grove_keeper", "required": true, "chance": 100, "weight": 1 }
+    },
+    {
+      "id": "statue_keeper",
+      "kind": "npc",
+      "x": 12,
+      "y": 2,
+      "label": "Caretaker by the statue",
+      "params": { "required": false, "chance": 50, "weight": 1 }
+    },
+    {
+      "id": "canopy_bard_low",
+      "kind": "npc",
+      "x": 33,
+      "y": 7,
+      "label": "Bard — lower walkway",
+      "params": { "required": false, "chance": 60, "group": "bard", "weight": 2 }
+    },
+    {
+      "id": "canopy_bard_high",
+      "kind": "npc",
+      "x": 47,
+      "y": 11,
+      "label": "Bard — upper walkway",
+      "params": { "required": false, "chance": 60, "group": "bard", "weight": 1 }
+    },
+    {
+      "id": "canopy_perch",
+      "kind": "perch",
+      "x": 48,
+      "y": 11,
+      "label": "Upper walkway end (overhears the tavern)",
+      "params": {}
+    }
+  ],
+  "exits": [
+    { "id": "left_road", "side": "left", "y": 2, "required": true },
+    { "id": "right_road", "side": "right", "y": 2, "required": true }
+  ],
+  "canBeMirrored": true
+}

@@ -148,6 +148,7 @@ declare module 'node:assert/strict' {
     notDeepEqual<T>(actual: T, expected: T, message?: string): void;
     ok(value: unknown, message?: string): asserts value;
     match(value: string, regex: RegExp, message?: string): void;
+    doesNotMatch(value: string, regex: RegExp, message?: string): void;
     throws(fn: () => unknown, pattern?: unknown): void;
   };
   export default assert;
@@ -159,4 +160,9 @@ declare module 'node:vm' {
     runInContext(code: string, context: object): unknown;
   };
   export default vm;
+}
+
+declare module 'node:module' {
+  /** Node ≥ 22.13: removes erasable TypeScript syntax (used to serve engine modules to browsers). */
+  export function stripTypeScriptTypes(code: string, options?: { mode?: 'strip' | 'transform'; sourceMap?: boolean; sourceUrl?: string }): string;
 }

@@ -380,6 +380,46 @@ export function validateCampaign(bundle: CampaignBundle): ValidationReport {
     }
   }
 
+  // 10. Puppets -> composition, outfits and replacements (docs/puppets/format.md)
+  const replacedBy = new Map<string, string>();
+  for (const puppet of bundle.puppets.puppets) {
+    const comp = puppet.composition;
+    if (comp !== undefined && comp !== 'layered' && comp !== 'single_image') {
+      addIssue('error', 'PUPPET_BAD_COMPOSITION', 'puppets.json', `Puppet '${puppet.id}' has unknown composition '${String(comp)}' (layered | single_image).`, puppet.id);
+    }
+    const worn = Object.values(puppet.outfit ?? {}).filter(Boolean);
+    if (comp !== 'layered' && worn.length > 0) {
+      addIssue('error', 'PUPPET_OUTFIT_ON_SINGLE_IMAGE', 'puppets.json', `Puppet '${puppet.id}' is single_image (clothes baked in) but lists an outfit — the game must not dress it.`, puppet.id);
+    }
+    if (puppet.replaces) {
+      if (puppet.replaces === puppet.id) {
+        addIssue('error', 'PUPPET_REPLACES_SELF', 'puppets.json', `Puppet '${puppet.id}' cannot replace itself.`, puppet.id);
+      } else if (!puppetIds.has(puppet.replaces)) {
+        addIssue('error', 'PUPPET_REPLACES_UNKNOWN', 'puppets.json', `Puppet '${puppet.id}' replaces missing puppet '${puppet.replaces}'.`, puppet.replaces);
+      }
+      const other = replacedBy.get(puppet.replaces);
+      if (other) {
+        addIssue('error', 'PUPPET_REPLACES_TWICE', 'puppets.json', `Puppets '${other}' and '${puppet.id}' both replace '${puppet.replaces}'.`, puppet.replaces);
+      }
+      replacedBy.set(puppet.replaces, puppet.id);
+    }
+    // height (feet & inches) drives size.height: 1 unit = 1 m (docs/puppets/format.md#height)
+    const h = puppet.height;
+    if (h) {
+      const inches = (h.feet ?? 0) * 12 + (h.inches ?? 0);
+      if (!(Number.isFinite(inches) && inches >= 12 && inches <= 144) || !(h.inches >= 0 && h.inches < 12)) {
+        addIssue('error', 'PUPPET_BAD_HEIGHT', 'puppets.json', `Puppet '${puppet.id}' height ${h.feet}' ${h.inches}" must be 1'0"–12'0" with 0 ≤ inches < 12.`, puppet.id);
+      } else if (puppet.rig && puppet.size) {
+        const rigH = puppet.rig.height || 550;
+        const crown = puppet.rig.crown && puppet.rig.crown > 0 ? puppet.rig.crown : rigH;
+        const want = inches * 0.0254 * (rigH / crown);
+        if (Math.abs(puppet.size.height - want) > 0.01) {
+          addIssue('warning', 'PUPPET_HEIGHT_MISMATCH', 'puppets.json', `Puppet '${puppet.id}' size.height ${puppet.size.height} does not match its height ${h.feet}' ${h.inches}" (expected ${want.toFixed(3)}); re-save it in the studio.`, puppet.id);
+        }
+      }
+    }
+  }
+
   return {
     isValid: errors.length === 0,
     errors,

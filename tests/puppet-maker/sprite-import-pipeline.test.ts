@@ -70,8 +70,10 @@ describe('Sprite import pipeline — real character sheets', () => {
   it('mortimer: removes the painted checker, keeps art, punches the arm gap', () => {
     const bg = pipelineFor('mortimer').background(settings());
     assert.equal(bg.stats.mode, 'checker');
-    assert.ok(bg.stats.foregroundShare > 0.35 && bg.stats.foregroundShare < 0.5, `fg ${bg.stats.foregroundShare}`);
-    assert.ok(bg.stats.holesFilled >= 1, 'the checker visible between arm and body is removed');
+    // the current sheet (1024×571, two figures) is about one third art
+    assert.ok(bg.stats.foregroundShare > 0.3 && bg.stats.foregroundShare < 0.5, `fg ${bg.stats.foregroundShare}`);
+    // the checker showing between the legs is background, not art
+    assert.equal(bg.mask.data[500 * 1024 + 270], 0, 'gap between the legs is removed');
     assert.equal(bg.stats.stickerDetected, false);
     // a corner is background, the belt buckle is art
     assert.equal(bg.mask.data[5 * 1024 + 5], 0);
@@ -91,7 +93,8 @@ describe('Sprite import pipeline — real character sheets', () => {
     const mAsg = m.assignments(settings());
     assert.equal(mAsg.filter((a) => a.view === 'front' && a.role === 'figure').length, 1);
     assert.equal(mAsg.filter((a) => a.view === 'back' && a.role === 'figure').length, 1);
-    assert.ok(m.layout(settings()).islands.filter((i) => i.kind === 'caption').length >= 10);
+    // the current mortimer sheet has no captions: nothing may be mistaken for one
+    assert.equal(m.layout(settings()).islands.filter((i) => i.kind === 'caption').length, 0);
 
     const bAsg = pipelineFor('bear').assignments(settings());
     const back = bAsg.filter((a) => a.view === 'back').map((a) => a.role).sort();

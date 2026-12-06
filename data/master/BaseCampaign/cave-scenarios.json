@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "winding_descent",
+      "name": "The Winding Descent",
+      "description": "A single long passage that snakes down through the rock, strung with small chambers like beads on a cord. A few side pockets end in dead ends. The deepest chamber holds the treasure and its guardian. Good for a cave that feels like a journey: one way in, always going down, the reward at the bottom.",
+      "layout": "winding",
+      "size": { "width": [40, 52], "depth": [32, 42] },
+      "chambers": { "count": [4, 6], "radius": [3, 4] },
+      "sideChambers": [2, 3],
+      "loops": [0, 0],
+      "tunnelWidth": [2, 2],
+      "meander": 0.65,
+      "descent": { "from": 9, "to": 0 },
+      "entrance": { "side": "north" },
+      "features": { "loot": { "tier": 2 }, "guardian": true, "enemies": { "chance": 0.5, "maxCount": [1, 2] }, "rest": false },
+      "chamberPrefabTags": ["cave_chamber"],
+      "prefabChance": 0.5,
+      "clutter": { "mix": ["stalagmite", "rubble", "mushrooms", "crystals"], "density": 0.07 },
+      "terrain": { "wall": "rock_wall", "floor": "cave_floor", "water": "water" }
+    },
+    {
+      "id": "sunken_grotto",
+      "name": "The Sunken Grotto",
+      "description": "A great cavern around a still underground lake. Passages branch out to side grottos; one or two loop back into each other so the cave can be circled. The richest grotto lies farthest from the mouth, and a hidden cache waits in a side pocket. Good for a cave to explore rather than descend: a hub, a camp by the water, and choices of where to go.",
+      "layout": "hub",
+      "size": { "width": [46, 56], "depth": [36, 44] },
+      "hub": { "rx": [8, 10], "ry": [6, 7] },
+      "chambers": { "count": [4, 5], "radius": [3, 4] },
+      "sideChambers": [1, 2],
+      "loops": [1, 2],
+      "tunnelWidth": [2, 3],
+      "meander": 0.45,
+      "descent": { "from": 4, "to": 2 },
+      "lake": true,
+      "entrance": { "side": "any" },
+      "features": {
+        "loot": { "tier": 3 },
+        "secondLoot": { "tier": 1 },
+        "guardian": false,
+        "enemies": { "chance": 0.6, "maxCount": [1, 3] },
+        "rest": true
+      },
+      "chamberPrefabTags": ["cave_chamber"],
+      "prefabChance": 0.6,
+      "clutter": { "mix": ["stalagmite", "mushrooms", "crystals", "rubble"], "density": 0.08 },
+      "terrain": { "wall": "rock_wall", "floor": "cave_floor", "water": "water" }
+    }
+  ]
+}

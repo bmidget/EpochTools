@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "riverside_shrine",
+  "name": "Riverside Shrine",
+  "status": "draft",
+  "isMonument": false,
+  "monumentId": null,
+  "biomeId": "forest",
+  "tags": ["river", "shrine", "example"],
+  "lore": [
+    { "id": "riverside_shrine_terrace", "text": "The stone terrace was cut by hands older than the river." },
+    {
+      "id": "riverside_shrine_tree",
+      "text": "The great tree on the terrace remembers every loop and tells it to those who listen."
+    },
+    {
+      "id": "riverside_shrine_steps",
+      "text": "No beast has climbed the shrine steps since the first loop.",
+      "epochs": ["fantasy"]
+    }
+  ],
+  "size": { "width": 16, "depth": 12 },
+  "legend": {
+    "base": { "_": null, "g": "grass", "w": "water", "s": "stone", "d": "dirt", "p": "path" },
+    "overlay": { ".": null, "T": "tree", "B": "bush", "P": "pine", "R": "rock", "F": "flowers", "A": "tall_grass" }
+  },
+  "layers": {
+    "base": [
+      "__gggggggsssssss",
+      "_gddddgggsssssss",
+      "ggddddssssssssss",
+      "ggddddssssssssss",
+      "gggggggggggggggg",
+      "gggggggggggggggg",
+      "wwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwww",
+      "ggggggppgggggggg",
+      "ggggggppgggggggg",
+      "ggggggppgggggggg",
+      "ggggggppgggggggg"
+    ],
+    "overlay": [
+      "................",
+      "................",
+      "................",
+      "........B.......",
+      ".T.B............",
+      "...............P",
+      "................",
+      "................",
+      "................",
+      "P...A........T..",
+      "..P..A........R.",
+      "...........F...."
+    ],
+    "height": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 1, 1, 1, 1, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 1, 1, 1, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 1, 1, 1, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "locks": [
+      ".........#######",
+      ".........#######",
+      ".....###########",
+      ".....###########",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "objects": [
+    {
+      "id": "elder_tree",
+      "type": "special",
+      "key": "big_talking_tree",
+      "label": "Elder Talking Tree",
+      "x": 12,
+      "y": 0,
+      "w": 3,
+      "d": 3,
+      "height": 9,
+      "facing": "south",
+      "locked": true
+    },
+    {
+      "id": "ferry_house",
+      "type": "house",
+      "x": 10,
+      "y": 8,
+      "w": 3,
+      "d": 3,
+      "height": 4,
+      "facing": "west",
+      "locked": false
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "shrine_peace",
+      "type": "no_enemies",
+      "label": "Shrine terrace",
+      "rects": [{ "x": 9, "y": 0, "w": 7, "h": 4 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "south_bank_pack",
+      "type": "enemy_spawn",
+      "label": "South bank",
+      "rects": [{ "x": 0, "y": 8, "w": 5, "h": 4 }],
+      "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+      "locked": false
+    },
+    {
+      "id": "tree_listen",
+      "type": "npc_anchor",
+      "label": "Before the Elder Tree",
+      "rects": [{ "x": 12, "y": 3, "w": 3, "h": 1 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "Hand-placed foliage only",
+      "rects": [{ "x": 0, "y": 0, "w": 16, "h": 12 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "south_road",
+      "side": "south",
+      "start": 6,
+      "width": 2,
+      "tags": ["overworld", "road"],
+      "required": true,
+      "locked": true
+    },
+    {
+      "id": "west_trail",
+      "side": "west",
+      "start": 2,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    },
+    {
+      "id": "east_trail",
+      "side": "east",
+      "start": 8,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "shrine_steps",
+      "type": "stairs",
+      "from": { "x": 5, "y": 2 },
+      "to": { "x": 9, "y": 2 },
+      "width": 2,
+      "locked": true
+    },
+    {
+      "id": "river_bridge",
+      "type": "bridge",
+      "from": { "x": 6, "y": 5 },
+      "to": { "x": 6, "y": 8 },
+      "width": 2,
+      "locked": false
+    },
+    { "id": "cliff_ladder", "type": "ladder", "from": { "x": 15, "y": 4 }, "to": { "x": 15, "y": 3 }, "locked": false }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": true,
+      "connectors": false
+    }
+  },
+  "canBeMirrored": true,
+  "kind": "area"
+}

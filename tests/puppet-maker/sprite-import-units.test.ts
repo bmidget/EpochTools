@@ -86,13 +86,15 @@ describe('Sprite import — raster codecs & geometry', () => {
   it('decodes baseline 4:2:0 JPEG sheets (checked against libjpeg reference pixels)', () => {
     const img = decodeJpeg(fs.readFileSync(path.resolve('data/master/Sprites/Characters/mortimer/mortimer_sheet.jpg')));
     assert.equal(img.width, 1024);
-    assert.equal(img.height, 764);
+    assert.equal(img.height, 571);
     const px = (x: number, y: number) => [...img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3)];
     const ref: Array<[number, number, number[]]> = [
-      [5, 5, [150, 152, 151]],
-      [20, 5, [130, 130, 130]],
-      [280, 150, [91, 70, 65]],
-      [300, 600, [157, 157, 157]],
+      // reference values from libjpeg (Pillow 12) for the current 1024×571 sheet
+      [5, 5, [82, 82, 82]],
+      [20, 5, [123, 123, 123]],
+      [280, 150, [247, 191, 158]],
+      [300, 445, [56, 53, 48]],
+      [700, 300, [56, 79, 113]],
     ];
     for (const [x, y, rgb] of ref) {
       const got = px(x, y);

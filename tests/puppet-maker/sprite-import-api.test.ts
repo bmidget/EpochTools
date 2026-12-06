@@ -41,15 +41,15 @@ const isPngBytes = (b: ArrayBuffer) => {
 };
 
 describe('Puppet Maker — Sprite from Image API', () => {
-  it('serves the studio UI with both modes', async () => {
+  it('serves the single Create / Edit studio (build steps, outfit, face, animations)', async () => {
     const root = tempRepo();
     try {
       await withServer(root, async (base) => {
         const html = await (await fetch(`${base}/`)).text();
         assert.match(html, /Puppet Maker/);
-        assert.match(html, /Sprite from Image/);
+        assert.match(html, /New from image/);
         assert.match(html, /EventSource\('\/api\/hot-reload'\)/);
-        for (const f of ['app.js', 'importer.js', 'renderer.js', 'sheetview.js', 'tester.js', 'seamguide.js', 'bodyplans.js', 'artguide.js', 'app.css']) {
+        for (const f of ['app.js', 'importer.js', 'renderer.js', 'sheetview.js', 'seamguide.js', 'bodyplans.js', 'artguide.js', 'app.css']) {
           const res = await fetch(`${base}/ui/${f}`);
           assert.equal(res.status, 200, f);
         }

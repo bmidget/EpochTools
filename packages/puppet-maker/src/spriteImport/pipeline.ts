@@ -29,6 +29,30 @@ import {
   proposeSeams,
   seamParts,
 } from './cutter.ts';
+import type { FeatureFaceConfig, PuppetDefinition, PuppetOutfit, PuppetStature } from '../../../../shared/src/schemas.ts';
+import { applyStature } from '../engine/stature.ts';
+import {
+  type BandSettings,
+  type BuiltGarment,
+  type BuiltGarmentView,
+  type GarmentFit,
+  type IslandLayerTag,
+  type LayerSettings,
+  type ZoneMap,
+  autoFit,
+  autoLayerTags,
+  boneMap,
+  cutGarment,
+  defaultBands,
+  defaultGarmentName,
+  defaultStiff,
+  detectLayeredSheet,
+  garmentKeyOf,
+  islandImage,
+  mirrorGarmentView,
+  pairSide,
+  placeIsland,
+} from './garments.ts';
 import { type IslandAssignment, type LayoutResult, type ViewName, analyzeLayout } from './layout.ts';
 import { BUILTIN_SEAMS, type BodyPlan, type PartOverrides, type PartSpec, SEGMENT_PARTS, resolveParts } from './parts.ts';
 import { type Point, type Rect, type RgbaImage, createMask, distanceFromSeeds, forEachCovered } from './raster.ts';
@@ -77,6 +101,24 @@ export interface ImportSettings {
   fill: JointFillSettings;
   rig: Partial<Record<ViewName, RigOverrides>>;
   output: OutputSettings;
+  /** Layered sheets: composition, garment tags, placement and draw bands. */
+  layers?: LayerSettings;
+  /** Puppet-level choices edited in the studio (face, outfit swaps, body type …). */
+  meta?: PuppetMeta;
+}
+
+/** Puppet fields edited in the studio that are not derived from the image. */
+export interface PuppetMeta {
+  bodyType?: string;
+  features?: FeatureFaceConfig;
+  /** Outfit overrides (wardrobe garment per slot; null = take the slot off). */
+  outfit?: PuppetOutfit;
+  replaces?: string;
+  animations?: Record<string, string>;
+  /** Standing height (feet & inches) — drives the puppet's world size (engine/stature.ts). */
+  height?: PuppetStature;
+  /** Top of the head, rig px above the ground (default: the rig height). */
+  crown?: number;
 }
 
 export function defaultImportSettings(): ImportSettings {
@@ -117,6 +159,20 @@ const BUILTIN_SEAMS_CHILDREN = new Set<string>([
   ...Object.keys(SEGMENT_PARTS),
 ]);
 
+/** Applies studio-edited puppet fields on top of the built puppet. */
+export function applyMeta(puppet: PuppetDefinition, meta: PuppetMeta | undefined): PuppetDefinition {
+  if (!meta) return puppet;
+  const out: PuppetDefinition = { ...puppet };
+  if (meta.bodyType) out.bodyType = meta.bodyType;
+  if (meta.features) out.features = meta.features;
+  if (meta.replaces) out.replaces = meta.replaces;
+  if (meta.animations && Object.keys(meta.animations).length) out.animations = meta.animations;
+  if (meta.outfit && puppet.composition === 'layered') out.outfit = { ...(puppet.outfit ?? {}), ...meta.outfit };
+  if (meta.crown && out.rig) out.rig = { ...out.rig, crown: meta.crown };
+  if (meta.height) out.height = meta.height;
+  return applyStature(out);
+}
+
 export function planOf(settings: Pick<ImportSettings, 'plan'>): BodyPlan {
   return settings.plan ?? 'humanoid';
 }
@@ -154,6 +210,7 @@ export class SpriteImportPipeline {
   private cutMemo = new Map<ViewName, { key: string; state: ViewCutState }>();
   private viewMemo = new Map<ViewName, { key: string; view: BuiltView }>();
   private rigMemo: { key: string; result: RigBuildResult } | null = null;
+  private garmentMemo: { key: string; result: { garments: BuiltGarment[]; notes: string[] } } | null = null;
 
   constructor(source: RgbaImage) {
     this.source = source;
@@ -183,14 +240,117 @@ export class SpriteImportPipeline {
     return this.layoutMemo.result;
   }
 
+  /** Is this a layered sheet (base body + separate garments)? */
+  public isLayered(settings: ImportSettings): boolean {
+    const c = settings.layers?.composition;
+    if (c) return c === 'layered';
+    if (settings.layers?.tags && settings.layers.tags.length) return true;
+    return detectLayeredSheet(this.layout(settings));
+  }
+
+  /** Island assignments for the base body (garment islands are never part of it). */
   public assignments(settings: ImportSettings): IslandAssignment[] {
     const layout = this.layout(settings);
-    if (!settings.assignments) return layout.assignments;
-    // keep user choices for islands that still exist; auto for new ones
+    const layered = this.isLayered(settings);
+    let auto = layout.assignments;
+    if (layered) {
+      const lay = autoLayerTags(layout);
+      const baseIds = new Set(lay.base.map((a) => a.islandId));
+      auto = [...lay.base, ...layout.islands.filter((i) => !baseIds.has(i.id)).map((i) => ({ islandId: i.id, view: 'ignore' as const, role: 'figure' }))];
+    }
+    const garmentIds = new Set(this.layerTags(settings).filter((t) => t.view !== 'ignore').map((t) => t.islandId));
     const ids = new Set(layout.islands.map((i) => i.id));
-    const user = settings.assignments.filter((a) => ids.has(a.islandId));
+    // keep user choices for islands that still exist; auto for new ones
+    const user = (settings.assignments ?? []).filter((a) => ids.has(a.islandId));
     const covered = new Set(user.map((a) => a.islandId));
-    return [...user, ...layout.assignments.filter((a) => !covered.has(a.islandId))];
+    const all = [...user, ...auto.filter((a) => !covered.has(a.islandId))];
+    return all.map((a) => (garmentIds.has(a.islandId) ? { ...a, view: 'ignore' as const } : a));
+  }
+
+  /** Garment tags of a layered sheet (empty for single images). */
+  public layerTags(settings: ImportSettings): IslandLayerTag[] {
+    const layout = this.layout(settings);
+    const explicit = settings.layers?.tags;
+    if (settings.layers?.composition === 'single_image') return [];
+    if (explicit) {
+      const ids = new Set(layout.islands.map((i) => i.id));
+      return explicit.filter((t) => ids.has(t.islandId));
+    }
+    if (!this.isLayered(settings)) return [];
+    return autoLayerTags(layout).tags;
+  }
+
+  /** Placement of every garment island (user fit or automatic). */
+  public garmentFits(settings: ImportSettings): Record<string, GarmentFit> {
+    const tags = this.layerTags(settings);
+    const layout = this.layout(settings);
+    const bg = this.background(settings);
+    const out: Record<string, GarmentFit> = {};
+    for (const t of tags) {
+      if (t.view === 'ignore') continue;
+      const user = settings.layers?.fit?.[String(t.islandId)];
+      if (user) {
+        out[String(t.islandId)] = user;
+        continue;
+      }
+      const base = this.builtView(settings, t.view);
+      const isl = layout.islands.find((i) => i.id === t.islandId);
+      if (!base || !isl || base.mirroredFrom) continue;
+      const map = boneMap(base, this.source.width, this.source.height);
+      out[String(t.islandId)] = autoFit(t.slot, islandImage(layout, bg.cutout, isl), map, pairSide(t, tags, layout.islands), t.style);
+    }
+    return out;
+  }
+
+  /** Garments cut from the placed garment islands, per view (mirrored where a view is missing). */
+  public garments(settings: ImportSettings): { garments: BuiltGarment[]; notes: string[] } {
+    const tags = this.layerTags(settings).filter((t) => t.view !== 'ignore');
+    if (!tags.length) return { garments: [], notes: [] };
+    const k = key([this.viewMemo.get('front')?.key, this.viewMemo.get('back')?.key, settings.layers ?? {}, settings.output.backView]);
+    if (this.garmentMemo?.key === k) return this.garmentMemo.result;
+    const layout = this.layout(settings);
+    const bg = this.background(settings);
+    const fits = this.garmentFits(settings);
+    const { views } = this.views(settings);
+    const notes: string[] = [];
+    const byKey = new Map<string, IslandLayerTag[]>();
+    for (const t of tags) {
+      const gk = garmentKeyOf(t);
+      if (!byKey.has(gk)) byKey.set(gk, []);
+      byKey.get(gk)!.push(t);
+    }
+    const garments: BuiltGarment[] = [];
+    for (const [gk, gtags] of byKey) {
+      const first = gtags[0]!;
+      const g: BuiltGarment = {
+        key: gk,
+        slot: first.slot,
+        ...(first.style ? { style: first.style } : {}),
+        name: settings.layers?.names?.[gk] ?? defaultGarmentName(first.slot, first.style),
+        stiff: settings.layers?.stiff?.[gk] ?? defaultStiff(first.slot),
+        views: {},
+        notes: [],
+      };
+      for (const bv of views) {
+        const vt = gtags.filter((t) => t.view === bv.view);
+        if (!vt.length || bv.mirroredFrom) continue;
+        g.views[bv.view] = this.buildGarmentView(settings, gk, vt, bv, fits);
+      }
+      // a view without its own drawing borrows the other one (mirrored like the body)
+      for (const bv of views) {
+        if (g.views[bv.view]) continue;
+        const other = views.find((v) => v.view !== bv.view);
+        const src = other ? g.views[other.view] : undefined;
+        if (!src || !other) continue;
+        g.views[bv.view] = mirrorGarmentView(src, bv.view, other.originX, settings.output.backView !== 'same');
+        const msg = `${g.name}: no ${bv.view} drawing — using the ${other.view} one mirrored.`;
+        g.notes.push(msg);
+        notes.push(msg);
+      }
+      garments.push(g);
+    }
+    this.garmentMemo = { key: k, result: { garments, notes } };
+    return this.garmentMemo.result;
   }
 
   public figure(settings: ImportSettings, view: ViewName): ViewFigure | null {
@@ -225,7 +385,9 @@ export class SpriteImportPipeline {
     const po = settings.parts[view];
     const plan = planOf(settings);
     const humanoid = plan === 'humanoid';
-    const k = key([this.bgMemo?.key, figure, vs, po, plan]);
+    // layered bodies are also cut at the wrists, so gloves can split there and hands can turn
+    const layeredBody = humanoid && this.isLayered(settings);
+    const k = key([this.bgMemo?.key, figure, vs, po, plan, layeredBody]);
     const memo = this.cutMemo.get(view);
     if (memo?.key === k) return memo.state;
 
@@ -280,7 +442,7 @@ export class SpriteImportPipeline {
         const primary = normalizeSeams(proposal.seams);
         const pParts = resolveParts(po, primary.map((s) => s.id), referenced, plan);
         const first = cutFigure({ ...proposalInput, roles: rolesFor(primary, pParts) }, primary, proposal.landmarks.centerX);
-        const joints = proposeJointSeams(proposalInput, first, { ...DEFAULT_JOINT_CUTS, ...(vs.jointCuts ?? {}) });
+        const joints = proposeJointSeams(proposalInput, first, { ...DEFAULT_JOINT_CUTS, ...(layeredBody ? { wrists: true } : {}), ...(vs.jointCuts ?? {}) });
         seams = normalizeSeams([...proposal.seams, ...joints]);
       }
       const parts = resolveParts(po, seams.map((s) => s.id), referenced, plan);
@@ -420,7 +582,8 @@ export class SpriteImportPipeline {
   public builtView(settings: ImportSettings, view: ViewName): BuiltView | null {
     const cutState = this.cut(settings, view);
     if (!cutState) return null;
-    const k = key([this.cutMemo.get(view)?.key, settings.fill, settings.rig[view] ?? {}]);
+    const { softJoints: _soft, ...fillForParts } = settings.fill;
+    const k = key([this.cutMemo.get(view)?.key, fillForParts, settings.rig[view] ?? {}]);
     const memo = this.viewMemo.get(view);
     if (memo?.key === k) return memo.view;
     const bg = this.background(settings);
@@ -460,12 +623,57 @@ export class SpriteImportPipeline {
   }
 
   // ---- Stage 5: rig ---------------------------------------------------------------------------
+  /** Rig, sprites and garments (garment sprite roots are `Wardrobe/<id>`; previews remap them). */
+  /** One garment view: place its drawings, cut them along the body's parts, split the zones. */
+  private buildGarmentView(settings: ImportSettings, gk: string, vt: IslandLayerTag[], bv: BuiltView, fits: Record<string, GarmentFit>, out?: { zones?: ZoneMap }): BuiltGarmentView {
+    const layout = this.layout(settings);
+    const bg = this.background(settings);
+    const first = vt[0]!;
+    const map = boneMap(bv, this.source.width, this.source.height);
+    const placed = vt.flatMap((t) => {
+      const isl = layout.islands.find((i) => i.id === t.islandId);
+      if (!isl) return [];
+      const fit = fits[String(t.islandId)] ?? { dx: 0, dy: 0, scale: 1 };
+      const pl = placeIsland(islandImage(layout, bg.cutout, isl), fit);
+      return [{ islandId: t.islandId, image: pl.image, origin: pl.origin }];
+    });
+    const bands: BandSettings = settings.layers?.bands?.[`${gk}:${bv.view}`] ?? defaultBands(first.slot, first.style, bv.view, map);
+    const parents = new Map<string, string>();
+    for (const p of bv.parts) if (p.spec.parent) parents.set(p.role, p.spec.parent);
+    return {
+      view: bv.view,
+      islands: vt.map((t) => t.islandId),
+      pieces: cutGarment(first.slot, first.style, placed, map, bands, parents, out),
+      ...(bands.mode === 'split' && bands.line !== undefined ? { splitLine: bands.line } : {}),
+    };
+  }
+
+  /** Zone map of one garment in one view (for the zone painting overlay), or null. */
+  public garmentZones(settings: ImportSettings, gk: string, view: ViewName): ZoneMap | null {
+    const tags = this.layerTags(settings).filter((t) => t.view === view && garmentKeyOf(t) === gk);
+    const bv = this.views(settings).views.find((v) => v.view === view);
+    if (!tags.length || !bv || bv.mirroredFrom) return null;
+    const out: { zones?: ZoneMap } = {};
+    this.buildGarmentView(settings, gk, tags, bv, this.garmentFits(settings), out);
+    return out.zones ?? null;
+  }
+
   public rig(settings: ImportSettings): RigBuildResult & { notes: string[] } {
     const { views, notes } = this.views(settings);
-    const k = key([this.viewMemo.get('front')?.key, this.viewMemo.get('back')?.key, settings.output, settings.fill.jointOverlap]);
+    const layered = this.isLayered(settings);
+    const g = layered ? this.garments(settings) : { garments: [], notes: [] };
+    const k = key([this.viewMemo.get('front')?.key, this.viewMemo.get('back')?.key, settings.output, settings.fill.jointOverlap, settings.fill.softJoints ?? 1, layered, this.garmentMemo?.key ?? null]);
     if (this.rigMemo?.key !== k) {
-      this.rigMemo = { key: k, result: buildRig(views, settings.output, settings.fill) };
+      this.rigMemo = {
+        key: k,
+        result: buildRig(views, settings.output, settings.fill, {
+          composition: layered ? 'layered' : 'single_image',
+          garments: g.garments,
+        }),
+      };
     }
-    return { ...this.rigMemo.result, notes };
+    const result = this.rigMemo.result;
+    const puppet = applyMeta(result.puppet, settings.meta);
+    return { ...result, puppet, rig: puppet.rig ?? result.rig, notes: [...notes, ...g.notes] };
   }
 }

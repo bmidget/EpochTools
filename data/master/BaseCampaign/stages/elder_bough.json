@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "elder_bough",
+  "name": "The Elder Bough",
+  "status": "production",
+  "isMonument": true,
+  "monumentId": "elder_bough",
+  "biomeId": "forest",
+  "tags": ["forest", "landmark", "talking_tree"],
+  "lore": [
+    {
+      "id": "elder_bough_older_than_loops",
+      "text": "The Elder Bough is older than the loops; it remembers every version of the valley and argues with most of them."
+    },
+    {
+      "id": "elder_bough_two_answers",
+      "text": "Its riddles always have two right answers — one for each epoch you have seen."
+    },
+    {
+      "id": "elder_bough_snoring",
+      "text": "When the Bough snores the whole forest sways in time. Wake it gently, or it sulks for a season."
+    }
+  ],
+  "size": { "width": 40, "depth": 24 },
+  "legend": {
+    "base": { "_": null, "g": "grass", "p": "path" },
+    "overlay": { ".": null, "P": "pine", "T": "tree", "F": "flowers", "B": "bush", "A": "tall_grass" }
+  },
+  "layers": {
+    "base": [
+      "_________gggggggggggggggggggggg_________",
+      "________gggggggggggggggggggggggg________",
+      "_______ggggggggggggggggggggggggg________",
+      "______gggggggggggggggggggggggggggg______",
+      "___gggggggggggggggggggggggggggggggggg___",
+      "_ggggggggggggggggggggggggggggggggggggg__",
+      "_gggggggggggggggggggggggggggggggggggggg_",
+      "_gggggggggggggggggggggggggggggggggggggg_",
+      "_gggggggggggggggggggggggggggggggggggggg_",
+      "gggggggggggggggggppppppggggggggggggggggg",
+      "pppppppppppppppppppppppggggggggggggggggg",
+      "pppppppppppppppppppppggggggggggggggggggg",
+      "ggggggggggggggggggpppggggggggggggggggggg",
+      "ggggggggggggggggggpppggggggggggggggggggg",
+      "ggggggggggggggggggpppggggggggggggggggggg",
+      "ggggggggggggggggggpppggggggggggggggggggg",
+      "_gggggggggggggggggpppgggggggggggggggggg_",
+      "__ggggggggggggggggpppggggggggggggggggg__",
+      "__ggggggggggggggggpppggggggggggggggggg__",
+      "__ggggggggggggggggpppggggggggggggggggg__",
+      "_____gggggggggggggpppggggggggggggggg____",
+      "_______gggggggggggpppgggggggggggg_______",
+      "_________gggggggggpppgggggggggg_________",
+      "_____________gggggpppgggggg_gg__________"
+    ],
+    "overlay": [
+      "..........P......PP..TTTP..P............",
+      "........P.PTP..T....P.P.T...PT..........",
+      ".......PP.TTPT............P..P.T........",
+      "......PP........F..F.......F.P..........",
+      "...P............F......F.....B..TTPPP...",
+      ".T.PT.....B......................PPPPP..",
+      "...T.TP..........................PPPPPP.",
+      ".T.....F...................A......TPPPP.",
+      "..T.T.B..A.F........................PP..",
+      "T..P...BFA.....................AB......P",
+      ".......................F........B.F..P..",
+      "............................B....B....T.",
+      "...P..........B......A...F..........PT..",
+      ".TT.B.A.....F..F.................F..P..T",
+      "PPPT..F.B.......BB..................P.TP",
+      "PPPPT..............................T..TP",
+      ".TPT.T..........A........B..AFF..B......",
+      "..TP........FBF.FF.......F.......TP.P...",
+      "..TTPPP.....B.FA......A....A............",
+      "..TTPT....A..........B.........PP.TTP...",
+      ".....P..T.PTA..A.............TP..TTP....",
+      ".......PPP...............P..............",
+      ".........P...........P....PT.P..........",
+      ".............P.PP....TT...P.TP.........."
+    ],
+    "height": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0],
+      [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+      [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+      [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+      [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+      [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+      [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+      [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+      [0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "locks": [
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      ".................######.................",
+      "...............##########...............",
+      "..............############..............",
+      ".............##############.............",
+      ".............##############.............",
+      ".............##############.............",
+      "..............############..............",
+      "...............##########...............",
+      ".................######.................",
+      "..................###...................",
+      "..................###...................",
+      "..................###...................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................",
+      "........................................"
+    ]
+  },
+  "objects": [
+    {
+      "id": "elder_bough_tree",
+      "type": "special",
+      "key": "big_talking_tree",
+      "label": "The Elder Bough",
+      "x": 18,
+      "y": 4,
+      "w": 5,
+      "d": 5,
+      "height": 10,
+      "facing": "south",
+      "locked": true
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "no_roaming_enemies",
+      "type": "no_enemies",
+      "label": "Whole monument",
+      "rects": [{ "x": 0, "y": 0, "w": 40, "h": 24 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "elder_riddle_clearing",
+      "type": "npc_anchor",
+      "label": "Before the Elder Bough",
+      "rects": [{ "x": 17, "y": 9, "w": 6, "h": 2 }],
+      "params": {},
+      "locked": true
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "Hand-placed foliage only",
+      "rects": [{ "x": 0, "y": 0, "w": 40, "h": 24 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "south_entry",
+      "side": "south",
+      "start": 18,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": true,
+      "locked": false
+    },
+    {
+      "id": "west_entry",
+      "side": "west",
+      "start": 10,
+      "width": 3,
+      "tags": ["overworld"],
+      "required": false,
+      "locked": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "crown_steps",
+      "type": "stairs",
+      "from": { "x": 18, "y": 15 },
+      "to": { "x": 18, "y": 12 },
+      "width": 3,
+      "locked": true
+    }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": true,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": true,
+      "connectors": false
+    }
+  },
+  "monument": {
+    "subtitle": "The Giant Talking Tree",
+    "kind": "Monument",
+    "initialState": "elder_slumbering",
+    "archetype": "landmark",
+    "backdropType": "rolling_hills",
+    "dayNightBehavior": "drowsy_at_night",
+    "hasHiddenAlcove": false,
+    "requiredKeyTags": ["wind_up_mechanism"],
+    "setsFlags": ["elder_bough:spoken"],
+    "visualVariantPools": {
+      "paletteTints": ["#9AB872", "#C9B06B", "#7FA884"],
+      "mistDensityRange": [0.08, 0.2],
+      "foliageJitter": 0.22,
+      "allowSlopeFlip": true
+    },
+    "scenarios": [
+      {
+        "id": "elder_wake_bellows",
+        "title": "Slumbering Canopy",
+        "kind": "npc_encounter",
+        "weight": 40,
+        "description": "The colossal cardboard tree snores with fluttering paper leaves. A gust from Wind Bellows wakes its hinged brow.",
+        "requiredKeyTag": "clear_sand",
+        "rewardCardId": "gale_slash",
+        "npcId": "elder_bough_spirit",
+        "encounterId": "",
+        "rumorText": "The Elder Bough remembers who crowned the current Epoch Boss.",
+        "setsFlags": ["elder_bough:awakened"]
+      },
+      {
+        "id": "elder_riddle_utility",
+        "title": "Riddle of the Rings",
+        "kind": "npc_encounter",
+        "weight": 35,
+        "description": "The Elder Bough clacks its folded cardboard jaw and offers a Utility Card to anyone who answers its riddle.",
+        "requiredKeyTag": "",
+        "rewardCardId": "echo_charm",
+        "npcId": "elder_bough_spirit",
+        "encounterId": "",
+        "rumorText": "Count the rings that do not grow wider, and you will find the loop's seam.",
+        "setsFlags": ["elder_bough:riddle_solved"]
+      },
+      {
+        "id": "elder_cataclysm_grumble",
+        "title": "Grumbling About the Cataclysm",
+        "kind": "rumor",
+        "weight": 25,
+        "description": "Sap drips from the Elder Bough's eyes as it warns of the ruling Epoch Boss's Cataclysm and offers a wilds mini-quest.",
+        "requiredKeyTag": "",
+        "rewardCardId": "hourglass_sand",
+        "npcId": "elder_bough_spirit",
+        "encounterId": "",
+        "rumorText": "The high roots feel the Cataclysm trembling from the top terrace.",
+        "setsFlags": ["elder_bough:cataclysm_warning"]
+      }
+    ],
+    "epochSkins": {
+      "stone_age": {
+        "paletteHex": "#8FA665",
+        "accentHex": "#D9B372",
+        "propTheme": "totem_great_tree",
+        "loreText": "Carved with ochre spirals, the Great Bough towers over the valley as the first landmark every tribe learns."
+      },
+      "fantasy": {
+        "paletteHex": "#789E5E",
+        "accentHex": "#E3C878",
+        "propTheme": "talking_elder_tree",
+        "loreText": "Its hinged cardboard brows and clacking jaw have counselled a hundred wanderers across broken timelines."
+      },
+      "sci_fi": {
+        "paletteHex": "#5E9B8C",
+        "accentHex": "#8FE3D0",
+        "propTheme": "bio_spire_archive",
+        "loreText": "Fiber-optic sap veins pulse inside the ancient trunk, archiving the telemetry of every past Epoch."
+      }
+    }
+  },
+  "publishedMonumentId": "elder_bough",
+  "canBeMirrored": true,
+  "kind": "area"
+}

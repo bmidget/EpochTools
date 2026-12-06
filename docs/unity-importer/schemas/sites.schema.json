@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/sites.schema.json",
+  "title": "sites.json — kinds of places puzzles are placed in",
+  "type": "object",
+  "required": ["siteKinds"],
+  "properties": {
+    "siteKinds": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "name", "interior", "ceiling", "canAdd"],
+        "properties": {
+          "id": { "type": "string", "examples": ["overworld", "cave", "house", "monument"] },
+          "name": { "type": "string" }, "interior": { "type": "boolean" },
+          "ceiling": { "type": ["number", "null"], "description": "units; null = open sky" },
+          "canAdd": { "type": "array", "items": { "type": "string" }, "description": "set-piece types the generator may add" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "name", "kind", "biomeId", "width", "depth"],
+        "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "kind": { "type": "string" }, "biomeId": { "type": "string" },
+          "width": { "type": "number" }, "depth": { "type": "number" }, "ceiling": { "type": ["number", "null"] } }
+      }
+    }
+  }
+}

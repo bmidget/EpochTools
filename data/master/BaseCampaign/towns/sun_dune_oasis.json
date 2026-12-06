@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "sun_dune_oasis",
+  "name": "Sun-Dune Oasis",
+  "status": "draft",
+  "townId": "town_oasis_camp",
+  "biomeId": "desert",
+  "tags": ["desert", "oasis", "market"],
+  "lore": [
+    {
+      "id": "oasis_fountain",
+      "text": "Trig built the Fountain of Yufe where the first caravan found water; it has not run dry in any epoch since."
+    },
+    {
+      "id": "oasis_terrace",
+      "text": "Traders say the best deals are made on the upper terrace, where the wind carries voices away from the basin."
+    }
+  ],
+  "size": { "width": 72, "height": 14 },
+  "groundTerrain": "sand",
+  "ground": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  "platforms": [{ "id": "market_terrace", "x": 54, "y": 6, "w": 12, "material": "wood" }],
+  "stairs": [{ "id": "terrace_stairs", "x": 51, "y": 3, "run": 3, "dir": "right" }],
+  "ladders": [],
+  "buildings": [
+    {
+      "id": "lantern_rest",
+      "type": "inn",
+      "x": 2,
+      "y": 3,
+      "required": true,
+      "label": "The Lantern Rest",
+      "interiorStageId": "inn_lantern_rest"
+    },
+    {
+      "id": "tipsy_cog",
+      "type": "tavern",
+      "x": 10,
+      "y": 3,
+      "required": true,
+      "label": "The Tipsy Cog",
+      "interiorStageId": "tavern_tipsy_cog"
+    },
+    { "id": "tinkers_workshop", "type": "workshop", "x": 56, "y": 6, "required": true, "label": "Kaelen’s Workshop" },
+    {
+      "id": "date_stall",
+      "type": "market_stall",
+      "x": 25,
+      "y": 1,
+      "required": false,
+      "chance": 70,
+      "label": "Date stall"
+    },
+    {
+      "id": "water_stall",
+      "type": "market_stall",
+      "x": 41,
+      "y": 1,
+      "required": false,
+      "chance": 60,
+      "label": "Water seller"
+    },
+    {
+      "id": "caravan_house",
+      "type": "house",
+      "x": 66,
+      "y": 3,
+      "required": false,
+      "chance": 50,
+      "label": "Caravan house"
+    },
+    { "id": "sand_house", "type": "house", "x": 17, "y": 3, "required": false, "chance": 40, "label": "Sand house" }
+  ],
+  "landmarks": [{ "id": "fountain_of_yufe", "key": "trigs_fountain_of_yufe", "x": 33, "y": 1, "required": true }],
+  "spots": [
+    {
+      "id": "kaelen",
+      "kind": "npc",
+      "x": 61,
+      "y": 6,
+      "label": "Kaelen at the workshop",
+      "params": { "npcId": "npc_dune_tinker", "required": true, "chance": 100, "weight": 1 }
+    },
+    {
+      "id": "stall_vendor_a",
+      "kind": "npc",
+      "x": 28,
+      "y": 1,
+      "label": "Vendor — date stall",
+      "params": { "required": false, "chance": 80, "group": "vendor", "weight": 1 }
+    },
+    {
+      "id": "stall_vendor_b",
+      "kind": "npc",
+      "x": 44,
+      "y": 1,
+      "label": "Vendor — water seller",
+      "params": { "required": false, "chance": 80, "group": "vendor", "weight": 1 }
+    },
+    {
+      "id": "fountain_pilgrim",
+      "kind": "npc",
+      "x": 31,
+      "y": 1,
+      "label": "Pilgrim at the fountain",
+      "params": { "required": false, "chance": 40, "weight": 1 }
+    },
+    {
+      "id": "terrace_perch",
+      "kind": "perch",
+      "x": 65,
+      "y": 6,
+      "label": "Terrace rail (overhears the market)",
+      "params": {}
+    }
+  ],
+  "exits": [
+    { "id": "left_road", "side": "left", "y": 3, "required": true },
+    { "id": "right_road", "side": "right", "y": 3, "required": true }
+  ],
+  "canBeMirrored": true
+}

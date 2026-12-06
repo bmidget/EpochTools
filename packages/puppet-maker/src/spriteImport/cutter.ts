@@ -1068,6 +1068,40 @@ export interface JointCutOptions {
 
 export const DEFAULT_JOINT_CUTS: JointCutOptions = { elbows: true, wrists: false, knees: true, ankles: true };
 
+/** `p` if it lies on the mask, else the nearest mask pixel within `radius` (null if none). */
+function snapIntoMask(mask: Mask, p: Point, radius: number): Point | null {
+  const w = mask.width;
+  const h = mask.height;
+  const px = Math.round(p.x);
+  const py = Math.round(p.y);
+  if (px >= 0 && py >= 0 && px < w && py < h && mask.data[py * w + px]) return { x: px, y: py };
+  let best: Point | null = null;
+  let bd = Infinity;
+  for (let y = Math.max(0, py - radius); y <= Math.min(h - 1, py + radius); y++) {
+    for (let x = Math.max(0, px - radius); x <= Math.min(w - 1, px + radius); x++) {
+      if (!mask.data[y * w + x]) continue;
+      const d = (x - px) ** 2 + (y - py) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = { x, y };
+      }
+    }
+  }
+  if (!best) return null;
+  // step a little further in so the cut crosses the middle of the limb, not its outline
+  const dx = best.x - px;
+  const dy = best.y - py;
+  const l = Math.hypot(dx, dy) || 1;
+  let run = 0;
+  for (let k = 1; k <= radius; k++) {
+    const x = Math.round(best.x + (dx / l) * k);
+    const y = Math.round(best.y + (dy / l) * k);
+    if (x < 0 || y < 0 || x >= w || y >= h || !mask.data[y * w + x]) break;
+    run = k;
+  }
+  return { x: Math.round(best.x + (dx / l) * (run / 2)), y: Math.round(best.y + (dy / l) * (run / 2)) };
+}
+
 /**
  * Proposes joint seams across already-cut limbs: perpendicular to the limb's
  * axis (from its shoulder/hip pivot to its far tip), spanning only that limb's
@@ -1145,7 +1179,10 @@ export function proposeJointSeams(fig: FigureInput, cut: CutResult, opts: JointC
     const perp = { x: -ay / len, y: ax / len };
     for (const [id, t, on] of limb.joints) {
       if (!on) continue;
-      const q = { x: pivot.x + ax * t, y: pivot.y + ay * t };
+      // A bent limb (fist raised, elbow out) leaves the straight pivot→tip line: snap the
+      // joint point onto the nearest pixel of the limb so the cut still crosses it.
+      const q = snapIntoMask(only, { x: pivot.x + ax * t, y: pivot.y + ay * t }, Math.round(len * 0.35));
+      if (!q) continue;
       const e1 = castToEdge(only, q, perp, len);
       const e2 = castToEdge(only, q, { x: -perp.x, y: -perp.y }, len);
       if (Math.hypot(e1.x - e2.x, e1.y - e2.y) < 4) continue;

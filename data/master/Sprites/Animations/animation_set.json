@@ -1,0 +1,461 @@
+{
+ "version": 1,
+ "slots": [
+  {
+   "id": "idle",
+   "name": "Idle",
+   "category": "core",
+   "required": true,
+   "loop": true,
+   "source": "clip",
+   "default": "idle",
+   "view": "any",
+   "description": "Standing still; breathing and a slow weight shift.",
+   "why": "Everything returns here; every other slot falls back to it, so a puppet with only an idle still works."
+  },
+  {
+   "id": "walk",
+   "name": "Walk",
+   "category": "core",
+   "required": true,
+   "loop": true,
+   "source": "procedural",
+   "default": "walk_natural",
+   "view": "any",
+   "fallback": "idle",
+   "description": "Natural walking stride (gait solver plants the feet).",
+   "why": "Walking is generated from the rig (leg lengths, foot planting), so it needs no authoring and stays correct when outfits or body types change."
+  },
+  {
+   "id": "run",
+   "name": "Run",
+   "category": "core",
+   "required": false,
+   "loop": true,
+   "source": "procedural",
+   "default": "run_natural",
+   "view": "any",
+   "fallback": "walk",
+   "description": "Running stride with a flight phase.",
+   "why": "Same gait solver as walk at a faster cycle; games that never run can skip it."
+  },
+  {
+   "id": "jump",
+   "name": "Jump",
+   "category": "core",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "jump",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "idle",
+   "description": "Crouch, launch, air, land.",
+   "why": "Platforming and dodges; the \"contact\" marker is the take-off frame so physics can start on time."
+  },
+  {
+   "id": "hurt",
+   "name": "Hurt",
+   "category": "core",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "hurt",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "idle",
+   "description": "Small hit recoil, then back to idle.",
+   "why": "Every combat hit needs instant feedback; the contact marker syncs the hit flash and damage numbers."
+  },
+  {
+   "id": "hurt_big",
+   "name": "Hurt (big)",
+   "category": "core",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "hurt_big",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "hurt",
+   "description": "Big hit: knocked back, lands and recovers.",
+   "why": "Crits / heavy hits read differently from chip damage."
+  },
+  {
+   "id": "knocked_out",
+   "name": "Knocked out",
+   "category": "core",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "knocked_out",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "hurt",
+   "description": "Buckles to the knees and slumps; holds the last pose.",
+   "why": "Defeat must be unambiguous; it holds its last pose until the game removes the puppet."
+  },
+  {
+   "id": "victory",
+   "name": "Victory",
+   "category": "core",
+   "required": false,
+   "loop": true,
+   "source": "clip",
+   "default": "victory",
+   "view": "front",
+   "fallback": "idle",
+   "description": "Fist pump celebration (loops).",
+   "why": "End of battle / quest complete beats."
+  },
+  {
+   "id": "talk",
+   "name": "Talk",
+   "category": "emote",
+   "required": true,
+   "loop": true,
+   "source": "clip",
+   "default": "talk",
+   "view": "front",
+   "fallback": "idle",
+   "description": "Hand gestures with talking mouth shapes.",
+   "why": "Dialogue is the most common cutscene state; the clip also cycles the talk expression."
+  },
+  {
+   "id": "nod",
+   "name": "Nod",
+   "category": "emote",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "nod",
+   "view": "front",
+   "fallback": "talk",
+   "description": "Nods yes: two quick dips of the head with a happy face.",
+   "why": "Cheap, readable agreement in dialogue without a line of text."
+  },
+  {
+   "id": "head_shake",
+   "name": "Head shake",
+   "category": "emote",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "head_shake",
+   "view": "front",
+   "fallback": "talk",
+   "description": "Shakes the head no (quick tilts side to side, sad face).",
+   "why": "Disagreement or refusal in dialogue without a line of text."
+  },
+  {
+   "id": "look_around",
+   "name": "Look around",
+   "category": "emote",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "look_around",
+   "view": "front",
+   "fallback": "idle",
+   "description": "Hand to the brow (reach target from the head, drawn over the face), scans far and near.",
+   "why": "Exploration beats (arriving somewhere new, searching)."
+  },
+  {
+   "id": "surprised",
+   "name": "Surprised",
+   "category": "emote",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "surprised",
+   "view": "front",
+   "fallback": "hurt",
+   "description": "Startled jump back.",
+   "why": "Ambushes, reveals, the player being spotted."
+  },
+  {
+   "id": "wave",
+   "name": "Wave",
+   "category": "emote",
+   "required": false,
+   "loop": true,
+   "source": "clip",
+   "default": "wave",
+   "view": "front",
+   "fallback": "talk",
+   "description": "Waving hello / goodbye (loops).",
+   "why": "Greetings in towns and party scenes."
+  },
+  {
+   "id": "open_door",
+   "name": "Open door",
+   "category": "interact",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "open_door",
+   "view": "back",
+   "requires": {
+    "prop": "door"
+   },
+   "markers": [
+    "prop",
+    "event"
+   ],
+   "fallback": "press_switch",
+   "description": "Back view: the hand lands on the ring (reach target), turns it, follows it as the door swings while the other hand pushes, ready to walk through.",
+   "why": "Doors are entered by walking into the screen, so the clip is authored for the back view; the prop marker fires when the door starts to swing and the event marker when the game should move the puppet through."
+  },
+  {
+   "id": "open_chest",
+   "name": "Open treasure chest",
+   "category": "interact",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "open_chest",
+   "view": "front",
+   "requires": {
+    "prop": "chest"
+   },
+   "markers": [
+    "contact",
+    "prop"
+   ],
+   "fallback": "pick_up",
+   "description": "Crouch behind the chest, both hands land on the lid (reach targets, hands in front of the body), lift it open with the lid, look at the loot, stand.",
+   "why": "The core reward moment; the prop channel drives the lid so hands and lid always match, and the vfx marker times the sparkle."
+  },
+  {
+   "id": "item_get",
+   "name": "Item get",
+   "category": "interact",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "item_get",
+   "view": "front",
+   "requires": {
+    "item": "any"
+   },
+   "fallback": "victory",
+   "description": "Holds the new item high.",
+   "why": "Shows the player what they found; plays right after open_chest or pick_up."
+  },
+  {
+   "id": "pick_up",
+   "name": "Pick up",
+   "category": "interact",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "pick_up",
+   "view": "front",
+   "requires": {
+    "item": "any"
+   },
+   "markers": [
+    "grab"
+   ],
+   "fallback": "press_switch",
+   "description": "Crouches, the hand lands on the floor in front (reach target), grabs, rises holding it.",
+   "why": "Items on the ground; the grab marker is when the item attaches to the hand."
+  },
+  {
+   "id": "give",
+   "name": "Give",
+   "category": "interact",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "give",
+   "view": "front",
+   "requires": {
+    "item": "any"
+   },
+   "markers": [
+    "release"
+   ],
+   "fallback": "talk",
+   "description": "Offers the held item; releases it.",
+   "why": "Trading and quest hand-ins; the release marker hands the item over."
+  },
+  {
+   "id": "press_switch",
+   "name": "Press switch",
+   "category": "interact",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "press_switch",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "idle",
+   "description": "Reaches forward and presses.",
+   "why": "Levers, buttons, mechanisms; also the generic \"use\" fallback."
+  },
+  {
+   "id": "draw_sword",
+   "name": "Draw sword",
+   "category": "item",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "draw_sword",
+   "view": "front",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "markers": [
+    "grab"
+   ],
+   "fallback": "sword_idle",
+   "description": "Reaches for the hilt, draws, ends in guard.",
+   "why": "Entering combat with a blade; the grab marker shows the sword in the hand."
+  },
+  {
+   "id": "sword_idle",
+   "name": "Sword idle",
+   "category": "item",
+   "required": true,
+   "loop": true,
+   "source": "clip",
+   "default": "sword_idle",
+   "view": "front",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "fallback": "idle",
+   "description": "Guard stance holding the sword (loops).",
+   "why": "The resting pose while armed; walking armed uses the walk slot with the item in hand."
+  },
+  {
+   "id": "walk_armed",
+   "name": "Walk (armed)",
+   "category": "item",
+   "required": false,
+   "loop": true,
+   "source": "procedural",
+   "default": "walk_natural",
+   "view": "any",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "fallback": "walk",
+   "description": "Walk with the item held (the gait keeps the holding arm steady).",
+   "why": "No extra authoring: the gait solver applies the item hold pose to the arm."
+  },
+  {
+   "id": "sword_slash",
+   "name": "Sword slash",
+   "category": "item",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "sword_slash",
+   "view": "front",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "markers": [
+    "contact"
+   ],
+   "fallback": "unarmed_strike",
+   "description": "Wind up over the shoulder, slash down and forward.",
+   "why": "The basic armed attack; the contact marker is the damage frame."
+  },
+  {
+   "id": "sword_thrust",
+   "name": "Sword thrust",
+   "category": "item",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "sword_thrust",
+   "view": "front",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "markers": [
+    "contact"
+   ],
+   "fallback": "sword_slash",
+   "description": "Pull back, lunge forward.",
+   "why": "A second attack shape so combos read differently."
+  },
+  {
+   "id": "sheathe_sword",
+   "name": "Sheathe sword",
+   "category": "item",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "sheathe_sword",
+   "view": "front",
+   "requires": {
+    "item": "one_hand_blade"
+   },
+   "markers": [
+    "release"
+   ],
+   "fallback": "idle",
+   "description": "Returns the sword to the hip.",
+   "why": "Leaving combat; the release marker hides the sword."
+  },
+  {
+   "id": "guard",
+   "name": "Guard",
+   "category": "combat",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "guard",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "idle",
+   "description": "Arms up, braced.",
+   "why": "Defend intent / blocking; works with or without an item."
+  },
+  {
+   "id": "unarmed_strike",
+   "name": "Unarmed strike",
+   "category": "combat",
+   "required": true,
+   "loop": false,
+   "source": "clip",
+   "default": "unarmed_strike",
+   "view": "front",
+   "markers": [
+    "contact"
+   ],
+   "fallback": "idle",
+   "description": "Wind-up and punch.",
+   "why": "Attack when no weapon is equipped, and the fallback for any missing attack."
+  },
+  {
+   "id": "staggered",
+   "name": "Staggered",
+   "category": "combat",
+   "required": false,
+   "loop": true,
+   "source": "clip",
+   "default": "staggered",
+   "view": "front",
+   "fallback": "hurt",
+   "description": "Dizzy wobble (loops).",
+   "why": "Stun / stagger status; loops until the status ends."
+  }
+ ]
+}

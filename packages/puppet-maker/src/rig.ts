@@ -1,4 +1,6 @@
 import type {
+  ExpressionConditionData,
+  ExpressionReactionData,
   PaperFlipConfig,
   PuppetDefinition,
   PuppetFaceLayerSpec,
@@ -394,6 +396,10 @@ export interface FaceSubjectState {
   isStaggered: boolean;
   isDead: boolean;
   flags: Record<string, boolean>;
+  /** Game context: `combat`, `exploration`, `cutscene` … (moods may require one). */
+  context?: string;
+  /** Combat intent currently shown (e.g. `Attack`). */
+  intent?: string;
 }
 
 export interface FaceEventInfo {
@@ -401,10 +407,48 @@ export interface FaceEventInfo {
   isSource?: boolean;
   isTarget?: boolean;
   hpLost?: number;
+  /** HP lost as a fraction (0..1) of max HP. */
+  hpLostPercent?: number;
+}
+
+/** Small deterministic PRNG (mulberry32) so ambient expressions are reproducible per puppet. */
+function seededRandom(seedText: string): () => number {
+  let a = 0x9e3779b9;
+  for (let i = 0; i < seedText.length; i++) a = Math.imul(a ^ seedText.charCodeAt(i), 0x85ebca6b);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 /**
- * Full port of Unity's `PuppetFace.cs` expression resolution priority:
+ * Expression states of feature faces (puppets without a legacy `face.states` table): priority
+ * (higher wins over a running reaction / mood), default duration, head shake and blinkability.
+ */
+export const FEATURE_FACE_STATES: Record<string, { priority: number; duration?: number; headShake?: number; blinkable?: boolean }> = {
+  idle: { priority: 0 },
+  blink: { priority: 0 },
+  talk: { priority: 4, duration: 0.6 },
+  happy: { priority: 6, duration: 1.2 },
+  grin: { priority: 6, duration: 1.2 },
+  sad: { priority: 8, duration: 1.5 },
+  worried: { priority: 8, duration: 1.5 },
+  menace: { priority: 9, duration: 1.2 },
+  angry: { priority: 10, duration: 1.1, headShake: 1.2 },
+  surprised: { priority: 12, duration: 0.9, blinkable: false },
+  hurt: { priority: 20, duration: 0.7, blinkable: false },
+  dizzy: { priority: 30, duration: 1.5 },
+  hurt_big: { priority: 35, duration: 1.0, headShake: 2, blinkable: false },
+  ko: { priority: 50, blinkable: false },
+};
+
+const KNOWN_CONDITION_KEYS = new Set(['hpBelow', 'hpAbove', 'isStaggered', 'isDead', 'hasFlag', 'flag', 'context', 'intent']);
+
+/**
+ * Expression resolution (originally ported from Unity's `PuppetFace.cs`; this file is now the
+ * source of truth — docs/puppets/face.md). Priority:
  * forcedState > reaction (if priority >= mood) > mood > defaultState,
  * layered with non-inherited blinkState + conditional modifiers + ambient idle beats.
  */
@@ -424,34 +468,67 @@ export class PuppetExpressionEngine {
   private nextAmbientIn = 4.5;
   private ambientIndex = 0;
 
+  private readonly random: () => number;
+
   constructor(definition: PuppetDefinition) {
     this.definition = definition;
+    this.random = seededRandom(definition.id ?? 'puppet');
+    const amb = definition.ambient;
+    if (amb) this.nextAmbientIn = amb.minInterval ?? 4.5;
   }
 
-  public evaluateCondition(cond?: {
-    hpBelow?: number;
-    hpAbove?: number;
-    isStaggered?: boolean;
-    isDead?: boolean;
-    hasFlag?: string;
-  }): boolean {
+  /**
+   * Every field present in a condition must hold (AND). Unknown fields fail closed so a mood
+   * written for a newer engine never fires by accident.
+   */
+  public evaluateCondition(cond?: ExpressionConditionData): boolean {
     if (!cond) return true;
+    for (const key of Object.keys(cond as Record<string, unknown>)) {
+      if (!KNOWN_CONDITION_KEYS.has(key)) return false;
+    }
     if (cond.hpBelow !== undefined && this.subject.hpPercent > cond.hpBelow) return false;
     if (cond.hpAbove !== undefined && this.subject.hpPercent < cond.hpAbove) return false;
     if (cond.isStaggered !== undefined && this.subject.isStaggered !== cond.isStaggered) return false;
     if (cond.isDead !== undefined && this.subject.isDead !== cond.isDead) return false;
-    if (cond.hasFlag && !this.subject.flags[cond.hasFlag]) return false;
+    const flag = cond.flag ?? cond.hasFlag;
+    if (flag && !this.subject.flags[flag]) return false;
+    if (cond.context !== undefined && this.subject.context !== cond.context) return false;
+    if (cond.intent !== undefined && this.subject.intent !== cond.intent) return false;
     return true;
   }
 
+  /** Does a reaction apply to this event (role + `when` on the event)? */
+  public reactionMatches(r: ExpressionReactionData, ev: FaceEventInfo): boolean {
+    if (r.event !== ev.eventName) return false;
+    const role = r.role ?? (r.isSource ? 'source' : r.isTarget ? 'target' : undefined);
+    if (role === 'source' && !ev.isSource) return false;
+    if (role === 'target' && !ev.isTarget) return false;
+    const lost = ev.hpLost ?? 0;
+    const minLost = r.when?.minHpLost ?? r.minHpLost;
+    if (minLost !== undefined && lost < minLost) return false;
+    if (r.when?.maxHpLost !== undefined && lost > r.when.maxHpLost) return false;
+    if (r.when?.minHpLostPercent !== undefined && (ev.hpLostPercent ?? 0) < r.when.minHpLostPercent) return false;
+    return true;
+  }
+
+  /**
+   * Fires the matching reaction with the highest state priority (ties: first listed), so a big
+   * hit (`hurt_big`) wins over a normal one (`hurt`) when both match.
+   */
   public handleEvent(ev: FaceEventInfo): string | null {
     const reactions = this.definition.reactions ?? [];
+    let best: ExpressionReactionData | null = null;
+    let bestPrio = -Infinity;
     for (const r of reactions) {
-      if (r.event !== ev.eventName) continue;
-      if (r.isSource && !ev.isSource) continue;
-      if (r.isTarget && !ev.isTarget) continue;
-      if (r.minHpLost !== undefined && (ev.hpLost ?? 0) < r.minHpLost) continue;
-      const st = this.definition.face?.states[r.state];
+      if (!this.reactionMatches(r, ev)) continue;
+      const prio = this.stateDef(r.state)?.priority ?? 10;
+      if (prio > bestPrio) {
+        best = r;
+        bestPrio = prio;
+      }
+    }
+    for (const r of best ? [best] : []) {
+      const st = this.stateDef(r.state);
       const prio = st?.priority ?? 10;
       if (this.reactionRemaining > 0 && prio < this.reactionPriority) continue;
       this.reactionState = r.state;
@@ -463,7 +540,7 @@ export class PuppetExpressionEngine {
   }
 
   public triggerReaction(state: string, durationOverride?: number): void {
-    const st = this.definition.face?.states[state];
+    const st = this.stateDef(state);
     const prio = st?.priority ?? 10;
     if (this.reactionRemaining > 0 && prio < this.reactionPriority) return;
     this.reactionState = state;
@@ -471,9 +548,18 @@ export class PuppetExpressionEngine {
     this.reactionRemaining = durationOverride ?? st?.duration ?? 1.0;
   }
 
+  /** State definition: the legacy face table, else the feature-face defaults. */
+  public stateDef(name: string): { priority?: number; duration?: number; headShake?: number; headTilt?: number; blinkable?: boolean } | undefined {
+    const legacy = this.definition.face?.states[name];
+    if (legacy) return legacy;
+    if (this.definition.face) return undefined;
+    if (!this.definition.features) return undefined;
+    return FEATURE_FACE_STATES[name] ?? { priority: 10 };
+  }
+
   public step(dt: number): { activeState: string; activeModifierIndices: number[] } {
     const face = this.definition.face;
-    if (!face) return { activeState: 'idle', activeModifierIndices: [] };
+    if (!face && !this.definition.features) return { activeState: 'idle', activeModifierIndices: [] };
 
     if (this.reactionRemaining > 0) {
       this.reactionRemaining = Math.max(0, this.reactionRemaining - dt);
@@ -487,7 +573,7 @@ export class PuppetExpressionEngine {
     let moodState: string | null = null;
     let moodPriority = -Infinity;
     for (const m of this.definition.moods ?? []) {
-      const st = face.states[m.state];
+      const st = this.stateDef(m.state);
       if (!st) continue;
       const prio = st.priority ?? 0;
       if (prio <= moodPriority) continue;
@@ -496,26 +582,31 @@ export class PuppetExpressionEngine {
       moodPriority = prio;
     }
 
-    // Ambient idle personality
-    if (
-      !this.forcedState &&
-      !this.reactionState &&
-      !moodState &&
-      this.definition.ambient &&
-      this.definition.ambient.entries.length > 0
-    ) {
+    // Ambient idle personality: a weighted random beat every minInterval..maxInterval seconds
+    const ambient = this.definition.ambient;
+    if (!this.forcedState && !this.reactionState && !moodState && ambient && ambient.entries.length > 0) {
       this.nextAmbientIn -= dt;
       if (this.nextAmbientIn <= 0) {
-        const entry =
-          this.definition.ambient.entries[this.ambientIndex % this.definition.ambient.entries.length]!;
+        const total = ambient.entries.reduce((a, e) => a + Math.max(0, e.weight ?? 1), 0);
+        let pick = this.random() * (total || 1);
+        let entry = ambient.entries[0]!;
+        for (const e of ambient.entries) {
+          pick -= Math.max(0, e.weight ?? 1);
+          if (pick <= 0) {
+            entry = e;
+            break;
+          }
+        }
         this.ambientIndex += 1;
         this.triggerReaction(entry.state, entry.duration ?? 1.2);
-        this.nextAmbientIn = this.definition.ambient.minInterval ?? 4.5;
+        const lo = ambient.minInterval ?? 4.5;
+        const hi = Math.max(lo, ambient.maxInterval ?? lo);
+        this.nextAmbientIn = lo + (hi - lo) * this.random();
       }
     }
 
-    let activeState = face.defaultState;
-    if (this.forcedState && face.states[this.forcedState]) {
+    let activeState = face?.defaultState ?? 'idle';
+    if (this.forcedState && this.stateDef(this.forcedState)) {
       activeState = this.forcedState;
     } else if (this.reactionState && (!moodState || this.reactionPriority >= moodPriority)) {
       activeState = this.reactionState;
@@ -524,10 +615,8 @@ export class PuppetExpressionEngine {
     }
 
     const activeModifierIndices: number[] = [];
-    const activeDef = face.states[activeState] as (typeof face.states)[string] & {
-      suppressModifiers?: boolean;
-    };
-    if (!activeDef?.suppressModifiers && face.modifiers) {
+    const activeDef = face?.states[activeState] as PuppetFaceState & { suppressModifiers?: boolean } | undefined;
+    if (face && !activeDef?.suppressModifiers && face.modifiers) {
       face.modifiers.forEach((mod, idx) => {
         if (this.evaluateCondition(mod.when)) {
           activeModifierIndices.push(idx);
@@ -754,9 +843,9 @@ export class PuppetRig2D {
 
   public triggerFace(faceState: string, durationOverride?: number): void {
     this.expressionEngine.triggerReaction(faceState, durationOverride);
-    const faceDef = this.definition.face?.states[faceState];
+    const faceDef = this.expressionEngine.stateDef(faceState);
     const currentPriority = this.activeFaceOverride
-      ? (this.definition.face?.states[this.activeFaceOverride]?.priority ?? 0)
+      ? (this.expressionEngine.stateDef(this.activeFaceOverride)?.priority ?? 0)
       : -1;
     const nextPriority = faceDef?.priority ?? 5;
 
@@ -1192,6 +1281,21 @@ export class PuppetRig2D {
     activeModifierIndices: number[] = []
   ): ResolvedFaceFrame {
     const faceCfg = this.definition.face;
+    if (!faceCfg && this.definition.features) {
+      // feature face: the engine only picks the expression; face.ts lays out the sprites
+      const name = engineStateName ?? this.activeFaceOverride ?? 'idle';
+      const st = this.expressionEngine.stateDef(name);
+      const headShake = st?.headShake ?? 0;
+      return {
+        stateName: name,
+        headShake,
+        headShakeOffset: headShake > 0 ? Math.sin(this.stateTime * 28) * headShake : 0,
+        headTilt: st?.headTilt ?? 0,
+        isBlinking: (st?.blinkable ?? true) && this.blinkRemaining > 0,
+        glanceOffset: { x: Number((Math.sin(this.stateTime * 1.4) * 0.5).toFixed(3)), y: 0 },
+        layers: {},
+      };
+    }
     if (!faceCfg) {
       return {
         stateName: 'idle',

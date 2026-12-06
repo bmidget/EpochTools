@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "rime_outpost",
+  "name": "Rime Outpost",
+  "status": "draft",
+  "townId": "town_rime_outpost",
+  "biomeId": "tundra",
+  "tags": ["tundra", "outpost", "castle"],
+  "lore": [
+    { "id": "rime_bell", "text": "The Frost Bell rings a day before every storm; nobody has ever seen who rings it." },
+    {
+      "id": "rime_castle",
+      "text": "The outpost grew at the foot of Highcrest’s gate, where travellers wait to be let in."
+    }
+  ],
+  "size": { "width": 72, "height": 18 },
+  "groundTerrain": "snow",
+  "ground": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  "platforms": [{ "id": "rampart_walk", "x": 64, "y": 12, "w": 8, "material": "stone" }],
+  "stairs": [],
+  "ladders": [{ "id": "rampart_ladder", "x": 65, "y0": 3, "y1": 12 }],
+  "buildings": [
+    {
+      "id": "rime_inn",
+      "type": "inn",
+      "x": 4,
+      "y": 3,
+      "required": true,
+      "label": "The Lantern Rest",
+      "interiorStageId": "inn_lantern_rest"
+    },
+    { "id": "chronicle_house", "type": "chapel", "x": 32, "y": 3, "required": true, "label": "Chronicle House" },
+    {
+      "id": "highcrest_gate",
+      "type": "castle_gate",
+      "x": 56,
+      "y": 3,
+      "required": true,
+      "label": "Highcrest Castle gate",
+      "interiorStageId": "castle_highcrest"
+    },
+    {
+      "id": "bone_house_1",
+      "type": "house",
+      "x": 12,
+      "y": 3,
+      "required": false,
+      "chance": 50,
+      "label": "Bone-frame house"
+    },
+    {
+      "id": "bone_house_2",
+      "type": "house",
+      "x": 17,
+      "y": 3,
+      "required": false,
+      "chance": 40,
+      "label": "Bone-frame house"
+    },
+    { "id": "fur_trader", "type": "shop", "x": 24, "y": 3, "required": false, "chance": 70, "label": "Fur trader" },
+    {
+      "id": "ice_stall",
+      "type": "market_stall",
+      "x": 39,
+      "y": 3,
+      "required": false,
+      "chance": 50,
+      "label": "Ice-fish stall"
+    }
+  ],
+  "landmarks": [{ "id": "frost_bell", "key": "frost_bell", "x": 44, "y": 3, "required": true }],
+  "spots": [
+    {
+      "id": "vespera",
+      "kind": "npc",
+      "x": 37,
+      "y": 3,
+      "label": "Vespera at the Chronicle House",
+      "params": { "npcId": "npc_rime_seer", "required": true, "chance": 100, "weight": 1 }
+    },
+    {
+      "id": "gate_herald",
+      "kind": "npc",
+      "x": 54,
+      "y": 3,
+      "label": "Herald at the castle gate",
+      "params": { "required": true, "chance": 100, "weight": 1 }
+    },
+    {
+      "id": "bell_watcher",
+      "kind": "npc",
+      "x": 48,
+      "y": 3,
+      "label": "Bell watcher",
+      "params": { "required": false, "chance": 40, "weight": 1 }
+    },
+    { "id": "rampart_perch", "kind": "perch", "x": 70, "y": 12, "label": "Rampart (overhears the gate)", "params": {} }
+  ],
+  "exits": [
+    { "id": "left_road", "side": "left", "y": 3, "required": true },
+    { "id": "right_road", "side": "right", "y": 3, "required": true }
+  ],
+  "canBeMirrored": true
+}

@@ -177,9 +177,59 @@ const GUIDES = {
 };
 
 const TABS = [
-  ['humanoid', '🧍 Humanoid'], ['quadruped', '🐎 Four legs'], ['spider', '🕷️ Spider'],
+  ['humanoid', '🧍 Humanoid'], ['layered', '👕 Layered (outfits)'], ['quadruped', '🐎 Four legs'], ['spider', '🕷️ Spider'],
   ['insect', '🐜 Insect'], ['bird', '🐦 Bird'], ['custom', '🪽 Wings & tails'],
 ];
+
+/**
+ * Layered sheets (docs/puppets/layers-and-outfits.md): a bare base body plus every garment drawn
+ * separately, so the puppet can wear any outfit. Shown with the real example sheet.
+ */
+export const LAYERED_GUIDE = {
+  title: 'Layered character — base body + garments (swappable outfits)',
+  example: 'Examples/hero-man-full-example.jpg',
+  callouts: [
+    '<b>Column 1 / 4: the bare base body</b>, front and back — bald head, <b>blank face</b> (the face is added from eye / nose / mouth sets), plain tight underwear. Same A-pose rules as a humanoid sheet.',
+    '<b>Column 2: the front of every garment</b>, top to bottom: hair, shirt / vest, jacket / cloak. <b>Column 3: their backs</b> in the same order. Pants under each body.',
+    '<b>Bottom row: pairs</b> — shoes / boots and gloves / bracers, front then back. A hat goes above the hair.',
+    'Draw every garment <b>exactly at the size it is worn</b> on that body (as if traced over it), but <b>separately</b>, with space around it — the studio places it on the body and cuts it along the body’s own joints.',
+    'Hair: draw the whole hairdo (the part behind the head too). The studio keeps the fringe on the head and puts the inside of the hair behind the face; long hair hangs behind the body.',
+    'A cloak: draw it whole. Its cape goes behind the body (and sways on a spring), the collar stays in front.',
+  ],
+  extra: [
+    'A finished character drawn in one piece works too — it becomes a <b>single_image</b> puppet (no outfits). The ✨ AI tools can split one into a layered sheet.',
+    'Missing back drawings are mirrored from the front; missing garments are simply not worn.',
+    'Other layered characters can wear these garments: they are resized per bone to each body (slim, curvy, stout).',
+    COMMON_DO.alpha,
+    COMMON_DO.margin,
+    COMMON_DO.size,
+    COMMON_DO.outline,
+  ],
+};
+
+function layeredHtml(opts, checks) {
+  const g = LAYERED_GUIDE;
+  const src = `/api/sprite?path=${encodeURIComponent(g.example)}`;
+  return `
+      <div class="ag-body">
+        <div class="ag-left">
+          <h3>${g.title}</h3>
+          <img class="ag-sheet" src="${src}" alt="Example layered sheet" style="width:600px;max-width:100%" />
+          <ol class="ag-callouts">${g.callouts.map((t, i) => `<li><span class="num">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>
+        </div>
+        <div class="ag-right">
+          <h4>Also</h4>
+          <ul class="ag-list">${g.extra.map((t) => `<li>${t}</li>`).join('')}</ul>
+          <h4>Files for the artist</h4>
+          <div class="ag-dl">
+            <a class="ghost" href="${src}" download="layered-example.jpg"><button class="ghost">⬇ Example sheet</button></a>
+            <button class="ghost" data-act="example2">⬇ Second example</button>
+            ${opts.onTryLibrary ? '<button class="pg" data-act="try-layered">▶ Try the example here</button>' : ''}
+          </div>
+          ${checks.length ? `<h4>Your sheet</h4><ul class="ag-check">${checks.map((c) => `<li class="${c.level}">${c.text}</li>`).join('')}</ul>` : ''}
+        </div>
+      </div>`;
+}
 
 // ---------------------------------------------------------------------------
 // Sheet composition (shared by the illustration, template and example)
@@ -480,8 +530,30 @@ export function openArtGuide(opts = {}) {
   modal.__onKey = onKey;
 
   const render = () => {
-    const g = GUIDES[tab];
     const checks = opts.session ? sheetCheck(opts.session) : [];
+    if (tab === 'layered') {
+      box.innerHTML = `
+      <div class="ag-head">
+        <div><b>🎨 Artist guide</b> <span class="muted small">— what a sheet that cuts perfectly looks like</span></div>
+        <button class="ghost small" data-act="close">✕ Close</button>
+      </div>
+      <div class="ag-tabs">${TABS.map(([id, label]) => `<button data-tab="${id}" class="${id === tab ? 'on' : ''}">${label}</button>`).join('')}</div>
+      ${layeredHtml(opts, checks)}`;
+      box.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+      box.querySelector('[data-act="close"]').addEventListener('click', closeArtGuide);
+      box.querySelector('[data-act="example2"]').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = '/api/sprite?path=' + encodeURIComponent('Examples/hero-woman-full-example.jpg');
+        a.download = 'layered-example-2.jpg';
+        a.click();
+      });
+      box.querySelector('[data-act="try-layered"]')?.addEventListener('click', () => {
+        closeArtGuide();
+        opts.onTryLibrary(LAYERED_GUIDE.example);
+      });
+      return;
+    }
+    const g = GUIDES[tab];
     box.innerHTML = `
       <div class="ag-head">
         <div><b>🎨 Artist guide</b> <span class="muted small">— what a sheet that cuts perfectly looks like</span></div>

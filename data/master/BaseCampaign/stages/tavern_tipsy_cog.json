@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "tavern_tipsy_cog",
+  "name": "The Tipsy Cog (tavern)",
+  "kind": "interior",
+  "status": "draft",
+  "isMonument": false,
+  "monumentId": null,
+  "biomeId": "",
+  "tags": ["interior", "tavern"],
+  "lore": [
+    {
+      "id": "tipsy_cog_gears",
+      "text": "The Tipsy Cog’s ceiling is hung with gears from every epoch; the barkeep swears one of them still turns on its own."
+    }
+  ],
+  "size": { "width": 22, "depth": 16 },
+  "legend": {
+    "base": { "_": null, "w": "wood_floor", "a": "wall", "b": "boards", "f": "flagstone", "c": "carpet" },
+    "overlay": { ".": null, "F": "fence", "S": "stool", "B": "barrel", "C": "candles" }
+  },
+  "layers": {
+    "base": [
+      "aaaaaaaaaaaaaaaaaaaaaa",
+      "abbbbbbbbbbbbbaffffffa",
+      "abbbbbbbbbbbbbaffffffa",
+      "abbbbbbbbbbbbbaffffffa",
+      "awwwwwwwwwwwwwaffffffa",
+      "awwwwwwwwwwwwwaaaffaaa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwwwwwwwwwwwwwa",
+      "awwwwwwwwccccwwwwwwwwa",
+      "awwwwwwwwccccwwwwwwwwa",
+      "awwwwwwwwccccwwwwwwwwa",
+      "aaaaaaaaaawwaaaaaaaaaa"
+    ],
+    "overlay": [
+      "......................",
+      "...................BB.",
+      "..S..S...S..........B.",
+      ".FFFFFFFFFF...........",
+      "......................",
+      "......................",
+      "......................",
+      ".BB...................",
+      ".................S.S..",
+      "............S.S.......",
+      "...S.SS.S.S...........",
+      "...............S.S....",
+      "......................",
+      ".....C......S.S.......",
+      "......................",
+      "......................"
+    ],
+    "height": [
+      [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      [5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0, 5],
+      [5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0, 5],
+      [5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 5, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 5, 5, 5, 0, 0, 5, 5, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+      [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+    ],
+    "locks": [
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "......................"
+    ]
+  },
+  "objects": [
+    {
+      "id": "gallery_table",
+      "type": "long_table",
+      "x": 2,
+      "y": 1,
+      "w": 4,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "gallery_table_2",
+      "type": "table",
+      "x": 8,
+      "y": 1,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "kitchen_range",
+      "type": "kitchen_range",
+      "x": 15,
+      "y": 1,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "kitchen_table",
+      "type": "table",
+      "x": 18,
+      "y": 2,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "bar",
+      "type": "bar_counter",
+      "x": 3,
+      "y": 9,
+      "w": 4,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "fireplace",
+      "type": "fireplace",
+      "x": 1,
+      "y": 13,
+      "w": 1,
+      "d": 2,
+      "height": 3,
+      "facing": "east",
+      "locked": false
+    },
+    {
+      "id": "table_1",
+      "type": "table",
+      "x": 9,
+      "y": 10,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "table_2",
+      "type": "table",
+      "x": 13,
+      "y": 9,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "table_3",
+      "type": "table",
+      "x": 16,
+      "y": 11,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "table_4",
+      "type": "table",
+      "x": 13,
+      "y": 13,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    },
+    {
+      "id": "table_5",
+      "type": "table",
+      "x": 18,
+      "y": 8,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": false
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "barkeep",
+      "type": "npc_anchor",
+      "label": "Behind the bar",
+      "rects": [{ "x": 3, "y": 8, "w": 4, "h": 1 }],
+      "params": { "required": true, "chance": 100, "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "cook",
+      "type": "npc_anchor",
+      "label": "Kitchen",
+      "rects": [{ "x": 16, "y": 3, "w": 2, "h": 1 }],
+      "params": { "required": false, "chance": 70, "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "bard",
+      "type": "npc_anchor",
+      "label": "By the fire",
+      "rects": [{ "x": 3, "y": 12, "w": 2, "h": 2 }],
+      "params": { "required": false, "chance": 50, "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "regular_bar",
+      "type": "npc_anchor",
+      "label": "Regular — at the bar",
+      "rects": [{ "x": 3, "y": 10, "w": 4, "h": 1 }],
+      "params": { "required": false, "chance": 90, "group": "regulars", "weight": 2 },
+      "locked": false
+    },
+    {
+      "id": "regular_tables",
+      "type": "npc_anchor",
+      "label": "Regular — at the tables",
+      "rects": [{ "x": 13, "y": 10, "w": 3, "h": 2 }],
+      "params": { "required": false, "chance": 90, "group": "regulars", "weight": 2 },
+      "locked": false
+    },
+    {
+      "id": "regular_gallery",
+      "type": "npc_anchor",
+      "label": "Regular — up in the gallery",
+      "rects": [{ "x": 3, "y": 2, "w": 5, "h": 1 }],
+      "params": { "required": false, "chance": 90, "group": "regulars", "weight": 1 },
+      "locked": false
+    },
+    {
+      "id": "door_clear",
+      "type": "keep_clear",
+      "label": "Door",
+      "rects": [{ "x": 9, "y": 13, "w": 4, "h": 2 }],
+      "params": {},
+      "locked": false
+    },
+    {
+      "id": "no_random_foliage",
+      "type": "foliage",
+      "label": "No random foliage indoors",
+      "rects": [{ "x": 0, "y": 0, "w": 22, "h": 16 }],
+      "params": { "density": "none" },
+      "locked": true
+    }
+  ],
+  "entrances": [
+    {
+      "id": "front_door",
+      "side": "south",
+      "start": 10,
+      "width": 2,
+      "tags": ["door", "street"],
+      "required": true,
+      "locked": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "gallery_stairs",
+      "type": "stairs",
+      "from": { "x": 11, "y": 7 },
+      "to": { "x": 11, "y": 3 },
+      "width": 2,
+      "locked": true
+    }
+  ],
+  "variation": {
+    "allow": {
+      "terrain": false,
+      "overlay": true,
+      "height": false,
+      "objects": true,
+      "hotspots": false,
+      "entrances": false,
+      "connectors": false
+    }
+  },
+  "canBeMirrored": true
+}

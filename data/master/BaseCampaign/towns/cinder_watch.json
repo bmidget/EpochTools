@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "cinder_watch",
+  "name": "Cinder Watch",
+  "status": "draft",
+  "townId": "town_cinder_forge",
+  "biomeId": "fire_mountain",
+  "tags": ["fire_mountain", "forge", "terraces"],
+  "lore": [
+    {
+      "id": "cinder_anvil",
+      "text": "The Great Anvil was the first thing built in Cinder Watch; the town grew up the mountain around it."
+    },
+    { "id": "cinder_terraces", "text": "Each terrace is one generation of smiths higher than the last." }
+  ],
+  "size": { "width": 72, "height": 18 },
+  "groundTerrain": "ash",
+  "ground": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
+  "platforms": [{ "id": "lava_balcony", "x": 62, "y": 11, "w": 4, "material": "stone" }],
+  "stairs": [
+    { "id": "lower_stairs", "x": 17, "y": 2, "run": 3, "dir": "right" },
+    { "id": "upper_stairs", "x": 37, "y": 5, "run": 3, "dir": "right" }
+  ],
+  "ladders": [{ "id": "balcony_ladder", "x": 63, "y0": 8, "y1": 11 }],
+  "buildings": [
+    {
+      "id": "ember_inn",
+      "type": "inn",
+      "x": 3,
+      "y": 2,
+      "required": true,
+      "label": "The Lantern Rest",
+      "interiorStageId": "inn_lantern_rest"
+    },
+    { "id": "bram_smithy", "type": "smithy", "x": 29, "y": 5, "required": true, "label": "Bram’s Smithy" },
+    {
+      "id": "slag_workshop",
+      "type": "workshop",
+      "x": 10,
+      "y": 2,
+      "required": false,
+      "chance": 60,
+      "label": "Slag workshop"
+    },
+    {
+      "id": "terrace_house_1",
+      "type": "house",
+      "x": 44,
+      "y": 8,
+      "required": false,
+      "chance": 50,
+      "label": "Smith’s house"
+    },
+    {
+      "id": "terrace_house_2",
+      "type": "house",
+      "x": 50,
+      "y": 8,
+      "required": false,
+      "chance": 50,
+      "label": "Smith’s house"
+    },
+    {
+      "id": "ember_shrine",
+      "type": "chapel",
+      "x": 56,
+      "y": 8,
+      "required": false,
+      "chance": 70,
+      "label": "Ember shrine"
+    },
+    {
+      "id": "caldera_watch",
+      "type": "watchtower",
+      "x": 66,
+      "y": 8,
+      "required": false,
+      "chance": 60,
+      "label": "Caldera watch"
+    }
+  ],
+  "landmarks": [{ "id": "great_anvil", "key": "ember_anvil", "x": 24, "y": 5, "required": true }],
+  "spots": [
+    {
+      "id": "bram",
+      "kind": "npc",
+      "x": 36,
+      "y": 5,
+      "label": "Bram at the forge",
+      "params": { "npcId": "npc_forge_smith", "required": true, "chance": 100, "weight": 1 }
+    },
+    {
+      "id": "anvil_apprentice",
+      "kind": "npc",
+      "x": 22,
+      "y": 5,
+      "label": "Apprentice at the anvil",
+      "params": { "required": false, "chance": 70, "weight": 1 }
+    },
+    {
+      "id": "balcony_perch",
+      "kind": "perch",
+      "x": 64,
+      "y": 11,
+      "label": "Lava-view balcony (overhears the shrine)",
+      "params": {}
+    }
+  ],
+  "exits": [
+    { "id": "left_road", "side": "left", "y": 2, "required": true },
+    { "id": "summit_road", "side": "right", "y": 8, "required": true }
+  ],
+  "canBeMirrored": true
+}

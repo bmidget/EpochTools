@@ -33,9 +33,11 @@ Each lane runs a self-contained `node:http` server on `127.0.0.1` (override the 
 | Lane | Command | Default URL | Key Endpoints |
 | --- | --- | --- | --- |
 | **Combat Studio** | `npm run dev:combat` | `http://127.0.0.1:4101` | `GET /`, `GET /api/campaign`, `POST /api/simulate`, `POST /api/balance`, `POST /api/cards`, `POST /api/items` |
-| **Puppet Maker** | `npm run dev:puppet` | `http://127.0.0.1:4102` | `GET /`, `GET /api/puppets`, `POST /api/sample`, `POST /api/export` |
+| **Puppet Maker** | `npm run dev:puppets` | `http://127.0.0.1:4102` | `GET /`, `GET /api/library`, `GET /api/assets`, `GET /api/puppets/:id`, `PUT /api/clips/:id`, `/api/import/…` |
 | **Narrative Sim** | `npm run dev:narrative` | `http://127.0.0.1:4103` | `GET /`, `POST /api/world`, `POST /api/audit` |
-| **Stage Studio** | `npm run dev:stage` | `http://127.0.0.1:4104` | `GET /`, `GET /api/health`, `GET /api/foliage`, `PUT /api/foliage`, `GET /api/cutouts`, `GET /api/stage-props`, `GET /api/sprite` |
+
+| **Stage Creator** | `npm run dev:stage-creator` | `http://127.0.0.1:4105` | `GET /`, `GET/PUT /api/stage-definitions`, `GET /api/stage-definitions/usage`, `GET /api/monuments`, `POST /api/monuments/import`, `GET /api/prefabs`, `PUT/DELETE /api/prefabs/:id`, `GET/POST /api/stages`, `GET/PUT/DELETE /api/stages/:id`, `POST /api/stages/:id/duplicate\|rename`, `GET /api/cave-scenarios`, `GET /towns`, `GET/POST /api/towns`, `GET/PUT/DELETE /api/towns/:id`, `GET/POST /api/export` |
+
 
 Example headless Playwright / HTTP check:
 
@@ -51,7 +53,8 @@ kill $SERVER_PID
 - `campaigns/BaseCampaign/` — 12 core campaign JSON files (`manifest.json`, `epochs.json`, `items.json`, `cards.json`, `combos.json`, `statuses.json`, `factions.json`, `events.json`, `quests.json`, `towns.json`, `interactables.json`, `puppets.json`) plus `SequenceBattle/` configs.
 - `shared/src/` — `schemas.ts`, `loader.ts` (`SeedUtility` PRNG + JSON I/O), and `validator.ts` (cross-reference integrity checks).
 - `packages/combat-studio/src/` — Hybrid Combat engine (`all_available` cooldowns, `shuffled` Energy, Sequence Grammar, `Left <-> Right` Flow, `nextCardModifiers`, Boss `phaseThresholds`), Monte Carlo `CombatBalancer`, `FleeAndEventResolver`, and HTTP UI/API server.
-- `packages/puppet-maker/src/` — `PuppetRig2D` 8-state machine, 2nd-order `SpringDamperSolver`, 3D paper-flip math, facial expression resolver, `ActionChoreographer` presets, and HTML5 Canvas preview server.
+- `packages/puppet-maker/` — the Puppet Maker studio (see below): `src/engine/` (layers & outfits, clips, feature faces, animation set, Gemini helpers — shared by tests and the browser), `src/rig.ts` (`PuppetRig2D`, gait solvers, springs, paper flip, expression engine), `src/spriteImport/` (image → puppet pipeline incl. layered sheets), `ui/` (the Create / Edit workspace).
+- `docs/puppets/` — **source of truth for puppet data and animation** (formats, layers, clips, the ideal animation set, faces, AI assist, decision log).
 - `packages/narrative-sim/src/` — `WorldSimulator` (3-biome, 3-Epoch Ouroboros cycle), 3-tier `DialogueResolver` + `ChronicleFlagEngine`, `QuestTracker`, multi-seed reachability auditor, and HTTP debugger server.
 - `packages/stage-studio/` — Stage & Biome Foliage Workbench (see below).
 - `tests/` — `node:test` suites covering all modules and HTTP servers.
@@ -92,6 +95,27 @@ above `trunk` bends on a crease in the wind and when the cursor brushes past.
   set-piece footprints, validator), `src/cardboardShapes.ts` (cutout designs) and `src/setPieces.ts` (set-piece
   geometry) are plain functions shipped to the browser verbatim as `/ui/engine.js`, so the preview runs exactly the
   code covered by `tests/stage-studio/`.
+
+## Puppet Maker — Create / Edit studio
+
+`npm run dev:puppets` → `http://127.0.0.1:4102`. One workspace with live previews in every step
+(docs: [`docs/puppets/`](docs/puppets/README.md)):
+
+- **Build** a puppet from an image: background removal, views, cutting into parts, joints. A
+  *layered sheet* (bare base body + separate hair, shirt, jacket / cloak, pants, shoes, gloves, hat)
+  becomes a `layered` puppet that can wear any wardrobe outfit; a finished single image is stamped
+  `single_image` (no outfits). Paint / erase touch-ups are part of the import recipe.
+- **Outfit & layers**: fit each garment on the body, split bands (hairline, cloak collar), pick the
+  garment per slot from the shared wardrobe, set the body type; garments resize per bone on the fly.
+- **Face**: eye / nose / mouth sets with position, size, width, spacing and tilt; preview every
+  expression. The expression engine handles moods, reactions, ambient beats and blinking.
+- **Animations**: the ideal animation set (idle … open door, open chest, sword slash …) plays on any
+  puppet; clips are edited pose-to-pose with **stops & holds** (timeline, pose handles, onion skin,
+  markers, props, held items).
+- **Library**: every puppet (master = read-only, playground, drafts). A new puppet can `replace` a
+  master puppet. **AI assist** (optional): Gemini with your own key, stored in the browser only.
+
+`npm run gen:puppet-art` regenerates the built-in face parts, props and reference sword from code.
 
 ## License
 

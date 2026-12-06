@@ -1,0 +1,293 @@
+{
+  "prefabs": [
+    {
+      "id": "boulder",
+      "name": "Loose Boulder",
+      "category": "pushable",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1.2 },
+      "collision": "walkable_top",
+      "gridMover": true,
+      "states": {
+        "loose": "Resting where it starts.",
+        "in_place": "Pushed against a higher area; its top is a step (walkable)."
+      },
+      "notes": "Cardboard boulder; rolls one cell per push (quarter turn per cell)."
+    },
+    {
+      "id": "crate",
+      "name": "Crate",
+      "category": "pushable",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1.2 },
+      "collision": "walkable_top",
+      "gridMover": true,
+      "states": {
+        "loose": "Resting where it starts (pushable step).",
+        "in_place": "Pushed into place (pushable step).",
+        "cell": "In a room the state is its cell \"x,y\"; \"sunk:x,y\" = pushed into a pit, flush with the floor and walkable."
+      },
+      "notes": "Slides exactly one cell per push; never pulled. Sunk crates become floor."
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [2, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": {
+        "open": "Plain stairs between two areas.",
+        "blocked": "Buried / blocked by the blocker variant; not usable.",
+        "cleared": "The blocker is gone (cleared by an item); usable."
+      },
+      "variants": { "blocker": ["sand", "rubble", "ice", "brambles"] },
+      "notes": "Height = the level difference it climbs (levels × levelHeight). The blocker is a separate overlay that disappears when cleared."
+    },
+    {
+      "id": "blocked_path",
+      "name": "Blocked Path",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [2, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": { "blocked": "Covered by the blocker variant.", "cleared": "Clear; walkable ramp / path." },
+      "variants": { "blocker": ["sand", "rubble", "ice", "brambles"] }
+    },
+    {
+      "id": "ramp",
+      "name": "Ramp",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [2, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": { "open": "A ramp between two areas." }
+    },
+    {
+      "id": "doorway",
+      "name": "Doorway",
+      "category": "door",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 2.4 },
+      "collision": "none",
+      "states": { "open": "An always-open doorway / gap in a wall." },
+      "notes": "Sits in a room wall cell or on an area boundary wall."
+    },
+    {
+      "id": "gate",
+      "name": "Gate",
+      "category": "door",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 2.4 },
+      "collision": "solid",
+      "states": { "closed": "Portcullis down; blocks the way.", "open": "Portcullis raised; passable." },
+      "notes": "Sits in a room wall cell or on an area boundary. Opened by levers, switches or triggers."
+    },
+    {
+      "id": "lift",
+      "name": "Clockwork Lift",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": { "seized": "Rusted still; gear not turning.", "running": "Gear turning; the platform carries the player between the two areas." },
+      "notes": "Height = level difference. Bottom and top stops line up with the link anchors."
+    },
+    {
+      "id": "vines",
+      "name": "Vine Curtain",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "none",
+      "states": { "ready": "Climbable vines hanging from the upper area." }
+    },
+    {
+      "id": "ladder",
+      "name": "Ladder",
+      "category": "traversal",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "none",
+      "states": { "ready": "A climbable ladder." }
+    },
+    {
+      "id": "lever",
+      "name": "Lever",
+      "category": "switch",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1 },
+      "collision": "solid",
+      "states": { "up": "Not pulled.", "down": "Pulled (its gate is open)." }
+    },
+    {
+      "id": "wall_switch",
+      "name": "Out-of-reach Switch",
+      "category": "switch",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1 },
+      "collision": "none",
+      "states": { "up": "Not hit.", "down": "Hit from afar (e.g. by a thrown Ricochet Shield)." },
+      "notes": "Mounted high or in a wall: the player can't reach it, an item must hit it."
+    },
+    {
+      "id": "pressure_plate",
+      "name": "Pressure Plate",
+      "category": "mechanism",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 0.1 },
+      "collision": "trigger",
+      "states": { "up": "Nothing on it.", "pressed": "Weighed down (glows)." },
+      "variants": { "weight": ["light", "heavy"] },
+      "notes": "heavy = only a crate presses it; light = the player too."
+    },
+    {
+      "id": "beam_emitter",
+      "name": "Beam Emitter",
+      "category": "beam",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1.2 },
+      "collision": "solid",
+      "states": { "on": "Shining along its facing.", "broken": "Shattered by its own beam coming back; dark." },
+      "notes": "Often set into a wall cell. The beam runs at beamHeight along grid rows / columns."
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror",
+      "category": "beam",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1.5 },
+      "collision": "solid",
+      "states": {
+        "/": "Diagonal: turns a beam 90° (east ↔ north, west ↔ south).",
+        "\\": "Diagonal: turns a beam 90° (east ↔ south, west ↔ north).",
+        "|": "Flat across x: sends east / west beams straight back; blocks north / south.",
+        "-": "Flat across z: sends north / south beams straight back; blocks east / west."
+      },
+      "variants": { "turnable": ["fixed", "turnable"] },
+      "notes": "Turnable mirrors rotate to their next angle when the player uses them from a neighbouring cell."
+    },
+    {
+      "id": "light_crystal",
+      "name": "Light Switch Crystal",
+      "category": "beam",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 1.2 },
+      "collision": "solid",
+      "states": { "dark": "No beam on it.", "lit": "A beam reaches it (glows)." },
+      "notes": "Often set into a wall cell."
+    },
+    {
+      "id": "room_wall",
+      "name": "Room Wall Tile",
+      "category": "room",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 2.6 },
+      "collision": "solid",
+      "states": { "solid": "A wall cell of a top-down room." },
+      "notes": "Front-row walls (facing the camera) should be low or cut away so the room stays readable."
+    },
+    {
+      "id": "room_floor",
+      "name": "Room Floor Tile",
+      "category": "room",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 0 },
+      "collision": "walkable_top",
+      "states": { "floor": "A floor cell of a top-down room." }
+    },
+    {
+      "id": "pit",
+      "name": "Pit",
+      "category": "room",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 0 },
+      "collision": "solid",
+      "states": { "open": "A hole; blocks walking.", "filled": "A crate sank into it; walkable." }
+    },
+    {
+      "id": "area_wall",
+      "name": "Area Boundary Wall",
+      "category": "boundary",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 2.4 },
+      "collision": "solid",
+      "states": { "solid": "Visible wall between two areas at the same height (one cell long segment; tile it)." },
+      "notes": "Edges between areas are gated anyway; this makes same-level gates readable (hedge, fence, wall per biome)."
+    },
+    {
+      "id": "chest",
+      "name": "Treasure Chest",
+      "category": "reward",
+      "status": "needed",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": 0.8 },
+      "collision": "solid",
+      "states": { "closed": "Waiting to be opened.", "open": "Looted." },
+      "notes": "Placed at reward slots by the generator."
+    },
+    {
+      "id": "cliff",
+      "name": "Mini Cliff",
+      "category": "terrain",
+      "status": "procedural",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": { "solid": "Stage Studio cardboard mini cliff (set piece type cliff)." },
+      "notes": "Built from the Stage Studio set-piece definition (x, z, width, depth, height, covering)."
+    },
+    {
+      "id": "tallCliff",
+      "name": "Tall Cliff",
+      "category": "terrain",
+      "status": "procedural",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "walkable_top",
+      "states": { "solid": "Stage Studio cardboard tall cliff (set piece type tallCliff)." }
+    },
+    {
+      "id": "castleWall",
+      "name": "Castle Wall",
+      "category": "terrain",
+      "status": "procedural",
+      "unity": { "prefab": "" },
+      "size": { "cells": [1, 1], "height": "parametric" },
+      "collision": "solid",
+      "states": { "solid": "Stage Studio castle wall (set piece type castleWall) — the enclosure of a room." }
+    }
+  ],
+  "animations": [
+    { "id": "walk", "name": "Walk", "puppetState": "Walk", "status": "ready" },
+    { "id": "jump", "name": "Jump up", "puppetState": "Jump", "status": "ready", "notes": "Must clear one level (levelHeight)." },
+    { "id": "drop", "name": "Drop down", "puppetState": "Jump", "status": "ready" },
+    { "id": "climb", "name": "Climb", "puppetState": "Climb", "status": "needed", "notes": "New puppet state: climbing vines / ladders up and down." },
+    { "id": "ride", "name": "Ride a lift", "puppetState": "Idle", "status": "ready" },
+    { "id": "push", "name": "Push", "puppetState": "Push", "status": "needed", "notes": "New puppet state: leaning into a boulder / crate while it slides one cell." },
+    { "id": "use", "name": "Use / interact", "puppetState": "InteractChest", "itemAction": "use", "status": "ready", "notes": "With an item: play the item's held `use` action (Wind Bellows has one)." },
+    { "id": "throw", "name": "Throw an item", "puppetState": "Attack", "itemAction": "throw", "status": "ready", "notes": "Switch hit from afar: the Ricochet Shield's held `throw` action." },
+    { "id": "rotate", "name": "Turn a mirror", "puppetState": "InteractChest", "status": "ready" },
+    { "id": "shield", "name": "Angle the shield", "puppetState": "Defend", "itemAction": "defend", "status": "in_progress", "notes": "Hold the Ricochet Shield up at / or \\ (Defend pose, shield angled)." }
+  ]
+}

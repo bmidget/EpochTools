@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import type http from 'node:http';
 import path from 'node:path';
 import type { DataRepository } from '../../../shared/src/repository.ts';
+import { savePlaygroundGarment } from '../../../shared/src/puppetAssets.ts';
+import { metaErrors } from './studioApi.ts';
 import { renderBackgroundVariants } from './spriteImport/background.ts';
+import { ZONE_COLORS, boneMap, defaultBands, detectLayeredSheet, garmentKeyOf, islandImage } from './spriteImport/garments.ts';
 import type { ImportSettings } from './spriteImport/pipeline.ts';
 import { encodePng, resizeImage } from './spriteImport/raster.ts';
 import { type ImportSession, type ImportSessionStore, decodeImageBytes, isValidPuppetId } from './spriteImport/session.ts';
@@ -24,7 +27,10 @@ import { type ImportSession, type ImportSessionStore, decodeImageBytes, isValidP
  *   GET  /api/import/sessions/:id/cut/:view.png   part index per pixel (R = role+1)
  *   GET  /api/import/sessions/:id/build           draft puppet (preview rig) + part geometry
  *   GET  /api/import/sessions/:id/sprites/:name.png
- *   POST /api/import/sessions/:id/save            write to data/playground
+ *   GET  /api/import/sessions/:id/layers          layered sheet: tags, fits, bands, garment pieces
+ *   GET  /api/import/sessions/:id/island/:n.png   one island's pixels (garment fitting)
+ *   GET  /api/import/sessions/:id/zones/:key/:view garment zone map (zone tint + part boundaries)
+ *   POST /api/import/sessions/:id/save            write to data/playground (puppet, sprites, garments)
  */
 
 export interface ImportApiContext {
@@ -73,6 +79,11 @@ export function sessionSummary(s: ImportSession): unknown {
   return { ...s.info, analysis: s.pipeline.analysis };
 }
 
+/** Garment definitions with sprite roots pointing at the session's draft sprites. */
+function draftGarments(s: ImportSession) {
+  return s.pipeline.rig(s.settings).garments.map((g) => ({ ...g.def, spriteRoot: `__import/${s.info.id}/g/${g.def.id}` }));
+}
+
 /** Builds the draft puppet whose sprites are served from the session (for live preview). */
 function previewBuild(s: ImportSession) {
   const result = s.pipeline.rig(s.settings);
@@ -104,6 +115,8 @@ function previewBuild(s: ImportSession) {
   }));
   return {
     puppet,
+    garments: draftGarments(s),
+    layered: s.pipeline.isLayered(s.settings),
     scale: result.scale,
     warnings: result.warnings,
     notes: result.notes,
@@ -296,6 +309,80 @@ export async function handleImportRequest(
       sendJson(res, 200, previewBuild(session));
       return true;
     }
+    if (req.method === 'GET' && sub === '/layers') {
+      const pl = session.pipeline;
+      const layout = pl.layout(settings);
+      const layered = pl.isLayered(settings);
+      const tags = pl.layerTags(settings);
+      const fits = layered ? pl.garmentFits(settings) : {};
+      const built = layered ? pl.garments(settings) : { garments: [], notes: [] };
+      const bands: Record<string, unknown> = {};
+      const anchors: Record<string, unknown> = {};
+      if (layered) {
+        for (const v of pl.views(settings).views) {
+          if (v.mirroredFrom) continue;
+          const map = boneMap(v, pl.source.width, pl.source.height);
+          anchors[v.view] = { head: map.bbox.get('head') ?? null, torso: map.bbox.get('torso') ?? null };
+          for (const g of built.garments) {
+            const k = `${g.key}:${v.view}`;
+            bands[k] = settings.layers?.bands?.[k] ?? defaultBands(g.slot, g.style, v.view, map);
+          }
+        }
+      }
+      sendJson(res, 200, roundPoints({
+        layered,
+        composition: settings.layers?.composition ?? null,
+        detected: detectLayeredSheet(layout),
+        tags,
+        autoTags: !settings.layers?.tags,
+        fits,
+        bands,
+        anchors,
+        notes: built.notes,
+        garments: built.garments.map((g) => ({
+          key: g.key,
+          slot: g.slot,
+          style: g.style ?? null,
+          name: g.name,
+          views: Object.fromEntries(Object.entries(g.views).map(([v, gv]) => [v, {
+            islands: gv!.islands,
+            mirroredFrom: gv!.mirroredFrom ?? null,
+            splitLine: gv!.splitLine ?? null,
+            pieces: gv!.pieces.map((pc) => ({ bone: pc.bone, band: pc.band, origin: pc.origin, width: pc.sprite.width, height: pc.sprite.height })),
+          }])),
+        })),
+        keys: [...new Set(tags.filter((t) => t.view !== 'ignore').map(garmentKeyOf))],
+      }));
+      return true;
+    }
+    const zoneMatch = sub.match(/^\/zones\/([a-z0-9_]+)\/(front|back)$/);
+    if (req.method === 'GET' && zoneMatch) {
+      const z = session.pipeline.garmentZones(settings, zoneMatch[1]!, zoneMatch[2] as 'front' | 'back');
+      if (!z) {
+        sendJson(res, 404, { error: 'No drawing of that garment in that view.' });
+        return true;
+      }
+      sendJson(res, 200, {
+        origin: z.origin,
+        width: z.image.width,
+        height: z.image.height,
+        bones: z.bones,
+        colors: ZONE_COLORS,
+        png: 'data:image/png;base64,' + Buffer.from(encodePng(z.image, true)).toString('base64'),
+      });
+      return true;
+    }
+    const islandMatch = sub.match(/^\/island\/(\d+)\.png$/);
+    if (req.method === 'GET' && islandMatch) {
+      const layout = session.pipeline.layout(settings);
+      const isl = layout.islands.find((i) => i.id === Number(islandMatch[1]));
+      if (!isl) {
+        sendJson(res, 404, { error: 'No such island' });
+        return true;
+      }
+      sendPng(res, encodePng(islandImage(layout, session.pipeline.background(settings).cutout, isl).image, true));
+      return true;
+    }
     const spriteMatch = sub.match(/^\/sprites\/([a-z0-9_]+)\.png$/);
     if (req.method === 'GET' && spriteMatch) {
       const result = session.pipeline.rig(settings);
@@ -321,7 +408,12 @@ export async function handleImportRequest(
       }
       const master = repo.loadScope('master');
       if (master.puppets.puppets.some((pp) => pp.id === out.id)) {
-        sendJson(res, 409, { error: `"${out.id}" is a master puppet id — pick a different id for the playground copy.` });
+        sendJson(res, 409, { error: `"${out.id}" is a master puppet id — pick a different id (use "Replaces" to stand in for ${out.id}).` });
+        return true;
+      }
+      const metaProblems = settings.meta ? metaErrors(repo, out.id, settings.meta) : [];
+      if (metaProblems.length) {
+        sendJson(res, 400, { error: metaProblems.join(' '), errors: metaProblems });
         return true;
       }
       const result = session.pipeline.rig(settings);
@@ -348,6 +440,16 @@ export async function handleImportRequest(
         ),
         'utf8'
       );
+      // Garments go to the shared wardrobe so any layered puppet can wear them
+      const garmentIds: string[] = [];
+      for (const g of result.garments) {
+        const gDir = path.join(repo.playgroundDir, 'sprites', 'Wardrobe', g.def.id);
+        fs.rmSync(gDir, { recursive: true, force: true });
+        fs.mkdirSync(gDir, { recursive: true });
+        for (const sp of g.sprites) fs.writeFileSync(path.join(gDir, `${sp.name}.png`), encodePng(sp.image));
+        savePlaygroundGarment(repo, { ...g.def, spriteRoot: `Wardrobe/${g.def.id}` });
+        garmentIds.push(g.def.id);
+      }
       repo.savePlaygroundPuppet(result.puppet);
       session.info.savedAs = out.id;
       session.persist();
@@ -355,6 +457,8 @@ export async function handleImportRequest(
         ok: true,
         puppetId: out.id,
         sprites: result.sprites.map((s) => `Imported/${out.id}/rig/${s.name}.png`),
+        garments: garmentIds,
+        composition: result.puppet.composition,
         warnings: result.warnings,
       });
       return true;

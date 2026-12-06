@@ -1,0 +1,1134 @@
+{
+  "levelHeight": 1.2,
+  "world": {
+    "cellSize": 1.2,
+    "jumpLevels": 1,
+    "playerHeight": 2.432,
+    "playerRadius": 0.5,
+    "beamHeight": 1.2,
+    "groundDepthCells": 3,
+    "bandDepthCells": 2
+  },
+  "abilities": [
+    {
+      "id": "jump",
+      "name": "Jump",
+      "description": "Hop up one elevation level (about one mini cliff).",
+      "baseline": true
+    },
+    {
+      "id": "push",
+      "name": "Push",
+      "description": "Shove loose boulders and crates along the ground.",
+      "baseline": true
+    },
+    {
+      "id": "climb",
+      "name": "Climb",
+      "description": "Scale vines, cracks and rough walls. Requires climbing gear.",
+      "baseline": false,
+      "grantedByKeyTags": [
+        "scale_walls"
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "high_cliff_ascent",
+      "name": "The High Cliff",
+      "description": "Reach the top of a high cliff. A loose boulder, a sand-choked stair, an old seized lift and a curtain of vines each offer a way up.",
+      "tags": [
+        "traversal",
+        "elevation"
+      ],
+      "start": "cliff_base",
+      "goal": {
+        "zone": "cliff_top"
+      },
+      "setsFlags": [
+        "high_cliff_ascent:summit_reached"
+      ],
+      "zones": [
+        {
+          "id": "cliff_base",
+          "name": "Cliff Base",
+          "elevation": 0,
+          "layout": {
+            "x": 0,
+            "width": 16
+          }
+        },
+        {
+          "id": "mid_ledge",
+          "name": "Mid Ledge",
+          "elevation": 2,
+          "layout": {
+            "x": -4.5,
+            "width": 5
+          }
+        },
+        {
+          "id": "cliff_top",
+          "name": "Cliff Top",
+          "elevation": 3,
+          "layout": {
+            "x": 0,
+            "width": 16
+          }
+        }
+      ],
+      "pieces": [
+        {
+          "id": "boulder",
+          "type": "push_step",
+          "name": "Loose Boulder",
+          "from": "cliff_base",
+          "to": "mid_ledge",
+          "object": "boulder",
+          "x": 2.2,
+          "stepX": -1.4
+        },
+        {
+          "id": "sand_stairs",
+          "type": "cleared_path",
+          "name": "Sand-choked Stairs",
+          "from": "cliff_base",
+          "to": "mid_ledge",
+          "item": "clear_sand",
+          "blocker": "sand",
+          "look": "stairs",
+          "x": -6
+        },
+        {
+          "id": "ledge_jump",
+          "type": "jump",
+          "from": "mid_ledge",
+          "to": "cliff_top"
+        },
+        {
+          "id": "old_lift",
+          "type": "lift",
+          "name": "Seized Clockwork Lift",
+          "from": "cliff_base",
+          "to": "cliff_top",
+          "item": "wind_up_mechanism",
+          "x": 4.2
+        },
+        {
+          "id": "vine_wall",
+          "type": "climb",
+          "name": "Vine Curtain",
+          "from": "cliff_base",
+          "to": "cliff_top",
+          "ability": "climb",
+          "look": "vines",
+          "x": 6.6
+        }
+      ],
+      "elements": [
+        {
+          "id": "boulder",
+          "name": "Loose Boulder",
+          "kind": "boulder",
+          "zone": "cliff_base",
+          "states": [
+            "loose",
+            "in_place"
+          ],
+          "initial": "loose",
+          "layout": {
+            "width": 1.2,
+            "height": 1.2,
+            "x": 2.2,
+            "byState": {
+              "in_place": {
+                "x": -1.4
+              }
+            }
+          },
+          "source": "boulder"
+        },
+        {
+          "id": "sand_stairs",
+          "name": "Sand-choked Stairs",
+          "kind": "stairs",
+          "zone": "cliff_base",
+          "states": [
+            "blocked",
+            "cleared"
+          ],
+          "initial": "blocked",
+          "variant": {
+            "blocker": "sand"
+          },
+          "layout": {
+            "width": 1.8,
+            "height": 2.4,
+            "x": -6
+          },
+          "source": "sand_stairs"
+        },
+        {
+          "id": "old_lift",
+          "name": "Seized Clockwork Lift",
+          "kind": "lift",
+          "zone": "cliff_base",
+          "states": [
+            "seized",
+            "running"
+          ],
+          "initial": "seized",
+          "layout": {
+            "width": 1.4,
+            "height": 3.5999999999999996,
+            "x": 4.2
+          },
+          "source": "old_lift"
+        },
+        {
+          "id": "vine_wall",
+          "name": "Vine Curtain",
+          "kind": "vines",
+          "zone": "cliff_base",
+          "states": [
+            "ready"
+          ],
+          "initial": "ready",
+          "layout": {
+            "width": 1.6,
+            "height": 3.5999999999999996,
+            "x": 6.6
+          },
+          "source": "vine_wall"
+        }
+      ],
+      "actions": [
+        {
+          "id": "boulder_push",
+          "label": "Push the boulder into place",
+          "at": "cliff_base",
+          "target": "boulder",
+          "needs": {
+            "abilities": [
+              "push"
+            ],
+            "states": {
+              "boulder": "loose"
+            }
+          },
+          "sets": {
+            "boulder": "in_place"
+          },
+          "animation": "push",
+          "source": "boulder"
+        },
+        {
+          "id": "boulder_hop",
+          "label": "Hop up the boulder to Mid Ledge",
+          "at": "cliff_base",
+          "to": "mid_ledge",
+          "target": "boulder",
+          "needs": {
+            "abilities": [
+              "jump"
+            ],
+            "states": {
+              "boulder": "in_place"
+            }
+          },
+          "animation": "jump",
+          "source": "boulder"
+        },
+        {
+          "id": "boulder_down",
+          "label": "Drop down to Cliff Base",
+          "at": "mid_ledge",
+          "to": "cliff_base",
+          "animation": "drop",
+          "source": "boulder"
+        },
+        {
+          "id": "sand_stairs_clear",
+          "label": "Clear the sand",
+          "at": "cliff_base",
+          "target": "sand_stairs",
+          "needs": {
+            "keyTags": [
+              "clear_sand"
+            ],
+            "states": {
+              "sand_stairs": "blocked"
+            }
+          },
+          "sets": {
+            "sand_stairs": "cleared"
+          },
+          "source": "sand_stairs"
+        },
+        {
+          "id": "sand_stairs",
+          "label": "Go up Sand-choked Stairs",
+          "at": "cliff_base",
+          "to": "mid_ledge",
+          "target": "sand_stairs",
+          "needs": {
+            "states": {
+              "sand_stairs": "cleared"
+            }
+          },
+          "twoWay": true,
+          "animation": "walk",
+          "source": "sand_stairs"
+        },
+        {
+          "id": "ledge_jump",
+          "label": "Jump up to Cliff Top",
+          "at": "mid_ledge",
+          "to": "cliff_top",
+          "needs": {
+            "abilities": [
+              "jump"
+            ]
+          },
+          "animation": "jump",
+          "source": "ledge_jump"
+        },
+        {
+          "id": "ledge_jump_down",
+          "label": "Drop down to Mid Ledge",
+          "at": "cliff_top",
+          "to": "mid_ledge",
+          "animation": "drop",
+          "source": "ledge_jump"
+        },
+        {
+          "id": "old_lift_power",
+          "label": "Get the lift running",
+          "at": "cliff_base",
+          "target": "old_lift",
+          "needs": {
+            "keyTags": [
+              "wind_up_mechanism"
+            ],
+            "states": {
+              "old_lift": "seized"
+            }
+          },
+          "sets": {
+            "old_lift": "running"
+          },
+          "source": "old_lift"
+        },
+        {
+          "id": "old_lift",
+          "label": "Ride the lift to Cliff Top",
+          "at": "cliff_base",
+          "to": "cliff_top",
+          "target": "old_lift",
+          "needs": {
+            "states": {
+              "old_lift": "running"
+            }
+          },
+          "twoWay": true,
+          "animation": "ride",
+          "source": "old_lift"
+        },
+        {
+          "id": "vine_wall",
+          "label": "Climb the vines",
+          "at": "cliff_base",
+          "to": "cliff_top",
+          "target": "vine_wall",
+          "needs": {
+            "abilities": [
+              "climb"
+            ]
+          },
+          "twoWay": true,
+          "animation": "climb",
+          "source": "vine_wall"
+        }
+      ],
+      "solutions": [
+        {
+          "id": "boulder_step",
+          "name": "Boulder Step",
+          "loadout": {},
+          "parts": [
+            "boulder",
+            "mid_ledge_terrain"
+          ],
+          "description": "Push the boulder against the ledge, hop up it, then jump to the top. Movement only."
+        },
+        {
+          "id": "vine_climb",
+          "name": "Vine Climb",
+          "loadout": {
+            "abilities": [
+              "climb"
+            ]
+          },
+          "parts": [
+            "vine_wall"
+          ],
+          "description": "Climb the vine curtain. Climbing is a movement that needs an item (climbing gear)."
+        },
+        {
+          "id": "sand_stairs",
+          "name": "Buried Stairs",
+          "loadout": {
+            "keyTags": [
+              "clear_sand"
+            ]
+          },
+          "parts": [
+            "mid_ledge_terrain",
+            "sand_stairs"
+          ],
+          "description": "Wind Bellows clears the sand off old carved stairs up to the ledge; jump the rest. Item + movement."
+        },
+        {
+          "id": "old_lift",
+          "name": "Old Lift",
+          "loadout": {
+            "keyTags": [
+              "wind_up_mechanism"
+            ]
+          },
+          "parts": [
+            "old_lift"
+          ],
+          "description": "Clockwork Spinner winds the seized lift, which carries you straight up. Item only."
+        }
+      ],
+      "variation": {
+        "minSolutions": 2
+      },
+      "layout": {
+        "width": 16,
+        "depth": 8
+      },
+      "placement": {
+        "sites": [
+          "overworld",
+          "cave",
+          "monument"
+        ],
+        "excludeSafeHavens": true
+      },
+      "rewardSlots": [
+        {
+          "id": "summit_cache",
+          "zone": "cliff_top",
+          "accepts": [
+            "Chest"
+          ],
+          "note": "A treasure chest up on the cliff top."
+        }
+      ],
+      "features": [
+        {
+          "id": "mid_ledge_terrain",
+          "type": "cliff",
+          "zone": "mid_ledge",
+          "source": "@terrain",
+          "layout": {
+            "x": -4.5,
+            "width": 5,
+            "z": 4,
+            "depth": 2.5
+          }
+        },
+        {
+          "id": "cliff_top_terrain",
+          "type": "tallCliff",
+          "zone": "cliff_top",
+          "source": "@terrain",
+          "layout": {
+            "x": 0,
+            "width": 16,
+            "z": 6,
+            "depth": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "crate_courtyard",
+      "name": "The Crate Courtyard",
+      "description": "A walled courtyard guards a vault to the east. Crates slide exactly one space per push and can never be pulled: weigh down both pressure plates to open the vault gate, sink a crate into the pit to reach the side door, or bounce a Ricochet Shield off the gate switch.",
+      "tags": [
+        "push_blocks",
+        "courtyard"
+      ],
+      "start": "courtyard",
+      "goal": {
+        "zone": "vault"
+      },
+      "setsFlags": [
+        "crate_courtyard:vault_opened"
+      ],
+      "zones": [
+        {
+          "id": "courtyard",
+          "name": "Courtyard",
+          "elevation": 0,
+          "layout": {
+            "x": -2,
+            "width": 10
+          }
+        },
+        {
+          "id": "vault",
+          "name": "Vault",
+          "elevation": 0,
+          "layout": {
+            "x": 5.5,
+            "width": 5
+          }
+        }
+      ],
+      "grid": {
+        "zone": "courtyard",
+        "map": [
+          "#######",
+          "#.....#",
+          "#.....#",
+          "#..#..#",
+          "#....~#",
+          "#######"
+        ],
+        "entry": [
+          3,
+          4
+        ],
+        "blocks": [
+          {
+            "id": "crate_a",
+            "name": "West Crate",
+            "at": [
+              2,
+              2
+            ]
+          },
+          {
+            "id": "crate_b",
+            "name": "East Crate",
+            "at": [
+              4,
+              2
+            ]
+          }
+        ],
+        "plates": [
+          {
+            "id": "plate_w",
+            "name": "West Plate",
+            "at": [
+              1,
+              1
+            ],
+            "heavy": true
+          },
+          {
+            "id": "plate_e",
+            "name": "East Plate",
+            "at": [
+              5,
+              1
+            ],
+            "heavy": true
+          }
+        ],
+        "resettable": true
+      },
+      "pieces": [
+        {
+          "id": "vault_gate",
+          "type": "gate",
+          "name": "Vault Gate",
+          "from": "courtyard",
+          "to": "vault",
+          "cell": [
+            6,
+            2
+          ],
+          "x": 1
+        },
+        {
+          "id": "plates_open_gate",
+          "type": "opens_when",
+          "name": "Plates open the gate",
+          "opens": "vault_gate",
+          "mode": "all",
+          "when": [
+            {
+              "id": "plate_w",
+              "state": "pressed"
+            },
+            {
+              "id": "plate_e",
+              "state": "pressed"
+            }
+          ]
+        },
+        {
+          "id": "gate_switch",
+          "type": "remote_switch",
+          "name": "Gate Switch",
+          "zone": "courtyard",
+          "opens": "vault_gate",
+          "item": "hit_distant_switch",
+          "cell": [
+            5,
+            0
+          ],
+          "x": 2.4
+        },
+        {
+          "id": "side_door",
+          "type": "path",
+          "name": "Side Door",
+          "look": "door",
+          "from": "courtyard",
+          "to": "vault",
+          "cell": [
+            6,
+            4
+          ],
+          "x": 2.8
+        }
+      ],
+      "elements": [
+        {
+          "id": "vault_gate",
+          "name": "Vault Gate",
+          "kind": "gate",
+          "zone": "courtyard",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "initial": "closed",
+          "layout": {
+            "width": 1.6,
+            "height": 2.4,
+            "x": 1,
+            "cell": [
+              6,
+              2
+            ]
+          },
+          "source": "vault_gate"
+        },
+        {
+          "id": "gate_switch",
+          "name": "Gate Switch",
+          "kind": "wall_switch",
+          "zone": "courtyard",
+          "states": [
+            "up",
+            "down"
+          ],
+          "initial": "up",
+          "layout": {
+            "width": 0.8,
+            "height": 1,
+            "x": 2.4,
+            "cell": [
+              5,
+              0
+            ]
+          },
+          "source": "gate_switch"
+        },
+        {
+          "id": "side_door",
+          "name": "Side Door",
+          "kind": "doorway",
+          "zone": "courtyard",
+          "states": [
+            "open"
+          ],
+          "initial": "open",
+          "layout": {
+            "width": 1.8,
+            "height": 2.4,
+            "x": 2.8,
+            "cell": [
+              6,
+              4
+            ]
+          },
+          "source": "side_door"
+        }
+      ],
+      "actions": [
+        {
+          "id": "vault_gate",
+          "label": "Go through Vault Gate",
+          "at": "courtyard",
+          "to": "vault",
+          "target": "vault_gate",
+          "needs": {
+            "states": {
+              "vault_gate": "open"
+            }
+          },
+          "twoWay": true,
+          "animation": "walk",
+          "atCell": [
+            5,
+            2
+          ],
+          "source": "vault_gate"
+        },
+        {
+          "id": "gate_switch_hit",
+          "label": "Hit the switch from afar",
+          "at": "courtyard",
+          "target": "gate_switch",
+          "needs": {
+            "states": {
+              "gate_switch": "up"
+            },
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "sets": {
+            "gate_switch": "down",
+            "vault_gate": "open"
+          },
+          "source": "gate_switch"
+        },
+        {
+          "id": "side_door",
+          "label": "Go through Side Door",
+          "at": "courtyard",
+          "to": "vault",
+          "target": "side_door",
+          "twoWay": true,
+          "animation": "walk",
+          "atCell": [
+            5,
+            4
+          ],
+          "source": "side_door"
+        }
+      ],
+      "solutions": [
+        {
+          "id": "crate_bridge",
+          "name": "Crate Bridge",
+          "loadout": {},
+          "parts": [
+            "crate_b",
+            "side_door"
+          ],
+          "description": "Push the east crate down and into the pit so it sinks and fills it, then cross to the side door. Movement only."
+        },
+        {
+          "id": "long_crate_bridge",
+          "name": "Long Crate Bridge",
+          "loadout": {},
+          "parts": [
+            "crate_a",
+            "side_door"
+          ],
+          "description": "Push the west crate three spaces east and down into the pit, then cross to the side door. Movement only — found by the route finder."
+        },
+        {
+          "id": "weigh_plates",
+          "name": "Weigh the Plates",
+          "loadout": {},
+          "parts": [
+            "crate_a",
+            "crate_b",
+            "plate_e",
+            "plate_w",
+            "vault_gate"
+          ],
+          "description": "Push both crates onto the pressure plates (one space per push); the gate opens. Movement only."
+        },
+        {
+          "id": "ricochet_switch",
+          "name": "Ricochet Switch",
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "parts": [
+            "gate_switch",
+            "vault_gate"
+          ],
+          "description": "Bounce the Ricochet Shield off the gate switch above the wall; the gate swings open. Item only."
+        }
+      ],
+      "variation": {
+        "minSolutions": 2
+      },
+      "layout": {
+        "width": 16,
+        "depth": 8
+      },
+      "placement": {
+        "sites": [
+          "overworld",
+          "cave",
+          "house",
+          "monument"
+        ],
+        "excludeSafeHavens": true
+      },
+      "rewardSlots": [
+        {
+          "id": "vault_cache",
+          "zone": "vault",
+          "accepts": [
+            "Chest"
+          ],
+          "note": "The vault's treasure."
+        }
+      ],
+      "triggers": [
+        {
+          "id": "plates_open_gate",
+          "when": {
+            "plate_w": "pressed",
+            "plate_e": "pressed"
+          },
+          "sets": {
+            "vault_gate": "open"
+          },
+          "source": "plates_open_gate"
+        }
+      ],
+      "features": [
+        {
+          "id": "courtyard_walls",
+          "type": "castleWall",
+          "zone": "courtyard",
+          "source": "@terrain",
+          "minHeight": 2.6,
+          "layout": {
+            "x": -2,
+            "width": 10,
+            "z": 5,
+            "depth": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunbeam_sanctum",
+      "name": "The Sunbeam Sanctum",
+      "description": "A sealed sanctum opens to light. The Sun Lens shines across the hall: ricochet its beam off the Ricochet Shield onto the north crystal, bank it off the turning mirror and the shield onto the west crystal, or send it back into the lens with the wall mirror to shatter it.",
+      "tags": [
+        "light_beam",
+        "mirrors"
+      ],
+      "start": "beam_hall",
+      "goal": {
+        "zone": "sanctum"
+      },
+      "setsFlags": [
+        "sunbeam_sanctum:sanctum_opened"
+      ],
+      "zones": [
+        {
+          "id": "beam_hall",
+          "name": "Beam Hall",
+          "elevation": 0,
+          "layout": {
+            "x": -2,
+            "width": 11
+          }
+        },
+        {
+          "id": "sanctum",
+          "name": "Sanctum",
+          "elevation": 0,
+          "layout": {
+            "x": 6,
+            "width": 4
+          }
+        }
+      ],
+      "grid": {
+        "zone": "beam_hall",
+        "map": [
+          "#########",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#########"
+        ],
+        "entry": [
+          4,
+          5
+        ],
+        "blocks": [],
+        "lasers": [
+          {
+            "id": "sun_lens",
+            "name": "Sun Lens",
+            "at": [
+              0,
+              3
+            ],
+            "dir": "E",
+            "breakable": true
+          }
+        ],
+        "mirrors": [
+          {
+            "id": "turning_mirror",
+            "name": "Turning Mirror",
+            "at": [
+              6,
+              3
+            ],
+            "angle": "/",
+            "angles": [
+              "/",
+              "\\"
+            ]
+          },
+          {
+            "id": "wall_mirror",
+            "name": "Wall Mirror",
+            "at": [
+              2,
+              1
+            ],
+            "angle": "|",
+            "angles": [
+              "|",
+              "-"
+            ]
+          }
+        ],
+        "sensors": [
+          {
+            "id": "north_crystal",
+            "name": "North Crystal",
+            "at": [
+              3,
+              0
+            ]
+          },
+          {
+            "id": "west_crystal",
+            "name": "West Crystal",
+            "at": [
+              0,
+              5
+            ]
+          }
+        ],
+        "shield": {
+          "keyTag": "hit_distant_switch"
+        }
+      },
+      "pieces": [
+        {
+          "id": "sanctum_door",
+          "type": "gate",
+          "name": "Sanctum Door",
+          "from": "beam_hall",
+          "to": "sanctum",
+          "cell": [
+            7,
+            0
+          ],
+          "x": 2
+        },
+        {
+          "id": "light_opens_door",
+          "type": "opens_when",
+          "name": "Light opens the door",
+          "opens": "sanctum_door",
+          "mode": "any",
+          "when": [
+            {
+              "id": "north_crystal",
+              "state": "lit"
+            },
+            {
+              "id": "west_crystal",
+              "state": "lit"
+            },
+            {
+              "id": "sun_lens",
+              "state": "broken"
+            }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "id": "sanctum_door",
+          "name": "Sanctum Door",
+          "kind": "gate",
+          "zone": "beam_hall",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "initial": "closed",
+          "layout": {
+            "width": 1.6,
+            "height": 2.4,
+            "x": 2,
+            "cell": [
+              7,
+              0
+            ]
+          },
+          "source": "sanctum_door"
+        }
+      ],
+      "actions": [
+        {
+          "id": "sanctum_door",
+          "label": "Go through Sanctum Door",
+          "at": "beam_hall",
+          "to": "sanctum",
+          "target": "sanctum_door",
+          "needs": {
+            "states": {
+              "sanctum_door": "open"
+            }
+          },
+          "twoWay": true,
+          "animation": "walk",
+          "atCell": [
+            7,
+            1
+          ],
+          "source": "sanctum_door"
+        }
+      ],
+      "solutions": [
+        {
+          "id": "shield_ricochet",
+          "name": "Shield Ricochet",
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "parts": [
+            "north_crystal"
+          ],
+          "description": "Laser → shield → switch: stand in the beam and angle the Ricochet Shield so it bounces onto the north crystal."
+        },
+        {
+          "id": "backfire",
+          "name": "Backfire",
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "parts": [
+            "wall_mirror"
+          ],
+          "description": "Laser → shield → mirror → laser: bounce the beam up to the wall mirror, turn it flat so the beam comes straight back, and it shatters the Sun Lens."
+        },
+        {
+          "id": "mirror_bank_shot",
+          "name": "Mirror Bank Shot",
+          "loadout": {
+            "keyTags": [
+              "hit_distant_switch"
+            ]
+          },
+          "parts": [
+            "turning_mirror",
+            "west_crystal"
+          ],
+          "description": "Laser → mirror → shield → switch: turn the mirror to send the beam south, then angle the shield to bounce it onto the west crystal."
+        }
+      ],
+      "variation": {
+        "minSolutions": 2
+      },
+      "layout": {
+        "width": 16,
+        "depth": 8
+      },
+      "placement": {
+        "sites": [
+          "cave",
+          "house",
+          "monument",
+          "overworld"
+        ],
+        "excludeSafeHavens": true
+      },
+      "rewardSlots": [
+        {
+          "id": "sanctum_cache",
+          "zone": "sanctum",
+          "accepts": [
+            "Chest"
+          ],
+          "note": "The sanctum's treasure."
+        }
+      ],
+      "triggers": [
+        {
+          "id": "light_opens_door_1",
+          "when": {
+            "north_crystal": "lit"
+          },
+          "sets": {
+            "sanctum_door": "open"
+          },
+          "source": "light_opens_door"
+        },
+        {
+          "id": "light_opens_door_2",
+          "when": {
+            "west_crystal": "lit"
+          },
+          "sets": {
+            "sanctum_door": "open"
+          },
+          "source": "light_opens_door"
+        },
+        {
+          "id": "light_opens_door_3",
+          "when": {
+            "sun_lens": "broken"
+          },
+          "sets": {
+            "sanctum_door": "open"
+          },
+          "source": "light_opens_door"
+        }
+      ],
+      "features": [
+        {
+          "id": "beam_hall_walls",
+          "type": "castleWall",
+          "zone": "beam_hall",
+          "source": "@terrain",
+          "minHeight": 2.6,
+          "layout": {
+            "x": -2,
+            "width": 11,
+            "z": 5,
+            "depth": 0.8
+          }
+        }
+      ]
+    }
+  ]
+}

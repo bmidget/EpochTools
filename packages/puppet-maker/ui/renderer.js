@@ -1,6 +1,11 @@
-// Shared puppet renderer for the Rig Tester and the Sprite-from-Image preview.
-// Ported from the original inline Puppet Maker script; parameterised instead of
-// reading DOM controls, so both tools draw puppets exactly the same way.
+// Shared puppet renderer for every preview in the Puppet Maker studio.
+// Layer composition (garments), clip poses and feature faces come from the tested engine
+// modules in src/engine (served type-stripped), so the browser draws exactly what the docs
+// and tests describe (docs/puppets/).
+import { composeViewNodes, sortForDraw, movedDepthOf } from '../src/engine/layers.ts';
+import { layoutFeatureFace, featureFaceSprites } from '../src/engine/face.ts';
+import { skinJointsFor, jointTwist, alongJoint, deformPoint } from '../src/engine/skin.ts';
+import { solveReach, blendTarget } from '../src/engine/reach.ts';
 
 export const spriteCache = new Map();
 
@@ -21,9 +26,15 @@ export function clearSpriteCache(prefix) {
 
 /** Resolves when every listed image has loaded (or failed). */
 export function whenLoaded(images) {
+  // addEventListener (not onload=) so the same cached image can be awaited by several callers
   return Promise.all(
-    images.filter(Boolean).map((img) =>
-      img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })
+    [...new Set(images.filter(Boolean))].map((img) =>
+      img.complete
+        ? Promise.resolve()
+        : new Promise((r) => {
+            img.addEventListener('load', r, { once: true });
+            img.addEventListener('error', r, { once: true });
+          })
     )
   );
 }
@@ -66,6 +77,16 @@ export function preloadPuppet(puppet, itemId) {
   return imgs;
 }
 
+/** Preloads garment sprites and feature-face sprites. */
+export function preloadExtras(garments = [], features = null, faceSets = []) {
+  const imgs = [];
+  for (const g of garments) {
+    for (const v of Object.values(g.views || {})) for (const pc of v?.pieces || []) imgs.push(loadImg(g.spriteRoot + '/' + pc.sprite + '.png'));
+  }
+  for (const sp of featureFaceSprites(features, faceSets)) imgs.push(loadImg(sp + '.png'));
+  return imgs;
+}
+
 function drawSpriteOrBox(ctx, cx, cy, pose, img, targetH, fallbackW, fallbackH, fallbackColor) {
   ctx.save();
   ctx.translate(cx + pose.x * 1.4, cy + pose.y * 1.4);
@@ -87,7 +108,7 @@ export function limbDrive(frame, chain, side, phase) {
   const g = frame.pose.gait;
   const p = frame.pose.parts;
   const hasPhase = typeof phase === 'number' && Number.isFinite(phase);
-  if (frame.pose.state === 'Walk' && g) {
+  if ((frame.pose.state === 'Walk' || frame.pose.clip) && g) {
     const table = chain === 'arm' ? g.armTable : g.legTable;
     if (hasPhase && table && table.length) return sampleGaitTable(table, phase);
     if (chain === 'arm') return side === 'l' ? g.armL : g.armR;
@@ -387,12 +408,49 @@ export function spritePointToWorld(node, wtf, limbPose, sx, sy, imgH) {
   return { x: wtf.x + cx, y: wtf.y - cy };
 }
 
+/**
+ * World point of a sprite-pixel position on a node whose sprite bends at internal joints
+ * (single-sprite limbs), with the rotation of the segment it lies on.
+ */
+function jointedPointWorld(par, pw, lp, sx, sy, H) {
+  const p0 = spritePointToWorld(par, pw, lp, sx, sy, H);
+  const p1 = spritePointToWorld(par, pw, lp, sx + 10, sy, H);
+  return { x: p0.x, y: p0.y, rotDeg: (-Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI };
+}
+
+/**
+ * Grip nodes (`hand_*`, no sprite) hanging off a single-sprite limb with internal joints follow its
+ * elbow / wrist bends — otherwise a held sword stays where a straight arm's wrist would be.
+ */
+export function followInternalJoints(nodes, world, frame, root) {
+  for (const n of nodes) {
+    if (n.sprite || !n.parent || n.garment) continue;
+    const par = nodes.find((q) => q.id === n.parent);
+    if (!par || par.garment || !par.joints || !par.joints.length || !par.sprite) continue;
+    const lp = limbPoseFor(par, frame);
+    if (!lp) continue;
+    const img = loadImg(root + '/' + par.sprite + '.png');
+    if (!img || !img.complete || !img.naturalWidth) continue;
+    par.__w = img.naturalWidth;
+    par.__h = img.naturalHeight;
+    const pw = world.get(par.id);
+    if (!pw) continue;
+    const sx = (par.pivotX ?? 0.5) * img.naturalWidth + (n.x - par.x);
+    const sy = (1 - (par.pivotY ?? 0.5)) * img.naturalHeight - (n.y - par.y);
+    const wp = jointedPointWorld(par, pw, lp, sx, sy, img.naturalHeight);
+    const prev = world.get(n.id) || {};
+    // the grip's own rest rotation relative to its parent is 0 in our rigs: keep the segment's rotation
+    world.set(n.id, { ...prev, x: wp.x, y: wp.y, rotDeg: wp.rotDeg });
+  }
+  return world;
+}
+
 /** Vertical lift that puts the lowest foot of a walking puppet exactly on the ground. */
 function groundLift(nodes, frame, world, root) {
   let lowest = Infinity;
   for (const n of nodes) {
     const m = motionOf(n);
-    if (!m || m.type !== 'limb' || m.chain !== 'leg') continue;
+    if (!m || m.type !== 'limb' || m.chain !== 'leg' || n.garment) continue;
     const img = n.sprite ? loadImg(root + '/' + n.sprite + '.png') : null;
     if (!img || !img.complete || !img.naturalWidth) continue;
     n.__w = img.naturalWidth;
@@ -425,11 +483,162 @@ export function drawRigNode(ctx, cx, groundY, scaleFactor, node, img, rotDeg, dx
   ctx.translate(px, py);
   ctx.rotate((rotDeg * Math.PI) / 180);
   if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  if (node.fit) ctx.transform(node.fit[0], node.fit[1], node.fit[2], node.fit[3], 0, 0);
   const w = img.naturalWidth * scaleFactor;
   const h = img.naturalHeight * scaleFactor;
   const ax = (node.pivotX ?? 0.5) * w;
   const ay = (1 - (node.pivotY ?? 0.5)) * h;
   ctx.drawImage(img, -ax, -ay, w, h);
+  ctx.restore();
+}
+
+/**
+ * Draws a part with soft joints (docs/puppets/layers-and-outfits.md#soft-joints): regions away from
+ * the joints are drawn rigidly (clipped by half-planes at the band edges, turned about the joint when
+ * they lie beyond it); inside each joint band the sprite is cut into thin strips across the bone and
+ * every strip is mapped triangle by triangle onto its deformed position, so edges always match.
+ */
+export function drawSkinnedNode(ctx, cx, groundY, scaleFactor, node, worldTf, img, joints) {
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const W = img.naturalWidth;
+  const H = img.naturalHeight;
+  const px = (node.pivotX ?? 0.5) * W;
+  const py = (1 - (node.pivotY ?? 0.5)) * H;
+  const M = node.fit || [1, 0, 0, 1];
+  const det = M[0] * M[3] - M[1] * M[2] || 1;
+  const Minv = [M[3] / det, -M[1] / det, -M[2] / det, M[0] / det];
+  // bone space B = M · (sprite px − pivot); texture coords = M⁻¹ · B + pivot
+  const toTex = (b) => ({ x: Minv[0] * b.x + Minv[2] * b.y + px, y: Minv[1] * b.x + Minv[3] * b.y + py });
+  const e = 0.6 / Math.max(0.05, scaleFactor); // seam overlap: ~0.6 screen px
+  const drawImageB = () => {
+    ctx.transform(M[0], M[1], M[2], M[3], 0, 0);
+    ctx.drawImage(img, -px, -py, W, H);
+  };
+  ctx.save();
+  ctx.translate(cx + worldTf.x * scaleFactor, groundY - worldTf.y * scaleFactor);
+  ctx.rotate((worldTf.rotDeg * Math.PI) / 180);
+  ctx.scale(scaleFactor, scaleFactor);
+  if ((worldTf.sx ?? 1) !== 1 || (worldTf.sy ?? 1) !== 1) ctx.scale(worldTf.sx ?? 1, worldTf.sy ?? 1);
+
+  // band limits per joint (distance along its direction)
+  const bands = joints.map((j) => (j.mode === 'pin' ? [0, j.radius] : [-j.radius, j.radius]));
+  const perp = (j) => ({ x: -j.dir.y, y: j.dir.x });
+
+  // 1) rigid middle: outside every band, on the node's own side of each joint
+  ctx.save();
+  joints.forEach((j, k) => {
+    const [a, b] = bands[k];
+    if (j.side === 'child') {
+      const c = { x: j.at.x + j.dir.x * b, y: j.at.y + j.dir.y * b };
+      clipHalfPlane(ctx, c, j.dir, e); // keep s ≥ b
+    } else {
+      const c = { x: j.at.x + j.dir.x * a, y: j.at.y + j.dir.y * a };
+      clipHalfPlane(ctx, c, { x: -j.dir.x, y: -j.dir.y }, e); // keep s ≤ a
+    }
+  });
+  drawImageB();
+  ctx.restore();
+
+  // 2) rigid ends beyond each band (turned fully toward the other side of the joint)
+  joints.forEach((j, k) => {
+    const [a, b] = bands[k];
+    const farS = j.side === 'child' ? a : b;
+    const twist = jointTwist(j, j.side === 'child' ? a - 1 : b + 1);
+    if (j.mode === 'pin' && j.side === 'parent') return;
+    ctx.save();
+    ctx.translate(j.at.x, j.at.y);
+    ctx.rotate((twist * Math.PI) / 180);
+    ctx.translate(-j.at.x, -j.at.y);
+    const c = { x: j.at.x + j.dir.x * farS, y: j.at.y + j.dir.y * farS };
+    const n = j.side === 'child' ? { x: -j.dir.x, y: -j.dir.y } : j.dir;
+    clipHalfPlane(ctx, c, n, e);
+    // keep away from the other joint's region
+    joints.forEach((o, m) => {
+      if (m === k) return;
+      const [oa, ob] = bands[m];
+      if (o.side === 'child') clipHalfPlane(ctx, { x: o.at.x + o.dir.x * oa, y: o.at.y + o.dir.y * oa }, o.dir, e);
+      else clipHalfPlane(ctx, { x: o.at.x + o.dir.x * ob, y: o.at.y + o.dir.y * ob }, { x: -o.dir.x, y: -o.dir.y }, e);
+    });
+    drawImageB();
+    ctx.restore();
+  });
+
+  // 3) the bands: a small grid across each band (cells ~ square, only where the sprite is), every
+  //    cell mapped by two affine triangles onto its deformed corners
+  const corners = [{ x: -px, y: -py }, { x: W - px, y: -py }, { x: W - px, y: H - py }, { x: -px, y: H - py }].map((c) => ({
+    x: M[0] * c.x + M[2] * c.y,
+    y: M[1] * c.x + M[3] * c.y,
+  }));
+  joints.forEach((j, k) => {
+    const [a, b] = bands[k];
+    if (j.mode === 'pin' && j.side === 'parent') return;
+    const pp = perp(j);
+    // lateral extent of the sprite across this joint
+    let t0 = Infinity;
+    let t1 = -Infinity;
+    for (const c of corners) {
+      const t = (c.x - j.at.x) * pp.x + (c.y - j.at.y) * pp.y;
+      t0 = Math.min(t0, t);
+      t1 = Math.max(t1, t);
+    }
+    const N = Math.max(4, Math.min(16, Math.ceil((b - a) / 3)));
+    const cell = (b - a) / N;
+    const Mx = Math.max(2, Math.min(12, Math.ceil((t1 - t0) / Math.max(4, cell * 1.5))));
+    const at = (sv, t) => ({ x: j.at.x + j.dir.x * sv + pp.x * t, y: j.at.y + j.dir.y * sv + pp.y * t });
+    const grid = [];
+    for (let i = 0; i <= N; i++) {
+      const row = [];
+      for (let m = 0; m <= Mx; m++) {
+        const q = at(a + cell * i, t0 + ((t1 - t0) * m) / Mx);
+        row.push({ q, d: deformPoint(q, joints), tx: toTex(q) });
+      }
+      grid.push(row);
+    }
+    for (let i = 0; i < N; i++) {
+      for (let m = 0; m < Mx; m++) {
+        const p00 = grid[i][m];
+        const p01 = grid[i][m + 1];
+        const p11 = grid[i + 1][m + 1];
+        const p10 = grid[i + 1][m];
+        drawTexTriangle(ctx, img, [p00.tx, p01.tx, p11.tx], [p00.d, p01.d, p11.d], e);
+        drawTexTriangle(ctx, img, [p00.tx, p11.tx, p10.tx], [p00.d, p11.d, p10.d], e);
+      }
+    }
+  });
+  ctx.restore();
+}
+
+/** Draws the image region under source triangle `src` (texture px) onto `dst` (current space). */
+function drawTexTriangle(ctx, img, src, dst, grow = 0.5) {
+  const [s0, s1, s2] = src;
+  const [d0, d1, d2] = dst;
+  const den = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y);
+  if (Math.abs(den) < 1e-9) return;
+  // affine A with A(s_i) = d_i
+  const a = (d0.x * (s1.y - s2.y) + d1.x * (s2.y - s0.y) + d2.x * (s0.y - s1.y)) / den;
+  const c = (d0.x * (s2.x - s1.x) + d1.x * (s0.x - s2.x) + d2.x * (s1.x - s0.x)) / den;
+  const ex = (d0.x * (s1.x * s2.y - s2.x * s1.y) + d1.x * (s2.x * s0.y - s0.x * s2.y) + d2.x * (s0.x * s1.y - s1.x * s0.y)) / den;
+  const b = (d0.y * (s1.y - s2.y) + d1.y * (s2.y - s0.y) + d2.y * (s0.y - s1.y)) / den;
+  const d = (d0.y * (s2.x - s1.x) + d1.y * (s0.x - s2.x) + d2.y * (s1.x - s0.x)) / den;
+  const fy = (d0.y * (s1.x * s2.y - s2.x * s1.y) + d1.y * (s2.x * s0.y - s0.x * s2.y) + d2.y * (s0.x * s1.y - s1.x * s0.y)) / den;
+  const gx = (d0.x + d1.x + d2.x) / 3;
+  const gy = (d0.y + d1.y + d2.y) / 3;
+  const out = (p) => {
+    const dx = p.x - gx;
+    const dy = p.y - gy;
+    const l = Math.hypot(dx, dy) || 1;
+    return { x: p.x + (dx / l) * grow, y: p.y + (dy / l) * grow };
+  };
+  const [o0, o1, o2] = [out(d0), out(d1), out(d2)];
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(o0.x, o0.y);
+  ctx.lineTo(o1.x, o1.y);
+  ctx.lineTo(o2.x, o2.y);
+  ctx.closePath();
+  ctx.clip();
+  ctx.transform(a, b, c, d, ex, fy);
+  ctx.drawImage(img, 0, 0);
   ctx.restore();
 }
 
@@ -563,6 +772,56 @@ export function drawBentLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, i
 }
 
 /**
+ * Bends the arms of a frame so each reaching hand's grip node lands on its target (rig px, y up),
+ * blended by the target's weight. Returns a new frame (the input is not modified). Arms need an
+ * upper-arm and a forearm segment plus a `hand_*` grip node; others keep their authored angles.
+ */
+export function applyReach(nodes, frame, reach, bodyDy = 0, facing = 1, root = '') {
+  const gait = { ...frame.pose.gait };
+  const out = { ...frame, pose: { ...frame.pose, gait } };
+  for (const [arm, t] of Object.entries(reach)) {
+    if (!t || !(t.w > 0)) continue;
+    const side = arm.endsWith('_l') ? 'l' : 'r';
+    const seg = (k) => nodes.find((n) => !n.garment && motionOf(n)?.type === 'limb' && motionOf(n).chain === 'arm' && motionOf(n).side === side && (motionOf(n).segment || 0) === k);
+    const upper = seg(0);
+    const mid = seg(1);
+    const grip = nodes.find((n) => n.id === 'hand_' + side);
+    // segmented arm (upper + forearm) or a single-sprite arm bent at its internal elbow
+    const jointed = !mid && upper?.joints?.length ? upper : null;
+    if (!upper || (!mid && !jointed) || !grip) continue;
+    const key = side === 'l' ? 'armL' : 'armR';
+    gait[key] = { ...gait[key] };
+    const mu = motionOf(upper);
+    const mm = motionOf(mid || upper);
+    const ku = (mu.gain ?? 1) * (mu.mirror ? -1 : 1);
+    const km = (mm.gain ?? 1) * (mm.mirror ? -1 : 1) * (mm.bendDir === -1 ? -1 : 1);
+    let target = null;
+    for (let it = 0; it < 4; it++) {
+      const wm = followInternalJoints(nodes, computeNodeHierarchy(nodes, out, { simulate: false, bodyDy }), out, root);
+      let elbow = mid ? wm.get(mid.id) : null;
+      if (jointed) {
+        const img = loadImg(root + '/' + jointed.sprite + '.png');
+        if (!img || !img.naturalWidth) break;
+        const j0 = jointed.joints[0];
+        elbow = spritePointToWorld(jointed, wm.get(jointed.id), limbPoseFor(jointed, out), j0.x, j0.y, img.naturalHeight);
+      }
+      const chain = { shoulder: wm.get(upper.id), elbow, grip: wm.get(grip.id) };
+      if (!chain.shoulder || !chain.elbow || !chain.grip) break;
+      if (!target) {
+        const head = t.rel === 'head' ? wm.get('head') : null;
+        if (t.rel === 'head' && !head) break;
+        target = blendTarget(chain.grip, head ? { x: head.x + t.x, y: head.y + t.y } : t, t.w);
+      }
+      if (Math.hypot(chain.grip.x - target.x, chain.grip.y - target.y) < 0.5) break;
+      const sol = solveReach(chain, target, facing);
+      gait[key].upperRotDeg = (gait[key].upperRotDeg || 0) + sol.dUpper / ku;
+      gait[key].midRotDeg = (gait[key].midRotDeg || 0) + sol.dMid / km;
+    }
+  }
+  return out;
+}
+
+/**
  * Renders one sampled choreography frame.
  * opts: { puppet, itemDef, weaponHand, useEmptyFace, showGuides, cx, groundY,
  *         scaleFactor, clear, overlay(ctx, info) }
@@ -605,8 +864,47 @@ export function renderPuppetFrame(ctx, frame, opts) {
   const scaleFactor = opts.scaleFactor ?? 0.52;
 
   if (rigSpec && rigSpec.views && rigSpec.views[side]) {
-    const nodes = [...rigSpec.views[side].nodes].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const baseNodes = rigSpec.views[side].nodes;
+    const layered = (opts.garments && opts.garments.length) || (opts.hiddenLayers && opts.hiddenLayers.size);
+    let nodes = layered
+      ? composeViewNodes(baseNodes, opts.garments || [], side, { hidden: opts.hiddenLayers || [] }).nodes
+      : [...baseNodes].sort((a, b) => (a.order || 0) - (b.order || 0));
+    // limb depth of this frame (clips: arms in front of the chest, behind the back …)
+    const limbDepth = opts.limbDepth || frame.pose.clip?.depth || null;
+    if (limbDepth && Object.values(limbDepth).some((d) => d && d !== 'rig')) {
+      nodes = sortForDraw(layered ? nodes : [...baseNodes], { depth: limbDepth, fromSegment: opts.depthFromSegment });
+    }
     drawnNodes = nodes;
+    // clips draw the held item with its hand (so it goes behind the body with the arm); presets on top
+    const itemHandSide = weaponHand === 'left_hand' ? 'l' : 'r';
+    let itemAfter = null;
+    if (itemDef && frame.pose.clip) {
+      let best = -1;
+      for (const n of nodes) {
+        if (!n.sprite) continue;
+        const m = motionOf(n.bone ? baseNodes.find((b) => b.id === n.bone) || n : n);
+        if (m?.type === 'limb' && m.chain === 'arm' && m.side === itemHandSide && (m.segment || 0) >= best) {
+          best = m.segment || 0;
+        }
+      }
+      for (const n of nodes) {
+        if (!n.sprite) continue;
+        const m = motionOf(n.bone ? baseNodes.find((b) => b.id === n.bone) || n : n);
+        if (m?.type === 'limb' && m.chain === 'arm' && m.side === itemHandSide && (m.segment || 0) === best) itemAfter = n;
+      }
+    }
+    let itemDrawn = false;
+    // a prop standing between the body and the hands in front of it (a chest being opened)
+    let betweenDrawn = !opts.between;
+    const depthOpts = limbDepth ? { depth: limbDepth, fromSegment: opts.depthFromSegment } : null;
+    const drawBetween = () => {
+      if (betweenDrawn) return;
+      betweenDrawn = true;
+      ctx.save();
+      opts.between(ctx);
+      ctx.restore();
+    };
+    const byId = new Map(baseNodes.map((n) => [n.id, n]));
     const phys = opts.physics || null;
     if (phys) {
       const dtRaw = phys.lastT == null ? 1 / 30 : frame.t - phys.lastT;
@@ -619,7 +917,7 @@ export function renderPuppetFrame(ctx, frame, opts) {
       phys.nodes ||= new Map();
     }
     let bodyDy = 0;
-    if (frame.pose.state === 'Walk' && frame.pose.gait?.grounded) {
+    if ((frame.pose.state === 'Walk' || frame.pose.clip) && frame.pose.gait?.grounded) {
       const probe = computeNodeHierarchy(nodes, frame, { physics: phys, simulate: false });
       const lift = groundLift(nodes, frame, probe, root);
       // no legs to plant (skirt, tail, floating): a gentle walking bob instead
@@ -628,22 +926,69 @@ export function renderPuppetFrame(ctx, frame, opts) {
       const legLen = Math.max(0, ...nodes.filter((n) => motionOf(n)?.chain === 'leg' && (motionOf(n)?.segment || 0) === 0).map((n) => n.length || 0));
       bodyDy += (frame.pose.gait.flight || 0) * legLen * 2;
     }
-    worldMap = computeNodeHierarchy(nodes, frame, { physics: phys, bodyDy });
+    if (frame.pose.clip) bodyDy += frame.pose.clip.air || 0;
+    // reach targets: bend the arms (two-bone IK) so the hands land on the prop / the floor
+    const reach = frame.pose.clip?.reach;
+    if (reach && Object.keys(reach).length) frame = applyReach(nodes, frame, reach, bodyDy, rigSpec.motion?.facing === -1 ? -1 : 1, root);
+    worldMap = followInternalJoints(nodes, computeNodeHierarchy(nodes, frame, { physics: phys, bodyDy }), frame, root);
     const gait = frame.pose.gait;
+    // soft joints: on when the rig asks for them (rig.skin), unless the caller turns them off
+    const softness = opts.softJoints === false ? 0 : typeof opts.softJoints === 'number' ? opts.softJoints : rigSpec.skin ? (typeof rigSpec.skin === 'number' ? rigSpec.skin : 1) : 0;
 
+    function drawHeldItem() {
+      itemDrawn = true;
+      const handId = weaponHand === 'left_hand' ? 'hand_l' : 'hand_r';
+      const handTf = worldMap.get(handId) || { x: 160, y: 220, rotDeg: 0 };
+      const viewCfg = itemDef.held?.views?.[side] || itemDef.held?.views?.front;
+      const itemImg = loadImg((viewCfg?.sprite || ('Items/' + itemDef.id + '/' + side)) + '.png');
+      if (itemImg && itemImg.complete && itemImg.naturalWidth > 0) {
+        const rigPxH = rigSpec.height || 620;
+        const puppetWorldH = puppet?.size?.height || 2.2;
+        const ppu = rigPxH / puppetWorldH;
+        const targetItemPx = (itemDef.held?.height || 0.7) * ppu * scaleFactor;
+        const iScale = targetItemPx / itemImg.naturalHeight;
+        const gripX = viewCfg?.grip ? viewCfg.grip[0] * iScale : (itemImg.naturalWidth * iScale) / 2;
+        const gripY = viewCfg?.grip ? viewCfg.grip[1] * iScale : (itemImg.naturalHeight * iScale) / 2;
+        ctx.save();
+        ctx.translate(cx + handTf.x * scaleFactor, groundY - handTf.y * scaleFactor);
+        ctx.rotate(((handTf.rotDeg + p.heldWeapon.rotationDeg) * Math.PI) / 180);
+        ctx.drawImage(itemImg, -gripX, -gripY, itemImg.naturalWidth * iScale, itemImg.naturalHeight * iScale);
+        ctx.restore();
+      }
+    }
     for (const node of nodes) {
       if (!node.sprite) continue;
+      if (!betweenDrawn && depthOpts && node.band !== 'front') {
+        // hands coming in front of the body go over the prop (legs stepping forward don't)
+        const bm = motionOf(node.bone ? byId.get(node.bone) || node : node);
+        const md = bm?.chain === 'arm' ? movedDepthOf(node, nodes, depthOpts) : null;
+        if (md === 'front' || md === 'face') drawBetween();
+      }
+      if (!betweenDrawn && node.band === 'front') drawBetween();
       if (opts.hiddenParts && opts.hiddenParts.has(node.id)) continue;
       const wtf = worldMap.get(node.id) || { x: node.x, y: node.y, rotDeg: 0 };
 
       let spriteName = node.sprite;
-      if (node.id === 'head' && side === 'front' && useEmpty && (puppet?.face?.headSprite || node.facelessSprite)) {
+      if (node.id === 'head' && side === 'front' && useEmpty && (puppet?.face?.headSprite || puppet?.features || node.facelessSprite)) {
         spriteName = node.facelessSprite || spriteName;
       }
       if (itemDef && node.holdSprite && ((weaponHand === 'right_hand' && node.id === 'arm_r') || (weaponHand === 'left_hand' && node.id === 'arm_l'))) {
         spriteName = node.holdSprite;
       }
-      const partImg = loadImg(root + '/' + spriteName + '.png');
+      const partImg = loadImg(node.spritePath ? node.spritePath + '.png' : root + '/' + spriteName + '.png');
+      // garment clone on a bent single-sprite limb: move the bone's joints onto the garment sprite
+      let drawNode = node;
+      if (node.garment && node.joints && node.joints.length && partImg && partImg.naturalWidth) {
+        const bone = byId.get(node.bone);
+        const boneImg = bone?.sprite ? loadImg(root + '/' + bone.sprite + '.png') : null;
+        if (boneImg && boneImg.naturalWidth) {
+          const bpx = (node.bonePivot?.pivotX ?? 0.5) * boneImg.naturalWidth;
+          const bpy = (1 - (node.bonePivot?.pivotY ?? 0.5)) * boneImg.naturalHeight;
+          const gpx = (node.pivotX ?? 0.5) * partImg.naturalWidth;
+          const gpy = (1 - (node.pivotY ?? 0.5)) * partImg.naturalHeight;
+          drawNode = { ...node, joints: node.joints.map((j) => ({ ...j, x: j.x - bpx + gpx, y: j.y - bpy + gpy })) };
+        }
+      }
 
       let limbPose = null;
       if (node.motion) {
@@ -663,15 +1008,31 @@ export function renderPuppetFrame(ctx, frame, opts) {
         ctx.shadowColor = '#38bdf8';
         ctx.shadowBlur = 18;
       }
-      if (limbPose && node.joints && node.joints.length > 0) {
-        drawBentLimbNode(ctx, cx, groundY, scaleFactor, node, wtf, partImg, limbPose);
-      } else {
-        drawRigNode(ctx, cx, groundY, scaleFactor, { ...node, x: wtf.x, y: wtf.y }, partImg, wtf.rotDeg, 0, 0, wtf.sx ?? 1, wtf.sy ?? 1);
+      const dim = opts.dimLayers && node.layer && opts.dimLayers.has(node.layer);
+      if (dim) {
+        ctx.save();
+        ctx.globalAlpha *= 0.25;
       }
+      const skin = softness > 0 && !drawNode.stiff && !(drawNode.joints && drawNode.joints.length) ? skinJointsFor(drawNode, nodes, worldMap, { softness }) : [];
+      if (limbPose && drawNode.joints && drawNode.joints.length > 0) {
+        drawBentLimbNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, limbPose);
+      } else if (skin.length && skin.some((j) => Math.abs(j.angle) > 0.05)) {
+        drawSkinnedNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, skin);
+      } else {
+        drawRigNode(ctx, cx, groundY, scaleFactor, { ...drawNode, x: wtf.x, y: wtf.y }, partImg, wtf.rotDeg, 0, 0, wtf.sx ?? 1, wtf.sy ?? 1);
+      }
+      if (dim) ctx.restore();
       if (glow) ctx.restore();
 
+      if (itemAfter === node) drawHeldItem();
+
+      // Feature face (eyes / nose / mouth sets) over the faceless front head
+      if (node.id === 'head' && side === 'front' && useEmpty && puppet?.features && partImg && partImg.complete && partImg.naturalWidth > 0) {
+        drawFeatureFace(ctx, frame, puppet, opts.faceSets || [], node, wtf, partImg, cx, groundY, scaleFactor, opts);
+      }
+
       // Unity FaceDefinition slots/layers over the front head (inheritance + blink + glance + motion)
-      if (node.id === 'head' && side === 'front' && useEmpty && puppet?.face && partImg && partImg.complete && partImg.naturalWidth > 0) {
+      if (node.id === 'head' && side === 'front' && useEmpty && puppet?.face && !puppet?.features && partImg && partImg.complete && partImg.naturalWidth > 0) {
         const resolvedLayers = frame.pose.face?.layers || {};
         ctx.save();
         ctx.translate(cx + wtf.x * scaleFactor, groundY - wtf.y * scaleFactor);
@@ -707,26 +1068,8 @@ export function renderPuppetFrame(ctx, frame, opts) {
       }
     }
 
-    if (itemDef) {
-      const handId = weaponHand === 'left_hand' ? 'hand_l' : 'hand_r';
-      const handTf = worldMap.get(handId) || { x: 160, y: 220, rotDeg: 0 };
-      const viewCfg = itemDef.held?.views?.[side] || itemDef.held?.views?.front;
-      const itemImg = loadImg((viewCfg?.sprite || ('Items/' + itemDef.id + '/' + side)) + '.png');
-      if (itemImg && itemImg.complete && itemImg.naturalWidth > 0) {
-        const rigPxH = rigSpec.height || 620;
-        const puppetWorldH = puppet?.size?.height || 2.2;
-        const ppu = rigPxH / puppetWorldH;
-        const targetItemPx = (itemDef.held?.height || 0.7) * ppu * scaleFactor;
-        const iScale = targetItemPx / itemImg.naturalHeight;
-        const gripX = viewCfg?.grip ? viewCfg.grip[0] * iScale : (itemImg.naturalWidth * iScale) / 2;
-        const gripY = viewCfg?.grip ? viewCfg.grip[1] * iScale : (itemImg.naturalHeight * iScale) / 2;
-        ctx.save();
-        ctx.translate(cx + handTf.x * scaleFactor, groundY - handTf.y * scaleFactor);
-        ctx.rotate(((handTf.rotDeg + p.heldWeapon.rotationDeg) * Math.PI) / 180);
-        ctx.drawImage(itemImg, -gripX, -gripY, itemImg.naturalWidth * iScale, itemImg.naturalHeight * iScale);
-        ctx.restore();
-      }
-    }
+    drawBetween();
+    if (itemDef && !itemDrawn) drawHeldItem();
   } else {
     const cy = 320;
     const legLeftPose = { ...p.legs, x: p.legs.x - 12, y: p.legs.y + 34 };
@@ -745,6 +1088,42 @@ export function renderPuppetFrame(ctx, frame, opts) {
   if (opts.overlay && worldMap) opts.overlay(ctx, { worldMap, nodes: drawnNodes, cx, groundY, scaleFactor, side });
   ctx.restore();
   return { root, side, worldMap };
+}
+
+/**
+ * Draws a feature face (docs/puppets/face.md) on the head sprite: every quad from
+ * layoutFeatureFace() is placed in head-sprite pixels, then mapped through the head's transform.
+ */
+export function drawFeatureFace(ctx, frame, puppet, faceSets, node, wtf, headImg, cx, groundY, scaleFactor, opts = {}) {
+  const face = frame.pose.face || {};
+  const expression = opts.forceExpression || face.stateName || 'idle';
+  const quads = layoutFeatureFace(puppet.features, faceSets, { w: headImg.naturalWidth, h: headImg.naturalHeight }, expression, {
+    blinking: !opts.forceExpression && !!face.isBlinking,
+    hidden: opts.hiddenFeatures || [],
+  });
+  ctx.save();
+  ctx.translate(cx + wtf.x * scaleFactor, groundY - wtf.y * scaleFactor);
+  ctx.rotate((wtf.rotDeg * Math.PI) / 180);
+  ctx.scale(scaleFactor, scaleFactor);
+  ctx.translate(-(node.pivotX ?? 0.5) * headImg.naturalWidth, -(1 - (node.pivotY ?? 0.5)) * headImg.naturalHeight);
+  const glance = (face.glanceOffset?.x || 0) * headImg.naturalWidth * 0.01;
+  for (const q of quads) {
+    const img = loadImg(q.sprite + '.png');
+    if (!img || !img.complete || !img.naturalWidth) continue;
+    ctx.save();
+    ctx.translate(q.cx + (q.feature === 'eyes' ? glance : 0), q.cy);
+    if (q.rotation) ctx.rotate((q.rotation * Math.PI) / 180);
+    if (q.flipX) ctx.scale(-1, 1);
+    ctx.drawImage(img, -q.w / 2, -q.h / 2, q.w, q.h);
+    if (opts.faceGuides && opts.faceGuides.has(q.feature)) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2 / scaleFactor;
+      ctx.setLineDash([6 / scaleFactor, 4 / scaleFactor]);
+      ctx.strokeRect(-q.w / 2, -q.h / 2, q.w, q.h);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 /**

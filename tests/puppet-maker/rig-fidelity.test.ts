@@ -101,16 +101,17 @@ describe('Unity Rig Fidelity — rig.json, PuppetHold & Face Slots', () => {
     assert.ok(gait.bouncePx >= 0);
   });
 
-  it('runs full PuppetExpressionEngine priority (forced > reaction >= mood > default) on bear and keeps mortimer without faceless overlay', () => {
+  it('runs full PuppetExpressionEngine priority (forced > reaction >= mood > default) on bear; mortimer uses a faceless head + face slots', () => {
     const repo = new DataRepository(process.cwd());
     const master = repo.loadMaster();
     const mortimer = master.puppets.puppets.find((p) => p.id === 'mortimer')!;
     const bear = master.puppets.puppets.find((p) => p.id === 'bear')!;
 
-    // Mortimer has no face block -> defaults to painted front_head without expression engine
+    // Mortimer got a face block: the blank head is drawn and the face slots go on top of it
     const mortHead = mortimer.rig!.views['front']!.nodes.find((n) => n.id === 'head')!;
-    assert.equal(mortHead.facelessSprite, undefined);
-    assert.equal(mortimer.face, undefined);
+    assert.equal(mortHead.facelessSprite, 'front_head_faceless');
+    assert.ok(mortimer.face && mortimer.face.slots.length > 0);
+    assert.equal(mortimer.face.defaultState, 'idle');
 
     // Bear has facelessSprite + full face slots/states
     const bearHead = bear.rig!.views['front']!.nodes.find((n) => n.id === 'head')!;

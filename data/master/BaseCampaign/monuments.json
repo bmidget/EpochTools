@@ -439,6 +439,94 @@
           "loreText": "Dead irrigation arches frame the withered orchard and a dark colonial homestead flickering with backup power."
         }
       }
+    },
+    {
+      "id": "the_harbor",
+      "displayName": "The Harbor",
+      "name": "The Harbor",
+      "subtitle": "Where the Tide Decides",
+      "kind": "Monument",
+      "biomeId": "forest",
+      "initialState": "harbor_waiting",
+      "archetype": "harbor",
+      "stageSize": { "width": 36, "depth": 24 },
+      "elevationLevels": [0],
+      "backdropType": "rolling_hills",
+      "isSafeHaven": false,
+      "allowRoamingEnemies": true,
+      "dayNightBehavior": "tide_and_bell",
+      "hasHiddenAlcove": false,
+      "hasRopeBridge": false,
+      "requiredKeyTags": [],
+      "setsFlags": ["the_harbor:visited"],
+      "visualVariantPools": {
+        "entrySides": ["north", "west"],
+        "paletteTints": ["#9CC3D5", "#B7D4C8", "#D9C9A8"],
+        "mistDensityRange": [0.1, 0.3],
+        "foliageJitter": 0.15,
+        "allowSlopeFlip": false
+      },
+      "scenarios": [
+        {
+          "id": "harbor_ship_in_port",
+          "title": "Ship in Port",
+          "kind": "ambient",
+          "weight": 40,
+          "description": "A tall-masted paper ship rides at the long pier, gangplank down, its crew hauling cardboard crates ashore.",
+          "requiredKeyTag": "",
+          "rewardCardId": "",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "The ship only waits while the tide is high.",
+          "setsFlags": ["harbor:ship_docked"]
+        },
+        {
+          "id": "harbor_empty_berth",
+          "title": "The Empty Berth",
+          "kind": "rumor",
+          "weight": 35,
+          "description": "The berth beside the long pier stands empty. The harbormaster swears the ship comes in if someone rings the harbor bell.",
+          "requiredKeyTag": "",
+          "rewardCardId": "",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Ring the bell at the end of the pier and she will come.",
+          "setsFlags": ["harbor:berth_empty"]
+        },
+        {
+          "id": "harbor_smuggler",
+          "title": "The Smuggler’s Offer",
+          "kind": "npc_encounter",
+          "weight": 25,
+          "description": "In the shadow of the warehouses a smuggler offers passage on the next ship — for a price.",
+          "requiredKeyTag": "",
+          "rewardCardId": "",
+          "npcId": "",
+          "encounterId": "",
+          "rumorText": "Not every crate that comes ashore is on the manifest.",
+          "setsFlags": ["harbor:met_smuggler"]
+        }
+      ],
+      "epochSkins": {
+        "stone_age": {
+          "paletteHex": "#7FA7A1",
+          "accentHex": "#D8C48E",
+          "propTheme": "reed_raft_landing",
+          "loreText": "Reed rafts bob against a driftwood jetty where the fisher clans trade shells for flint — and wait for the great canoe that only comes when the conch is blown."
+        },
+        "fantasy": {
+          "paletteHex": "#5E8FA8",
+          "accentHex": "#E2C77E",
+          "propTheme": "galleon_harbor",
+          "loreText": "Lantern-lit warehouses line a stone quay. A single galleon calls here, when the tide and the harbor bell allow."
+        },
+        "sci_fi": {
+          "paletteHex": "#4F7F95",
+          "accentHex": "#9AE6E0",
+          "propTheme": "hover_dock",
+          "loreText": "Mag-lock cradles wait beside a rusting pier for the supply skiff that only answers the beacon."
+        }
+      }
     }
   ]
 }
