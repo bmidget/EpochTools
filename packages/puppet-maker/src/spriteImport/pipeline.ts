@@ -635,7 +635,7 @@ export class SpriteImportPipeline {
       if (!isl) return [];
       const fit = fits[String(t.islandId)] ?? { dx: 0, dy: 0, scale: 1 };
       const pl = placeIsland(islandImage(layout, bg.cutout, isl), fit);
-      return [{ islandId: t.islandId, image: pl.image, origin: pl.origin }];
+      return [{ islandId: t.islandId, image: pl.image, origin: pl.origin, ...(t.side ? { side: t.side } : {}) }];
     });
     const bands: BandSettings = settings.layers?.bands?.[`${gk}:${bv.view}`] ?? defaultBands(first.slot, first.style, bv.view, map);
     const parents = new Map<string, string>();

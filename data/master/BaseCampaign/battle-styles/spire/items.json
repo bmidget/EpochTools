@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "id": "spire_crimson_blade",
+      "name": "Crimson Greatsword",
+      "description": "Heavy ironblade built for relentless strikes and momentum.",
+      "durability": 20,
+      "handsRequired": 1,
+      "visualSprite": "attack",
+      "triggers": [],
+      "cardPackIds": [
+        "spire_crimson_slash",
+        "spire_sunder_blow",
+        "spire_iron_cleave",
+        "spire_hilt_blow",
+        "spire_twin_arc",
+        "spire_heavy_impact",
+        "spire_rising_blow",
+        "spire_crushing_maul",
+        "spire_rampaging_charge",
+        "spire_reaping_scythe"
+      ]
+    },
+    {
+      "id": "spire_iron_buckler",
+      "name": "Vanguard Buckler",
+      "description": "Riveted tower shield that turns defense into crushing counter-blows.",
+      "durability": 20,
+      "handsRequired": 1,
+      "visualSprite": "defend",
+      "triggers": [],
+      "cardPackIds": [
+        "spire_guard_stance",
+        "spire_brace_up",
+        "spire_shield_slam",
+        "spire_iron_bastion",
+        "spire_true_grit",
+        "spire_power_through",
+        "spire_cinder_ward",
+        "spire_adamant_ward",
+        "spire_disarming_blow",
+        "spire_tempered_plating"
+      ]
+    },
+    {
+      "id": "spire_ember_sigil",
+      "name": "Ember Sigil",
+      "description": "Scorched battle charm that trades vitality for explosive strength and energy.",
+      "durability": 15,
+      "handsRequired": 1,
+      "visualSprite": "buff",
+      "triggers": [],
+      "cardPackIds": [
+        "spire_burning_rage",
+        "spire_spot_opening",
+        "spire_limit_shatter",
+        "spire_bloodthirster",
+        "spire_adrenaline_surge",
+        "spire_seeing_crimson",
+        "spire_offering_pact",
+        "spire_war_cry",
+        "spire_scorched_earth",
+        "spire_pummel_flurry"
+      ]
+    }
+  ]
+}

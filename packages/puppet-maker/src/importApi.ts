@@ -141,7 +141,7 @@ export async function handleImportRequest(
   }
 
   if (req.method === 'POST' && p === '/api/import/sessions') {
-    let body: { libraryPath?: string; name?: string; dataBase64?: string };
+    let body: { libraryPath?: string; name?: string; dataBase64?: string; exampleBase64?: string; exampleName?: string };
     try {
       body = JSON.parse(await ctx.readBody(req));
     } catch {
@@ -169,7 +169,12 @@ export async function handleImportRequest(
         return true;
       }
       const image = decodeImageBytes(bytes);
-      const session = store.create(image, name, sourcePath);
+      let example: { image: ReturnType<typeof decodeImageBytes>; name?: string | null } | null = null;
+      if (body.exampleBase64) {
+        const exBytes = new Uint8Array(Buffer.from(body.exampleBase64.replace(/^data:[^,]*,/, ''), 'base64'));
+        example = { image: decodeImageBytes(exBytes), name: body.exampleName || 'example.png' };
+      }
+      const session = store.create(image, name, sourcePath, example);
       sendJson(res, 200, sessionSummary(session));
     } catch (err) {
       sendJson(res, 400, { error: (err as Error).message });
@@ -195,6 +200,11 @@ export async function handleImportRequest(
       sendJson(res, 200, sessionSummary(session));
       return true;
     }
+    if (req.method === 'DELETE' && sub === '') {
+      const deleted = store.delete(session.info.id);
+      sendJson(res, 200, { ok: deleted, deleted: session.info.id });
+      return true;
+    }
     if (req.method === 'PUT' && sub === '/settings') {
       const patch = JSON.parse(await ctx.readBody(req)) as Partial<ImportSettings>;
       const replace = url.searchParams.get('replace') === '1';
@@ -205,6 +215,28 @@ export async function handleImportRequest(
       const png = store.sourcePng(session.info.id);
       if (png) sendPng(res, png);
       else sendJson(res, 404, { error: 'Source missing' });
+      return true;
+    }
+    if (req.method === 'GET' && sub === '/example.png') {
+      const png = store.examplePng(session.info.id) ?? (url.searchParams.get('fallback') === '1' ? store.sourcePng(session.info.id) : null);
+      if (png) sendPng(res, png);
+      else sendJson(res, 404, { error: 'Example image not set' });
+      return true;
+    }
+    if (req.method === 'PUT' && sub === '/example') {
+      const body = JSON.parse(await ctx.readBody(req)) as { dataBase64?: string; name?: string };
+      if (!body.dataBase64) {
+        sendJson(res, 400, { error: 'Provide dataBase64' });
+        return true;
+      }
+      const bytes = new Uint8Array(Buffer.from(body.dataBase64.replace(/^data:[^,]*,/, ''), 'base64'));
+      const updated = store.setExample(session.info.id, decodeImageBytes(bytes), body.name);
+      sendJson(res, 200, updated ? sessionSummary(store.get(session.info.id)!) : { ok: false });
+      return true;
+    }
+    if (req.method === 'DELETE' && sub === '/example') {
+      store.clearExample(session.info.id);
+      sendJson(res, 200, sessionSummary(store.get(session.info.id)!));
       return true;
     }
     if (req.method === 'GET' && sub === '/background') {
@@ -424,6 +456,10 @@ export async function handleImportRequest(
       for (const sp of result.sprites) fs.writeFileSync(path.join(rigDir, `${sp.name}.png`), encodePng(sp.image));
       const src = store.sourcePng(session.info.id);
       if (src) fs.writeFileSync(path.join(baseDir, 'source.png'), src);
+      const ex = store.examplePng(session.info.id);
+      const exOutPath = path.join(baseDir, 'example.png');
+      if (ex) fs.writeFileSync(exOutPath, ex);
+      else if (fs.existsSync(exOutPath)) fs.rmSync(exOutPath, { force: true });
       fs.writeFileSync(
         path.join(baseDir, 'import.json'),
         JSON.stringify(
@@ -432,6 +468,7 @@ export async function handleImportRequest(
             savedAt: new Date().toISOString(),
             sourceName: session.info.sourceName,
             sourcePath: session.info.sourcePath,
+            exampleName: session.info.exampleName ?? null,
             sessionId: session.info.id,
             settings,
           },

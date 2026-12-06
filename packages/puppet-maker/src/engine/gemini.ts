@@ -14,7 +14,18 @@
 export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 /** Image-capable models tried by default (newest first); the verified key's model list wins. */
-export const DEFAULT_IMAGE_MODELS = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-preview-image-generation'];
+export const DEFAULT_IMAGE_MODELS = ['gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
+
+/** Multimodal text/vision models for JSON rig/joint/mask analysis. */
+export const DEFAULT_TEXT_MODELS = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+
+export type ThinkingLevel = 'low' | 'medium' | 'high' | 'off';
+
+function thinkingConfigFor(model: string, level: ThinkingLevel | undefined): Record<string, unknown> | undefined {
+  if (!level || level === 'off') return undefined;
+  if (!/gemini-[34]/i.test(model)) return undefined;
+  return { thinkingLevel: level.toUpperCase() };
+}
 
 export interface InlineImage {
   mimeType: string;
@@ -34,10 +45,17 @@ export function modelUrl(model: string): string {
 }
 
 /** Builds a generateContent request: prompt text + images, asking for an image back. */
-export function buildImageRequest(key: string, model: string, prompt: string, images: InlineImage[] = []): GeminiRequest {
+export function buildImageRequest(
+  key: string,
+  model: string,
+  prompt: string,
+  images: InlineImage[] = [],
+  thinking: ThinkingLevel = 'low'
+): GeminiRequest {
   if (!key) throw new Error('No Gemini API key — add yours in the AI panel.');
   const parts: unknown[] = [{ text: prompt }];
   for (const img of images) parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+  const tc = thinkingConfigFor(model, thinking);
   return {
     url: modelUrl(model),
     init: {
@@ -45,7 +63,10 @@ export function buildImageRequest(key: string, model: string, prompt: string, im
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
+        generationConfig: {
+          responseModalities: ['TEXT', 'IMAGE'],
+          ...(tc ? { thinkingConfig: tc } : {}),
+        },
       }),
     },
   };
@@ -94,10 +115,82 @@ export function buildListModelsRequest(key: string): { url: string; init: { meth
   return { url: `${GEMINI_BASE}/models?pageSize=200`, init: { method: 'GET', headers: { 'x-goog-api-key': key } } };
 }
 
+/** Builds a generateContent request: prompt text + images, asking for structured JSON back. */
+export function buildVisionJsonRequest(
+  key: string,
+  model: string,
+  prompt: string,
+  images: InlineImage[] = [],
+  thinking: ThinkingLevel = 'low'
+): GeminiRequest {
+  if (!key) throw new Error('No Gemini API key — add yours in the AI panel.');
+  const parts: unknown[] = [{ text: prompt }];
+  for (const img of images) parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+  const tc = thinkingConfigFor(model, thinking);
+  return {
+    url: modelUrl(model),
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          ...(tc ? { thinkingConfig: tc } : {}),
+        },
+      }),
+    },
+  };
+}
+
+export interface ParsedJsonResponse<T = Record<string, unknown>> {
+  data: T | null;
+  text: string;
+  blocked: string | null;
+  usage: { promptTokens?: number; outputTokens?: number; totalTokens?: number } | null;
+}
+
+/** Extracts and parses JSON from a generateContent vision/text response. */
+export function parseJsonResponse<T = Record<string, unknown>>(json: unknown): ParsedJsonResponse<T> {
+  const base = parseImageResponse(json);
+  const raw = base.text.trim();
+  if (!raw) return { data: null, text: '', blocked: base.blocked, usage: base.usage };
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  let parsed: T | null = null;
+  try {
+    parsed = JSON.parse(cleaned) as T;
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try {
+        parsed = JSON.parse(cleaned.slice(start, end + 1)) as T;
+      } catch {
+        parsed = null;
+      }
+    }
+  }
+  return { data: parsed, text: cleaned, blocked: base.blocked, usage: base.usage };
+}
+
 /** Image-generation models from a models list response (newest-looking first). */
 export function imageModelsFrom(json: unknown): string[] {
   const models = ((json as { models?: Array<{ name?: string; supportedGenerationMethods?: string[] }> })?.models ?? [])
     .filter((m) => m.name && /image/i.test(m.name) && (m.supportedGenerationMethods ?? ['generateContent']).includes('generateContent'))
+    .map((m) => m.name!.replace(/^models\//, ''));
+  return models.sort((a, b) => b.localeCompare(a));
+}
+
+/** Vision-capable text models from a models list response (excludes image-gen, embedding, tts, audio-only). */
+export function textModelsFrom(json: unknown): string[] {
+  const models = ((json as { models?: Array<{ name?: string; supportedGenerationMethods?: string[] }> })?.models ?? [])
+    .filter(
+      (m) =>
+        m.name &&
+        /gemini/i.test(m.name) &&
+        !/image|embedding|tts|aqa|robotics|computer-use|deep-research/i.test(m.name) &&
+        (m.supportedGenerationMethods ?? []).includes('generateContent')
+    )
     .map((m) => m.name!.replace(/^models\//, ''));
   return models.sort((a, b) => b.localeCompare(a));
 }
@@ -133,19 +226,34 @@ const STYLE_RULES =
   'Plain flat white background. No text, no labels, no shadows on the ground, no frames. ' +
   'Every drawing is separate, with clear empty space around it (nothing touches or overlaps).';
 
-/** Break a finished character into a layered sheet (base body + garments), filling in what clothes hide. */
-export function layersPrompt(notes = ''): string {
+const LAYERS_STYLE_RULES =
+  'Keep the exact art style of the original: the same proportions, colours, shading and outline thickness. ' +
+  'Pure flat solid WHITE (#FFFFFF) background ONLY — NEVER draw a grey-and-white checkerboard, transparency grid, gradient, ground shadow, frame, border, text, or labels. ' +
+  'STRICT SPACING: Items CANNOT touch each other, and EVERY individual sprite piece MUST be cleanly enclosable by its own axis-aligned bounding rectangle with wide white padding around it — no bounding rectangle may overlap or intrude into another item.';
+
+/** Break a finished character into a layered sheet (body suit + detached head + garments), with no compiled character. */
+export function layersPrompt(notes = '', hasTemplate = false): string {
   return [
-    'Turn the character in the attached image into a LAYERED CHARACTER SHEET for a 2D paper-puppet game rig.',
-    'Draw, at the same scale as the original figure:',
-    '- Column 1 (left): the bare BASE BODY seen from the front — full body, standing, arms hanging slightly away from the body, legs slightly apart. Bald head (no hair) and a completely blank face (skin only, no eyes, nose or mouth). Only a plain tight dark undershirt and shorts. Under it: the PANTS on their own (front).',
-    '- Column 2: the FRONT view of each garment on its own, top to bottom: HAIR (as it sits on the head), SHIRT or vest, JACKET or CLOAK. Bottom row: the pair of SHOES / BOOTS and the pair of GLOVES / BRACERS side by side.',
-    '- Column 3: the BACK view of the same garments in the same order.',
-    '- Column 4 (right): the BASE BODY seen from the back, and under it the PANTS from the back.',
-    'Where clothing hides the body, invent the body underneath so it is complete. Leave out any garment the character does not wear; add a HAT in column 2 / 3 above the hair if they wear one.',
-    'Every garment must be drawn exactly as it would sit on the base body (same size), but separately, so it can be placed on it.',
-    STYLE_RULES,
-    notes ? `Extra notes from the artist: ${notes}` : '',
+    'Decompose the character in Image 1 into a LAYERED SPRITE SHEET of individual separated pieces for a 2D paper-puppet game rig.',
+    hasTemplate
+      ? 'Image 2 is a SPATIAL LAYOUT TEMPLATE showing the exact non-overlapping zone for each sprite piece. Place every piece cleanly inside its matching zone from Image 2, and DO NOT draw the dashed guide boxes or text labels in your final image.'
+      : '',
+    'STRICT RULE: Do NOT re-include a fully dressed sprite or compiled character anywhere on the canvas — ONLY include the individual parts listed below:',
+    '1. BASE BODY in a plain fitted dark body suit — FRONT (far left) and BACK (far right):',
+    '   - The head MUST NOT be part of the body (draw the body HEADLESS, ending at a bare neck stump above the shoulders).',
+    '   - Make sure the body has TWO full arms (left and right arms with hands, hanging slightly away from the torso) AND COMPLETE FULL LEGS all the way down to bare feet and toes (NEVER cut the legs off at mid-calf or boot height).',
+    '   - Do NOT draw the cloak, shirt, pants, boots, gloves, or hair on this base body.',
+    '2. HEAD (DETACHED, NO HAIR) — FRONT and BACK as its own standalone piece (NOT attached to the body and NOT attached to the shirt). Bald head with a 100% UNIFORM BLANK FACE (solid flat skin colour only — ZERO faint eyes, eyebrows, nose, mouth, or blush).',
+    '3. HAIR — FRONT and BACK as ONE cohesive piece each (no stray floating hair clumps). Keep it in its own spacious zone far away from the shirt so long hair tips NEVER touch the shirt. Leave an EMPTY WHITE HOLE inside the front hair where the face goes (ZERO skin drawn inside the hair).',
+    '4. SHIRT (or vest / tunic / jacket) — FRONT and BACK on its own. The shirt front and back CANNOT be connected to a head or neck: leave an EMPTY WHITE HOLE at the open neckline and waist (ZERO skin neck or midriff drawn inside the shirt).',
+    '5. PANTS — FRONT and BACK on their own (no skin inside).',
+    '6. SHOES / BOOTS — FRONT and BACK on their own.',
+    '7. CLOAK (ONLY if the character wears one) — FRONT and BACK. If there is a cloak, the cloak MUST be split out as a standalone sprite, NOT worn on or attached to any body.',
+    '8. GLOVES / BRACERS (ONLY if the character wears them) — FRONT and BACK on their own. Draw ONLY the gloves or bracers themselves (NO bare skin hands sticking out of open bracers).',
+    '9. HAT (ONLY if the character wears one) — FRONT and BACK on their own.',
+    'Where clothing hid the body in Image 1, invent the complete underlying body suit, both arms, and full legs down to bare feet. Every piece must be drawn at the exact scale it sits on the base body, completely separated.',
+    LAYERS_STYLE_RULES,
+    notes ? `Extra notes / fixes from the artist: ${notes}` : '',
   ].filter(Boolean).join('\n');
 }
 
@@ -182,4 +290,273 @@ export function faceSetPrompt(feature: 'eyes' | 'nose' | 'mouth', style: string)
     'Same size in every cell, centred, lots of empty space between cells.',
     'Plain flat white background. No face, no skin, no text, no grid lines.',
   ].filter(Boolean).join('\n');
+}
+
+export interface RigDefPromptContext {
+  width: number;
+  height: number;
+  sheetKind: 'layered' | 'single_image';
+  islands?: Array<{ id: number; bounds: { x: number; y: number; width: number; height: number } }>;
+  hasIdealImage?: boolean;
+  notes?: string;
+}
+
+/**
+ * Multimodal vision prompt that asks Gemini for structured JSON defining everything Puppet Maker
+ * needs for a working sprite: island assignments / garment tags, joint seams & pivots, over/under
+ * painting areas (bands & strokes), and full object/part polygon masks.
+ */
+export function rigDefPrompt(ctx: RigDefPromptContext): string {
+  const kindDesc =
+    ctx.sheetKind === 'layered'
+      ? 'This image is a LAYERED SPRITE SHEET (separated base body front/back, optional detached bald head front/back, and separate garments such as hair, shirt, cloak/jacket, pants, shoes, gloves, hat).'
+      : 'This image is a SINGLE-IMAGE CHARACTER SHEET (a finished dressed character, front view and optional back view, with no separate garment islands).';
+  const idealDesc = ctx.hasIdealImage
+    ? 'Two images are attached: Image 1 is the working sprite sheet/character to analyze and return coordinates for; Image 2 is the FULL EXAMPLE (IDEAL) CHARACTER IMAGE showing how the character looks assembled. Use Image 2 as the visual reference for proportions, joint spots, garment slots, and over/under layering, while keeping all returned coordinates in Image 1\'s pixel space.'
+    : '';
+  const islandText = ctx.islands?.length
+    ? 'Detected islands (id and pixel bounding box x,y,w,h):\n' +
+      ctx.islands.map((i) => `  - island ${i.id}: x=${i.bounds.x}, y=${i.bounds.y}, w=${i.bounds.width}, h=${i.bounds.height}`).join('\n')
+    : 'No pre-detected island list provided.';
+  return [
+    'Analyze the attached character image for a 2D paper-puppet rig editor and return ONLY valid JSON (no markdown, no explanation).',
+    `Image dimensions: ${ctx.width} × ${ctx.height} pixels. Origin (0,0) is top-left, +x right, +y down.`,
+    kindDesc,
+    idealDesc,
+    islandText,
+    'Return a JSON object with these fields (omit any section that does not apply):',
+    '1. "assignments": array of { "islandId": number, "view": "front"|"back"|"ignore", "role": "figure"|"head"|"torso"|"arm_l"|"arm_r"|"leg_l"|"leg_r" } for base body parts (use role "head" for a detached bald head, "figure" for the base body).',
+    ctx.sheetKind === 'layered'
+      ? '2. "tags": array of { "islandId": number, "slot": "hair"|"hat"|"shirt"|"jacket"|"pants"|"shoes"|"gloves", "view": "front"|"back"|"ignore", "style"?: "cloak", "side"?: "l"|"r" } for garment islands (use "side": "l" or "r" for left/right shoes and gloves).'
+      : '2. "tags": [] (empty for single-image characters).',
+    '3. "cut": { "front"?: { "seams": [...], "paint": [...] }, "back"?: { "seams": [...], "paint": [...] } } where:',
+    '   - each seam is { "id": "neck"|"shoulder_l"|"shoulder_r"|"hip_l"|"hip_r"|"crotch"|"elbow_l"|"elbow_r"|"knee_l"|"knee_r"|"ankle_l"|"ankle_r"|"wrist_l"|"wrist_r", "points": [[x,y], [x,y]] } in image pixels (skip "neck" if head is detached).',
+    '   - each paint item is a full object/part polygon mask { "role": "head"|"torso"|"arm_l"|"arm_r"|"leg_l"|"leg_r"|"erase", "polygon": [[x,y], [x,y], ...] } in image pixels.',
+    '4. "rig": { "front"?: { "pivots": { "<role>": [x,y] } }, "back"?: { "pivots": { "<role>": [x,y] } } } giving exact joint pivot spots (neck/chin pivot for head, pelvis for torso, shoulders for arm_l/arm_r, hips for leg_l/leg_r, elbows/knees/ankles/wrists).',
+    '5. "bands": object keyed by "<slot>:<view>" (e.g. "hair:front", "jacket:front", "shirt:front") for over/under painting areas: { "mode": "face"|"split"|"front"|"body"|"behind", "line"?: y, "above"?: "front"|"body"|"behind", "below"?: "front"|"body"|"behind", "strokes"?: [{ "band": "front"|"body"|"behind", "bone"?: "head"|"torso"|"arm_l"|"arm_r"|"leg_l"|"leg_r", "polygon": [[x,y], ...] }] }.',
+    'All coordinates must be numbers inside [0, width] and [0, height].',
+    ctx.notes ? `Extra artist notes: ${ctx.notes}` : '',
+  ].filter(Boolean).join('\n');
+}
+
+const VALID_VIEWS = new Set(['front', 'back', 'ignore']);
+const VALID_ROLES = new Set(['figure', 'head', 'torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r']);
+const VALID_SLOTS = new Set(['hair', 'hat', 'shirt', 'jacket', 'pants', 'shoes', 'gloves']);
+const VALID_BANDS = new Set(['front', 'body', 'behind']);
+const VALID_BAND_MODES = new Set(['auto', 'split', 'face', 'front', 'body', 'behind']);
+const VALID_SEAMS = new Set([
+  'neck', 'shoulder_l', 'shoulder_r', 'hip_l', 'hip_r', 'crotch',
+  'elbow_l', 'elbow_r', 'knee_l', 'knee_r', 'ankle_l', 'ankle_r', 'wrist_l', 'wrist_r',
+]);
+
+export interface RigDefSummary {
+  assignments: number;
+  tags: number;
+  seams: number;
+  masks: number;
+  pivots: number;
+  bands: number;
+}
+
+/**
+ * Converts a validated AI JSON response into a safe ImportSettings patch ready for
+ * `PUT /api/import/sessions/:id/settings`.
+ */
+export function rigDefToSettingsPatch(
+  raw: unknown,
+  bounds: { width: number; height: number; islandIds?: number[] }
+): { patch: Record<string, unknown>; summary: RigDefSummary } {
+  const obj = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const clampPt = (p: unknown): { x: number; y: number } | null => {
+    let x: number;
+    let y: number;
+    if (Array.isArray(p) && p.length >= 2) {
+      x = Number(p[0]);
+      y = Number(p[1]);
+    } else if (p && typeof p === 'object') {
+      const o = p as Record<string, unknown>;
+      x = Number(o['x']);
+      y = Number(o['y']);
+    } else {
+      return null;
+    }
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return {
+      x: Math.round(Math.max(0, Math.min(bounds.width, x)) * 10) / 10,
+      y: Math.round(Math.max(0, Math.min(bounds.height, y)) * 10) / 10,
+    };
+  };
+  const knownIslands = bounds.islandIds ? new Set(bounds.islandIds) : null;
+  const patch: Record<string, unknown> = {};
+  const summary: RigDefSummary = { assignments: 0, tags: 0, seams: 0, masks: 0, pivots: 0, bands: 0 };
+
+  if (Array.isArray(obj['assignments'])) {
+    const out: Array<{ islandId: number; view: string; role: string }> = [];
+    for (const a of obj['assignments']) {
+      if (!a || typeof a !== 'object') continue;
+      const r = a as Record<string, unknown>;
+      const islandId = Number(r['islandId']);
+      const view = String(r['view'] ?? '');
+      const role = String(r['role'] ?? 'figure');
+      if (!Number.isInteger(islandId) || (knownIslands && !knownIslands.has(islandId))) continue;
+      if (!VALID_VIEWS.has(view) || !VALID_ROLES.has(role)) continue;
+      out.push({ islandId, view, role });
+    }
+    if (out.length) {
+      patch['assignments'] = out;
+      summary.assignments = out.length;
+    }
+  }
+
+  const layersPatch: Record<string, unknown> = {};
+  if (Array.isArray(obj['tags'])) {
+    const out: Array<{ islandId: number; slot: string; view: string; style?: string; side?: 'l' | 'r' }> = [];
+    for (const t of obj['tags']) {
+      if (!t || typeof t !== 'object') continue;
+      const r = t as Record<string, unknown>;
+      const islandId = Number(r['islandId']);
+      const slot = String(r['slot'] ?? '');
+      const view = String(r['view'] ?? '');
+      if (!Number.isInteger(islandId) || (knownIslands && !knownIslands.has(islandId))) continue;
+      if (!VALID_SLOTS.has(slot) || !VALID_VIEWS.has(view)) continue;
+      const style = typeof r['style'] === 'string' && r['style'].trim() ? r['style'].trim() : undefined;
+      const side = r['side'] === 'l' || r['side'] === 'r' ? r['side'] : undefined;
+      out.push({ islandId, slot, view, ...(style ? { style } : {}), ...(side ? { side } : {}) });
+    }
+    if (out.length) {
+      layersPatch['tags'] = out;
+      summary.tags = out.length;
+    }
+  }
+
+  if (obj['bands'] && typeof obj['bands'] === 'object') {
+    const bandsOut: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(obj['bands'] as Record<string, unknown>)) {
+      if (!v || typeof v !== 'object' || !k.includes(':')) continue;
+      const b = v as Record<string, unknown>;
+      const mode = String(b['mode'] ?? 'auto');
+      if (!VALID_BAND_MODES.has(mode)) continue;
+      const entry: Record<string, unknown> = { mode };
+      if (b['line'] != null && Number.isFinite(Number(b['line']))) {
+        entry['line'] = Math.max(0, Math.min(bounds.height, Number(b['line'])));
+      }
+      if (typeof b['above'] === 'string' && VALID_BANDS.has(b['above'])) entry['above'] = b['above'];
+      if (typeof b['below'] === 'string' && VALID_BANDS.has(b['below'])) entry['below'] = b['below'];
+      if (Array.isArray(b['strokes'])) {
+        const strokes: Array<Record<string, unknown>> = [];
+        for (const st of b['strokes']) {
+          if (!st || typeof st !== 'object') continue;
+          const sr = st as Record<string, unknown>;
+          const poly = Array.isArray(sr['polygon']) ? sr['polygon'].map(clampPt).filter((pt): pt is { x: number; y: number } => !!pt) : [];
+          if (poly.length < 3) continue;
+          const sOut: Record<string, unknown> = { polygon: poly };
+          if (typeof sr['band'] === 'string' && VALID_BANDS.has(sr['band'])) sOut['band'] = sr['band'];
+          if (typeof sr['bone'] === 'string' && sr['bone'].trim()) sOut['bone'] = sr['bone'].trim();
+          strokes.push(sOut);
+        }
+        if (strokes.length) entry['strokes'] = strokes;
+      }
+      bandsOut[k] = entry;
+      summary.bands++;
+    }
+    if (Object.keys(bandsOut).length) layersPatch['bands'] = bandsOut;
+  }
+  if (Object.keys(layersPatch).length) patch['layers'] = layersPatch;
+
+  if (obj['cut'] && typeof obj['cut'] === 'object') {
+    const cutPatch: Record<string, unknown> = {};
+    for (const view of ['front', 'back'] as const) {
+      const vc = (obj['cut'] as Record<string, unknown>)[view];
+      if (!vc || typeof vc !== 'object') continue;
+      const vr = vc as Record<string, unknown>;
+      const viewOut: Record<string, unknown> = {};
+      if (Array.isArray(vr['seams'])) {
+        const seamsOut: Array<{ id: string; points: Array<{ x: number; y: number }> }> = [];
+        for (const s of vr['seams']) {
+          if (!s || typeof s !== 'object') continue;
+          const sr = s as Record<string, unknown>;
+          const id = String(sr['id'] ?? '');
+          if (!VALID_SEAMS.has(id)) continue;
+          const pts = Array.isArray(sr['points']) ? sr['points'].map(clampPt).filter((pt): pt is { x: number; y: number } => !!pt) : [];
+          if (pts.length < 2) continue;
+          seamsOut.push({ id, points: pts });
+          summary.seams++;
+        }
+        if (seamsOut.length) viewOut['seams'] = seamsOut;
+      }
+      if (Array.isArray(vr['paint'])) {
+        const paintOut: Array<{ role: string; polygon: Array<{ x: number; y: number }> }> = [];
+        for (const pm of vr['paint']) {
+          if (!pm || typeof pm !== 'object') continue;
+          const pr = pm as Record<string, unknown>;
+          const role = String(pr['role'] ?? '');
+          if (!role) continue;
+          const poly = Array.isArray(pr['polygon']) ? pr['polygon'].map(clampPt).filter((pt): pt is { x: number; y: number } => !!pt) : [];
+          if (poly.length < 3) continue;
+          paintOut.push({ role, polygon: poly });
+          summary.masks++;
+        }
+        if (paintOut.length) viewOut['paint'] = paintOut;
+      }
+      if (Object.keys(viewOut).length) cutPatch[view] = viewOut;
+    }
+    if (Object.keys(cutPatch).length) patch['cut'] = cutPatch;
+  }
+
+  if (obj['rig'] && typeof obj['rig'] === 'object') {
+    const rigPatch: Record<string, unknown> = {};
+    for (const view of ['front', 'back'] as const) {
+      const vr = (obj['rig'] as Record<string, unknown>)[view];
+      if (!vr || typeof vr !== 'object') continue;
+      const pivRaw = (vr as Record<string, unknown>)['pivots'];
+      if (!pivRaw || typeof pivRaw !== 'object') continue;
+      const pivots: Record<string, { x: number; y: number }> = {};
+      for (const [role, pt] of Object.entries(pivRaw as Record<string, unknown>)) {
+        const clamped = clampPt(pt);
+        if (clamped) {
+          pivots[role] = clamped;
+          summary.pivots++;
+        }
+      }
+      if (Object.keys(pivots).length) rigPatch[view] = { pivots };
+    }
+    if (Object.keys(rigPatch).length) patch['rig'] = rigPatch;
+  }
+
+  return { patch, summary };
+}
+
+export interface SheetQaResult {
+  ok: boolean;
+  issues: string[];
+  fixNotes: string;
+}
+
+/** Fast vision QA prompt (for gemini-4-hydrogen Low) to inspect a generated layered sprite sheet. */
+export function sheetQaPrompt(): string {
+  return [
+    'Inspect this generated layered character sprite sheet for a 2D paper-puppet game rig and return ONLY valid JSON:',
+    '{ "ok": boolean, "issues": string[], "fixNotes": string }',
+    'Check for these specific defects and list every one you see in "issues":',
+    '1. Fake checkerboard or non-white background (must be pure flat solid white #FFFFFF).',
+    '2. Any two pieces touching or overlapping (especially hair touching shirt/jacket, or overlapping bounding boxes).',
+    '3. Base body missing both arms, missing lower legs / bare feet, or still having a head attached.',
+    '4. Skin drawn inside hair (face oval inside hair), inside shirt/jacket (skin neck or belly), or bare hands attached to open bracers.',
+    '5. Faint ghost eyes, eyebrows, nose, mouth, or blush on the detached bald front head.',
+    '6. Stray disconnected hair clumps, or a fully dressed compiled character left on the sheet, or cloak still attached to a body.',
+    'Set "ok": true ONLY if there are zero defects. Set "fixNotes" to a concise 1–2 sentence correction prompt that fixes all listed issues (empty string if ok).',
+  ].join('\n');
+}
+
+export function parseSheetQaResponse(json: unknown): { qa: SheetQaResult | null; text: string; blocked: string | null; usage: ParsedJsonResponse['usage'] } {
+  const res = parseJsonResponse<Record<string, unknown>>(json);
+  if (!res.data || typeof res.data !== 'object') {
+    return { qa: null, text: res.text, blocked: res.blocked, usage: res.usage };
+  }
+  const issues = Array.isArray(res.data['issues'])
+    ? res.data['issues'].map((x) => String(x).trim()).filter(Boolean)
+    : [];
+  const ok = typeof res.data['ok'] === 'boolean' ? res.data['ok'] && issues.length === 0 : issues.length === 0;
+  const fixNotes = typeof res.data['fixNotes'] === 'string' ? res.data['fixNotes'].trim() : issues.join('; ');
+  return { qa: { ok, issues, fixNotes }, text: res.text, blocked: res.blocked, usage: res.usage };
 }

@@ -192,13 +192,17 @@ export async function handleStudioRequest(req: http.IncomingMessage, res: http.S
         sendJson(res, 409, { error: `${id} has no saved import recipe — its face, outfit and animations can still be edited.` });
         return true;
       }
-      const recipe = JSON.parse(fs.readFileSync(importFile, 'utf8')) as { sessionId?: string; sourceName?: string; sourcePath?: string | null; settings: Record<string, unknown> };
+      const recipe = JSON.parse(fs.readFileSync(importFile, 'utf8')) as { sessionId?: string; sourceName?: string; sourcePath?: string | null; exampleName?: string | null; settings: Record<string, unknown> };
       const existing = recipe.sessionId ? store.get(recipe.sessionId) : null;
       if (existing && existing.info.savedAs === id) {
         sendJson(res, 200, sessionSummary(existing));
         return true;
       }
-      const session = store.createFromSaved(decodePng(fs.readFileSync(sourceFile)), recipe.sourceName ?? `${id}.png`, recipe.sourcePath ?? null, recipe.settings as never, id);
+      const exampleFile = path.join(dir, 'example.png');
+      const example = fs.existsSync(exampleFile)
+        ? { image: decodePng(fs.readFileSync(exampleFile)), name: recipe.exampleName ?? 'example.png' }
+        : null;
+      const session = store.createFromSaved(decodePng(fs.readFileSync(sourceFile)), recipe.sourceName ?? `${id}.png`, recipe.sourcePath ?? null, recipe.settings as never, id, example);
       sendJson(res, 200, sessionSummary(session));
       return true;
     }

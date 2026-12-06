@@ -1,6 +1,634 @@
 {
   "garments": [
     {
+      "id": "pg_ai_layers_mxc53jt6_gloves",
+      "name": "Gloves / bracers",
+      "slot": "gloves",
+      "family": "pg_ai_layers_mxc53jt6_gloves",
+      "stiff": true,
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_gloves",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "forearm_l",
+              "sprite": "front_forearm_l_body",
+              "pivotX": 0.7516,
+              "pivotY": 1.0231,
+              "band": "body",
+              "ref": {
+                "length": 61.5,
+                "width": 29,
+                "axis": -101.43
+              }
+            },
+            {
+              "bone": "palm_l",
+              "sprite": "front_palm_l_body_1",
+              "pivotX": 0.4269,
+              "pivotY": 0.5971,
+              "band": "body",
+              "ref": {
+                "length": 52.2,
+                "width": 38,
+                "axis": -98.62
+              }
+            },
+            {
+              "bone": "forearm_r",
+              "sprite": "front_forearm_r_body_2",
+              "pivotX": 0.3263,
+              "pivotY": 0.9143,
+              "band": "body",
+              "ref": {
+                "length": 74.4,
+                "width": 39,
+                "axis": 113.41
+              }
+            },
+            {
+              "bone": "palm_r",
+              "sprite": "front_palm_r_body_3",
+              "pivotX": 0.607,
+              "pivotY": 0.5112,
+              "band": "body",
+              "ref": {
+                "length": 45.9,
+                "width": 31,
+                "axis": -80.69
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "forearm_l",
+              "sprite": "back_forearm_l_body",
+              "pivotX": 0.6297,
+              "pivotY": 0.8651,
+              "band": "body",
+              "ref": {
+                "length": 58.7,
+                "width": 26,
+                "axis": -103.91
+              }
+            },
+            {
+              "bone": "palm_l",
+              "sprite": "back_palm_l_body_1",
+              "pivotX": 0.433,
+              "pivotY": 0.6332,
+              "band": "body",
+              "ref": {
+                "length": 42,
+                "width": 30,
+                "axis": -95.71
+              }
+            },
+            {
+              "bone": "forearm_r",
+              "sprite": "back_forearm_r_body_2",
+              "pivotX": 0.02,
+              "pivotY": 0.9165,
+              "band": "body",
+              "ref": {
+                "length": 71.8,
+                "width": 23,
+                "axis": -56.66
+              }
+            },
+            {
+              "bone": "palm_r",
+              "sprite": "back_palm_r_body_3",
+              "pivotX": 0.5129,
+              "pivotY": 0.5169,
+              "band": "body",
+              "ref": {
+                "length": 44,
+                "width": 41,
+                "axis": -77.24
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_ai_layers_mxc53jt6_hair",
+      "name": "Hair",
+      "slot": "hair",
+      "family": "pg_ai_layers_mxc53jt6_hair",
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_hair",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "head",
+              "sprite": "front_head_body",
+              "pivotX": 0.5814,
+              "pivotY": 0.5954,
+              "band": "body",
+              "ref": {
+                "length": 108.9,
+                "width": 138,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "head",
+              "sprite": "front_head_under_1",
+              "pivotX": 0.6416,
+              "pivotY": 0.1712,
+              "band": "under",
+              "ref": {
+                "length": 108.9,
+                "width": 138,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "head",
+              "sprite": "front_head_behind_2",
+              "pivotX": 0.6218,
+              "pivotY": 1.0139,
+              "band": "behind",
+              "ref": {
+                "length": 108.9,
+                "width": 138,
+                "axis": 90
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "head",
+              "sprite": "back_head_front",
+              "pivotX": 0.5685,
+              "pivotY": 0.5704,
+              "band": "front",
+              "ref": {
+                "length": 108.9,
+                "width": 141,
+                "axis": 90
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_ai_layers_mxc53jt6_jacket_cloak",
+      "name": "Cloak",
+      "slot": "jacket",
+      "family": "pg_ai_layers_mxc53jt6_jacket_cloak",
+      "style": "cloak",
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_jacket_cloak",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso_body",
+              "pivotX": 0.6855,
+              "pivotY": -28.7284,
+              "band": "body",
+              "ref": {
+                "length": 183.4,
+                "width": 111,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "torso",
+              "sprite": "front_torso_behind_1",
+              "pivotX": 0.5,
+              "pivotY": 0.9631,
+              "band": "behind",
+              "ref": {
+                "length": 183.4,
+                "width": 111,
+                "axis": 90
+              },
+              "at": [
+                -11.5,
+                220.4
+              ],
+              "motion": {
+                "type": "spring",
+                "stiffness": 55,
+                "damping": 7,
+                "gravity": 0.55,
+                "inertia": 0.045,
+                "maxAngle": 16,
+                "sway": 1.2
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso_body",
+              "pivotX": 0.4689,
+              "pivotY": 0.4847,
+              "band": "body",
+              "ref": {
+                "length": 152.2,
+                "width": 81,
+                "axis": 90
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_ai_layers_mxc53jt6_pants",
+      "name": "Pants",
+      "slot": "pants",
+      "family": "pg_ai_layers_mxc53jt6_pants",
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_pants",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso_body",
+              "pivotX": 0.5424,
+              "pivotY": -0.3403,
+              "band": "body",
+              "ref": {
+                "length": 183.4,
+                "width": 111,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "leg_r",
+              "sprite": "front_leg_r_body_1",
+              "pivotX": 0.543,
+              "pivotY": 0.8625,
+              "band": "body",
+              "ref": {
+                "length": 87.3,
+                "width": 55,
+                "axis": -85.74
+              }
+            },
+            {
+              "bone": "leg_l",
+              "sprite": "front_leg_l_body_2",
+              "pivotX": 0.5358,
+              "pivotY": 0.8957,
+              "band": "body",
+              "ref": {
+                "length": 88.5,
+                "width": 57,
+                "axis": -103.39
+              }
+            },
+            {
+              "bone": "shin_l",
+              "sprite": "front_shin_l_body_3",
+              "pivotX": 0.4817,
+              "pivotY": 0.8284,
+              "band": "body",
+              "ref": {
+                "length": 93.4,
+                "width": 45,
+                "axis": -100.97
+              }
+            },
+            {
+              "bone": "shin_r",
+              "sprite": "front_shin_r_body_4",
+              "pivotX": 0.4306,
+              "pivotY": 0.8386,
+              "band": "body",
+              "ref": {
+                "length": 94.5,
+                "width": 41,
+                "axis": -96.11
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso_body",
+              "pivotX": 0.4757,
+              "pivotY": 0.2368,
+              "band": "body",
+              "ref": {
+                "length": 152.2,
+                "width": 81,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "leg_l",
+              "sprite": "back_leg_l_body_1",
+              "pivotX": 0.5455,
+              "pivotY": 0.618,
+              "band": "body",
+              "ref": {
+                "length": 117.8,
+                "width": 24,
+                "axis": 97.26
+              }
+            },
+            {
+              "bone": "leg_r",
+              "sprite": "back_leg_r_body_2",
+              "pivotX": 0.4838,
+              "pivotY": 0.805,
+              "band": "body",
+              "ref": {
+                "length": 95.7,
+                "width": 54,
+                "axis": -76.05
+              }
+            },
+            {
+              "bone": "shin_l",
+              "sprite": "back_shin_l_body_3",
+              "pivotX": 0.5817,
+              "pivotY": 0.8067,
+              "band": "body",
+              "ref": {
+                "length": 97,
+                "width": 45,
+                "axis": -78.96
+              }
+            },
+            {
+              "bone": "shin_r",
+              "sprite": "back_shin_r_body_4",
+              "pivotX": 0.4597,
+              "pivotY": 0.8092,
+              "band": "body",
+              "ref": {
+                "length": 93,
+                "width": 44,
+                "axis": -76.8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_ai_layers_mxc53jt6_shirt",
+      "name": "Shirt",
+      "slot": "shirt",
+      "family": "pg_ai_layers_mxc53jt6_shirt",
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_shirt",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso_front",
+              "pivotX": 0.5717,
+              "pivotY": -0.5677,
+              "band": "front",
+              "ref": {
+                "length": 183.4,
+                "width": 111,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "front_arm_r_front_1",
+              "pivotX": 0.6453,
+              "pivotY": 0.6276,
+              "band": "front",
+              "ref": {
+                "length": 84.3,
+                "width": 0,
+                "axis": -60.16
+              }
+            },
+            {
+              "bone": "arm_l",
+              "sprite": "front_arm_l_front_2",
+              "pivotX": 0.4474,
+              "pivotY": 0.7008,
+              "band": "front",
+              "ref": {
+                "length": 81.4,
+                "width": 34,
+                "axis": -111.02
+              }
+            },
+            {
+              "bone": "forearm_r",
+              "sprite": "front_forearm_r_front_3",
+              "pivotX": 0.9903,
+              "pivotY": -0.1772,
+              "band": "front",
+              "ref": {
+                "length": 74.4,
+                "width": 39,
+                "axis": 113.41
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "arm_l",
+              "sprite": "back_arm_l_front",
+              "pivotX": 0.2037,
+              "pivotY": 0.6395,
+              "band": "front",
+              "ref": {
+                "length": 115.8,
+                "width": 96,
+                "axis": 13.39
+              }
+            },
+            {
+              "bone": "torso",
+              "sprite": "back_torso_front_1",
+              "pivotX": 0.4508,
+              "pivotY": -0.3967,
+              "band": "front",
+              "ref": {
+                "length": 152.2,
+                "width": 81,
+                "axis": 90
+              }
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "back_arm_r_front_2",
+              "pivotX": 0.6084,
+              "pivotY": 0.6364,
+              "band": "front",
+              "ref": {
+                "length": 123.8,
+                "width": 34,
+                "axis": -65.77
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_ai_layers_mxc53jt6_shoes",
+      "name": "Shoes / boots",
+      "slot": "shoes",
+      "family": "pg_ai_layers_mxc53jt6_shoes",
+      "stiff": true,
+      "spriteRoot": "Wardrobe/pg_ai_layers_mxc53jt6_shoes",
+      "reference": {
+        "puppet": "pg_ai_layers_mxc53jt6",
+        "rigHeight": 550,
+        "pixelsPerUnit": 250
+      },
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "shin_l",
+              "sprite": "front_shin_l_body",
+              "pivotX": 0.6452,
+              "pivotY": 1.2654,
+              "band": "body",
+              "ref": {
+                "length": 93.4,
+                "width": 45,
+                "axis": -100.97
+              }
+            },
+            {
+              "bone": "foot_l",
+              "sprite": "front_foot_l_body_1",
+              "pivotX": 0.5418,
+              "pivotY": 0.7102,
+              "band": "body",
+              "ref": {
+                "length": 59.7,
+                "width": 39,
+                "axis": -77.63
+              }
+            },
+            {
+              "bone": "shin_r",
+              "sprite": "front_shin_r_body_2",
+              "pivotX": 0.5987,
+              "pivotY": 1.2066,
+              "band": "body",
+              "ref": {
+                "length": 94.5,
+                "width": 41,
+                "axis": -96.11
+              }
+            },
+            {
+              "bone": "foot_r",
+              "sprite": "front_foot_r_body_3",
+              "pivotX": 0.3581,
+              "pivotY": 0.5283,
+              "band": "body",
+              "ref": {
+                "length": 65.7,
+                "width": 32,
+                "axis": -34.69
+              }
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "shin_l",
+              "sprite": "back_shin_l_body",
+              "pivotX": 0.4118,
+              "pivotY": 1.1566,
+              "band": "body",
+              "ref": {
+                "length": 97,
+                "width": 45,
+                "axis": -78.96
+              }
+            },
+            {
+              "bone": "foot_l",
+              "sprite": "back_foot_l_body_1",
+              "pivotX": 0.5436,
+              "pivotY": 0.5277,
+              "band": "body",
+              "ref": {
+                "length": 52,
+                "width": 34,
+                "axis": -140.55
+              }
+            },
+            {
+              "bone": "shin_r",
+              "sprite": "back_shin_r_body_2",
+              "pivotX": 0.4066,
+              "pivotY": 1.1286,
+              "band": "body",
+              "ref": {
+                "length": 93,
+                "width": 44,
+                "axis": -76.8
+              }
+            },
+            {
+              "bone": "foot_r",
+              "sprite": "back_foot_r_body_3",
+              "pivotX": 0.3683,
+              "pivotY": 0.5603,
+              "band": "body",
+              "ref": {
+                "length": 47.3,
+                "width": 44,
+                "axis": -59.46
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "pg_hero_man_gloves",
       "name": "Gloves / bracers",
       "slot": "gloves",

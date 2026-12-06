@@ -22,8 +22,16 @@ const O = {
   layout: null,
   drag: null,
   cam: null,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  spaceDown: false,
   draftFit: {},
+  draftHead: {},
   draftLine: null,
+  refImg: null, // { url, name, img }
+  showRef: false,
+  refLibrary: null,
   view: 'front',
   showZones: false,
   zones: null,
@@ -46,6 +54,7 @@ function loadImage(src) {
 export async function enter(host) {
   O.host = host;
   O.draftFit = {};
+  O.draftHead = {};
   O.draftLine = null;
   const p = host.puppet;
   if (p) await whenLoaded([...preloadPuppet(p, ''), ...preloadExtras(garmentsFor(p, host.garments), p.features, studio.assets.faceSets)]);
@@ -62,7 +71,10 @@ export async function enter(host) {
     }
     O.layout = await host.api(host.sess('/layout'));
     O.baseKey = '';
-    const ids = (host.layers.tags || []).filter((t) => t.view !== 'ignore').map((t) => t.islandId);
+    const ids = [
+      ...(host.layers.tags || []).filter((t) => t.view !== 'ignore').map((t) => t.islandId),
+      ...(O.layout.assignments || []).filter((a) => a.role === 'head' && a.view !== 'ignore').map((a) => a.islandId),
+    ];
     await Promise.all(ids.filter((id) => !O.imgs['isl' + id]).map(async (id) => (O.imgs['isl' + id] = await loadImage(host.sess(`/island/${id}.png`)))));
   } else {
     O.mode = 'preview';
@@ -145,6 +157,15 @@ export function render(host) {
 
   if (sessionLayered) {
     const list = el('div', { class: 'island-list' });
+    const headAsgs = detachedHeadAssignments();
+    if (headAsgs.length) {
+      const views = headAsgs.map((a) => a.view).join(' · ');
+      const row = el('div', { class: 'garment-row' + (O.selected === '__head__' ? ' sel' : '') }, [
+        el('b', { text: 'Detached head' }), el('span', { class: 'small muted grow', text: `Base · ${views}` }),
+      ]);
+      row.addEventListener('click', () => { O.selected = O.selected === '__head__' ? null : '__head__'; O.mode = 'fit'; host.rerender(); });
+      list.append(row);
+    }
     for (const g of garmentList(host)) {
       const views = Object.keys(g.views).map((v) => (g.views[v].mirroredFrom ? `${v} (mirrored)` : v)).join(' · ');
       const row = el('div', { class: 'garment-row' + (O.selected === g.key ? ' sel' : '') }, [
@@ -153,20 +174,43 @@ export function render(host) {
       row.addEventListener('click', () => { O.selected = O.selected === g.key ? null : g.key; O.mode = 'fit'; host.rerender(); });
       list.append(row);
     }
-    addC(card('Garments on this sheet', [list, el('span', { class: 'small muted', text: 'Select one to move / scale it on the body. Tag islands in Views & layers.' })]));
-    const sel = garmentList(host).find((g) => g.key === O.selected);
-    if (sel) addC(fitCard(host, sel), zonesCard(host, sel));
+    addC(card('Parts & garments on this sheet', [list, el('span', { class: 'small muted', text: 'Select one on the left to move / scale it on the body. Tag islands in Views & layers.' })]));
+    if (O.selected === '__head__' && headAsgs.length) {
+      addC(headFitCard(host, headAsgs));
+    } else {
+      const sel = garmentList(host).find((g) => g.key === O.selected);
+      if (sel) addC(fitCard(host, sel), zonesCard(host, sel));
+    }
   }
 
   // toolbar
   host.dom.toolbar.append(...[
-    sessionLayered ? seg(null, [['fit', 'Fit on sheet'], ['preview', 'Dressed preview']], O.mode, (v) => { O.mode = v; host.rerender(); }) : el('b', { class: 'small', text: 'Dressed preview' }),
+    sessionLayered ? seg(null, [['fit', 'Fit on sheet'], ['preview', 'Dressed preview']], O.mode, (v) => { O.mode = v; O.zoom = 1; O.panX = 0; O.panY = 0; host.rerender(); }) : el('b', { class: 'small', text: 'Dressed preview' }),
     O.mode === 'preview' ? seg(null, [['front', 'Front'], ['back', 'Back']], O.view, (v) => { O.view = v; draw(); host.rerender(); }) : null,
+    el('button', { class: 'ghost small', text: '−', title: 'Zoom out', onclick: () => zoomBy(1 / 1.25) }),
+    el('button', { class: 'ghost small', text: `${Math.round(O.zoom * 100)}%`, title: 'Reset pan & zoom', onclick: () => { O.zoom = 1; O.panX = 0; O.panY = 0; draw(); host.rerender(); } }),
+    el('button', { class: 'ghost small', text: '+', title: 'Zoom in', onclick: () => zoomBy(1.25) }),
+    el('button', { class: (O.showRef ? '' : 'ghost ') + 'small', text: O.showRef ? '🖼 Example: ON' : '🖼 Example image', title: 'Show a reference / example character image alongside the placement canvas', onclick: async () => {
+      O.showRef = !O.showRef;
+      if (O.showRef && !O.refLibrary) {
+        try {
+          const lib = await host.api('/api/import/library');
+          O.refLibrary = lib.items || [];
+        } catch {
+          O.refLibrary = [];
+        }
+      }
+      if (O.showRef && !O.refImg && host.session) {
+        await setRefImage(host.sess('/source.png'), host.session.sourceName || 'Current sheet');
+      }
+      host.rerender();
+    } }),
     el('span', { class: 'grow' }),
-    O.mode === 'fit' ? el('span', { class: 'small muted', text: O.paint.tool !== 'off' ? 'Painting zones — drag over the garment' : 'Shows the dressed result · select a garment: drag to move, handles to size / rotate' }) : null,
+    O.mode === 'fit' ? el('span', { class: 'small muted', text: O.paint.tool !== 'off' ? 'Painting zones — drag over garment · wheel to zoom · drag empty space or middle-drag to pan' : 'Select a garment on the left · drag to move · wheel to zoom · drag empty space or middle-drag to pan' }) : el('span', { class: 'small muted', text: 'Wheel to zoom · drag to pan' }),
   ].filter(Boolean));
 
   // inspector
+  if (O.showRef) addI(referenceCard(host));
   const gs = garmentsFor(p, host.garments);
   addI(card('Worn now', [gs.length ? kv(gs.map((g) => [SLOT_LABEL[g.slot], g.name])) : el('span', { class: 'small muted', text: layered ? 'Nothing — pick garments in the layer list.' : 'single_image puppets wear their baked-in clothes.' })]));
   const selG = garmentList(host).find((g) => g.key === O.selected);
@@ -189,6 +233,99 @@ export function render(host) {
   bindCanvas(O.canvas);
   draw();
   if (O.showZones) loadZones(host).then(draw);
+}
+
+async function setRefImage(url, name) {
+  const img = await loadImage(url);
+  O.refImg = img ? { url, name, img } : null;
+}
+
+function referenceCard(host) {
+  const { el, card } = host.ui;
+  const sel = el('select');
+  if (host.session) sel.add(new Option(`Current sheet (${host.session.sourceName || 'source'})`, '__source__'));
+  for (const item of O.refLibrary || []) {
+    sel.add(new Option(item.path, item.path));
+  }
+  if (O.refImg?.custom) sel.add(new Option(`Uploaded: ${O.refImg.name}`, '__custom__'));
+  sel.value = O.refImg?.key || '__source__';
+  sel.onchange = async () => {
+    const v = sel.value;
+    if (v === '__source__' && host.session) {
+      await setRefImage(host.sess('/source.png'), host.session.sourceName || 'Current sheet');
+      if (O.refImg) O.refImg.key = '__source__';
+    } else if (v && v !== '__custom__') {
+      await setRefImage(`/api/sprite?path=${encodeURIComponent(v)}`, v);
+      if (O.refImg) O.refImg.key = v;
+    }
+    host.rerender();
+  };
+  const uploadBtn = el('button', { class: 'ghost small', text: 'Upload…', title: 'Pick a local reference image (e.g. the original finished character)', onclick: () => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = async () => {
+      const f = inp.files?.[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      await setRefImage(url, f.name);
+      if (O.refImg) {
+        O.refImg.custom = true;
+        O.refImg.key = '__custom__';
+      }
+      host.rerender();
+    };
+    inp.click();
+  } });
+  const imgEl = O.refImg
+    ? el('img', { src: O.refImg.url, alt: O.refImg.name, style: 'width:100%;max-height:260px;object-fit:contain;background:#0b1120;border-radius:6px;border:1px solid #1e293b;' })
+    : el('span', { class: 'small muted', text: 'Pick an example sheet or upload your original character image.' });
+  return card('Example / reference image', [
+    el('div', { class: 'btnrow' }, [sel, uploadBtn]),
+    imgEl,
+  ]);
+}
+
+function detachedHeadAssignments() {
+  return (O.layout?.assignments || []).filter((a) => a.role === 'head' && a.view !== 'ignore');
+}
+
+function headPlacement(host, view) {
+  const a = detachedHeadAssignments().find((x) => x.view === view);
+  if (!a) return null;
+  const isl = O.layout?.islands.find((i) => i.id === a.islandId);
+  const img = O.imgs['isl' + a.islandId];
+  const bv = host.build?.views?.find((v) => v.view === view);
+  const part = bv?.parts?.find((p) => p.role === 'head');
+  if (!isl || !part) return null;
+  const baseOff = part.offset || { x: 0, y: 0 };
+  const off = O.draftHead[view] || baseOff;
+  const dx = off.x - baseOff.x;
+  const dy = off.y - baseOff.y;
+  const ox = part.origin.x + dx;
+  const oy = part.origin.y + dy;
+  return { view, islandId: a.islandId, img, x: ox, y: oy, w: part.width, h: part.height, offset: off };
+}
+
+function headFitCard(host, asgs) {
+  const { el, card, seg } = host.ui;
+  const v = asgs.some((a) => a.view === O.view) ? O.view : asgs[0].view;
+  const hp = headPlacement(host, v);
+  const userOff = host.settings?.rig?.[v]?.offsets?.head;
+  const saveHeadOff = (off) => {
+    O.draftHead = {};
+    return host.patchSettings({ rig: { [v]: { offsets: { head: off } } } });
+  };
+  return card(`Fit: Detached head (${v})`, [
+    asgs.length > 1 ? seg(null, [['front', 'Front'], ['back', 'Back']], v, (x) => { O.view = x; host.rerender(); }) : null,
+    hp ? el('div', { class: 'btnrow' }, [
+      ...[['←', -2, 0], ['→', 2, 0], ['↑', 0, -2], ['↓', 0, 2]].map(([t, dx, dy]) =>
+        el('button', { class: 'ghost small', text: t, title: 'Nudge 2 px', onclick: () => saveHeadOff({ x: Math.round(hp.offset.x + dx), y: Math.round(hp.offset.y + dy) }) })
+      ),
+      userOff ? el('button', { class: 'ghost small', text: 'Auto-place', title: 'Reset head to automatic neck placement', onclick: () => saveHeadOff(null) }) : null,
+    ]) : null,
+    el('span', { class: 'small muted', text: 'Drag the cyan head box on the canvas to position the detached head over the neck.' }),
+  ]);
 }
 
 function fitCard(host, g) {
@@ -392,9 +529,10 @@ function draw() {
     x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
   }
   const m = 60;
-  const k = Math.min(c.width / (x1 - x0 + 2 * m), c.height / (y1 - y0 + 2 * m));
-  const ox = (c.width - (x1 - x0) * k) / 2 - x0 * k;
-  const oy = (c.height - (y1 - y0) * k) / 2 - y0 * k;
+  const baseK = Math.min(c.width / (x1 - x0 + 2 * m), c.height / (y1 - y0 + 2 * m));
+  const k = baseK * O.zoom;
+  const ox = (c.width - (x1 - x0) * k) / 2 - x0 * k + O.panX;
+  const oy = (c.height - (y1 - y0) * k) / 2 - y0 * k + O.panY;
   O.cam = { k, ox, oy };
   ctx.setTransform(k, 0, 0, k, ox, oy);
   // the dressed result at rest, drawn in sheet coordinates (what the cut actually produced)
@@ -418,6 +556,23 @@ function draw() {
     ctx.globalAlpha = 0.9;
     ctx.drawImage(O.zones.img, O.zones.origin.x, O.zones.origin.y);
     ctx.globalAlpha = 1;
+  }
+  // detached head box when selected
+  if (O.selected === '__head__') {
+    for (const a of detachedHeadAssignments()) {
+      const hp = headPlacement(host, a.view);
+      if (!hp) continue;
+      if (hp.img && O.drag?.kind === 'head') {
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(hp.img, hp.x, hp.y, hp.w, hp.h);
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2 / k;
+      ctx.setLineDash([6 / k, 4 / k]);
+      ctx.strokeRect(hp.x, hp.y, hp.w, hp.h);
+      ctx.setLineDash([]);
+    }
   }
   // the selected garment's drawing(s) with their size / rotation handles
   const tags = (host.layers.tags || []).filter((t) => t.view !== 'ignore');
@@ -512,14 +667,40 @@ function drawPreview(ctx, c) {
   renderPuppetFrame(ctx, frame, {
     puppet: p,
     clear: false,
-    cx: c.width / 2,
-    groundY: c.height * 0.93,
-    scaleFactor: (c.height * 0.85) / rigH,
+    cx: c.width / 2 + O.panX,
+    groundY: c.height * 0.93 + O.panY,
+    scaleFactor: ((c.height * 0.85) / rigH) * O.zoom,
     garments,
     hiddenLayers: studio.hiddenLayers,
     faceSets: studio.assets.faceSets,
     forceSide: O.view,
   });
+}
+
+function zoomBy(factor, pivotClientX, pivotClientY) {
+  const c = O.canvas;
+  const prevZoom = O.zoom;
+  const nextZoom = Math.max(0.4, Math.min(8, prevZoom * factor));
+  if (Math.abs(nextZoom - prevZoom) < 1e-4) return;
+  if (c && pivotClientX != null && pivotClientY != null) {
+    const b = c.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const sx = (pivotClientX - b.left) * dpr;
+    const sy = (pivotClientY - b.top) * dpr;
+    const ratio = nextZoom / prevZoom;
+    O.panX = sx - c.width / 2 - (sx - c.width / 2 - O.panX) * ratio;
+    O.panY = sy - c.height / 2 - (sy - c.height / 2 - O.panY) * ratio;
+  } else {
+    const ratio = nextZoom / prevZoom;
+    O.panX *= ratio;
+    O.panY *= ratio;
+  }
+  O.zoom = nextZoom;
+  draw();
+  if (O.host) {
+    const btn = [...O.host.dom.toolbar.querySelectorAll('button')].find((el) => el.title === 'Reset pan & zoom');
+    if (btn) btn.textContent = `${Math.round(O.zoom * 100)}%`;
+  }
 }
 
 function toSheet(c, e) {
@@ -538,12 +719,33 @@ function selectedPlacements(host) {
 function bindCanvas(c) {
   if (c.__outfitBound) return;
   c.__outfitBound = true;
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) O.spaceDown = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') O.spaceDown = false;
+  });
+  c.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      zoomBy(factor, e.clientX, e.clientY);
+    },
+    { passive: false }
+  );
   c.addEventListener('pointerdown', (e) => {
     const host = O.host;
-    if (O.mode !== 'fit' || !host?.layers?.layered) return;
+    if (!host) return;
+    // Middle-click, Space+drag, Alt+drag, or preview mode: pan the viewport
+    if (e.button === 1 || O.spaceDown || e.altKey || O.mode !== 'fit' || !host.layers?.layered) {
+      O.drag = { kind: 'pan', startX: e.clientX, startY: e.clientY, panX: O.panX, panY: O.panY };
+      c.setPointerCapture(e.pointerId);
+      return;
+    }
     const p = toSheet(c, e);
     const k = O.cam?.k || 1;
-    // zone painting
+    // zone painting (only affects currently selected garment)
     if (O.paint.tool !== 'off' && O.selected) {
       O.stroke = { points: [{ x: Math.round(p.x), y: Math.round(p.y) }] };
       c.setPointerCapture(e.pointerId);
@@ -577,27 +779,43 @@ function bindCanvas(c) {
         }
       }
     }
-    // pick / move a garment drawing
-    const tags = (host.layers.tags || []).filter((t) => t.view !== 'ignore');
-    for (const t of tags.slice().reverse()) {
-      const pl = placed(host, t);
-      if (!pl) continue;
-      const q = toLocal(pl, p);
-      if (Math.abs(q.x) > pl.w / 2 || Math.abs(q.y) > pl.h / 2) continue;
-      const key = garmentKey(t);
-      if (O.selected !== key) {
-        O.selected = key;
-        O.view = t.view;
-        O.zones = null;
-        host.rerender();
+    // Move ONLY the currently selected item (detached head or garment — never switch selection in the mover)
+    if (O.selected === '__head__') {
+      for (const a of detachedHeadAssignments()) {
+        const hp = headPlacement(host, a.view);
+        if (!hp) continue;
+        if (p.x >= hp.x && p.x <= hp.x + hp.w && p.y >= hp.y && p.y <= hp.y + hp.h) {
+          O.drag = { kind: 'head', view: a.view, start: p, offset: { ...hp.offset } };
+          c.setPointerCapture(e.pointerId);
+          return;
+        }
       }
-      O.drag = { kind: 'garment', islands: tags.filter((x) => garmentKey(x) === key && x.view === t.view).map((x) => x.islandId), start: p, fits: {} };
-      for (const id of O.drag.islands) O.drag.fits[id] = { sx: 1, sy: 1, rot: 0, ...(host.layers.fits?.[id] || { dx: 0, dy: 0, scale: 1 }) };
-      c.setPointerCapture(e.pointerId);
-      return;
+    } else if (O.selected) {
+      const tags = (host.layers.tags || []).filter((t) => t.view !== 'ignore' && garmentKey(t) === O.selected);
+      for (const t of tags.slice().reverse()) {
+        const pl = placed(host, t);
+        if (!pl) continue;
+        const q = toLocal(pl, p);
+        if (Math.abs(q.x) > pl.w / 2 || Math.abs(q.y) > pl.h / 2) continue;
+        O.drag = { kind: 'garment', islands: tags.filter((x) => x.view === t.view).map((x) => x.islandId), start: p, fits: {} };
+        for (const id of O.drag.islands) O.drag.fits[id] = { sx: 1, sy: 1, rot: 0, ...(host.layers.fits?.[id] || { dx: 0, dy: 0, scale: 1 }) };
+        c.setPointerCapture(e.pointerId);
+        return;
+      }
     }
+    // Dragging anywhere else pans the canvas without changing selection
+    O.drag = { kind: 'pan', startX: e.clientX, startY: e.clientY, panX: O.panX, panY: O.panY };
+    c.setPointerCapture(e.pointerId);
   });
   c.addEventListener('pointermove', (e) => {
+    const d = O.drag;
+    if (d?.kind === 'pan') {
+      const dpr = window.devicePixelRatio || 1;
+      O.panX = d.panX + (e.clientX - d.startX) * dpr;
+      O.panY = d.panY + (e.clientY - d.startY) * dpr;
+      draw();
+      return;
+    }
     const p = toSheet(c, e);
     if (O.stroke) {
       const last = O.stroke.points[O.stroke.points.length - 1];
@@ -605,10 +823,13 @@ function bindCanvas(c) {
       draw();
       return;
     }
-    const d = O.drag;
     if (!d) return;
     if (d.kind === 'line') {
       O.draftLine = { key: d.key, y: Math.round(p.y) };
+    } else if (d.kind === 'head') {
+      const dx = Math.round(p.x - d.start.x);
+      const dy = Math.round(p.y - d.start.y);
+      O.draftHead[d.view] = { x: d.offset.x + dx, y: d.offset.y + dy };
     } else if (d.kind === 'garment') {
       const dx = Math.round(p.x - d.start.x);
       const dy = Math.round(p.y - d.start.y);
@@ -662,11 +883,19 @@ function bindCanvas(c) {
     }
     const d = O.drag;
     O.drag = null;
-    if (!d) return;
+    if (!d || d.kind === 'pan') return;
     if (d.kind === 'line' && O.draftLine) {
       const y = O.draftLine.y;
       O.draftLine = null;
       if (y !== d.band.line) await host.patchLayers({ bands: { [d.key]: { ...d.band, line: y } } });
+      return;
+    }
+    if (d.kind === 'head') {
+      const off = O.draftHead[d.view];
+      O.draftHead = {};
+      if (off && (off.x !== d.offset.x || off.y !== d.offset.y)) {
+        await host.patchSettings({ rig: { [d.view]: { offsets: { head: off } } } });
+      }
       return;
     }
     const ids = d.kind === 'handle' ? d.ids : d.islands;

@@ -1,0 +1,8 @@
+{
+  "id": "main",
+  "name": "Main (Epoch Sequence)",
+  "description": "Current EpochDeckbuilder sequence battle setup.",
+  "executionMode": "sequence",
+  "deckMode": "all_available",
+  "energyPerTurn": 3
+}

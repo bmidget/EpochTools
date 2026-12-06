@@ -98,9 +98,12 @@ main.importer { display: grid; grid-template-columns: 300px 1fr 330px; gap: 12px
 .lib-item b { font-size: 12px; }
 .lib-item span { font-size: 10px; color: var(--muted); word-break: break-all; }
 .island-list { display: flex; flex-direction: column; gap: 4px; }
-.island-row { display: grid; grid-template-columns: 18px 1fr 84px 92px; gap: 6px; align-items: center; font-size: 12px; padding: 3px; border-radius: 5px; }
-.island-row.sel { background: #0e2233; }
+.island-row { display: grid; grid-template-columns: 28px 1fr 78px 88px; gap: 6px; align-items: center; font-size: 12px; padding: 3px; border-radius: 5px; cursor: pointer; }
+.island-row:hover { background: #1e293b; }
+.island-row.sel { background: #0e2233; outline: 1px solid var(--accent); }
 .island-row select { padding: 3px; font-size: 11px; }
+.island-thumb { width: 28px; height: 28px; border-radius: 4px; border: 2px solid #475569; background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 8px 8px; display: block; }
+.island-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .legend .item { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 5px; cursor: pointer; border: 1px solid transparent; }
 .legend .item.on { border-color: var(--accent); background: #0e2233; }
@@ -286,6 +289,11 @@ button.ghost.danger:hover { background: #450a0a; }
 .err { color: var(--bad); font-size: 12px; }
 .ai-card { border-color: #6b21a8; }
 .ai-result img { max-width: 100%; border-radius: 6px; background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 16px 16px; }
+.ai-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 4px 0; }
+.ai-preview-box { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--line2); border-radius: 8px; background: #0c1017; }
+.ai-preview-box img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 6px; background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 16px 16px; }
+.ai-preview-box.compact { width: fit-content; max-width: 220px; }
+.ai-preview-box.compact img { max-height: 96px; }
 textarea.prompt { width: 100%; min-height: 90px; resize: vertical; font-size: 12px; }
 
 .zone-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }

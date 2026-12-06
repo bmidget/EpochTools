@@ -122,7 +122,66 @@ export function createCombatStudioServer(repoRoot = process.cwd()): http.Server 
     }
     const scopeParam = url.searchParams.get('scope');
     const scope: DataScope = scopeParam === 'master' ? 'master' : 'merged';
-    const bundle = repo.loadScope(scope);
+    const styleParam = url.searchParams.get('style') || undefined;
+
+    if (req.method === 'GET' && url.pathname === '/api/battle-styles') {
+      sendJson(res, 200, {
+        activeStyleId: repo.getActiveBattleStyleId(),
+        styles: repo.listBattleStyles(),
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/battle-styles/active') {
+      try {
+        const body = JSON.parse(await readBody(req)) as { styleId?: string; target?: 'master' | 'playground' };
+        if (!body.styleId) {
+          sendJson(res, 400, { error: 'styleId is required' });
+          return;
+        }
+        const activeStyleId = repo.setActiveBattleStyleId(
+          body.styleId,
+          body.target === 'playground' ? 'playground' : 'master'
+        );
+        sendJson(res, 200, { ok: true, activeStyleId });
+      } catch (err) {
+        sendJson(res, 400, { error: (err as Error).message });
+      }
+      return;
+    }
+
+    const styleMatch = url.pathname.match(/^\/api\/battle-styles\/([a-z0-9_-]+)$/);
+    if (styleMatch) {
+      const styleId = styleMatch[1]!;
+      if (req.method === 'GET') {
+        const setup = repo.loadBattleStyleSetup(styleId, scope);
+        if (!setup) {
+          sendJson(res, 404, { error: `Battle style "${styleId}" not found.` });
+          return;
+        }
+        sendJson(res, 200, setup);
+        return;
+      }
+      if (req.method === 'PUT') {
+        try {
+          const target = url.searchParams.get('target') === 'master' ? 'master' : 'playground';
+          const setup = JSON.parse(await readBody(req));
+          const savedDir = repo.saveBattleStyle(styleId, setup, target);
+          sendJson(res, 200, { ok: true, styleId, scope: target, savedDir });
+        } catch (err) {
+          sendJson(res, 400, { error: (err as Error).message });
+        }
+        return;
+      }
+    }
+
+    let bundle;
+    try {
+      bundle = repo.loadScope(scope, styleParam);
+    } catch (err) {
+      sendJson(res, 404, { error: (err as Error).message });
+      return;
+    }
 
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

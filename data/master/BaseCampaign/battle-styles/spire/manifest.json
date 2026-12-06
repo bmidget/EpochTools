@@ -1,0 +1,8 @@
+{
+  "id": "spire",
+  "name": "Spire (Ironclad-Inspired)",
+  "description": "Energy-based deckbuilder battle style with 42 original Ironclad-inspired cards.",
+  "executionMode": "energy",
+  "deckMode": "shuffled",
+  "energyPerTurn": 3
+}

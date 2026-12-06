@@ -1,0 +1,16 @@
+{
+  "defaultItemCooldown": 1,
+  "emptyHandCardId": "spire_crimson_slash",
+  "handFlow": {
+    "enabled": false,
+    "bonusPerStep": 0,
+    "maxStreak": 0,
+    "oneOffsKeepStreak": true
+  },
+  "maxPlaysPerCard": 10,
+  "curses": {
+    "max": 1
+  },
+  "maxStepsPerSequence": 40,
+  "applyCombos": false
+}

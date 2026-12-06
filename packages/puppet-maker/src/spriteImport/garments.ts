@@ -26,6 +26,8 @@ export interface IslandLayerTag {
   garment?: string;
   /** Sub-kind, e.g. `cloak` for the jacket slot. */
   style?: string;
+  /** Explicit side for paired garments (`shoes`, `gloves`): `'l'` = left, `'r'` = right. */
+  side?: 'l' | 'r';
 }
 
 export interface GarmentFit {
@@ -190,8 +192,51 @@ function bottomRuns(layout: LayoutResult, isl: Island): number {
 }
 
 /**
+ * True when a base figure island appears headless (narrow neck stump at the very top that flares
+ * straight into shoulders, rather than a wide round head above a narrower neck).
+ */
+function isHeadlessFigure(layout: LayoutResult, fig: Island): boolean {
+  const b = fig.bounds;
+  if (b.height < 24 || b.width < 16) return false;
+  const rowSpan = (frac: number): number => {
+    const y = Math.max(b.y, Math.min(b.y + b.height - 1, Math.round(b.y + b.height * frac)));
+    let x0 = b.x + b.width;
+    let x1 = -1;
+    for (let x = b.x; x < b.x + b.width; x++) {
+      if (layout.labels[y * layout.width + x] === fig.id) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+      }
+    }
+    return x1 >= x0 ? x1 - x0 + 1 : 0;
+  };
+  let topPeak = 0;
+  let topPeakFrac = 0.04;
+  for (const f of [0.03, 0.06, 0.09, 0.12, 0.16, 0.2]) {
+    const w = rowSpan(f);
+    if (w > topPeak) {
+      topPeak = w;
+      topPeakFrac = f;
+    }
+  }
+  const neckTop = rowSpan(0.03);
+  const shoulders = Math.max(rowSpan(0.14), rowSpan(0.18), rowSpan(0.22));
+  // Headless body: narrow neck at the very top flaring out directly into wider shoulders
+  if (neckTop > 0 && shoulders > neckTop * 1.65 && topPeakFrac >= 0.12) return true;
+  // Full body with head has a clear inward neck pinch below topPeak
+  let minBelow = Infinity;
+  for (const f of [0.22, 0.26, 0.3, 0.34, 0.38]) {
+    const w = rowSpan(f);
+    if (w > 0 && w < minBelow) minBelow = w;
+  }
+  return !(topPeak > 0 && minBelow < topPeak * 0.85);
+}
+
+/**
  * Proposes base-figure assignments and garment tags for a layered sheet. Heuristics (shape
  * relative to the body; vertical order in each view's column), always user-correctable:
+ *  - when the base body is headless, the most compact oval head-sized island near the top of each
+ *    view is assigned to the base puppet as `role: 'head'` (detached head);
  *  - small drawings (< 32 % of body height): shoes when about as wide as tall, else gloves;
  *  - large ones (> 56 %): jacket (a wide one is a `cloak`);
  *  - medium ones: the top-most near the head line is hair; two legs at the bottom = pants; else shirt.
@@ -206,11 +251,45 @@ export function autoLayerTags(layout: LayoutResult): { base: IslandAssignment[];
   const bodyH = figs.back ? (figs.front.bounds.height + figs.back.bounds.height) / 2 : figs.front.bounds.height;
   const bodyW = figs.back ? (figs.front.bounds.width + figs.back.bounds.width) / 2 : figs.front.bounds.width;
   const cx = (i: Island) => i.bounds.x + i.bounds.width / 2;
-  const others = majors(layout).filter((i) => i.id !== figs.front.id && i.id !== figs.back?.id);
+  const allOthers = majors(layout).filter((i) => i.id !== figs.front.id && i.id !== figs.back?.id);
   const viewOf = (i: Island): ViewName => {
     if (!figs.back) return 'front';
     return Math.abs(cx(i) - cx(figs.front)) <= Math.abs(cx(i) - cx(figs.back)) ? 'front' : 'back';
   };
+
+  // Detect detached bald head islands when the base figure(s) are headless
+  const detachedHeadIds = new Set<number>();
+  const headless = isHeadlessFigure(layout, figs.front) || (figs.back ? isHeadlessFigure(layout, figs.back) : false);
+  if (headless) {
+    for (const view of ['front', 'back'] as ViewName[]) {
+      const fig = view === 'front' ? figs.front : figs.back;
+      if (!fig) continue;
+      const candidates = allOthers
+        .filter((isl) => viewOf(isl) === view)
+        .filter((isl) => {
+          const h = isl.bounds.height / bodyH;
+          const aspect = isl.bounds.width / Math.max(1, isl.bounds.height);
+          const fill = isl.area / Math.max(1, isl.bounds.width * isl.bounds.height);
+          return h >= 0.16 && h <= 0.55 && aspect >= 0.65 && aspect <= 1.35 && fill >= 0.55 && bottomRuns(layout, isl) <= 1;
+        })
+        .sort((a, b) => {
+          // Prefer islands near the top of the sheet with higher oval solidity (bald head > spiky hair)
+          const topA = a.bounds.y < fig.bounds.y + 0.35 * bodyH ? 0 : 1;
+          const topB = b.bounds.y < fig.bounds.y + 0.35 * bodyH ? 0 : 1;
+          if (topA !== topB) return topA - topB;
+          const fillA = a.area / Math.max(1, a.bounds.width * a.bounds.height);
+          const fillB = b.area / Math.max(1, b.bounds.width * b.bounds.height);
+          return fillB - fillA;
+        });
+      const best = candidates[0];
+      if (best) {
+        detachedHeadIds.add(best.id);
+        base.push({ islandId: best.id, view, role: 'head' });
+      }
+    }
+  }
+
+  const others = allOthers.filter((i) => !detachedHeadIds.has(i.id));
   const medium: Array<{ isl: Island; view: ViewName }> = [];
   for (const isl of others) {
     const h = isl.bounds.height / bodyH;
@@ -230,10 +309,18 @@ export function autoLayerTags(layout: LayoutResult): { base: IslandAssignment[];
     for (const view of ['front', 'back'] as ViewName[]) {
       const fig = view === 'front' ? figs.front : figs.back;
       const mine = tags.filter((t) => t.slot === slot && t.view === view);
-      if (!fig || mine.length <= 2) continue;
+      if (!fig || !mine.length) continue;
       const isl = (t: IslandLayerTag) => others.find((i) => i.id === t.islandId)!;
       mine.sort((a, b) => Math.abs(cx(isl(a)) - cx(fig)) - Math.abs(cx(isl(b)) - cx(fig)));
       for (const t of mine.slice(2)) t.view = 'ignore';
+      const kept = mine.slice(0, 2);
+      if (kept.length === 2) {
+        kept.sort((a, b) => cx(isl(a)) - cx(isl(b)));
+        kept[0]!.side = 'l';
+        kept[1]!.side = 'r';
+      } else if (kept.length === 1) {
+        kept[0]!.side = cx(isl(kept[0]!)) < cx(fig) ? 'l' : 'r';
+      }
     }
   }
   for (const view of ['front', 'back'] as ViewName[]) {
@@ -511,6 +598,7 @@ export interface PlacedIsland {
   islandId: number;
   image: RgbaImage;
   origin: Point;
+  side?: 'l' | 'r';
 }
 
 /** Zone colours of the zone map (`garmentZones`): behind / under / over the part / in front. */
@@ -626,10 +714,26 @@ export function cutGarment(
   parents: Map<string, string>,
   out?: { zones?: ZoneMap }
 ): BuiltGarmentPiece[] {
-  const bones = allowedBones(slot, map, style);
+  const allBones = allowedBones(slot, map, style);
   // parts named by zone strokes are allowed too (a glove's fist painted onto the hand …)
-  for (const st of bands.strokes ?? []) if (st.bone && map.bones.includes(st.bone) && !bones.includes(st.bone)) bones.push(st.bone);
-  if (!placed.length || !bones.length) return [];
+  for (const st of bands.strokes ?? []) if (st.bone && map.bones.includes(st.bone) && !allBones.includes(st.bone)) allBones.push(st.bone);
+  if (!placed.length || !allBones.length) return [];
+
+  // When paired islands (left/right shoes or gloves) carry an explicit side, cut each side
+  // against only that side's bones so a left shoe never bleeds onto the right foot.
+  const sides = new Set(placed.map((p) => p.side ?? ''));
+  if (sides.size > 1) {
+    const pieces: BuiltGarmentPiece[] = [];
+    for (const s of ['l', 'r', ''] as const) {
+      const sub = placed.filter((p) => (p.side ?? '') === s);
+      if (!sub.length) continue;
+      pieces.push(...cutGarment(slot, style, sub, map, bands, parents, s === 'l' || !out?.zones ? out : undefined));
+    }
+    return pieces;
+  }
+  const onlySide = placed[0]?.side;
+  const bones = onlySide ? allBones.filter((b) => b.endsWith('_' + onlySide)) : allBones;
+  if (!bones.length) return [];
   // working window: garments ∪ allowed bones
   let wx0 = Infinity;
   let wy0 = Infinity;
@@ -905,6 +1009,8 @@ export function defaultGarmentName(slot: GarmentSlot, style?: string): string {
 /** Which side a paired island (shoe / glove) belongs to among the islands of its garment & view. */
 export function pairSide(tag: IslandLayerTag, all: IslandLayerTag[], islands: Island[]): -1 | 0 | 1 {
   if (tag.slot !== 'shoes' && tag.slot !== 'gloves') return 0;
+  if (tag.side === 'l') return -1;
+  if (tag.side === 'r') return 1;
   const mates = all.filter((t) => t.view === tag.view && garmentKeyOf(t) === garmentKeyOf(tag));
   if (mates.length < 2) return 0;
   const cx = (id: number) => {

@@ -405,8 +405,9 @@ export function proposeSeams(fig: FigureInput): SeamProposal {
   }
 
   // --- Arms ----------------------------------------------------------------------------------
+  const hasHead = roles.includes('head');
   const findArmpit = (side: -1 | 1): Point | null => {
-    const startRow = Math.round((neckY ?? top + H * 0.25) - top + rowOf(0.05));
+    const startRow = Math.round((neckY ?? (hasHead ? top + H * 0.25 : top + H * 0.04)) - top + rowOf(0.05));
     const persist = Math.max(4, rowOf(0.04));
     for (let i = startRow; i < rowOf(0.78); i++) {
       const c = central[i];
@@ -513,7 +514,7 @@ export function proposeSeams(fig: FigureInput): SeamProposal {
   }
   const shoulderSeam = (side: -1 | 1, pit: Point | null): Seam => {
     const id: SeamId = side < 0 ? 'shoulder_l' : 'shoulder_r';
-    const ny = neckY ?? top + H * 0.25;
+    const ny = neckY ?? (hasHead ? top + H * 0.25 : top + H * 0.06);
     let p: Point;
     if (pit) {
       p = { x: pit.x, y: pit.y + 1 };

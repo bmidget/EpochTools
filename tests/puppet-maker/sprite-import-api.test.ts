@@ -161,6 +161,14 @@ describe('Puppet Maker — Sprite from Image API', () => {
         const info = await res.json();
         assert.equal(info.savedAs, 'pg_mortimer_import');
         assert.equal(info.settings.background.tolerance, 30);
+
+        // discarding a session permanently deletes it and its uploaded source.png
+        const del = await fetch(`${base}/api/import/sessions/${sessionId}`, { method: 'DELETE' });
+        assert.equal(del.status, 200);
+        const delJson = await del.json();
+        assert.equal(delJson.ok, true);
+        assert.equal((await fetch(`${base}/api/import/sessions/${sessionId}`)).status, 404);
+        assert.equal(fs.existsSync(path.join(root, '.studio-cache/sprite-imports', sessionId)), false);
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -199,6 +207,44 @@ describe('Puppet Maker — Sprite from Image API', () => {
         const junk = await fetch(`${base}/api/import/sessions`, json({ name: 'x.gif', dataBase64: Buffer.from('GIF89a...').toString('base64') }));
         assert.equal(junk.status, 400);
         assert.equal((await fetch(`${base}/api/import/sessions/doesnotexist`)).status, 404);
+      });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('stores, serves, updates and clears an optional example image alongside source.png', async () => {
+    const root = tempRepo();
+    try {
+      await withServer(root, async (base) => {
+        const srcImg = createImage(64, 64);
+        const exImg = createImage(80, 80);
+        const srcB64 = Buffer.from(encodePng(srcImg)).toString('base64');
+        const exB64 = Buffer.from(encodePng(exImg)).toString('base64');
+
+        const created = await (await fetch(`${base}/api/import/sessions`, json({
+          name: 'sheet.png',
+          dataBase64: `data:image/png;base64,${srcB64}`,
+          exampleBase64: `data:image/png;base64,${exB64}`,
+          exampleName: 'ideal_hero.png',
+        }))).json();
+        assert.equal(created.hasExample, true);
+        assert.equal(created.exampleName, 'ideal_hero.png');
+
+        const s = (sub: string) => `${base}/api/import/sessions/${created.id}${sub}`;
+        assert.equal((await fetch(s('/example.png'))).status, 200);
+
+        // clear -> 404 without fallback, 200 with fallback=1
+        const cleared = await (await fetch(s('/example'), { method: 'DELETE' })).json();
+        assert.equal(cleared.hasExample, false);
+        assert.equal((await fetch(s('/example.png'))).status, 404);
+        assert.equal((await fetch(s('/example.png?fallback=1'))).status, 200);
+
+        // attach new example via PUT
+        const updated = await (await fetch(s('/example'), json({ name: 'hero_v2.png', dataBase64: `data:image/png;base64,${exB64}` }, 'PUT'))).json();
+        assert.equal(updated.hasExample, true);
+        assert.equal(updated.exampleName, 'hero_v2.png');
+        assert.equal((await fetch(s('/example.png'))).status, 200);
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

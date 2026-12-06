@@ -1210,8 +1210,36 @@ export interface ChronicleState {
   landmarkStates: Record<string, string>;
 }
 
+export interface BattleStyleManifest {
+  id: string;
+  name: string;
+  description: string;
+  executionMode?: ExecutionMode;
+  deckMode?: DeckMode;
+  energyPerTurn?: number;
+  origin?: DataOrigin;
+}
+
+export interface BattleStyleSetup {
+  manifest: BattleStyleManifest;
+  items: ItemsFile;
+  cards: CardsFile;
+  combos: CombosFile;
+  statuses: StatusesFile;
+  sequenceRules?: SequenceRulesFile;
+  sequenceEnemies?: SequenceEnemiesFile;
+  enemyCards?: CardsFile;
+}
+
+export interface BattleStyleSummary extends BattleStyleManifest {
+  cardCount: number;
+  itemCount: number;
+  active: boolean;
+}
+
 export interface CampaignBundle {
   campaignDir: string;
+  battleStyleId?: string;
   manifest: CampaignManifest;
   epochs: EpochsFile;
   items: ItemsFile;

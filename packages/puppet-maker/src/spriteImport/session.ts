@@ -20,6 +20,9 @@ export interface SessionInfo {
   sourceName: string;
   /** Library path (relative to the sprites root) when imported from an existing sheet. */
   sourcePath: string | null;
+  /** Optional example/ideal reference image stored alongside source.png. */
+  hasExample?: boolean;
+  exampleName?: string | null;
   width: number;
   height: number;
   settings: ImportSettings;
@@ -157,12 +160,20 @@ export class ImportSessionStore {
     this.maxLive = maxLive;
   }
 
-  public create(image: RgbaImage, sourceName: string, sourcePath: string | null): ImportSession {
+  public create(
+    image: RgbaImage,
+    sourceName: string,
+    sourcePath: string | null,
+    example?: { image: RgbaImage; name?: string | null } | null
+  ): ImportSession {
     if (image.width * image.height > 4096 * 4096) throw new Error('Image is too large (max 16 megapixels).');
     const id = newId();
     const dir = path.join(this.root, id);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'source.png'), encodePng(image, true));
+    if (example) {
+      fs.writeFileSync(path.join(dir, 'example.png'), encodePng(example.image, true));
+    }
     const settings = defaultImportSettings();
     const base = sourceName.replace(/\.[a-z0-9]+$/i, '').replace(/_sheet$/i, '');
     const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'character';
@@ -177,6 +188,8 @@ export class ImportSessionStore {
       updatedAt: now,
       sourceName,
       sourcePath,
+      hasExample: Boolean(example),
+      exampleName: example?.name ?? null,
       width: image.width,
       height: image.height,
       settings,
@@ -232,8 +245,15 @@ export class ImportSessionStore {
   }
 
   /** A new session from a saved import (its source image and recipe), for editing a saved puppet. */
-  public createFromSaved(image: RgbaImage, sourceName: string, sourcePath: string | null, settings: Partial<ImportSettings>, savedAs: string): ImportSession {
-    const session = this.create(image, sourceName, sourcePath);
+  public createFromSaved(
+    image: RgbaImage,
+    sourceName: string,
+    sourcePath: string | null,
+    settings: Partial<ImportSettings>,
+    savedAs: string,
+    example?: { image: RgbaImage; name?: string | null } | null
+  ): ImportSession {
+    const session = this.create(image, sourceName, sourcePath, example);
     session.replaceSettings(settings);
     session.info.savedAs = savedAs;
     session.persist();
@@ -243,6 +263,53 @@ export class ImportSessionStore {
   public sourcePng(id: string): Uint8Array | null {
     const p = path.join(this.root, id, 'source.png');
     return /^[a-z0-9]+$/.test(id) && fs.existsSync(p) ? fs.readFileSync(p) : null;
+  }
+
+  public examplePng(id: string): Uint8Array | null {
+    const p = path.join(this.root, id, 'example.png');
+    return /^[a-z0-9]+$/.test(id) && fs.existsSync(p) ? fs.readFileSync(p) : null;
+  }
+
+  public setExample(id: string, image: RgbaImage, name?: string | null): SessionInfo | null {
+    const session = this.get(id);
+    if (!session) return null;
+    if (image.width * image.height > 4096 * 4096) throw new Error('Example image is too large (max 16 megapixels).');
+    const dir = path.join(this.root, id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'example.png'), encodePng(image, true));
+    session.info = {
+      ...session.info,
+      hasExample: true,
+      exampleName: name || 'example.png',
+      updatedAt: Date.now(),
+    };
+    session.persist();
+    return session.info;
+  }
+
+  public clearExample(id: string): SessionInfo | null {
+    const session = this.get(id);
+    if (!session) return null;
+    const exPath = path.join(this.root, id, 'example.png');
+    if (fs.existsSync(exPath)) fs.rmSync(exPath, { force: true });
+    session.info = {
+      ...session.info,
+      hasExample: false,
+      exampleName: null,
+      updatedAt: Date.now(),
+    };
+    session.persist();
+    return session.info;
+  }
+
+  /** Permanently deletes an import session and its uploaded source image from disk. */
+  public delete(id: string): boolean {
+    if (!/^[a-z0-9]+$/.test(id)) return false;
+    const hadLive = this.live.delete(id);
+    const dir = path.join(this.root, id);
+    const existed = fs.existsSync(dir);
+    if (existed) fs.rmSync(dir, { recursive: true, force: true });
+    return hadLive || existed;
   }
 
   private remember(s: ImportSession): void {

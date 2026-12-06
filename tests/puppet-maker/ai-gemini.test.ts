@@ -6,6 +6,7 @@ import {
   backViewPrompt,
   buildImageRequest,
   buildListModelsRequest,
+  buildVisionJsonRequest,
   faceSetPrompt,
   garmentPrompt,
   imageModelsFrom,
@@ -14,6 +15,12 @@ import {
   looksLikeKey,
   modelUrl,
   parseImageResponse,
+  parseJsonResponse,
+  parseSheetQaResponse,
+  rigDefPrompt,
+  rigDefToSettingsPatch,
+  sheetQaPrompt,
+  textModelsFrom,
 } from '../../packages/puppet-maker/src/engine/gemini.ts';
 import { faceSetFromCells, sliceFaceSheet } from '../../packages/puppet-maker/src/faceSheet.ts';
 
@@ -73,14 +80,120 @@ describe('AI assist — Gemini helpers', () => {
   });
 
   it('asks for exactly the layered sheet layout the importer recognises', () => {
-    const p = layersPrompt('give him a scar');
-    for (const needle of ['BASE BODY', 'Column 1', 'Column 4', 'HAIR', 'SHIRT', 'CLOAK', 'PANTS', 'SHOES', 'GLOVES', 'blank face', 'white background', 'give him a scar']) {
+    const p = layersPrompt('give him a scar', true);
+    for (const needle of [
+      'BASE BODY',
+      'body suit',
+      'TWO full arms',
+      'COMPLETE FULL LEGS all the way down to bare feet',
+      'HEAD (DETACHED, NO HAIR)',
+      '100% UNIFORM BLANK FACE',
+      'Do NOT re-include a fully dressed sprite',
+      'CANNOT be connected to a head',
+      'EMPTY WHITE HOLE',
+      'standalone sprite, NOT worn on or attached to any body',
+      'Pure flat solid WHITE (#FFFFFF) background ONLY',
+      'NEVER draw a grey-and-white checkerboard',
+      'SPATIAL LAYOUT TEMPLATE',
+      'enclosable by its own axis-aligned bounding rectangle',
+      'HAIR',
+      'SHIRT',
+      'CLOAK',
+      'PANTS',
+      'SHOES',
+      'GLOVES',
+      'give him a scar',
+    ]) {
       assert.ok(p.includes(needle), needle);
     }
+    const qaP = sheetQaPrompt();
+    assert.ok(qaP.includes('checkerboard') && qaP.includes('bare feet'));
+    const qaOut = parseSheetQaResponse({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ ok: false, issues: ['Hair touches shirt'], fixNotes: 'Add more space between hair and shirt.' }) }] } }],
+    });
+    assert.equal(qaOut.qa?.ok, false);
+    assert.deepEqual(qaOut.qa?.issues, ['Hair touches shirt']);
+    assert.equal(qaOut.qa?.fixNotes, 'Add more space between hair and shirt.');
     assert.match(backViewPrompt(), /BACK view/);
     assert.match(garmentPrompt('a red cloak', 'jacket'), /new jacket .*a red cloak/);
     const f = faceSetPrompt('eyes', 'cute');
     assert.ok(f.includes(FACE_SHEET_ORDER.join(', ')) && /LEFT eye/.test(f) && /3 × 3/.test(f));
+  });
+
+  it('builds vision JSON requests, parses rig/joint/area/mask JSON, and converts to a safe settings patch', () => {
+    const tModels = textModelsFrom({
+      models: [
+        { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+        { name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] },
+        { name: 'models/text-embedding-004', supportedGenerationMethods: ['embedContent'] },
+      ],
+    });
+    assert.deepEqual(tModels, ['gemini-2.5-flash']);
+
+    const promptLayered = rigDefPrompt({
+      width: 800,
+      height: 600,
+      sheetKind: 'layered',
+      islands: [{ id: 1, bounds: { x: 10, y: 20, width: 100, height: 200 } }],
+      notes: 'cloak behind torso',
+    });
+    assert.ok(promptLayered.includes('LAYERED SPRITE SHEET'));
+    assert.ok(promptLayered.includes('island 1'));
+    assert.ok(promptLayered.includes('cloak behind torso'));
+    const promptSingle = rigDefPrompt({ width: 512, height: 512, sheetKind: 'single_image', hasIdealImage: true });
+    assert.ok(promptSingle.includes('SINGLE-IMAGE CHARACTER SHEET'));
+    assert.ok(promptSingle.includes('FULL EXAMPLE (IDEAL) CHARACTER IMAGE'));
+
+    const req = buildVisionJsonRequest('AIzaKEY', 'gemini-2.5-flash', promptLayered, [{ mimeType: 'image/png', data: 'AAAA' }]);
+    const body = JSON.parse(req.init.body);
+    assert.equal(body.generationConfig.responseMimeType, 'application/json');
+    assert.equal(req.init.headers['x-goog-api-key'], 'AIzaKEY');
+
+    const rawResp = {
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: '```json\n' + JSON.stringify({
+                  assignments: [{ islandId: 1, view: 'front', role: 'figure' }, { islandId: 999, view: 'front', role: 'head' }],
+                  tags: [
+                    { islandId: 2, slot: 'hair', view: 'front' },
+                    { islandId: 1, slot: 'shoes', view: 'front', side: 'l' },
+                  ],
+                  cut: {
+                    front: {
+                      seams: [{ id: 'shoulder_l', points: [[40, 80], [60, 110]] }],
+                      paint: [{ role: 'head', polygon: [[10, 10], [50, 10], [50, 50]] }],
+                    },
+                  },
+                  rig: { front: { pivots: { head: [100, 90], torso: [9999, -5] } } },
+                  bands: {
+                    'hair:front': {
+                      mode: 'face',
+                      line: 75,
+                      above: 'front',
+                      below: 'behind',
+                      strokes: [{ band: 'behind', bone: 'head', polygon: [[20, 40], [60, 40], [60, 90]] }],
+                    },
+                  },
+                }) + '\n```',
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const parsed = parseJsonResponse(rawResp);
+    assert.ok(parsed.data);
+    const { patch, summary } = rigDefToSettingsPatch(parsed.data, { width: 800, height: 600, islandIds: [1, 2] });
+    assert.deepEqual(summary, { assignments: 1, tags: 2, seams: 1, masks: 1, pivots: 2, bands: 1 });
+    assert.deepEqual((patch['layers'] as Record<string, unknown>)['tags'], [
+      { islandId: 2, slot: 'hair', view: 'front' },
+      { islandId: 1, slot: 'shoes', view: 'front', side: 'l' },
+    ]);
+    const rigFront = (patch['rig'] as Record<string, Record<string, Record<string, { x: number; y: number }>>>)['front']!;
+    assert.deepEqual(rigFront['pivots']!['torso'], { x: 800, y: 0 }, 'coordinates clamped to image bounds');
   });
 });
 

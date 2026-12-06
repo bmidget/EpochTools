@@ -41,6 +41,10 @@ describe('Layered sheets — recognition & tags', () => {
       assert.deepEqual(base.map((b) => b.view).sort(), ['back', 'front']);
       const got = (view: string) => tags.filter((t) => t.view === view).map((t) => t.slot + (t.style ? ':' + t.style : '')).sort();
       assert.deepEqual(got('front'), ['gloves', 'gloves', 'hair', 'jacket:cloak', 'pants', 'shirt', 'shoes', 'shoes'], `${f} front`);
+      const shoeSides = tags.filter((t) => t.view === 'front' && t.slot === 'shoes').map((t) => t.side).sort();
+      const gloveSides = tags.filter((t) => t.view === 'front' && t.slot === 'gloves').map((t) => t.side).sort();
+      assert.deepEqual(shoeSides, ['l', 'r'], `${f} front shoe sides`);
+      assert.deepEqual(gloveSides, ['l', 'r'], `${f} front glove sides`);
       const back = got('back');
       for (const s of ['hair', 'jacket:cloak', 'pants', 'shirt', 'shoes']) assert.ok(back.includes(s), `${f} back ${s}`);
       assert.ok(back.filter((s) => s === 'shoes').length <= 2, 'at most one pair of shoes per view');
@@ -268,5 +272,87 @@ describe('Garment cutting — parts and zones', () => {
     const behind = pieces.find((pc) => pc.band === 'behind')!;
     assert.equal(over.origin.y + over.sprite.height, 40, 'the upper piece keeps its exact edge');
     assert.equal(behind.origin.y, 38, 'the lower piece reaches 2px under it');
+  });
+});
+
+describe('Layered sheets — detached head on headless body suit', () => {
+  function drawHeadlessSheet() {
+    const img = createImage(640, 400);
+    for (let i = 0; i < img.data.length; i += 4) {
+      img.data[i] = 255;
+      img.data[i + 1] = 255;
+      img.data[i + 2] = 255;
+      img.data[i + 3] = 255;
+    }
+    const fillRect = (x0: number, y0: number, x1: number, y1: number, rgb: [number, number, number]) => {
+      for (let y = Math.max(0, y0); y < Math.min(img.height, y1); y++) {
+        for (let x = Math.max(0, x0); x < Math.min(img.width, x1); x++) {
+          const i = (y * img.width + x) * 4;
+          img.data[i] = rgb[0];
+          img.data[i + 1] = rgb[1];
+          img.data[i + 2] = rgb[2];
+          img.data[i + 3] = 255;
+        }
+      }
+    };
+    const fillEllipse = (cx: number, cy: number, rx: number, ry: number, rgb: [number, number, number]) => {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+          const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+          if (d <= 1 && x >= 0 && y >= 0 && x < img.width && y < img.height) {
+            const i = (y * img.width + x) * 4;
+            img.data[i] = rgb[0];
+            img.data[i + 1] = rgb[1];
+            img.data[i + 2] = rgb[2];
+            img.data[i + 3] = 255;
+          }
+        }
+      }
+    };
+    const drawHeadlessBody = (cx: number, topY: number) => {
+      fillRect(cx - 8, topY, cx + 8, topY + 20, [220, 175, 140]);
+      fillRect(cx - 34, topY + 20, cx + 34, topY + 115, [45, 50, 62]);
+      fillRect(cx - 52, topY + 22, cx - 34, topY + 42, [45, 50, 62]);
+      fillRect(cx - 54, topY + 42, cx - 40, topY + 115, [220, 175, 140]);
+      fillRect(cx + 34, topY + 22, cx + 52, topY + 42, [45, 50, 62]);
+      fillRect(cx + 40, topY + 42, cx + 54, topY + 115, [220, 175, 140]);
+      fillRect(cx - 30, topY + 115, cx - 6, topY + 225, [45, 50, 62]);
+      fillRect(cx + 6, topY + 115, cx + 30, topY + 225, [45, 50, 62]);
+    };
+
+    drawHeadlessBody(90, 40);
+    drawHeadlessBody(550, 40);
+    fillEllipse(240, 82, 32, 36, [225, 180, 145]);
+    fillEllipse(400, 82, 32, 36, [225, 180, 145]);
+    fillRect(212, 145, 268, 220, [70, 110, 160]);
+    fillRect(372, 145, 428, 220, [70, 110, 160]);
+    fillRect(62, 285, 118, 320, [95, 75, 60]);
+    fillRect(62, 320, 84, 370, [95, 75, 60]);
+    fillRect(96, 320, 118, 370, [95, 75, 60]);
+    fillRect(522, 285, 578, 320, [95, 75, 60]);
+    fillRect(522, 320, 544, 370, [95, 75, 60]);
+    fillRect(556, 320, 578, 370, [95, 75, 60]);
+    return img;
+  }
+
+  it('auto-tags detached heads onto base front/back and snaps them onto the torso neck', () => {
+    const p = new SpriteImportPipeline(drawHeadlessSheet());
+    const st = settings();
+    const layout = p.layout(st);
+    const { base, tags } = autoLayerTags(layout);
+    const heads = base.filter((a) => a.role === 'head');
+    assert.deepEqual(heads.map((h) => h.view).sort(), ['back', 'front'], 'both detached heads assigned to base');
+    assert.ok(tags.some((t) => t.slot === 'shirt' && t.view === 'front'), 'shirt still tagged');
+    assert.ok(tags.some((t) => t.slot === 'pants' && t.view === 'front'), 'pants still tagged');
+
+    const built = p.views(st);
+    const front = built.views.find((v) => v.view === 'front')!;
+    const torso = front.parts.find((pt) => pt.role === 'torso')!;
+    const head = front.parts.find((pt) => pt.role === 'head')!;
+    assert.ok(head, 'detached head part present in front view');
+    assert.equal(head.cut, false, 'detached head comes from its own island, not cut from torso');
+    assert.ok(Math.abs(head.pivot.x - torso.pivot.x) < 15, `head.pivot.x=${head.pivot.x} vs torso.pivot.x=${torso.pivot.x}`);
+    assert.ok(head.origin.y + head.sprite.height > torso.origin.y, 'chin overlaps top of neck');
+    assert.ok(head.origin.y < torso.origin.y, 'head sits above torso');
   });
 });

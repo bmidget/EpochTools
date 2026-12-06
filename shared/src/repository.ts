@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadCampaign, saveCampaignFile } from './loader.ts';
 import type {
+  BattleStyleManifest,
+  BattleStyleSetup,
+  BattleStyleSummary,
   CampaignBundle,
   CardDefinition,
   CharactersFile,
@@ -20,6 +23,9 @@ import type {
   PuzzlesFile,
   QuestDefinition,
   ScenariosFile,
+  SequenceEnemiesFile,
+  SequenceRulesFile,
+  StatusDefinition,
   TownDefinition,
 } from './schemas.ts';
 
@@ -139,10 +145,13 @@ export class DataRepository {
     return bundle;
   }
 
-  public loadScope(scope: DataScope): CampaignBundle {
+  public loadScope(scope: DataScope, battleStyleId?: string): CampaignBundle {
+    const activeStyleId = battleStyleId ?? this.getActiveBattleStyleId();
     const master = this.loadMaster();
     if (scope === 'master') {
-      return master;
+      return activeStyleId === 'main'
+        ? { ...master, battleStyleId: 'main' }
+        : this.applyBattleStyle(master, activeStyleId, 'master');
     }
 
     const pgCombatDir = path.join(this.playgroundDir, 'combat');
@@ -212,7 +221,7 @@ export class DataRepository {
       };
     }
 
-    return {
+    const merged: CampaignBundle = {
       ...master,
       items: {
         items: mergeById(
@@ -274,6 +283,209 @@ export class DataRepository {
         enemies: mergeById(master.sequenceEnemies?.enemies ?? [], pgEnemySequences.enemies),
       },
       ...(mergedPuzzles ? { puzzles: mergedPuzzles } : {}),
+    };
+    return activeStyleId === 'main'
+      ? { ...merged, battleStyleId: 'main' }
+      : this.applyBattleStyle(merged, activeStyleId, 'merged');
+  }
+
+  public battleStylesDir(tier: 'master' | 'playground'): string {
+    return tier === 'master'
+      ? path.join(this.masterCampaignDir, 'battle-styles')
+      : path.join(this.playgroundDir, 'battle-styles');
+  }
+
+  public getActiveBattleStyleId(): string {
+    const pgActive = readOptionalJson<{ activeStyleId?: string }>(
+      path.join(this.battleStylesDir('playground'), 'active.json'),
+      {}
+    );
+    if (pgActive.activeStyleId) return pgActive.activeStyleId;
+    const masterActive = readOptionalJson<{ activeStyleId?: string }>(
+      path.join(this.battleStylesDir('master'), 'active.json'),
+      {}
+    );
+    return masterActive.activeStyleId || 'main';
+  }
+
+  public setActiveBattleStyleId(styleId: string, tier: 'master' | 'playground' = 'master'): string {
+    const clean = styleId.trim();
+    if (!/^[a-z0-9_-]+$/.test(clean)) {
+      throw new Error(`Invalid battle style id "${styleId}". Use lowercase letters, digits, _ or -.`);
+    }
+    const exists =
+      fs.existsSync(path.join(this.battleStylesDir('master'), clean, 'manifest.json')) ||
+      fs.existsSync(path.join(this.battleStylesDir('playground'), clean, 'manifest.json')) ||
+      clean === 'main';
+    if (!exists) {
+      throw new Error(`Battle style "${clean}" does not exist.`);
+    }
+    const dir = this.battleStylesDir(tier);
+    saveCampaignFile(dir, 'active.json', { activeStyleId: clean });
+    return clean;
+  }
+
+  public listBattleStyles(): BattleStyleSummary[] {
+    const activeId = this.getActiveBattleStyleId();
+    const ids = new Set<string>(['main']);
+    for (const tier of ['master', 'playground'] as const) {
+      const root = this.battleStylesDir(tier);
+      if (!fs.existsSync(root)) continue;
+      for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+        if (entry.isDirectory() && /^[a-z0-9_-]+$/.test(entry.name)) {
+          ids.add(entry.name);
+        }
+      }
+    }
+    const summaries: BattleStyleSummary[] = [];
+    for (const id of ids) {
+      const setup = this.loadBattleStyleSetup(id, 'merged');
+      if (!setup) continue;
+      summaries.push({
+        ...setup.manifest,
+        cardCount: setup.cards.cards.length,
+        itemCount: setup.items.items.length,
+        active: id === activeId,
+      });
+    }
+    return summaries;
+  }
+
+  public loadBattleStyleSetup(styleId: string, scope: DataScope = 'merged'): BattleStyleSetup | null {
+    const clean = styleId.trim();
+    if (!/^[a-z0-9_-]+$/.test(clean)) return null;
+    const masterDir = path.join(this.battleStylesDir('master'), clean);
+    const pgDir = path.join(this.battleStylesDir('playground'), clean);
+    const hasMaster = fs.existsSync(path.join(masterDir, 'manifest.json'));
+    const hasPg = scope === 'merged' && fs.existsSync(path.join(pgDir, 'manifest.json'));
+    if (!hasMaster && !hasPg) {
+      if (clean === 'main') {
+        const master = this.loadMaster();
+        return {
+          manifest: {
+            id: 'main',
+            name: 'Main (Epoch Sequence)',
+            description: 'Current EpochDeckbuilder sequence battle setup.',
+            executionMode: master.manifest.executionMode,
+            deckMode: master.manifest.deckMode,
+            energyPerTurn: master.manifest.energyPerTurn,
+            origin: 'master',
+          },
+          items: master.items,
+          cards: master.cards,
+          combos: master.combos,
+          statuses: master.statuses,
+          ...(master.sequenceRules ? { sequenceRules: master.sequenceRules } : {}),
+          ...(master.sequenceEnemies ? { sequenceEnemies: master.sequenceEnemies } : {}),
+          ...(master.enemyCards ? { enemyCards: master.enemyCards } : {}),
+        };
+      }
+      return null;
+    }
+
+    const readSetupDir = (dir: string, origin: DataOrigin): Partial<BattleStyleSetup> => {
+      if (!fs.existsSync(dir)) return {};
+      const manifest = readOptionalJson<BattleStyleManifest | undefined>(path.join(dir, 'manifest.json'), undefined);
+      const items = readOptionalJson<{ items: ItemDefinition[] } | undefined>(path.join(dir, 'items.json'), undefined);
+      const cards = readOptionalJson<{ cards: CardDefinition[] } | undefined>(path.join(dir, 'cards.json'), undefined);
+      const combos = readOptionalJson<{ combos: ComboDefinition[] } | undefined>(path.join(dir, 'combos.json'), undefined);
+      const statuses = readOptionalJson<{ statuses: StatusDefinition[] } | undefined>(path.join(dir, 'statuses.json'), undefined);
+      const sequenceRules = readOptionalJson<SequenceRulesFile | undefined>(path.join(dir, 'SequenceBattle', 'rules.json'), undefined);
+      const sequenceEnemies = readOptionalJson<SequenceEnemiesFile | undefined>(path.join(dir, 'SequenceBattle', 'enemies.json'), undefined);
+      const enemyCards = readOptionalJson<{ cards: CardDefinition[] } | undefined>(path.join(dir, 'SequenceBattle', 'enemy_cards.json'), undefined);
+      const asArr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+      return {
+        ...(manifest ? { manifest: { ...manifest, origin } } : {}),
+        ...(items ? { items: { items: asArr<ItemDefinition>(items.items).map((x) => ({ ...x, origin })) } } : {}),
+        ...(cards ? { cards: { cards: asArr<CardDefinition>(cards.cards).map((x) => ({ ...x, origin })) } } : {}),
+        ...(combos ? { combos: { combos: asArr<ComboDefinition>(combos.combos).map((x) => ({ ...x, origin })) } } : {}),
+        ...(statuses ? { statuses: { statuses: asArr<StatusDefinition>(statuses.statuses) } } : {}),
+        ...(sequenceRules ? { sequenceRules } : {}),
+        ...(sequenceEnemies ? { sequenceEnemies: { enemies: asArr<EnemyDefinition>(sequenceEnemies.enemies) } } : {}),
+        ...(enemyCards ? { enemyCards: { cards: asArr<CardDefinition>(enemyCards.cards).map((x) => ({ ...x, origin })) } } : {}),
+      };
+    };
+
+    const m = hasMaster ? readSetupDir(masterDir, 'master') : {};
+    const p = hasPg ? readSetupDir(pgDir, 'playground') : {};
+    const manifest: BattleStyleManifest = {
+      id: clean,
+      name: p.manifest?.name ?? m.manifest?.name ?? clean,
+      description: p.manifest?.description ?? m.manifest?.description ?? '',
+      executionMode: p.manifest?.executionMode ?? m.manifest?.executionMode,
+      deckMode: p.manifest?.deckMode ?? m.manifest?.deckMode,
+      energyPerTurn: p.manifest?.energyPerTurn ?? m.manifest?.energyPerTurn,
+      origin: p.manifest ? 'playground' : 'master',
+    };
+    const items = { items: mergeById(m.items?.items ?? [], p.items?.items ?? []) };
+    const cards = { cards: mergeById(m.cards?.cards ?? [], p.cards?.cards ?? []) };
+    const combos = { combos: mergeById(m.combos?.combos ?? [], p.combos?.combos ?? []) };
+    const statuses = { statuses: mergeById(m.statuses?.statuses ?? [], p.statuses?.statuses ?? []) };
+    const sequenceRules = p.sequenceRules ?? m.sequenceRules;
+    const sequenceEnemies = { enemies: mergeById(m.sequenceEnemies?.enemies ?? [], p.sequenceEnemies?.enemies ?? []) };
+    const enemyCards = { cards: mergeById(m.enemyCards?.cards ?? [], p.enemyCards?.cards ?? []) };
+
+    return {
+      manifest,
+      items,
+      cards,
+      combos,
+      statuses,
+      ...(sequenceRules ? { sequenceRules } : {}),
+      sequenceEnemies,
+      enemyCards,
+    };
+  }
+
+  public saveBattleStyle(
+    styleId: string,
+    setup: BattleStyleSetup,
+    target: 'master' | 'playground' = 'playground'
+  ): string {
+    const clean = styleId.trim();
+    if (!/^[a-z0-9_-]+$/.test(clean)) {
+      throw new Error(`Invalid battle style id "${styleId}". Use lowercase letters, digits, _ or -.`);
+    }
+    const dir = path.join(this.battleStylesDir(target), clean);
+    const origin: DataOrigin = target === 'master' ? 'master' : 'playground';
+    saveCampaignFile(dir, 'manifest.json', { ...setup.manifest, id: clean, origin });
+    saveCampaignFile(dir, 'items.json', setup.items);
+    saveCampaignFile(dir, 'cards.json', setup.cards);
+    saveCampaignFile(dir, 'combos.json', setup.combos);
+    saveCampaignFile(dir, 'statuses.json', setup.statuses);
+    if (setup.sequenceRules) {
+      saveCampaignFile(path.join(dir, 'SequenceBattle'), 'rules.json', setup.sequenceRules);
+    }
+    if (setup.sequenceEnemies) {
+      saveCampaignFile(path.join(dir, 'SequenceBattle'), 'enemies.json', setup.sequenceEnemies);
+    }
+    if (setup.enemyCards) {
+      saveCampaignFile(path.join(dir, 'SequenceBattle'), 'enemy_cards.json', setup.enemyCards);
+    }
+    return dir;
+  }
+
+  public applyBattleStyle(bundle: CampaignBundle, styleId: string, scope: DataScope): CampaignBundle {
+    const setup = this.loadBattleStyleSetup(styleId, scope);
+    if (!setup) {
+      throw new Error(`Battle style "${styleId}" not found.`);
+    }
+    return {
+      ...bundle,
+      battleStyleId: setup.manifest.id,
+      manifest: {
+        ...bundle.manifest,
+        ...(setup.manifest.executionMode ? { executionMode: setup.manifest.executionMode } : {}),
+        ...(setup.manifest.deckMode ? { deckMode: setup.manifest.deckMode } : {}),
+        ...(setup.manifest.energyPerTurn !== undefined ? { energyPerTurn: setup.manifest.energyPerTurn } : {}),
+      },
+      items: setup.items,
+      cards: setup.cards,
+      combos: setup.combos,
+      statuses: setup.statuses,
+      ...(setup.sequenceRules ? { sequenceRules: setup.sequenceRules } : {}),
+      ...(setup.sequenceEnemies ? { sequenceEnemies: setup.sequenceEnemies } : {}),
+      ...(setup.enemyCards ? { enemyCards: setup.enemyCards } : {}),
     };
   }
 

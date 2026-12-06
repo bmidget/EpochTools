@@ -1089,7 +1089,11 @@ function autoAssembleOffset(p: BuiltPart, torso: BuiltPart): Point {
     return { x: 0, y: bottom - P.y - P.h * 0.35 };
   }
   if (k === 'head') {
-    return { x: 0, y: T.y - (P.y + P.h) + P.h * 0.15 };
+    // Snap detached head horizontally onto the torso's top neck center and vertically so the chin
+    // overlaps the top of the neck cleanly (allowing independent head motion without neck gaps).
+    const neckExt = torsoRowExtent(T.y + Math.min(8, T.h * 0.08)) ?? [T.x, T.x + T.w];
+    const neckX = (neckExt[0] + neckExt[1]) / 2;
+    return { x: neckX - p.pivot.x, y: T.y - (P.y + P.h) + P.h * 0.15 };
   }
   return { x: 0, y: 0 };
 }

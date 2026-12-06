@@ -1,0 +1,1485 @@
+{
+  "cards": [
+    {
+      "id": "spire_crimson_slash",
+      "name": "Crimson Slash",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "BasicCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 9,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 0
+      }
+    },
+    {
+      "id": "spire_guard_stance",
+      "name": "Guard Stance",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "BasicCard",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 5,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 8,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 0
+      }
+    },
+    {
+      "id": "spire_sunder_blow",
+      "name": "Sunder Blow",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Debuff"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 10,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 3,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_iron_cleave",
+      "name": "Iron Cleave",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "targetType": "AllEnemies",
+      "tags": [
+        "Attack",
+        "AoE"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "AllEnemies"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 11,
+          "target": "AllEnemies"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_hilt_blow",
+      "name": "Hilt Blow",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Draw"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 9,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 10,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_twin_arc",
+      "name": "Twin Arc",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 5,
+          "repeat": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 7,
+          "repeat": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_heedless_swing",
+      "name": "Heedless Swing",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 17,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_heavy_impact",
+      "name": "Heavy Impact",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 14,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 20,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_shield_slam",
+      "name": "Shield Slam",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 4,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 6,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_helm_smash",
+      "name": "Helm Smash",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Stagger"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 9,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "StaggerDamage",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "StaggerDamage",
+          "value": 3,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_shoulder_charge",
+      "name": "Shoulder Charge",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Debuff"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 14,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 3,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_iron_bastion",
+      "name": "Iron Bastion",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 5,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 5,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 7,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 7,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_whirling_edge",
+      "name": "Whirling Edge",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "repeat": 3,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "repeat": 4,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_thunderous_clap",
+      "name": "Thunderous Clap",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "targetType": "AllEnemies",
+      "tags": [
+        "Attack",
+        "AoE",
+        "Debuff"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 4,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 1,
+          "target": "AllEnemies"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 7,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 1,
+          "target": "AllEnemies"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_reckless_rush",
+      "name": "Reckless Rush",
+      "cost": 0,
+      "energyCost": 0,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 7,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 10,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_rising_blow",
+      "name": "Rising Blow",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Debuff"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 13,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 1,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 1,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 13,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 2,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_carnage_cleaver",
+      "name": "Carnage Cleaver",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 20,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 28,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_crushing_maul",
+      "name": "Crushing Maul",
+      "cost": 3,
+      "energyCost": 3,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 32,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 42,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_sweeping_arc",
+      "name": "Sweeping Arc",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "targetType": "AllEnemies",
+      "tags": [
+        "Attack",
+        "AoE"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "repeat": 2,
+          "target": "AllEnemies"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 9,
+          "repeat": 2,
+          "target": "AllEnemies"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_bloodthirster",
+      "name": "Bloodthirster",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 2,
+          "target": "Self"
+        },
+        {
+          "type": "Damage",
+          "value": 15,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 2,
+          "target": "Self"
+        },
+        {
+          "type": "Damage",
+          "value": 20,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_rampaging_charge",
+      "name": "Rampaging Charge",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Attack",
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 11,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_severing_cut",
+      "name": "Severing Cut",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 16,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 22,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_scorched_earth",
+      "name": "Scorched Earth",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "targetType": "AllEnemies",
+      "tags": [
+        "Attack",
+        "AoE"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 21,
+          "target": "AllEnemies"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 28,
+          "target": "AllEnemies"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_reaping_scythe",
+      "name": "Reaping Scythe",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "targetType": "AllEnemies",
+      "tags": [
+        "Attack",
+        "AoE",
+        "Heal"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 4,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "Heal",
+          "value": 4,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "Heal",
+          "value": 6,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_pummel_flurry",
+      "name": "Pummel Flurry",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Attack"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 2,
+          "repeat": 4,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 2,
+          "repeat": 5,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_brace_up",
+      "name": "Brace Up",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Defense",
+        "Draw"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 8,
+          "target": "Self"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 11,
+          "target": "Self"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_true_grit",
+      "name": "True Grit",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 7,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 9,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_ghostly_bulwark",
+      "name": "Ghostly Bulwark",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 10,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 13,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_power_through",
+      "name": "Power Through",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 15,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 20,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_entrench_wall",
+      "name": "Entrench Wall",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 14,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 20,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_adamant_ward",
+      "name": "Adamant Ward",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Defense"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 30,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 40,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_cinder_ward",
+      "name": "Cinder Ward",
+      "cost": 2,
+      "energyCost": 2,
+      "category": "ItemCard",
+      "tags": [
+        "Defense",
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 12,
+          "target": "Self"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "thorns",
+          "value": 4,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 16,
+          "target": "Self"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "thorns",
+          "value": 6,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_battle_shout",
+      "name": "Battle Shout",
+      "cost": 0,
+      "energyCost": 0,
+      "category": "UtilityCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Utility",
+        "Draw"
+      ],
+      "effects": [
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Draw",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_war_cry",
+      "name": "War Cry",
+      "cost": 0,
+      "energyCost": 0,
+      "category": "UtilityCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Utility",
+        "Draw"
+      ],
+      "effects": [
+        {
+          "type": "Draw",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Draw",
+          "value": 4,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_adrenaline_surge",
+      "name": "Adrenaline Surge",
+      "cost": 0,
+      "energyCost": 0,
+      "category": "UtilityCard",
+      "tags": [
+        "Utility",
+        "Energy"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 3,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_seeing_crimson",
+      "name": "Seeing Crimson",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "UtilityCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Utility",
+        "Energy"
+      ],
+      "effects": [
+        {
+          "type": "GainEnergy",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "GainEnergy",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_offering_pact",
+      "name": "Offering Pact",
+      "cost": 0,
+      "energyCost": 0,
+      "category": "UtilityCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Utility",
+        "Energy",
+        "Draw"
+      ],
+      "effects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 2,
+          "target": "Self"
+        },
+        {
+          "type": "Draw",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 2,
+          "target": "Self"
+        },
+        {
+          "type": "Draw",
+          "value": 5,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_burning_rage",
+      "name": "Burning Rage",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Opener",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_tempered_plating",
+      "name": "Tempered Plating",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Defense",
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "Block",
+          "value": 4,
+          "target": "Self"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "thorns",
+          "value": 2,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "Block",
+          "value": 6,
+          "target": "Self"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "thorns",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_disarming_blow",
+      "name": "Disarming Blow",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Debuff"
+      ],
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "weak",
+          "value": 3,
+          "target": "SingleEnemy"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_spot_opening",
+      "name": "Spot Opening",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "tags": [
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 4,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Linker",
+        "cooldown": 1
+      }
+    },
+    {
+      "id": "spire_limit_shatter",
+      "name": "Limit Shatter",
+      "cost": 1,
+      "energyCost": 1,
+      "category": "ItemCard",
+      "cardLifecycle": "OneOff",
+      "consumeOnPlay": true,
+      "tags": [
+        "Buff"
+      ],
+      "effects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 3,
+          "target": "Self"
+        }
+      ],
+      "xpToUpgrade": 3,
+      "upgradedEffects": [
+        {
+          "type": "ApplyStatus",
+          "statusId": "strength",
+          "value": 5,
+          "target": "Self"
+        }
+      ],
+      "sequence": {
+        "link": "Finisher",
+        "cooldown": 1
+      }
+    }
+  ]
+}

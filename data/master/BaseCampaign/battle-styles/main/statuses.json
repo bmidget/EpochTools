@@ -1,0 +1,106 @@
+{
+  "statuses": [
+    {
+      "id": "strength",
+      "name": "Strength",
+      "description": "Increases all attack damage dealt by +1 per stack.",
+      "icon": "attack",
+      "colorHex": "#FF7043",
+      "isDebuff": false,
+      "triggers": [
+        {
+          "id": "strength_dmg_boost",
+          "event": "OnBeforeDamageDealt",
+          "conditions": { "sourceIsSelf": true },
+          "actions": [
+            { "type": "ModifyPendingValue", "valueSource": "stacks", "modifyMode": "add" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vulnerable",
+      "name": "Vulnerable",
+      "description": "Increases incoming damage taken by 50%. Decays by 1 at Turn End.",
+      "icon": "stagger",
+      "colorHex": "#FFCA28",
+      "isDebuff": true,
+      "triggers": [
+        {
+          "id": "vulnerable_dmg_mult",
+          "event": "OnBeforeDamageTaken",
+          "actions": [
+            { "type": "ModifyPendingValue", "floatValue": 1.5, "modifyMode": "multiply" }
+          ]
+        },
+        {
+          "id": "vulnerable_decay",
+          "event": "OnTurnEnd",
+          "actions": [
+            { "type": "AddStacks", "statusId": "vulnerable", "value": -1, "target": "Owner" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weak",
+      "name": "Weak",
+      "description": "Reduces outgoing damage dealt by 25%. Decays by 1 at Turn End.",
+      "icon": "displace",
+      "colorHex": "#90A4AE",
+      "isDebuff": true,
+      "triggers": [
+        {
+          "id": "weak_dmg_mult",
+          "event": "OnBeforeDamageDealt",
+          "conditions": { "sourceIsSelf": true },
+          "actions": [
+            { "type": "ModifyPendingValue", "floatValue": 0.75, "modifyMode": "multiply" }
+          ]
+        },
+        {
+          "id": "weak_decay",
+          "event": "OnTurnEnd",
+          "actions": [
+            { "type": "AddStacks", "statusId": "weak", "value": -1, "target": "Owner" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "description": "Deals damage equal to stacks at Turn Start, then decays by 1.",
+      "icon": "ignite",
+      "colorHex": "#66BB6A",
+      "isDebuff": true,
+      "triggers": [
+        {
+          "id": "poison_tick",
+          "event": "OnTurnStart",
+          "actions": [
+            { "type": "DealDamage", "valueSource": "stacks", "target": "Owner" },
+            { "type": "AddStacks", "statusId": "poison", "value": -1, "target": "Owner" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thorns",
+      "name": "Thorns",
+      "description": "When hit, deals damage equal to stacks back to the attacker.",
+      "icon": "defend",
+      "colorHex": "#29B6F6",
+      "isDebuff": false,
+      "triggers": [
+        {
+          "id": "thorns_retaliate",
+          "event": "OnAfterDamageTaken",
+          "actions": [
+            { "type": "DealDamage", "valueSource": "stacks", "target": "Attacker" }
+          ]
+        }
+      ]
+    }
+  ]
+}

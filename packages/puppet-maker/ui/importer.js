@@ -309,19 +309,36 @@ function closeSession() {
   renderAll();
 }
 
+/** Permanently deletes the current working session and its uploaded source image from disk. */
+export async function discardSession() {
+  if (!S.session) return;
+  const name = S.session.sourceName || S.session.id;
+  if (!confirm(`Permanently discard "${name}" and delete its uploaded source file?\n\nThis cannot be undone.`)) return;
+  const id = S.session.id;
+  await busy(async () => {
+    await api(`/api/import/sessions/${id}`, { method: 'DELETE' });
+    closeSession();
+    toast(`Discarded "${name}" and deleted its uploaded file.`, 'ok');
+  });
+}
+
+async function fileToDataUrl(file) {
+  const bmp = await createImageBitmap(file);
+  const c = document.createElement('canvas');
+  c.width = bmp.width;
+  c.height = bmp.height;
+  c.getContext('2d').drawImage(bmp, 0, 0);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  return new Promise((r) => {
+    const fr = new FileReader();
+    fr.onload = () => r(fr.result);
+    fr.readAsDataURL(blob);
+  });
+}
+
 export async function importFile(file) {
   await busy(async () => {
-    const bmp = await createImageBitmap(file);
-    const c = document.createElement('canvas');
-    c.width = bmp.width;
-    c.height = bmp.height;
-    c.getContext('2d').drawImage(bmp, 0, 0);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-    const b64 = await new Promise((r) => {
-      const fr = new FileReader();
-      fr.onload = () => r(fr.result);
-      fr.readAsDataURL(blob);
-    });
+    const b64 = await fileToDataUrl(file);
     const summary = await api('/api/import/sessions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -415,6 +432,43 @@ async function patchMeta(patch) {
   return false;
 }
 
+async function setExampleFile(file) {
+  if (!S.session || !file) return;
+  await busy(async () => {
+    const b64 = await fileToDataUrl(file);
+    const summary = await api(sess('/example'), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: file.name || 'example.png', dataBase64: b64 }),
+    });
+    S.session = summary;
+    S.buildVersion++;
+  });
+  renderAll();
+  toast(`Saved "${file.name || 'example.png'}" as the example image.`, 'ok');
+}
+
+async function clearExampleImage() {
+  if (!S.session) return;
+  await busy(async () => {
+    const summary = await api(sess('/example'), { method: 'DELETE' });
+    S.session = summary;
+    S.buildVersion++;
+  });
+  renderAll();
+  toast('Example image cleared — using actual sprite as default.', 'ok');
+}
+
+function browseExampleFile() {
+  const input = document.getElementById('fileInput');
+  input.onchange = () => {
+    const f = input.files?.[0];
+    input.value = '';
+    if (f) void setExampleFile(f);
+  };
+  input.click();
+}
+
 /** Everything a section module needs (sections/*.js). */
 function host() {
   return {
@@ -422,6 +476,11 @@ function host() {
     step: S.step,
     session: S.session,
     settings: S.settings,
+    layout: S.layout,
+    ensureLayout: () => (S.session ? ensureLayout() : Promise.resolve(null)),
+    setExampleFile,
+    clearExampleImage,
+    discardSession,
     build: S.build,
     layers: S.layers,
     puppet: S.build?.puppet || S.doc?.puppet || null,
@@ -747,11 +806,24 @@ function renderControls() {
         el('button', { class: 'pg small', text: '🎨 Open the artist guide', onclick: showArtGuide }),
       ]));
     if (S.session) {
-      add(card('Current image', [
+      add(card('Actual sprite (used for all defs)', [
         kv([['File', S.session.sourceName], ['Size', `${S.session.width} × ${S.session.height}`]]),
         el('div', { class: 'btnrow' }, [
           el('button', { class: 'ghost small', text: 'Use a different image', title: 'Pick or drop another image (this one stays saved as a session)', onclick: closeSession }),
           el('button', { class: 'ghost small danger', text: '⟲ Reset this image', onclick: resetAll }),
+          el('button', { class: 'ghost small danger', text: '🗑 Discard & delete file', title: 'Permanently delete this working session and its uploaded source image from disk', onclick: discardSession }),
+        ]),
+      ]));
+      const exUrl = S.session.hasExample ? sess('/example.png') + bust() : sess('/source.png') + bust();
+      add(card('Example / ideal image', [
+        el('p', { class: 'small muted', text: 'Optional reference of the assembled character (used by AI tools). Defaults to the actual sprite if not set.' }),
+        kv([['Status', S.session.hasExample ? (S.session.exampleName || 'Custom example') : 'Same as actual sprite (default)']]),
+        el('div', { class: 'ai-preview-box compact' }, [
+          el('img', { src: exUrl, alt: 'Example image preview' }),
+        ]),
+        el('div', { class: 'btnrow' }, [
+          el('button', { class: 'small', text: S.session.hasExample ? 'Replace example…' : 'Attach example…', onclick: browseExampleFile }),
+          S.session.hasExample ? el('button', { class: 'ghost small', text: 'Use actual sprite', onclick: clearExampleImage }) : null,
         ]),
       ]));
       add(navButtons('Remove background →', 'background'));
@@ -2310,15 +2382,33 @@ function renderInspector() {
 
 const GARMENT_CHOICES = [
   ['hair', 'Hair'], ['hat', 'Hat'], ['shirt', 'Shirt'], ['jacket', 'Jacket'], ['jacket:cloak', 'Cloak'],
-  ['pants', 'Pants'], ['shoes', 'Shoes / boots'], ['gloves', 'Gloves / bracers'],
+  ['pants', 'Pants'],
+  ['shoes:l', 'Left shoe / boot'], ['shoes:r', 'Right shoe / boot'],
+  ['gloves:l', 'Left glove / bracer'], ['gloves:r', 'Right glove / bracer'],
 ];
+
+function parseGarmentChoice(choice) {
+  const parts = String(choice || '').split(':');
+  const slot = parts[0];
+  let style;
+  let side;
+  for (const p of parts.slice(1)) {
+    if (p === 'l' || p === 'r') side = p;
+    else if (p) style = p;
+  }
+  return { slot, style, side };
+}
+
+function garmentChoiceKey(tag) {
+  return tag.slot + (tag.style ? ':' + tag.style : '') + (tag.side ? ':' + tag.side : '');
+}
 
 /** Sets (or clears) the garment tag of an island; tags become explicit from then on. */
 async function setGarmentTag(islandId, choice, viewName) {
   const cur = (S.layers?.tags || []).map((t) => ({ ...t })).filter((t) => t.islandId !== islandId);
   if (choice) {
-    const [slot, style] = choice.split(':');
-    cur.push({ islandId, slot, view: viewName === 'ignore' ? 'front' : viewName, ...(style ? { style } : {}) });
+    const { slot, style, side } = parseGarmentChoice(choice);
+    cur.push({ islandId, slot, view: viewName === 'ignore' ? 'front' : viewName, ...(style ? { style } : {}), ...(side ? { side } : {}) });
   }
   const asg = S.layout.assignments.map((a) => ({ ...a }));
   const a = asg.find((x) => x.islandId === islandId);
@@ -2351,7 +2441,7 @@ function renderLayoutInspector(add) {
       for (const [k, t] of GARMENT_CHOICES) og.append(new Option(t, 'g:' + k));
       roleSel.append(og);
     }
-    const tagKey = tag ? 'g:' + tag.slot + (tag.style ? ':' + tag.style : '') : null;
+    const tagKey = tag ? 'g:' + garmentChoiceKey(tag) : null;
     const value = tag && tag.view !== 'ignore' ? tagKey : a.role;
     if (![...roleSel.options].some((o) => o.value === value)) roleSel.add(new Option(value, value));
     roleSel.value = value;
@@ -2373,9 +2463,11 @@ function renderLayoutInspector(add) {
     });
     roleSel.addEventListener('change', change);
     const color = tag && tag.view !== 'ignore' ? [168, 85, 247] : a.view === 'front' ? [56, 189, 248] : a.view === 'back' ? [251, 146, 60] : [100, 116, 139];
-    const r = el('div', { class: 'island-row' + (S.selectedIsland === isl.id ? ' sel' : '') }, [
-      el('span', { html: swatch(color) }),
-      el('span', { text: `#${isl.id} ${isl.kind === 'major' ? '' : isl.kind} ${isl.bounds.width}×${isl.bounds.height}` }),
+    const thumb = islandThumb(isl, color);
+    const isSel = S.selectedIsland === isl.id;
+    const r = el('div', { class: 'island-row' + (isSel ? ' sel' : ''), title: `Island #${isl.id} (${isl.bounds.width}×${isl.bounds.height} at ${isl.bounds.x},${isl.bounds.y})` }, [
+      thumb,
+      el('span', { class: 'island-meta', text: `#${isl.id} ${isl.kind === 'major' ? '' : isl.kind + ' '}${isl.bounds.width}×${isl.bounds.height}` }),
       viewSel,
       roleSel,
     ]);
@@ -2387,7 +2479,8 @@ function renderLayoutInspector(add) {
   for (const i of majors) list.append(row(i));
   add(card('Islands', [list]));
   if (minors.length) {
-    const det = el('details', {}, [el('summary', { class: 'small muted', text: `${minors.length} captions & specks (ignored)` })]);
+    const minorHasSel = minors.some((i) => i.id === S.selectedIsland);
+    const det = el('details', minorHasSel ? { open: true } : {}, [el('summary', { class: 'small muted', text: `${minors.length} captions & specks (ignored)` })]);
     const l2 = el('div', { class: 'island-list' });
     for (const i of minors) l2.append(row(i));
     det.append(l2);
@@ -2582,13 +2675,30 @@ function paintBackgroundStep(ctx, v) {
   }
 }
 
+function islandThumb(isl, color) {
+  const c = document.createElement('canvas');
+  c.width = 28;
+  c.height = 28;
+  c.className = 'island-thumb';
+  c.style.borderColor = `rgb(${color[0]},${color[1]},${color[2]})`;
+  const ctx = c.getContext('2d');
+  if (S.cutoutImg && isl.bounds.width > 0 && isl.bounds.height > 0) {
+    const b = isl.bounds;
+    const scale = Math.min(24 / b.width, 24 / b.height);
+    const dw = b.width * scale;
+    const dh = b.height * scale;
+    ctx.drawImage(S.cutoutImg, b.x, b.y, b.width, b.height, (28 - dw) / 2, (28 - dh) / 2, dw, dh);
+  }
+  return c;
+}
+
 function rebuildLayoutOverlay() {
   const asg = new Map((S.layout?.assignments || []).map((a) => [a.islandId, a]));
   const garments = new Set(S.layers?.layered ? (S.layers.tags || []).filter((t) => t.view !== 'ignore').map((t) => t.islandId) : []);
   const col = (id) => {
     if (garments.has(id)) return [168, 85, 247, 55];
     const a = asg.get(id);
-    if (!a || a.view === 'ignore') return [40, 40, 48, 170];
+    if (!a || a.view === 'ignore') return [40, 40, 48, 105];
     return a.view === 'front' ? [56, 189, 248, 60] : [251, 146, 60, 60];
   };
   S.layoutOverlay = colorizeMap(S.layoutMap, col);
@@ -2627,19 +2737,20 @@ function paintLayoutStep(ctx, v) {
     const b = isl.bounds;
     const hot = S.hoverIsland === isl.id || S.selectedIsland === isl.id;
     if (hot) {
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = v.px(2);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = v.px(2.5);
       ctx.setLineDash([v.px(6), v.px(4)]);
       ctx.strokeRect(b.x - v.px(3), b.y - v.px(3), b.width + v.px(6), b.height + v.px(6));
       ctx.setLineDash([]);
     }
     if (isl.kind !== 'major' && !hot) continue;
-    const garmentName = tag ? (GARMENT_CHOICES.find(([k]) => k === tag.slot + (tag.style ? ':' + tag.style : ''))?.[1] || tag.slot) : null;
-    const label = tag
+    const garmentName = tag ? (GARMENT_CHOICES.find(([k]) => k === garmentChoiceKey(tag))?.[1] || tag.slot) : null;
+    const desc = tag
       ? `${tag.view.toUpperCase()} · ${garmentName}`
       : !a || a.view === 'ignore' ? (isl.kind === 'major' ? 'ignored' : isl.kind) : `${a.view.toUpperCase()} · ${a.role === 'figure' ? (S.layers?.layered ? 'base body' : 'whole body') : partLabel(a.role, a.view)}`;
+    const label = `#${isl.id} · ${desc}`;
     const tw = ctx.measureText(label).width;
-    const color = tag ? '#7c3aed' : !a || a.view === 'ignore' ? '#475569' : a.view === 'front' ? '#0284c7' : '#ea580c';
+    const color = hot ? '#ca8a04' : tag ? '#7c3aed' : !a || a.view === 'ignore' ? '#475569' : a.view === 'front' ? '#0284c7' : '#ea580c';
     ctx.fillStyle = color;
     ctx.fillRect(b.x, b.y - v.px(18), tw + v.px(10), v.px(17));
     ctx.fillStyle = '#fff';
@@ -3170,12 +3281,14 @@ const islandTool = {
     if (id !== S.hoverIsland) {
       S.hoverIsland = id;
       view.canvas.style.cursor = id ? 'pointer' : '';
+      view.requestDraw();
     }
   },
   down(p) {
     const id = islandAt(p);
     S.selectedIsland = id;
     renderInspector();
+    document.querySelector('.island-row.sel')?.scrollIntoView({ block: 'nearest' });
     view.requestDraw();
   },
 };

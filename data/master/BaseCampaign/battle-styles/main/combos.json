@@ -1,0 +1,37 @@
+{
+  "combos": [
+    {
+      "id": "combo_gale_impact",
+      "name": "Gale Impact",
+      "requiredTagSequence": [ "Displace", "Attack" ],
+      "bonusActions": [
+        { "type": "DealDamage", "value": 4, "target": "SingleEnemy" }
+      ]
+    },
+    {
+      "id": "combo_shield_counter",
+      "name": "Iron Counter",
+      "requiredTagSequence": [ "Defense", "Attack" ],
+      "bonusActions": [
+        { "type": "GainBlock", "value": 3, "target": "Self" },
+        { "type": "DealDamage", "value": 3, "target": "SingleEnemy" }
+      ]
+    },
+    {
+      "id": "combo_tempo_surge",
+      "name": "Tempo Surge",
+      "requiredTagSequence": [ "Draw", "Attack" ],
+      "bonusActions": [
+        { "type": "DealDamage", "value": 4, "target": "SingleEnemy" }
+      ]
+    },
+    {
+      "id": "combo_bastion_cycle",
+      "name": "Bastion Cycle",
+      "requiredTagSequence": [ "Attack", "Defense" ],
+      "bonusActions": [
+        { "type": "GainBlock", "value": 4, "target": "Self" }
+      ]
+    }
+  ]
+}
