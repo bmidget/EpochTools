@@ -5,15 +5,34 @@
       "name": "Gale Slash",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Attack", "Displace" ],
+      "tags": [
+        "Attack",
+        "Displace"
+      ],
       "effects": [
-        { "type": "Damage", "value": 6, "target": "SingleEnemy" },
-        { "type": "Push", "value": 1, "target": "SingleEnemy" }
+        {
+          "type": "Damage",
+          "value": 6,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Push",
+          "value": 1,
+          "target": "SingleEnemy"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Damage", "value": 9, "target": "SingleEnemy" },
-        { "type": "Push", "value": 2, "target": "SingleEnemy" }
+        {
+          "type": "Damage",
+          "value": 9,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Push",
+          "value": 2,
+          "target": "SingleEnemy"
+        }
       ],
       "sequence": {
         "link": "Linker",
@@ -25,21 +44,42 @@
       "name": "Sand Veil",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Defense", "Evade" ],
+      "tags": [
+        "Defense",
+        "Evade"
+      ],
       "effects": [
-        { "type": "Block", "value": 5, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 5,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Block", "value": 8, "target": "Self" },
-        { "type": "Draw", "value": 1, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 8,
+          "target": "Self"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Linker",
         "cooldown": 1,
-        "nextCard": { "damageAdd": 2 },
+        "nextCard": {
+          "damageAdd": 2
+        },
         "upgradedEffects": [
-          { "type": "Block", "value": 8, "target": "Self" }
+          {
+            "type": "Block",
+            "value": 8,
+            "target": "Self"
+          }
         ]
       }
     },
@@ -48,15 +88,35 @@
       "name": "Updraft Burst",
       "cost": 2,
       "category": "ItemCard",
-      "tags": [ "Attack", "Displace", "AoE" ],
+      "tags": [
+        "Attack",
+        "Displace",
+        "AoE"
+      ],
       "effects": [
-        { "type": "Damage", "value": 8, "target": "AllEnemies" },
-        { "type": "StaggerDamage", "value": 2, "target": "AllEnemies" }
+        {
+          "type": "Damage",
+          "value": 8,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "StaggerDamage",
+          "value": 2,
+          "target": "AllEnemies"
+        }
       ],
       "xpToUpgrade": 4,
       "upgradedEffects": [
-        { "type": "Damage", "value": 12, "target": "AllEnemies" },
-        { "type": "StaggerDamage", "value": 3, "target": "AllEnemies" }
+        {
+          "type": "Damage",
+          "value": 12,
+          "target": "AllEnemies"
+        },
+        {
+          "type": "StaggerDamage",
+          "value": 3,
+          "target": "AllEnemies"
+        }
       ],
       "sequence": {
         "link": "Finisher",
@@ -68,13 +128,26 @@
       "name": "Gear Ricochet",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Attack", "MultiHit" ],
+      "tags": [
+        "Attack",
+        "MultiHit"
+      ],
       "effects": [
-        { "type": "Damage", "value": 4, "target": "RandomEnemy", "repeat": 2 }
+        {
+          "type": "Damage",
+          "value": 4,
+          "target": "RandomEnemy",
+          "repeat": 2
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Damage", "value": 4, "target": "RandomEnemy", "repeat": 3 }
+        {
+          "type": "Damage",
+          "value": 4,
+          "target": "RandomEnemy",
+          "repeat": 3
+        }
       ],
       "sequence": {
         "link": "Linker",
@@ -83,8 +156,13 @@
           "type": "stomp",
           "hits": 3,
           "duration": 0.55,
-          "window": [ 0.55, 0.82 ],
-          "onSuccess": { "damageMult": 1.0 }
+          "window": [
+            0.55,
+            0.82
+          ],
+          "onSuccess": {
+            "damageMult": 1
+          }
         }
       }
     },
@@ -93,15 +171,34 @@
       "name": "Spring Guard",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Defense", "Counter" ],
+      "tags": [
+        "Defense",
+        "Counter"
+      ],
       "effects": [
-        { "type": "Block", "value": 6, "target": "Self" },
-        { "type": "Thorns", "value": 2, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 6,
+          "target": "Self"
+        },
+        {
+          "type": "Thorns",
+          "value": 2,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Block", "value": 9, "target": "Self" },
-        { "type": "Thorns", "value": 4, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 9,
+          "target": "Self"
+        },
+        {
+          "type": "Thorns",
+          "value": 4,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Opener",
@@ -113,26 +210,61 @@
       "name": "Overclock Strike",
       "cost": 2,
       "category": "ItemCard",
-      "tags": [ "Attack", "Draw" ],
+      "tags": [
+        "Attack",
+        "Draw"
+      ],
       "effects": [
-        { "type": "Damage", "value": 10, "target": "SingleEnemy" },
-        { "type": "Draw", "value": 1, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 10,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 4,
       "upgradedEffects": [
-        { "type": "Damage", "value": 14, "target": "SingleEnemy" },
-        { "type": "Draw", "value": 2, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 14,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 2,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Linker",
         "cooldown": 2,
         "effects": [
-          { "type": "Damage", "value": 10, "target": "SingleEnemy" },
-          { "type": "ReduceCooldowns", "value": 1, "target": "Self" }
+          {
+            "type": "Damage",
+            "value": 10,
+            "target": "SingleEnemy"
+          },
+          {
+            "type": "ReduceCooldowns",
+            "value": 1,
+            "target": "Self"
+          }
         ],
         "upgradedEffects": [
-          { "type": "Damage", "value": 14, "target": "SingleEnemy" },
-          { "type": "ReduceCooldowns", "value": 1, "target": "Self" }
+          {
+            "type": "Damage",
+            "value": 14,
+            "target": "SingleEnemy"
+          },
+          {
+            "type": "ReduceCooldowns",
+            "value": 1,
+            "target": "Self"
+          }
         ]
       }
     },
@@ -142,21 +274,43 @@
       "description": "One-off: the next card has no cooldown.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Draw", "Mobility" ],
+      "tags": [
+        "Draw",
+        "Mobility"
+      ],
       "effects": [
-        { "type": "Draw", "value": 1, "target": "Self" },
-        { "type": "GainEnergy", "value": 1, "target": "Self" }
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 2,
       "upgradedEffects": [
-        { "type": "Draw", "value": 2, "target": "Self" },
-        { "type": "GainEnergy", "value": 1, "target": "Self" }
+        {
+          "type": "Draw",
+          "value": 2,
+          "target": "Self"
+        },
+        {
+          "type": "GainEnergy",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "kind": "oneOff",
         "link": "Linker",
         "effects": [],
-        "nextCard": { "setCooldown": 0, "label": "No cooldown" }
+        "nextCard": {
+          "setCooldown": 0,
+          "label": "No cooldown"
+        }
       }
     },
     {
@@ -165,24 +319,51 @@
       "description": "One-off heal. Ends the sequence.",
       "cost": 1,
       "category": "UtilityCard",
-      "tags": [ "Defense", "Sustain" ],
+      "tags": [
+        "Defense",
+        "Sustain"
+      ],
       "effects": [
-        { "type": "Heal", "value": 4, "target": "Self" }
+        {
+          "type": "Heal",
+          "value": 4,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Heal", "value": 7, "target": "Self" },
-        { "type": "ReduceCorruption", "value": 2, "target": "Self" }
+        {
+          "type": "Heal",
+          "value": 7,
+          "target": "Self"
+        },
+        {
+          "type": "ReduceCorruption",
+          "value": 2,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "kind": "oneOff",
         "link": "Finisher",
         "effects": [
-          { "type": "Heal", "value": 8, "target": "Self" }
+          {
+            "type": "Heal",
+            "value": 8,
+            "target": "Self"
+          }
         ],
         "upgradedEffects": [
-          { "type": "Heal", "value": 11, "target": "Self" },
-          { "type": "ReduceCorruption", "value": 2, "target": "Self" }
+          {
+            "type": "Heal",
+            "value": 11,
+            "target": "Self"
+          },
+          {
+            "type": "ReduceCorruption",
+            "value": 2,
+            "target": "Self"
+          }
         ]
       }
     },
@@ -191,13 +372,24 @@
       "name": "Bastion Stance",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Defense", "Guard" ],
+      "tags": [
+        "Defense",
+        "Guard"
+      ],
       "effects": [
-        { "type": "Block", "value": 9, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 9,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Block", "value": 13, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 13,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Opener",
@@ -210,24 +402,55 @@
       "name": "Shield Throw",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Attack", "Draw" ],
+      "tags": [
+        "Attack",
+        "Draw"
+      ],
       "effects": [
-        { "type": "Damage", "value": 0, "valueSource": "currentBlock", "target": "SingleEnemy" },
-        { "type": "Draw", "value": 1, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 0,
+          "valueSource": "currentBlock",
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Damage", "value": 4, "valueSource": "currentBlock", "target": "SingleEnemy" },
-        { "type": "Draw", "value": 1, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 4,
+          "valueSource": "currentBlock",
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Draw",
+          "value": 1,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Finisher",
         "cooldown": 1,
         "effects": [
-          { "type": "Damage", "value": 0, "valueSource": "currentBlock", "target": "SingleEnemy" }
+          {
+            "type": "Damage",
+            "value": 0,
+            "valueSource": "currentBlock",
+            "target": "SingleEnemy"
+          }
         ],
         "upgradedEffects": [
-          { "type": "Damage", "value": 4, "valueSource": "currentBlock", "target": "SingleEnemy" }
+          {
+            "type": "Damage",
+            "value": 4,
+            "valueSource": "currentBlock",
+            "target": "SingleEnemy"
+          }
         ]
       }
     },
@@ -236,17 +459,46 @@
       "name": "Ricochet Bash",
       "cost": 1,
       "category": "ItemCard",
-      "tags": [ "Attack", "Defense" ],
+      "tags": [
+        "Attack",
+        "Defense"
+      ],
       "effects": [
-        { "type": "Damage", "value": 5, "target": "SingleEnemy" },
-        { "type": "ApplyStatus", "statusId": "vulnerable", "value": 2, "target": "SingleEnemy" },
-        { "type": "Block", "value": 4, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 5,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 2,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 4,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 3,
       "upgradedEffects": [
-        { "type": "Damage", "value": 7, "target": "SingleEnemy" },
-        { "type": "ApplyStatus", "statusId": "vulnerable", "value": 3, "target": "SingleEnemy" },
-        { "type": "Block", "value": 6, "target": "Self" }
+        {
+          "type": "Damage",
+          "value": 7,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "ApplyStatus",
+          "statusId": "vulnerable",
+          "value": 3,
+          "target": "SingleEnemy"
+        },
+        {
+          "type": "Block",
+          "value": 6,
+          "target": "Self"
+        }
       ],
       "sequence": {
         "link": "Linker",
@@ -259,9 +511,16 @@
       "description": "Empty hand: a plain punch. Every free hand gets one.",
       "cost": 0,
       "category": "ItemCard",
-      "tags": [ "Attack", "Unarmed" ],
+      "tags": [
+        "Attack",
+        "Unarmed"
+      ],
       "effects": [
-        { "type": "Damage", "value": 3, "target": "SingleEnemy" }
+        {
+          "type": "Damage",
+          "value": 3,
+          "target": "SingleEnemy"
+        }
       ],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
@@ -276,13 +535,17 @@
       "description": "One-off: the next card is played twice.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick" ],
+      "tags": [
+        "Trick"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
-        "nextCard": { "extraPlays": 1 }
+        "nextCard": {
+          "extraPlays": 1
+        }
       }
     },
     {
@@ -291,13 +554,18 @@
       "description": "One-off: the next card's cooldown is 1 turn shorter.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick", "Time" ],
+      "tags": [
+        "Trick",
+        "Time"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
-        "nextCard": { "cooldownDelta": -1 }
+        "nextCard": {
+          "cooldownDelta": -1
+        }
       }
     },
     {
@@ -306,14 +574,19 @@
       "description": "One-off: can be chained after a sequence-ending card, and the next card ignores chain rules.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick", "Time" ],
+      "tags": [
+        "Trick",
+        "Time"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
         "canFollowFinisher": true,
-        "nextCard": { "ignoreLinkRules": true }
+        "nextCard": {
+          "ignoreLinkRules": true
+        }
       }
     },
     {
@@ -322,13 +595,18 @@
       "description": "One-off: the next card hits every enemy.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick", "Displace" ],
+      "tags": [
+        "Trick",
+        "Displace"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
-        "nextCard": { "targetAll": true }
+        "nextCard": {
+          "targetAll": true
+        }
       }
     },
     {
@@ -337,13 +615,18 @@
       "description": "One-off: the next card deals double damage.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick", "Power" ],
+      "tags": [
+        "Trick",
+        "Power"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
-        "nextCard": { "damageMult": 2.0 }
+        "nextCard": {
+          "damageMult": 2
+        }
       }
     },
     {
@@ -352,13 +635,18 @@
       "description": "One-off: the next card's action command is automatically perfect, and its dice get +2.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick" ],
+      "tags": [
+        "Trick"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
-        "nextCard": { "autoPerfect": true, "rollBonus": 2 }
+        "nextCard": {
+          "autoPerfect": true,
+          "rollBonus": 2
+        }
       }
     },
     {
@@ -367,14 +655,21 @@
       "description": "One-off: reset every item cooldown.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Trick", "Time" ],
+      "tags": [
+        "Trick",
+        "Time"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
       "sequence": {
         "kind": "oneOff",
         "effects": [
-          { "type": "ReduceCooldowns", "value": 0, "target": "Self" }
+          {
+            "type": "ReduceCooldowns",
+            "value": 0,
+            "target": "Self"
+          }
         ]
       }
     },
@@ -384,7 +679,10 @@
       "description": "One-off dice roll: anything from a fumble to a jackpot.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Attack", "Dice" ],
+      "tags": [
+        "Attack",
+        "Dice"
+      ],
       "effects": [],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
@@ -393,16 +691,71 @@
         "timing": {
           "type": "press",
           "duration": 0.7,
-          "window": [ 0.5, 0.8 ],
-          "onSuccess": { "rollBonus": 1 }
+          "window": [
+            0.5,
+            0.8
+          ],
+          "onSuccess": {
+            "rollBonus": 1
+          }
         },
         "roll": {
           "dice": "1d6",
           "outcomes": [
-            { "min": 1, "max": 1, "label": "Snake Eyes!", "effects": [ { "type": "Damage", "value": 3, "target": "Self" } ] },
-            { "min": 2, "max": 3, "label": "Glancing Blow", "effects": [ { "type": "Damage", "value": 6, "target": "SingleEnemy" } ] },
-            { "min": 4, "max": 5, "label": "Solid Hit", "effects": [ { "type": "Damage", "value": 10, "target": "SingleEnemy" }, { "type": "ApplyStatus", "statusId": "vulnerable", "value": 1, "target": "SingleEnemy" } ] },
-            { "min": 6, "max": 7, "label": "JACKPOT!", "effects": [ { "type": "Damage", "value": 16, "target": "AllEnemies" } ] }
+            {
+              "min": 1,
+              "max": 1,
+              "label": "Snake Eyes!",
+              "effects": [
+                {
+                  "type": "Damage",
+                  "value": 3,
+                  "target": "Self"
+                }
+              ]
+            },
+            {
+              "min": 2,
+              "max": 3,
+              "label": "Glancing Blow",
+              "effects": [
+                {
+                  "type": "Damage",
+                  "value": 6,
+                  "target": "SingleEnemy"
+                }
+              ]
+            },
+            {
+              "min": 4,
+              "max": 5,
+              "label": "Solid Hit",
+              "effects": [
+                {
+                  "type": "Damage",
+                  "value": 10,
+                  "target": "SingleEnemy"
+                },
+                {
+                  "type": "ApplyStatus",
+                  "statusId": "vulnerable",
+                  "value": 1,
+                  "target": "SingleEnemy"
+                }
+              ]
+            },
+            {
+              "min": 6,
+              "max": 7,
+              "label": "JACKPOT!",
+              "effects": [
+                {
+                  "type": "Damage",
+                  "value": 16,
+                  "target": "AllEnemies"
+                }
+              ]
+            }
           ]
         }
       }
@@ -413,9 +766,15 @@
       "description": "One-off: heal 12 and cleanse your debuffs. Ends the sequence.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Sustain" ],
+      "tags": [
+        "Sustain"
+      ],
       "effects": [
-        { "type": "Heal", "value": 12, "target": "Self" }
+        {
+          "type": "Heal",
+          "value": 12,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
@@ -423,8 +782,16 @@
         "kind": "oneOff",
         "link": "Finisher",
         "effects": [
-          { "type": "Heal", "value": 12, "target": "Self" },
-          { "type": "Cleanse", "value": 0, "target": "Self" }
+          {
+            "type": "Heal",
+            "value": 12,
+            "target": "Self"
+          },
+          {
+            "type": "Cleanse",
+            "value": 0,
+            "target": "Self"
+          }
         ]
       }
     },
@@ -434,9 +801,16 @@
       "description": "One-off: cleanse your debuffs and gain 4 Block. Ends the sequence.",
       "cost": 0,
       "category": "UtilityCard",
-      "tags": [ "Sustain", "Defense" ],
+      "tags": [
+        "Sustain",
+        "Defense"
+      ],
       "effects": [
-        { "type": "Block", "value": 4, "target": "Self" }
+        {
+          "type": "Block",
+          "value": 4,
+          "target": "Self"
+        }
       ],
       "xpToUpgrade": 99,
       "upgradedEffects": [],
@@ -444,9 +818,36 @@
         "kind": "oneOff",
         "link": "Finisher",
         "effects": [
-          { "type": "Cleanse", "value": 0, "target": "Self" },
-          { "type": "Block", "value": 4, "target": "Self" }
+          {
+            "type": "Cleanse",
+            "value": 0,
+            "target": "Self"
+          },
+          {
+            "type": "Block",
+            "value": 4,
+            "target": "Self"
+          }
         ]
+      }
+    },
+    {
+      "id": "spare_slot",
+      "name": "Spare Slot",
+      "description": "One-off: add +1 temporary slot for this sequence.",
+      "cost": 0,
+      "category": "UtilityCard",
+      "tags": [
+        "Utility"
+      ],
+      "effects": [],
+      "xpToUpgrade": 99,
+      "upgradedEffects": [],
+      "sequence": {
+        "kind": "oneOff",
+        "link": "Linker",
+        "tempSlots": 1,
+        "text": "Add +1 temporary slot for this sequence."
       }
     }
   ]
