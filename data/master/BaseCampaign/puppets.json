@@ -3,56 +3,342 @@
     {
       "id": "mortimer",
       "spriteRoot": "Characters/mortimer",
-      "size": { "height": 2.432, "footprint": 1.35 }
+      "size": {
+        "height": 2.432,
+        "footprint": 1.35
+      },
+      "face": {
+        "headSprite": "front_head_blank",
+        "partScale": 0.6,
+        "defaultState": "idle",
+        "blinkState": "blink",
+        "blink": {
+          "minInterval": 2.2,
+          "maxInterval": 5.2,
+          "duration": 0.12,
+          "doubleBlinkChance": 0.15
+        },
+        "slots": [
+          {
+            "id": "cheeks",
+            "x": 160,
+            "y": 164
+          },
+          {
+            "id": "left_eye",
+            "x": 142,
+            "y": 150
+          },
+          {
+            "id": "left_lid",
+            "x": 142,
+            "y": 150
+          },
+          {
+            "id": "right_eye",
+            "x": 178,
+            "y": 148
+          },
+          {
+            "id": "right_lid",
+            "x": 178,
+            "y": 148
+          },
+          {
+            "id": "left_brow",
+            "x": 142,
+            "y": 132
+          },
+          {
+            "id": "right_brow",
+            "x": 178,
+            "y": 130
+          },
+          {
+            "id": "mouth",
+            "x": 156,
+            "y": 186
+          },
+          {
+            "id": "fx_sweat",
+            "x": 96,
+            "y": 124
+          },
+          {
+            "id": "fx_vein",
+            "x": 104,
+            "y": 106
+          },
+          {
+            "id": "fx_top",
+            "x": 145,
+            "y": 74
+          },
+          {
+            "id": "fx_emote",
+            "x": 155,
+            "y": 88,
+            "pivotY": 1
+          }
+        ],
+        "states": {
+          "idle": {
+            "layers": {
+              "left_eye": "face/left_eye_paper",
+              "right_eye": "face/right_eye_paper",
+              "left_brow": "face/left_brow_neutral",
+              "right_brow": "face/right_brow_neutral",
+              "mouth": "face/mouth_idle"
+            }
+          },
+          "blink": {
+            "layers": {
+              "left_eye": "face/left_eye_closed",
+              "left_lid": null,
+              "right_eye": "face/right_eye_closed",
+              "right_lid": null
+            }
+          },
+          "happy": {
+            "priority": 6,
+            "layers": {
+              "cheeks": "face/cheeks_blush",
+              "left_eye": "face/left_eye_happy",
+              "right_eye": "face/right_eye_happy",
+              "left_brow": "face/left_brow_happy",
+              "right_brow": "face/right_brow_happy",
+              "mouth": "face/mouth_grin"
+            }
+          },
+          "angry": {
+            "priority": 10,
+            "duration": 1.1,
+            "headShake": 1.2,
+            "layers": {
+              "left_eye": "face/left_eye_paper",
+              "left_lid": "face/left_lid_angry",
+              "right_eye": "face/right_eye_paper",
+              "right_lid": "face/right_lid_angry",
+              "left_brow": "face/left_brow_angry",
+              "right_brow": "face/right_brow_angry",
+              "mouth": "face/mouth_angry"
+            }
+          },
+          "worried": {
+            "priority": 5,
+            "layers": {
+              "left_eye": "face/left_eye_paper",
+              "right_eye": "face/right_eye_paper",
+              "left_brow": "face/left_brow_worried",
+              "right_brow": "face/right_brow_worried",
+              "mouth": "face/mouth_worried"
+            }
+          },
+          "hurt": {
+            "priority": 12,
+            "duration": 0.9,
+            "headShake": 2,
+            "layers": {
+              "left_eye": "face/left_eye_squeeze",
+              "right_eye": "face/right_eye_squeeze",
+              "left_brow": "face/left_brow_worried",
+              "right_brow": "face/right_brow_worried",
+              "mouth": "face/mouth_wince"
+            }
+          },
+          "surprised": {
+            "priority": 8,
+            "duration": 0.9,
+            "layers": {
+              "left_eye": "face/left_eye_paper",
+              "right_eye": "face/right_eye_paper",
+              "left_brow": "face/left_brow_raised",
+              "right_brow": "face/right_brow_raised",
+              "mouth": "face/mouth_surprised"
+            }
+          },
+          "dizzy": {
+            "priority": 11,
+            "layers": {
+              "left_eye": "face/left_eye_spiral",
+              "right_eye": "face/right_eye_spiral",
+              "left_brow": "face/left_brow_worried",
+              "right_brow": "face/right_brow_worried",
+              "mouth": "face/mouth_dizzy"
+            }
+          }
+        }
+      }
     },
     {
       "id": "bear",
       "spriteRoot": "Enemies/bear",
-      "size": { "height": 2.015, "footprint": 1.98 },
+      "size": {
+        "height": 2.015,
+        "footprint": 1.98
+      },
       "actions": {
         "attack": {
-          "duration": 0.5, "contact": 0.5, "lunge": 1.0, "arm": "lead", "face": "angry",
+          "duration": 0.5,
+          "contact": 0.5,
+          "lunge": 1,
+          "arm": "lead",
+          "face": "angry",
           "keys": [
-            { "t": 0.3, "swing": -40, "elbow": 40, "lean": -6, "crouch": 0.04, "head": 5 },
-            { "t": 0.5, "swing": 85, "elbow": -10, "lean": 12, "head": -4 },
-            { "t": 0.75, "swing": 55, "elbow": 10, "lean": 6 },
-            { "t": 1.0 }
+            {
+              "t": 0.3,
+              "swing": -40,
+              "elbow": 40,
+              "lean": -6,
+              "crouch": 0.04,
+              "head": 5
+            },
+            {
+              "t": 0.5,
+              "swing": 85,
+              "elbow": -10,
+              "lean": 12,
+              "head": -4
+            },
+            {
+              "t": 0.75,
+              "swing": 55,
+              "elbow": 10,
+              "lean": 6
+            },
+            {
+              "t": 1
+            }
           ]
         },
         "defend": {
-          "duration": 0.8, "contact": 0.25, "arm": "both", "layer": "front",
+          "duration": 0.8,
+          "contact": 0.25,
+          "arm": "both",
+          "layer": "front",
           "keys": [
-            { "t": 0.2, "swing": 55, "elbow": 70, "crouch": 0.06, "lean": -5, "head": -8 },
-            { "t": 0.8, "swing": 55, "elbow": 70, "crouch": 0.06, "lean": -5, "head": -8 },
-            { "t": 1.0 }
+            {
+              "t": 0.2,
+              "swing": 55,
+              "elbow": 70,
+              "crouch": 0.06,
+              "lean": -5,
+              "head": -8
+            },
+            {
+              "t": 0.8,
+              "swing": 55,
+              "elbow": 70,
+              "crouch": 0.06,
+              "lean": -5,
+              "head": -8
+            },
+            {
+              "t": 1
+            }
           ]
         },
         "buff": "roar"
       },
       "face": {
         "headSprite": "front_head_blank",
-        "partOverrides": { "front_torso": "front_torso_blank" },
+        "partOverrides": {
+          "front_torso": "front_torso_blank"
+        },
         "partScale": 0.5,
         "defaultState": "idle",
         "blinkState": "blink",
-        "blink": { "minInterval": 2.0, "maxInterval": 5.0, "duration": 0.12, "doubleBlinkChance": 0.1 },
-        "glance": { "minInterval": 1.5, "maxInterval": 4.0, "duration": 0.6, "strength": 0.7 },
+        "blink": {
+          "minInterval": 2,
+          "maxInterval": 5,
+          "duration": 0.12,
+          "doubleBlinkChance": 0.1
+        },
+        "glance": {
+          "minInterval": 1.5,
+          "maxInterval": 4,
+          "duration": 0.6,
+          "strength": 0.7
+        },
         "slots": [
-          { "id": "left_eye_bruise", "x": 69,  "y": 64 },
-          { "id": "left_eye",        "x": 69,  "y": 62 },
-          { "id": "left_pupil",      "x": 70,  "y": 63, "look": 3.5 },
-          { "id": "left_lid",        "x": 69,  "y": 62 },
-          { "id": "right_eye",       "x": 101, "y": 65 },
-          { "id": "right_pupil",     "x": 102, "y": 66, "look": 2.5 },
-          { "id": "right_lid",       "x": 101, "y": 65 },
-          { "id": "left_brow",       "x": 66,  "y": 50 },
-          { "id": "right_brow",      "x": 100, "y": 56 },
-          { "id": "mouth",           "x": 90,  "y": 97 },
-          { "id": "nose",            "x": 104, "y": 75 },
-          { "id": "fx_sweat",        "x": 40,  "y": 58 },
-          { "id": "fx_vein",         "x": 46,  "y": 40 },
-          { "id": "fx_top",          "x": 70,  "y": 20 },
-          { "id": "fx_emote",        "x": 76,  "y": 32, "pivotY": 1 }
+          {
+            "id": "left_eye_bruise",
+            "x": 69,
+            "y": 64
+          },
+          {
+            "id": "left_eye",
+            "x": 69,
+            "y": 62
+          },
+          {
+            "id": "left_pupil",
+            "x": 70,
+            "y": 63,
+            "look": 3.5
+          },
+          {
+            "id": "left_lid",
+            "x": 69,
+            "y": 62
+          },
+          {
+            "id": "right_eye",
+            "x": 101,
+            "y": 65
+          },
+          {
+            "id": "right_pupil",
+            "x": 102,
+            "y": 66,
+            "look": 2.5
+          },
+          {
+            "id": "right_lid",
+            "x": 101,
+            "y": 65
+          },
+          {
+            "id": "left_brow",
+            "x": 66,
+            "y": 50
+          },
+          {
+            "id": "right_brow",
+            "x": 100,
+            "y": 56
+          },
+          {
+            "id": "mouth",
+            "x": 90,
+            "y": 97
+          },
+          {
+            "id": "nose",
+            "x": 104,
+            "y": 75
+          },
+          {
+            "id": "fx_sweat",
+            "x": 40,
+            "y": 58
+          },
+          {
+            "id": "fx_vein",
+            "x": 46,
+            "y": 40
+          },
+          {
+            "id": "fx_top",
+            "x": 70,
+            "y": 20
+          },
+          {
+            "id": "fx_emote",
+            "x": 76,
+            "y": 32,
+            "pivotY": 1
+          }
         ],
         "states": {
           "idle": {
@@ -69,22 +355,38 @@
           },
           "blink": {
             "layers": {
-              "left_eye": "face/left_eye_closed", "left_pupil": null, "left_lid": null,
-              "right_eye": "face/right_eye_closed", "right_pupil": null, "right_lid": null
+              "left_eye": "face/left_eye_closed",
+              "left_pupil": null,
+              "left_lid": null,
+              "right_eye": "face/right_eye_closed",
+              "right_pupil": null,
+              "right_lid": null
             }
           },
           "menace": {
             "priority": 8,
             "layers": {
-              "left_eye": { "sprite": "face/left_eye_sclera", "tint": "#FF6A50" },
-              "right_eye": { "sprite": "face/right_eye_sclera", "tint": "#FF6A50" },
+              "left_eye": {
+                "sprite": "face/left_eye_sclera",
+                "tint": "#FF6A50"
+              },
+              "right_eye": {
+                "sprite": "face/right_eye_sclera",
+                "tint": "#FF6A50"
+              },
               "left_lid": "face/left_lid_angry",
               "right_lid": "face/right_lid_angry",
               "left_brow": "face/left_brow_angry",
               "right_brow": "face/right_brow_angry",
               "nose": "face/nose_snarl",
               "mouth": "face/mouth_snarl",
-              "fx_vein": { "sprite": "/FaceFX/anger_vein", "worldScale": 2.4, "motion": "pulse", "motionSpeed": 10, "motionAmount": 0.2 }
+              "fx_vein": {
+                "sprite": "/FaceFX/anger_vein",
+                "worldScale": 2.4,
+                "motion": "pulse",
+                "motionSpeed": 10,
+                "motionAmount": 0.2
+              }
             }
           },
           "angry": {
@@ -94,7 +396,14 @@
             "headShake": 1.5,
             "layers": {
               "mouth": "face/mouth_roar",
-              "fx_vein": { "sprite": "/FaceFX/anger_vein", "scale": 1.3, "worldScale": 2.4, "motion": "pulse", "motionSpeed": 14, "motionAmount": 0.25 }
+              "fx_vein": {
+                "sprite": "/FaceFX/anger_vein",
+                "scale": 1.3,
+                "worldScale": 2.4,
+                "motion": "pulse",
+                "motionSpeed": 14,
+                "motionAmount": 0.25
+              }
             }
           },
           "hurt": {
@@ -103,13 +412,20 @@
             "blinkable": false,
             "headShake": 4,
             "layers": {
-              "left_eye": "face/left_eye_squeeze", "left_pupil": null,
-              "right_eye": "face/right_eye_shock", "right_pupil": "face/right_pupil_dot",
+              "left_eye": "face/left_eye_squeeze",
+              "left_pupil": null,
+              "right_eye": "face/right_eye_shock",
+              "right_pupil": "face/right_pupil_dot",
               "left_brow": "face/left_brow_hurt",
               "right_brow": "face/right_brow_hurt",
               "nose": "face/nose_snarl",
               "mouth": "face/mouth_grimace",
-              "fx_sweat": { "sprite": "/FaceFX/sweat_drop", "worldScale": 2.2, "motion": "bob", "motionAmount": 1.5 }
+              "fx_sweat": {
+                "sprite": "/FaceFX/sweat_drop",
+                "worldScale": 2.2,
+                "motion": "bob",
+                "motionAmount": 1.5
+              }
             }
           },
           "hurt_big": {
@@ -119,13 +435,21 @@
             "headShake": 7,
             "headTilt": -6,
             "layers": {
-              "right_eye": "face/right_eye_squeeze", "right_pupil": null,
+              "right_eye": "face/right_eye_squeeze",
+              "right_pupil": null,
               "mouth": "face/mouth_roar",
               "fx_top": {
-                "frames": ["/FaceFX/stars_0", "/FaceFX/stars_1", "/FaceFX/stars_2", "/FaceFX/stars_3", "/FaceFX/stars_4", "/FaceFX/stars_5"],
+                "frames": [
+                  "/FaceFX/stars_0",
+                  "/FaceFX/stars_1",
+                  "/FaceFX/stars_2",
+                  "/FaceFX/stars_3",
+                  "/FaceFX/stars_4",
+                  "/FaceFX/stars_5"
+                ],
                 "fps": 14,
                 "scale": 0.6,
-                "worldScale": 2.0
+                "worldScale": 2
               }
             }
           },
@@ -136,7 +460,10 @@
             "layers": {
               "left_lid": "face/left_lid_half",
               "right_lid": "face/right_lid_half",
-              "left_brow": { "sprite": "face/left_brow_raised", "y": -2 },
+              "left_brow": {
+                "sprite": "face/left_brow_raised",
+                "y": -2
+              },
               "right_brow": "face/right_brow_low",
               "mouth": "face/mouth_grin"
             }
@@ -146,12 +473,27 @@
             "duration": 1.1,
             "blinkable": false,
             "layers": {
-              "left_eye": "face/left_eye_shock", "left_pupil": "face/left_pupil_dot",
-              "right_eye": "face/right_eye_shock", "right_pupil": "face/right_pupil_dot",
-              "left_brow": { "sprite": "face/left_brow_raised", "y": -3 },
-              "right_brow": { "sprite": "face/right_brow_raised", "y": -3 },
+              "left_eye": "face/left_eye_shock",
+              "left_pupil": "face/left_pupil_dot",
+              "right_eye": "face/right_eye_shock",
+              "right_pupil": "face/right_pupil_dot",
+              "left_brow": {
+                "sprite": "face/left_brow_raised",
+                "y": -3
+              },
+              "right_brow": {
+                "sprite": "face/right_brow_raised",
+                "y": -3
+              },
               "mouth": "face/mouth_surprised",
-              "fx_emote": { "sprite": "/FaceFX/exclaim", "scale": 0.9, "worldScale": 3.2, "motion": "pulse", "motionSpeed": 14, "motionAmount": 0.12 }
+              "fx_emote": {
+                "sprite": "/FaceFX/exclaim",
+                "scale": 0.9,
+                "worldScale": 3.2,
+                "motion": "pulse",
+                "motionSpeed": 14,
+                "motionAmount": 0.12
+              }
             }
           },
           "dizzy": {
@@ -159,16 +501,33 @@
             "blinkable": false,
             "headWobble": 8,
             "layers": {
-              "left_eye": { "sprite": "face/left_eye_spiral", "motion": "spin", "motionSpeed": 300 }, "left_pupil": null,
-              "right_eye": { "sprite": "face/right_eye_spiral", "motion": "spin", "motionSpeed": -260 }, "right_pupil": null,
+              "left_eye": {
+                "sprite": "face/left_eye_spiral",
+                "motion": "spin",
+                "motionSpeed": 300
+              },
+              "left_pupil": null,
+              "right_eye": {
+                "sprite": "face/right_eye_spiral",
+                "motion": "spin",
+                "motionSpeed": -260
+              },
+              "right_pupil": null,
               "left_brow": "face/left_brow_hurt",
               "right_brow": "face/right_brow_hurt",
               "mouth": "face/mouth_dizzy",
               "fx_top": {
-                "frames": ["/FaceFX/stars_0", "/FaceFX/stars_1", "/FaceFX/stars_2", "/FaceFX/stars_3", "/FaceFX/stars_4", "/FaceFX/stars_5"],
+                "frames": [
+                  "/FaceFX/stars_0",
+                  "/FaceFX/stars_1",
+                  "/FaceFX/stars_2",
+                  "/FaceFX/stars_3",
+                  "/FaceFX/stars_4",
+                  "/FaceFX/stars_5"
+                ],
                 "fps": 10,
                 "scale": 0.6,
-                "worldScale": 2.0
+                "worldScale": 2
               }
             }
           },
@@ -176,8 +535,10 @@
             "priority": 100,
             "blinkable": false,
             "layers": {
-              "left_eye": "face/left_eye_x", "left_pupil": null,
-              "right_eye": "face/right_eye_x", "right_pupil": null,
+              "left_eye": "face/left_eye_x",
+              "left_pupil": null,
+              "right_eye": "face/right_eye_x",
+              "right_pupil": null,
               "left_brow": "face/left_brow_hurt",
               "right_brow": "face/right_brow_hurt",
               "mouth": "face/mouth_ko"
@@ -187,36 +548,119 @@
         "modifiers": [
           {
             "id": "black_eye",
-            "when": { "hpBelowPercent": 0.5 },
-            "layers": { "left_eye_bruise": "face/left_eye_bruise" }
+            "when": {
+              "hpBelowPercent": 0.5
+            },
+            "layers": {
+              "left_eye_bruise": "face/left_eye_bruise"
+            }
           },
           {
             "id": "sweating",
-            "when": { "hpBelowPercent": 0.25, "isDead": false },
-            "layers": { "fx_sweat": { "sprite": "/FaceFX/sweat_drop", "worldScale": 2.2, "motion": "bob", "motionAmount": 1.5 } }
+            "when": {
+              "hpBelowPercent": 0.25,
+              "isDead": false
+            },
+            "layers": {
+              "fx_sweat": {
+                "sprite": "/FaceFX/sweat_drop",
+                "worldScale": 2.2,
+                "motion": "bob",
+                "motionAmount": 1.5
+              }
+            }
           }
         ]
       },
       "moods": [
-        { "state": "ko", "when": { "isDead": true } },
-        { "state": "dizzy", "when": { "isStaggered": true } },
-        { "state": "menace", "when": { "context": "combat", "intent": "Attack" } },
-        { "state": "menace", "when": { "context": "exploration", "flag": "playerNear" } }
+        {
+          "state": "ko",
+          "when": {
+            "isDead": true
+          }
+        },
+        {
+          "state": "dizzy",
+          "when": {
+            "isStaggered": true
+          }
+        },
+        {
+          "state": "menace",
+          "when": {
+            "context": "combat",
+            "intent": "Attack"
+          }
+        },
+        {
+          "state": "menace",
+          "when": {
+            "context": "exploration",
+            "flag": "playerNear"
+          }
+        }
       ],
       "reactions": [
-        { "event": "OnAfterDamageTaken", "role": "target", "state": "hurt", "when": { "minHpLost": 1 } },
-        { "event": "OnAfterDamageTaken", "role": "target", "state": "hurt_big", "when": { "minHpLostPercent": 0.15 } },
-        { "event": "OnAfterDamageDealt", "role": "source", "state": "grin", "when": { "minHpLost": 1 } },
-        { "event": "OnAfterDamageDealt", "role": "source", "state": "angry", "duration": 1.2, "when": { "maxHpLost": 0 } },
-        { "event": "OnBattleIntro", "role": "source", "state": "angry", "duration": 1.8 },
-        { "event": "OnPlayerSpotted", "role": "source", "state": "surprised", "duration": 1.1 }
+        {
+          "event": "OnAfterDamageTaken",
+          "role": "target",
+          "state": "hurt",
+          "when": {
+            "minHpLost": 1
+          }
+        },
+        {
+          "event": "OnAfterDamageTaken",
+          "role": "target",
+          "state": "hurt_big",
+          "when": {
+            "minHpLostPercent": 0.15
+          }
+        },
+        {
+          "event": "OnAfterDamageDealt",
+          "role": "source",
+          "state": "grin",
+          "when": {
+            "minHpLost": 1
+          }
+        },
+        {
+          "event": "OnAfterDamageDealt",
+          "role": "source",
+          "state": "angry",
+          "duration": 1.2,
+          "when": {
+            "maxHpLost": 0
+          }
+        },
+        {
+          "event": "OnBattleIntro",
+          "role": "source",
+          "state": "angry",
+          "duration": 1.8
+        },
+        {
+          "event": "OnPlayerSpotted",
+          "role": "source",
+          "state": "surprised",
+          "duration": 1.1
+        }
       ],
       "ambient": {
-        "minInterval": 3.0,
-        "maxInterval": 7.0,
+        "minInterval": 3,
+        "maxInterval": 7,
         "entries": [
-          { "state": "grin", "weight": 1.0, "duration": 1.2 },
-          { "state": "angry", "weight": 0.7, "duration": 1.0 }
+          {
+            "state": "grin",
+            "weight": 1,
+            "duration": 1.2
+          },
+          {
+            "state": "angry",
+            "weight": 0.7,
+            "duration": 1
+          }
         ]
       }
     }
