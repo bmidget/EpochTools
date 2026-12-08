@@ -225,6 +225,14 @@ describe('Puppet Maker — studio API', () => {
         assert.equal(edit.savedAs, 'pg_api_hero');
         assert.equal(edit.settings.output.id, 'pg_api_hero');
         assert.equal(edit.settings.meta.bodyType, 'curvy');
+        // deleting a playground puppet removes it from puppets.json and deletes Imported/<id>; master puppets are protected
+        assert.equal((await fetch(`${base}/api/puppets/mortimer`, { method: 'DELETE' })).status, 403);
+        assert.equal((await fetch(`${base}/api/puppets/no_such_puppet`, { method: 'DELETE' })).status, 404);
+        const delRes = await fetch(`${base}/api/puppets/pg_api_hero`, { method: 'DELETE' });
+        assert.equal(delRes.status, 200);
+        const afterDel = JSON.parse(fs.readFileSync(path.join(root, 'data/playground/sprites/puppets.json'), 'utf8'));
+        assert.equal(afterDel.puppets.some((x: { id: string }) => x.id === 'pg_api_hero'), false);
+        assert.equal(fs.existsSync(path.join(root, 'data/playground/sprites/Imported/pg_api_hero')), false);
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

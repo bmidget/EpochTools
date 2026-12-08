@@ -206,6 +206,25 @@ export async function handleStudioRequest(req: http.IncomingMessage, res: http.S
       sendJson(res, 200, sessionSummary(session));
       return true;
     }
+    if (req.method === 'DELETE' && sub === '') {
+      const merged = puppetWithRig(repo, 'merged', id);
+      const pg = readPlaygroundPuppets(repo).puppets.some((x) => x.id === id);
+      if (!pg) {
+        if (merged?.origin === 'master') {
+          sendJson(res, 403, { error: `Only playground puppets can be deleted (${id} is a master puppet).` });
+        } else {
+          sendJson(res, 404, { error: `No playground puppet "${id}".` });
+        }
+        return true;
+      }
+      const dir = importDirOf(repo, id);
+      ctx.mute?.(path.join(playgroundSpritesDir(repo), 'puppets.json'));
+      ctx.mute?.(dir);
+      repo.deletePlaygroundPuppet(id);
+      if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+      sendJson(res, 200, { ok: true, id });
+      return true;
+    }
     if (req.method === 'PUT' && sub === '/meta') {
       const patch = JSON.parse(await ctx.readBody(req)) as Partial<PuppetDefinition>;
       const file = readPlaygroundPuppets(repo);

@@ -105,15 +105,50 @@ export async function openLibrary() {
     wrap.append(grid);
     modal.append(wrap);
   };
-  const tile = (title, sub, tags, onOpen, thumb) => {
+  const tile = (title, sub, tags, onOpen, thumb, onDelete = null) => {
     const d = document.createElement('div');
     d.className = 'lib-tile';
     d.innerHTML = `<div class="thumb"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><b>${escapeHtml(title)}</b><span class="small muted">${escapeHtml(sub)}</span><div class="tags">${tags.join(' ')}</div>`;
+    if (onDelete) {
+      const del = document.createElement('button');
+      del.className = 'lib-del';
+      del.title = 'Delete from library';
+      del.textContent = '✕';
+      del.onclick = async (e) => {
+        e.stopPropagation();
+        await onDelete();
+      };
+      d.append(del);
+    }
     d.onclick = async () => {
       ov.hidden = true;
       await onOpen();
     };
     return d;
+  };
+  const deletePuppet = async (p) => {
+    if (!confirm(`Delete playground puppet "${p.name || p.id}"?`)) return;
+    try {
+      const res = await fetch(`/api/puppets/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      getHost().toast(`Deleted "${p.name || p.id}"`, 'ok');
+      await openLibrary();
+    } catch (err) {
+      getHost().toast(err.message || String(err), 'bad');
+    }
+  };
+  const deleteSession = async (s) => {
+    if (!confirm(`Delete draft "${s.name || s.sourceName}"?`)) return;
+    try {
+      const res = await fetch(`/api/import/sessions/${encodeURIComponent(s.id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      getHost().toast(`Deleted draft "${s.name || s.sourceName}"`, 'ok');
+      await openLibrary();
+    } catch (err) {
+      getHost().toast(err.message || String(err), 'bad');
+    }
   };
   const puppetTile = (p) => {
     const t = tile(
@@ -127,7 +162,8 @@ export async function openLibrary() {
         !p.hasRig ? '<span class="tag warn">no rig</span>' : '',
       ].filter(Boolean),
       () => openPuppet(p),
-      ''
+      '',
+      p.origin === 'playground' ? () => deletePuppet(p) : null
     );
     if (p.hasRig) renderThumb(p.id, t.querySelector('.thumb'));
     return t;
@@ -137,7 +173,14 @@ export async function openLibrary() {
   section(
     'Drafts (import sessions)',
     lib.sessions.map((s) =>
-      tile(s.name || s.sourceName, s.savedAs ? `saved as ${s.savedAs}` : `${s.width}×${s.height} · not saved yet`, ['<span class="tag draft">draft</span>'], () => openSessionById(s.id, 'layout'), `/api/import/sessions/${s.id}/source.png`)
+      tile(
+        s.name || s.sourceName,
+        s.savedAs ? `saved as ${s.savedAs}` : `${s.width}×${s.height} · not saved yet`,
+        ['<span class="tag draft">draft</span>'],
+        () => openSessionById(s.id, 'layout'),
+        `/api/import/sessions/${s.id}/source.png`,
+        () => deleteSession(s)
+      )
     )
   );
   ov.innerHTML = '';
