@@ -6,6 +6,21 @@ import { decodeJpeg } from './jpeg.ts';
 import type { LayerSettings } from './garments.ts';
 import { type ImportSettings, type PuppetMeta, SpriteImportPipeline, defaultImportSettings } from './pipeline.ts';
 import { type RgbaImage, decodePng, encodePng, isJpeg, isPng } from './raster.ts';
+import { matchIslands } from './layout.ts';
+
+/** Rewrites island ids in assignments, garment tags and fits (in place) through `map`. */
+export function remapIslandRefs(settings: ImportSettings, map: Map<number, number>): ImportSettings {
+  if (![...map].some(([a, b]) => a !== b)) return settings;
+  const m = (id: number) => map.get(id) ?? id;
+  if (settings.assignments) settings.assignments = settings.assignments.map((a) => ({ ...a, islandId: m(a.islandId) }));
+  if (settings.layers?.tags) settings.layers = { ...settings.layers, tags: settings.layers.tags.map((t) => ({ ...t, islandId: m(t.islandId) })) };
+  if (settings.layers?.fit) {
+    const fit: NonNullable<LayerSettings['fit']> = {};
+    for (const [k, v] of Object.entries(settings.layers.fit)) fit[String(m(Number(k)))] = v;
+    settings.layers = { ...settings.layers, fit };
+  }
+  return settings;
+}
 
 /**
  * Import sessions: one source image + its settings, persisted under a cache
@@ -68,6 +83,14 @@ export class ImportSession {
     // Strip nulls from background so "auto" values fall back to defaults.
     for (const [k, v] of Object.entries(next.background)) {
       if (v === undefined) delete (next.background as Record<string, unknown>)[k];
+    }
+    // A background change can renumber islands: keep tags / fits / assignments on the same drawings.
+    if (patch.background && JSON.stringify(cur.background) !== JSON.stringify(next.background)) {
+      try {
+        remapIslandRefs(next, matchIslands(this.pipeline.layout(cur).islands, this.pipeline.layout(next).islands));
+      } catch {
+        // a layout that can't be computed leaves the references as they are
+      }
     }
     this.info = { ...this.info, settings: next, updatedAt: Date.now() };
     this.persist();

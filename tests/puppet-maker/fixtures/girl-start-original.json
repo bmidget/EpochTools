@@ -1,0 +1,400 @@
+{
+ "note": "Girl start (pg_ai_layers_mxc53jt6) as it was first saved: hand/AI-placed seams that cut through the chest and back, and zones that drew the shirt over everything. Kept to test the cut / placement checks.",
+ "cut": {
+  "front": {
+   "seams": [
+    {
+     "id": "shoulder_l",
+     "points": [
+      {
+       "x": 80,
+       "y": 108
+      },
+      {
+       "x": 96,
+       "y": 138
+      }
+     ],
+     "parent": "torso",
+     "child": "arm_l"
+    },
+    {
+     "id": "shoulder_r",
+     "points": [
+      {
+       "x": 172,
+       "y": 108
+      },
+      {
+       "x": 156,
+       "y": 138
+      }
+     ],
+     "parent": "torso",
+     "child": "arm_r"
+    },
+    {
+     "id": "elbow_l",
+     "points": [
+      {
+       "x": 46,
+       "y": 175
+      },
+      {
+       "x": 66,
+       "y": 185
+      }
+     ],
+     "parent": "arm_l",
+     "child": "forearm_l"
+    },
+    {
+     "id": "elbow_r",
+     "points": [
+      {
+       "x": 186,
+       "y": 175
+      },
+      {
+       "x": 206,
+       "y": 185
+      }
+     ],
+     "parent": "arm_r",
+     "child": "forearm_r"
+    },
+    {
+     "id": "wrist_l",
+     "points": [
+      {
+       "x": 29,
+       "y": 224
+      },
+      {
+       "x": 45,
+       "y": 232
+      }
+     ],
+     "parent": "forearm_l",
+     "child": "palm_l"
+    },
+    {
+     "id": "wrist_r",
+     "points": [
+      {
+       "x": 205,
+       "y": 224
+      },
+      {
+       "x": 221,
+       "y": 232
+      }
+     ],
+     "parent": "forearm_r",
+     "child": "palm_r"
+    },
+    {
+     "id": "hip_l",
+     "points": [
+      {
+       "x": 75.66,
+       "y": 244.63
+      },
+      {
+       "x": 125,
+       "y": 260
+      }
+     ],
+     "parent": "torso",
+     "child": "leg_l"
+    },
+    {
+     "id": "hip_r",
+     "points": [
+      {
+       "x": 181.06,
+       "y": 242.82
+      },
+      {
+       "x": 125,
+       "y": 260
+      }
+     ],
+     "parent": "torso",
+     "child": "leg_r"
+    },
+    {
+     "id": "crotch",
+     "points": [
+      {
+       "x": 130.46532045654078,
+       "y": 289.09905893327476
+      },
+      {
+       "x": 122.97,
+       "y": 288.56
+      }
+     ],
+     "parent": "leg_l",
+     "child": "leg_r"
+    },
+    {
+     "id": "knee_l",
+     "points": [
+      {
+       "x": 80,
+       "y": 325
+      },
+      {
+       "x": 105,
+       "y": 325
+      }
+     ],
+     "parent": "leg_l",
+     "child": "shin_l"
+    },
+    {
+     "id": "knee_r",
+     "points": [
+      {
+       "x": 145,
+       "y": 325
+      },
+      {
+       "x": 170,
+       "y": 325
+      }
+     ],
+     "parent": "leg_r",
+     "child": "shin_r"
+    },
+    {
+     "id": "ankle_l",
+     "points": [
+      {
+       "x": 78,
+       "y": 405
+      },
+      {
+       "x": 98,
+       "y": 405
+      }
+     ],
+     "parent": "shin_l",
+     "child": "foot_l"
+    },
+    {
+     "id": "ankle_r",
+     "points": [
+      {
+       "x": 142,
+       "y": 405
+      },
+      {
+       "x": 162,
+       "y": 405
+      }
+     ],
+     "parent": "shin_r",
+     "child": "foot_r"
+    }
+   ]
+  },
+  "back": {
+   "seams": [
+    {
+     "id": "shoulder_l",
+     "points": [
+      {
+       "x": 1204,
+       "y": 118
+      },
+      {
+       "x": 1220,
+       "y": 148
+      }
+     ]
+    },
+    {
+     "id": "shoulder_r",
+     "points": [
+      {
+       "x": 1296,
+       "y": 118
+      },
+      {
+       "x": 1280,
+       "y": 148
+      }
+     ]
+    },
+    {
+     "id": "elbow_l",
+     "points": [
+      {
+       "x": 1170,
+       "y": 185
+      },
+      {
+       "x": 1190,
+       "y": 195
+      }
+     ]
+    },
+    {
+     "id": "elbow_r",
+     "points": [
+      {
+       "x": 1310,
+       "y": 185
+      },
+      {
+       "x": 1330,
+       "y": 195
+      }
+     ]
+    },
+    {
+     "id": "wrist_l",
+     "points": [
+      {
+       "x": 1154,
+       "y": 232
+      },
+      {
+       "x": 1170,
+       "y": 240
+      }
+     ]
+    },
+    {
+     "id": "wrist_r",
+     "points": [
+      {
+       "x": 1330,
+       "y": 232
+      },
+      {
+       "x": 1346,
+       "y": 240
+      }
+     ]
+    },
+    {
+     "id": "hip_l",
+     "points": [
+      {
+       "x": 1208,
+       "y": 238
+      },
+      {
+       "x": 1250,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "id": "hip_r",
+     "points": [
+      {
+       "x": 1292,
+       "y": 238
+      },
+      {
+       "x": 1250,
+       "y": 270
+      }
+     ]
+    },
+    {
+     "id": "crotch",
+     "points": [
+      {
+       "x": 1250,
+       "y": 260
+      },
+      {
+       "x": 1250,
+       "y": 285
+      }
+     ]
+    },
+    {
+     "id": "knee_l",
+     "points": [
+      {
+       "x": 1205,
+       "y": 332
+      },
+      {
+       "x": 1230,
+       "y": 332
+      }
+     ]
+    },
+    {
+     "id": "knee_r",
+     "points": [
+      {
+       "x": 1270,
+       "y": 332
+      },
+      {
+       "x": 1295,
+       "y": 332
+      }
+     ]
+    },
+    {
+     "id": "ankle_l",
+     "points": [
+      {
+       "x": 1202,
+       "y": 412
+      },
+      {
+       "x": 1222,
+       "y": 412
+      }
+     ]
+    },
+    {
+     "id": "ankle_r",
+     "points": [
+      {
+       "x": 1268,
+       "y": 412
+      },
+      {
+       "x": 1288,
+       "y": 412
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "bands": {
+  "hair:front": {
+   "mode": "face"
+  },
+  "hair:back": {
+   "mode": "front"
+  },
+  "jacket:front": {
+   "mode": "split",
+   "line": 420,
+   "above": "front",
+   "below": "behind"
+  },
+  "jacket:back": {
+   "mode": "front"
+  },
+  "shirt:front": {
+   "mode": "front"
+  },
+  "shirt:back": {
+   "mode": "front"
+  }
+ }
+}

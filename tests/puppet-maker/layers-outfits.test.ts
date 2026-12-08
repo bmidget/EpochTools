@@ -185,4 +185,14 @@ describe('Layers & outfits — engine', () => {
     const codes = validateCampaign(bundle).errors.map((e) => e.code);
     for (const c of ['PUPPET_OUTFIT_ON_SINGLE_IMAGE', 'PUPPET_REPLACES_UNKNOWN', 'PUPPET_REPLACES_TWICE', 'PUPPET_BAD_COMPOSITION']) assert.ok(codes.includes(c), c);
   });
+
+  it('separates hero, npc, and monster categories and includes neck in HERO_BONES', async () => {
+    const { categoryOf, HERO_BONES, HERO_BODYSUIT_COLOR } = await import('../../packages/puppet-maker/src/engine/layers.ts');
+    assert.equal(categoryOf({ composition: 'layered' }), 'hero');
+    assert.equal(categoryOf({ composition: 'single_image' }), 'npc');
+    assert.equal(categoryOf({ composition: 'single_image', category: 'monster' }), 'monster');
+    assert.equal(categoryOf({ composition: 'layered', category: 'hero' }), 'hero');
+    assert.ok(HERO_BONES.includes('neck'));
+    assert.equal(HERO_BODYSUIT_COLOR, '#808080');
+  });
 });

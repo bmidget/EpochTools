@@ -129,7 +129,7 @@ describe('Puppet Maker — studio API', () => {
         const cleared = await (await fetch(`${base}/api/puppets/${id}/meta`, json({ replaces: null }, 'PUT'))).json();
         assert.equal(cleared.puppet.replaces, undefined);
         // height in feet & inches (+ where the head ends) drives the world size
-        const hero = 'pg_hero_man';
+        const hero = 'pg_mortimer';
         assert.equal((await fetch(`${base}/api/puppets/${hero}/meta`, json({ height: { feet: 5, inches: 14 } }, 'PUT'))).status, 400);
         const tall = await (await fetch(`${base}/api/puppets/${hero}/meta`, json({ height: { feet: 6, inches: 2 }, crown: 500 }, 'PUT'))).json();
         assert.deepEqual(tall.puppet.height, { feet: 6, inches: 2 });
@@ -225,14 +225,6 @@ describe('Puppet Maker — studio API', () => {
         assert.equal(edit.savedAs, 'pg_api_hero');
         assert.equal(edit.settings.output.id, 'pg_api_hero');
         assert.equal(edit.settings.meta.bodyType, 'curvy');
-        // deleting a playground puppet removes it from puppets.json and deletes Imported/<id>; master puppets are protected
-        assert.equal((await fetch(`${base}/api/puppets/mortimer`, { method: 'DELETE' })).status, 403);
-        assert.equal((await fetch(`${base}/api/puppets/no_such_puppet`, { method: 'DELETE' })).status, 404);
-        const delRes = await fetch(`${base}/api/puppets/pg_api_hero`, { method: 'DELETE' });
-        assert.equal(delRes.status, 200);
-        const afterDel = JSON.parse(fs.readFileSync(path.join(root, 'data/playground/sprites/puppets.json'), 'utf8'));
-        assert.equal(afterDel.puppets.some((x: { id: string }) => x.id === 'pg_api_hero'), false);
-        assert.equal(fs.existsSync(path.join(root, 'data/playground/sprites/Imported/pg_api_hero')), false);
       });
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

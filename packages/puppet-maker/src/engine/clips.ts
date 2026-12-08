@@ -24,8 +24,12 @@ import type {
  *  - legs `[hip, knee, ankle]`: hip + = thigh forward, knee + = bend (shin goes back),
  *    ankle = foot angle to the ground (0 = flat, + = toes up) — feet stay flat unless asked.
  *  - torso / head / body.rot + = lean / nod forward. body.x + = forward, body.y + = up (air).
- *  - item: the held item's angle relative to the hand; 0 = as drawn (pointing away from the hand,
- *    i.e. up when the arm hangs down), + = tipped forward.
+ *  - item / offItem: the held items' angles. With `clip.itemFrame: "hand"` (every shipped clip)
+ *    they are measured from the hand's axis like one more joint: 0 = the item continues the hand,
+ *    +90 = at a right angle, tipped forward (engine/held.ts). Legacy clips: 0 = as drawn (up), + =
+ *    clockwise when facing right.
+ *  - hands: `grip` (fingers close over a held item, the default) or `open` (the item lies over the
+ *    open hand) — discrete like `face`.
  * `poseToScreen` converts to the renderer's screen rotations with the rig's facing (+1 right).
  */
 
@@ -59,7 +63,11 @@ export interface ResolvedPose {
   leg_l: ClipLimbAngles;
   leg_r: ClipLimbAngles;
   item: number;
+  /** Off-hand item angle (same frame as `item`). */
+  offItem: number;
   prop: number;
+  /** Hand poses (discrete like `face`): `auto` = grip when holding something. */
+  hands: Record<ArmId, HandPoseId>;
   /** Limb depth (discrete: the stop being travelled to / held decides, like `face`). */
   depth: Record<LimbId, ClipDepth>;
   /** Reach targets `[forward, up, weight]` (world units from the reach anchor); weight 0 = off. */
@@ -68,6 +76,8 @@ export interface ResolvedPose {
 
 export const ARMS = ['arm_l', 'arm_r'] as const;
 export type ArmId = (typeof ARMS)[number];
+export const HAND_POSES = ['auto', 'grip', 'open'] as const;
+export type HandPoseId = (typeof HAND_POSES)[number];
 
 const AUTO_DEPTHS = (): Record<LimbId, ClipDepth> => ({ arm_l: 'auto', arm_r: 'auto', leg_l: 'auto', leg_r: 'auto' });
 
@@ -81,7 +91,9 @@ export function restPose(): ResolvedPose {
     leg_l: [0, 0, 0],
     leg_r: [0, 0, 0],
     item: 0,
+    offItem: 0,
     prop: 0,
+    hands: { arm_l: 'auto', arm_r: 'auto' },
     depth: AUTO_DEPTHS(),
     reach: { arm_l: [0, 0, 0], arm_r: [0, 0, 0] },
   };
@@ -97,7 +109,9 @@ function clonePose(p: ResolvedPose): ResolvedPose {
     leg_l: [...p.leg_l] as ClipLimbAngles,
     leg_r: [...p.leg_r] as ClipLimbAngles,
     item: p.item,
+    offItem: p.offItem,
     prop: p.prop,
+    hands: { ...p.hands },
     depth: { ...p.depth },
     reach: { arm_l: [...p.reach.arm_l] as [number, number, number], arm_r: [...p.reach.arm_r] as [number, number, number] },
   };
@@ -119,7 +133,9 @@ export function mergePose(prev: ResolvedPose, pose: ClipPose | undefined): Resol
     if (Array.isArray(v)) out[l] = [v[0] ?? 0, v[1] ?? 0, v[2] ?? 0];
   }
   if (pose.item !== undefined) out.item = pose.item;
+  if (pose.offItem !== undefined) out.offItem = pose.offItem;
   if (pose.prop !== undefined) out.prop = pose.prop;
+  if (pose.hands) for (const a of ARMS) if (pose.hands[a]) out.hands[a] = pose.hands[a]!;
   if (pose.depth) for (const l of LIMBS) if (pose.depth[l]) out.depth[l] = pose.depth[l]!;
   if (pose.reach) {
     for (const a of ARMS) {
@@ -183,7 +199,9 @@ export function lerpPose(a: ResolvedPose, b: ResolvedPose, k: number): ResolvedP
     leg_l: limb(a.leg_l, b.leg_l),
     leg_r: limb(a.leg_r, b.leg_r),
     item: m(a.item, b.item),
+    offItem: m(a.offItem, b.offItem),
     prop: m(a.prop, b.prop),
+    hands: { ...a.hands },
     // depth is discrete: `sampleClip` sets it from the stop being travelled to / held
     depth: { ...a.depth },
     reach: { arm_l: limb(a.reach.arm_l, b.reach.arm_l), arm_r: limb(a.reach.arm_r, b.reach.arm_r) },
@@ -219,7 +237,9 @@ export function lerpPoseStaggered(a: ResolvedPose, b: ResolvedPose, u: number, k
     leg_l: limb(a.leg_l, b.leg_l, OVERLAP_STEPS.leg),
     leg_r: limb(a.leg_r, b.leg_r, OVERLAP_STEPS.leg),
     item: m(a.item, b.item, k(OVERLAP_STEPS.item)),
+    offItem: m(a.offItem, b.offItem, k(OVERLAP_STEPS.item)),
     prop: m(a.prop, b.prop, k(OVERLAP_STEPS.prop)),
+    hands: { ...a.hands },
     depth: { ...a.depth },
     // reach targets move with the hand (wrist timing) so the hand still lands on time
     reach: { arm_l: limb(a.reach.arm_l, b.reach.arm_l, [0, 0, 0]), arm_r: limb(a.reach.arm_r, b.reach.arm_r, [0, 0, 0]) },
@@ -268,6 +288,7 @@ export interface ClipSample {
 
 function withDepth(p: ResolvedPose, from: ResolvedPose): ResolvedPose {
   p.depth = { ...from.depth };
+  p.hands = { ...from.hands };
   return p;
 }
 
@@ -379,9 +400,18 @@ export interface ScreenClipPose {
   legL: ScreenLimbPose;
   legR: ScreenLimbPose;
   itemRotDeg: number;
+  /** Held item angles in character terms (for `itemFrame: "hand"`, resolved by the renderer with the rig's grip axes). */
+  itemDeg: number;
+  offItemDeg: number;
+  /** Hand poses (`auto` / `grip` / `open`). */
+  hands: Record<ArmId, HandPoseId>;
   prop: number;
   /** Limb depth for this view, resolved (`auto` evaluated from the pose). */
   depth: Record<LimbId, ScreenDepth>;
+  /** Limbs whose depth the clip sets explicitly (not `auto`): rig limb rules don't override them. */
+  depthExplicit: Record<LimbId, boolean>;
+  /** Anatomical swing of each limb (shoulder / hip angle, + = forward), for rig limb rules. */
+  swing: Record<LimbId, number>;
 }
 
 /**
@@ -448,9 +478,56 @@ export function poseToScreen(p: ResolvedPose, facing: 1 | -1 = 1, rigHeight = CL
     legR: leg(p.leg_r),
     // the item sprite points up from the hand: tipping it forward is clockwise when facing right
     itemRotDeg: p.item * f,
+    itemDeg: p.item,
+    offItemDeg: p.offItem ?? 0,
+    hands: { arm_l: p.hands?.arm_l ?? 'auto', arm_r: p.hands?.arm_r ?? 'auto' },
     prop: p.prop,
     depth: screenDepths(p, view),
+    depthExplicit: { arm_l: (p.depth?.arm_l ?? 'auto') !== 'auto', arm_r: (p.depth?.arm_r ?? 'auto') !== 'auto', leg_l: (p.depth?.leg_l ?? 'auto') !== 'auto', leg_r: (p.depth?.leg_r ?? 'auto') !== 'auto' },
+    swing: { arm_l: p.arm_l[0], arm_r: p.arm_r[0], leg_l: p.leg_l[0], leg_r: p.leg_r[0] },
   };
+}
+
+/** A rig's limb rule (`rig.views[view].limbDepth`): how a limb is layered against the body while it moves. */
+export type LimbDepthRule = 'rig' | 'swing' | 'front' | 'back';
+export const LIMB_DEPTH_RULES: LimbDepthRule[] = ['rig', 'swing', 'front', 'back'];
+
+/**
+ * Screen depth of every limb this frame (docs/puppets/animation-clips.md#limb-depth), combining
+ *  1. a clip's explicit depth for the limb (always wins),
+ *  2. the rig's limb rule for this view (screen terms): `front` / `back` fixed; `swing` = in front
+ *     when the limb swings forward, behind when it swings back (character terms, flipped for the
+ *     back view like every clip depth),
+ *  3. the clip's `auto` depth, else the rig order.
+ * `swing` are anatomical angles (+ = forward) — from the clip, or from the gait when walking.
+ * Returns null when every limb keeps the rig order.
+ */
+export function resolveLimbDepths(opts: {
+  rules?: Partial<Record<LimbId, LimbDepthRule>> | null;
+  clip?: Pick<ScreenClipPose, 'depth' | 'depthExplicit'> | null;
+  swing?: Partial<Record<LimbId, number>> | null;
+  view?: 'front' | 'back';
+}): Record<LimbId, ScreenDepth> | null {
+  const out = {} as Record<LimbId, ScreenDepth>;
+  let any = false;
+  const flip = (d: ScreenDepth): ScreenDepth => (opts.view === 'back' ? (d === 'front' || d === 'face' ? 'back' : d === 'back' ? 'front' : d) : d);
+  for (const l of LIMBS) {
+    const clipD = opts.clip?.depth?.[l] ?? 'rig';
+    const rule = opts.rules?.[l] ?? 'rig';
+    let d: ScreenDepth;
+    if (opts.clip?.depthExplicit?.[l]) d = clipD;
+    else if (rule === 'front' || rule === 'back') d = rule;
+    else if (rule === 'swing') {
+      const a = opts.swing?.[l] ?? 0;
+      const arm = l.startsWith('arm');
+      const fwd = arm ? AUTO_DEPTH.armForward : AUTO_DEPTH.legForward;
+      const back = arm ? -10 : AUTO_DEPTH.legBack;
+      d = a >= fwd ? flip('front') : a <= back ? flip('back') : clipD;
+    } else d = clipD;
+    out[l] = d;
+    if (d !== 'rig') any = true;
+  }
+  return any ? out : null;
 }
 
 /** Where a clip's reach targets are measured from, in rig px (origin on the ground at the character, y up). */
@@ -533,7 +610,7 @@ export function applyClipToPose<T extends { state: string; gait: Record<string, 
   time: number,
   view: 'front' | 'back' = 'front',
   reach?: Omit<ReachContext, 'facing' | 'rigHeight'> | null
-): T & { clip: ScreenClipPose & { id: string; stop: number; phase: string; grounded: boolean; reach: ReturnType<typeof reachTargets> } } {
+): T & { clip: ScreenClipPose & { id: string; stop: number; phase: string; grounded: boolean; itemFrame: 'hand' | 'legacy'; reach: ReturnType<typeof reachTargets> } } {
   const b = breathing(time, clip.idle ?? 1);
   const pose = { ...sample.pose, torso: sample.pose.torso + b.torso, head: sample.pose.head + b.head };
   const scr = poseToScreen(pose, facing, rigHeight, view);
@@ -567,6 +644,7 @@ export function applyClipToPose<T extends { state: string; gait: Record<string, 
       stop: sample.stop,
       phase: sample.phase,
       grounded,
+      itemFrame: clip.itemFrame === 'hand' ? 'hand' : 'legacy',
       reach: reach ? reachTargets(sample.pose, clip, { ...reach, rigHeight, facing }) : {},
     },
   };
@@ -619,6 +697,10 @@ export function validateClip(clip: AnimationClip): string[] {
         errs.push(`${clip.id} stop ${i + 1}: reach ${a} must be [forward, up, weight 0..1]`);
       }
     }
+    for (const [a, v] of Object.entries(s.pose?.hands ?? {})) {
+      if (!(ARMS as readonly string[]).includes(a) || !(HAND_POSES as readonly string[]).includes(v as string)) errs.push(`${clip.id} stop ${i + 1}: bad hand pose ${a}: ${v}`);
+    }
+    if (s.pose?.offItem !== undefined && !Number.isFinite(s.pose.offItem)) errs.push(`${clip.id} stop ${i + 1}: offItem must be a number`);
     const pr = s.pose?.prop;
     if (pr !== undefined && !(pr >= 0 && pr <= 1)) errs.push(`${clip.id} stop ${i + 1}: prop must be 0..1`);
   });
@@ -629,6 +711,7 @@ export function validateClip(clip: AnimationClip): string[] {
     if (!(m.stop >= 0 && m.stop < (clip.stops?.length ?? 0))) errs.push(`${clip.id}: marker "${m.type}" points at a missing stop`);
   }
   if (clip.overlap !== undefined && !(clip.overlap >= 0 && clip.overlap <= 0.5)) errs.push(`${clip.id}: overlap must be 0..0.5`);
+  if (clip.itemFrame !== undefined && clip.itemFrame !== 'hand') errs.push(`${clip.id}: itemFrame must be "hand" (or missing for legacy clips)`);
   if (clip.stops?.length && clipTiming(clip).duration < 0.05) errs.push(`${clip.id}: the clip is shorter than 0.05 s`);
   return errs;
 }

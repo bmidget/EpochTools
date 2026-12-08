@@ -64,6 +64,12 @@ export interface BackgroundSettings {
   feather: number;
   /** Replace edge colours with nearby interior colours to kill background halos. */
   decontaminate: boolean;
+  /**
+   * Peel leftover near-white pixels (paper / mannequin / generator white) off the edges of the art,
+   * this many px deep, including white specks lining holes (e.g. the face opening of a hair drawing).
+   * 0 = off. Interior whites (eyes, highlights) that don't touch the outside are kept.
+   */
+  whiteFringe: number;
   /** Optional explicit background colours (eyedropper). */
   palette: Rgb[] | null;
   /** Manual erase / restore touch-ups (applied last). */
@@ -82,6 +88,7 @@ export const DEFAULT_BACKGROUND_SETTINGS: BackgroundSettings = {
   edgeShift: 0,
   feather: 1.5,
   decontaminate: true,
+  whiteFringe: 0,
   palette: null,
   edits: [],
 };
@@ -109,6 +116,7 @@ export interface BackgroundStats {
   holesKept: number;
   specksRemoved: number;
   hairlinesRemoved: number;
+  whiteRemoved?: number;
   stickerDetected: boolean;
   stickerWidth: number;
   stickerColor: Rgb | null;
@@ -703,10 +711,77 @@ interface StageB {
   stickerProfile: number[];
   specksRemoved: number;
   hairlinesRemoved: number;
+  whiteRemoved: number;
 }
 
 function stageBKey(s: BackgroundSettings): string {
-  return JSON.stringify([s.sticker, s.stickerWidth, s.despeckle, s.removeHairlines, s.edits ?? []]);
+  return JSON.stringify([s.sticker, s.stickerWidth, s.despeckle, s.removeHairlines, s.whiteFringe ?? 0, s.edits ?? []]);
+}
+
+/** Near-white: light and unsaturated (paper, a white mannequin, generator background). */
+export function isNearWhite(r: number, g: number, b: number): boolean {
+  const mx = r > g ? (r > b ? r : b) : g > b ? g : b;
+  const mn = r < g ? (r < b ? r : b) : g < b ? g : b;
+  return mn >= 200 && mx - mn <= 36;
+}
+
+/**
+ * Peels a white die-cut ("sticker") border off finished RGBA art (an item sprite): near-white
+ * pixels touching transparency are made transparent, up to `depth` rings. Returns pixels removed.
+ */
+export function peelWhiteBorder(img: RgbaImage, depth = 8): number {
+  const n = img.width * img.height;
+  const core = new Uint8Array(n);
+  for (let i = 0; i < n; i++) core[i] = img.data[i * 4 + 3]! >= 16 ? 1 : 0;
+  // faint, light fringe pixels of the border's own anti-aliasing go first
+  for (let i = 0; i < n; i++) {
+    const a = img.data[i * 4 + 3]!;
+    if (core[i] && a < 200 && Math.min(img.data[i * 4]!, img.data[i * 4 + 1]!, img.data[i * 4 + 2]!) >= 170) core[i] = 0;
+  }
+  const removed = peelWhiteFringe(core, img, depth);
+  let cleared = 0;
+  for (let i = 0; i < n; i++) {
+    if (!core[i] && img.data[i * 4 + 3]! > 0) {
+      img.data[i * 4 + 3] = 0;
+      cleared++;
+    }
+  }
+  return Math.max(removed, cleared);
+}
+
+/**
+ * Removes near-white pixels of the art core that touch the outside (or a hole), `depth` passes
+ * deep (each pass peels one ring). Returns the number of pixels removed.
+ */
+export function peelWhiteFringe(core: Uint8Array, img: RgbaImage, depth: number): number {
+  const { width: w, height: h, data } = img;
+  let removed = 0;
+  const passes = Math.max(0, Math.min(12, Math.round(depth)));
+  for (let pass = 0; pass < passes; pass++) {
+    const kill: number[] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (!core[i] || !isNearWhite(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!)) continue;
+        let edge = false;
+        for (let dy = -1; dy <= 1 && !edge; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            const yy = y + dy;
+            if (xx < 0 || yy < 0 || xx >= w || yy >= h || !core[yy * w + xx]) {
+              edge = true;
+              break;
+            }
+          }
+        }
+        if (edge) kill.push(i);
+      }
+    }
+    if (!kill.length) break;
+    for (const i of kill) core[i] = 0;
+    removed += kill.length;
+  }
+  return removed;
 }
 
 /**
@@ -910,6 +985,7 @@ function runStageB(img: RgbaImage, settings: BackgroundSettings, a: StageA): Sta
   }
 
   const dropped = dropComponents(core, w, h, despeckle, settings.removeHairlines);
+  const whiteRemoved = settings.whiteFringe > 0 ? peelWhiteFringe(core, img, settings.whiteFringe) : 0;
   const edits = settings.edits ?? [];
   const ed = edits.length ? applyEdits(core, w, h, edits) : null;
   return {
@@ -926,6 +1002,7 @@ function runStageB(img: RgbaImage, settings: BackgroundSettings, a: StageA): Sta
     stickerProfile,
     specksRemoved: dropped.small,
     hairlinesRemoved: dropped.thin,
+    whiteRemoved,
   };
 }
 
@@ -1077,6 +1154,7 @@ export function removeBackground(
       holesFilled: a.holesFilled,
       holesKept: a.holesKept,
       specksRemoved: b.specksRemoved,
+      whiteRemoved: b.whiteRemoved,
       hairlinesRemoved: b.hairlinesRemoved,
       stickerDetected: b.stickerDetected,
       stickerWidth: b.stickerWidth,

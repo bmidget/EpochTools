@@ -4,10 +4,12 @@
 //  centre  — live preview (prop, held item, onion skin); drag handles to pose the selected stop
 //  bottom  — timeline: move (hatched) + hold (solid) per stop, markers, playhead
 //  right   — clip settings, the selected stop's channels, markers, save
-import { renderPuppetFrame, preloadPuppet, preloadExtras, whenLoaded, loadImg } from '../renderer.js';
+import { preloadPuppet, preloadExtras, whenLoaded, loadImg } from '../renderer.js';
 import { Player, clipFrameAt, artFacing } from '../playback.js';
-import { drawProp, preloadProp, propPlacement } from '../props.js';
-import { clipTiming, resolveStops, validateClip, EASES, LIMBS, ARMS, DEPTHS, markerTime } from '../../src/engine/clips.ts';
+import { preloadProp } from '../props.js';
+import { drawClipScene, itemVisibleAt, propForClip } from '../scene.js';
+import { clipTiming, resolveStops, validateClip, EASES, LIMBS, ARMS, DEPTHS, HAND_POSES, markerTime } from '../../src/engine/clips.ts';
+import { GRIP_TYPES, GRIP_LABEL, gripTypeOf, itemFits, heldViewOf, validateHeldItem } from '../../src/engine/held.ts';
 import { resolveSlot } from '../../src/engine/animationSet.ts';
 import { FACE_EXPRESSIONS } from '../../src/engine/face.ts';
 import { sectionCanvas } from './index.js';
@@ -31,6 +33,9 @@ const A = {
   speed: 1,
   view: 'auto',
   item: 'auto',
+  offhand: 'auto',
+  /** Grip editor: { id, draft } — the item being adjusted in the hand (props.json items profile). */
+  gripEdit: null,
   onion: true,
   handles: true,
   player: null,
@@ -42,6 +47,8 @@ const A = {
   drag: null,
   errors: [],
 };
+
+window.__anim = A; // automation / debugging handle (like window.__outfit)
 
 // ---------------------------------------------------------------------------
 // data helpers
@@ -60,17 +67,40 @@ function currentPreset() {
   return A.sel?.kind === 'preset' ? studio.assets.presets.find((p) => p.id === A.sel.id) : null;
 }
 
+/** Items the preview can hold: held item profiles (props.json) first, then campaign items with art. */
+function allItems() {
+  const out = [...(studio.assets.heldItems || [])];
+  for (const it of studio.assets.items || []) if (it.held && !out.some((o) => o.id === it.id)) out.push(it);
+  return out;
+}
+
+function itemById(id) {
+  if (A.gripEdit?.id === id) return A.gripEdit.draft;
+  return allItems().find((i) => i.id === id) || null;
+}
+
+/** First item that satisfies a clip requirement (`any` → the reference sword). */
+function itemForRequirement(req) {
+  if (!req) return null;
+  const items = allItems();
+  const hit = req === 'any' ? items.find((i) => i.id === 'iron_sword') || items[0] : items.find((i) => itemFits(i, req));
+  return hit ? itemById(hit.id) : null;
+}
+
 function heldItemFor(clip) {
   if (A.item === 'none') return null;
-  const items = studio.assets.heldItems || [];
-  if (A.item !== 'auto') return items.find((i) => i.id === A.item) || studio.assets.items.find((i) => i.id === A.item) || null;
-  if (clip?.requires?.item) return items.find((i) => i.grip === clip.requires.item) || items[0] || null;
-  return null;
+  if (A.item !== 'auto') return itemById(A.item);
+  return itemForRequirement(clip?.requires?.item);
+}
+
+function offhandFor(clip) {
+  if (A.offhand === 'none') return null;
+  if (A.offhand !== 'auto') return itemById(A.offhand);
+  return itemForRequirement(clip?.requires?.offhand);
 }
 
 function propFor(clip) {
-  const kind = clip?.requires?.prop;
-  return kind ? studio.assets.props.find((p) => p.kind === kind) || null : null;
+  return propForClip(clip, studio.assets.props);
 }
 
 function ensureDraft() {
@@ -120,7 +150,7 @@ export async function enter(host) {
   if (!p) return;
   const imgs = [...preloadPuppet(p, ''), ...preloadExtras(garmentsFor(p, host.garments), p.features, studio.assets.faceSets)];
   for (const prop of studio.assets.props) imgs.push(...preloadProp(prop));
-  for (const it of studio.assets.heldItems || []) for (const v of Object.values(it.held?.views || {})) imgs.push(loadImg(v.sprite + '.png'));
+  for (const it of allItems()) for (const v of Object.values(it.held?.views || {})) imgs.push(loadImg(v.sprite + '.png'));
   await whenLoaded(imgs);
 }
 
@@ -209,7 +239,7 @@ function newClip(duplicate) {
   if (clipById(id)) return A.host.toast(`A clip "${id}" already exists.`, 'bad');
   const clip = base
     ? { ...JSON.parse(JSON.stringify(base)), id, name: base.name + ' (copy)' }
-    : { id, name: id.replace(/_/g, ' '), category: 'emote', loop: false, view: 'front', idle: 1, grounded: true, stops: [{ move: 0, hold: 0.3, ease: 'easeInOut', pose: {} }, { move: 0.4, hold: 0.3, ease: 'easeInOut', pose: { arm_r: [60, 30, 0] } }], markers: [] };
+    : { id, name: id.replace(/_/g, ' '), category: 'emote', loop: false, view: 'front', idle: 1, grounded: true, itemFrame: 'hand', stops: [{ move: 0, hold: 0.3, ease: 'easeInOut', pose: {} }, { move: 0.4, hold: 0.3, ease: 'easeInOut', pose: { arm_r: [60, 30, 0] } }], markers: [] };
   delete clip.origin;
   A.sel = { kind: 'clip', id };
   A.draft = clip;
@@ -226,23 +256,27 @@ function newClip(duplicate) {
 function renderToolbar(host) {
   const { el, seg } = host.ui;
   const clip = currentClip();
-  const items = studio.assets.heldItems || [];
-  const itemSel = el('select', { title: 'Held item in the preview' });
-  itemSel.add(new Option('Item: auto', 'auto'));
-  itemSel.add(new Option('No item', 'none'));
-  for (const it of items) itemSel.add(new Option(it.name, it.id));
-  for (const it of studio.assets.items) if (it.held) itemSel.add(new Option(it.name, it.id));
-  itemSel.value = A.item;
-  itemSel.onchange = () => {
-    A.item = itemSel.value;
-    A.playerKey = '';
+  const mkSel = (label, value, onPick, title) => {
+    const sel = el('select', { title, style: 'max-width:190px' });
+    sel.add(new Option(`${label}: auto`, 'auto'));
+    sel.add(new Option(`${label}: none`, 'none'));
+    for (const it of allItems()) sel.add(new Option(`${label}: ${it.name}${gripTypeOf(it) ? ` (${gripTypeOf(it)})` : ''}`, it.id));
+    sel.value = value;
+    sel.onchange = () => onPick(sel.value);
+    return sel;
   };
+  const mainHand = clip?.hand === 'l' ? 'left' : 'right';
+  const itemSel = mkSel('Item', A.item, (v) => { A.item = v; A.playerKey = ''; A.host.rerender(); }, `Held in the ${mainHand} hand (auto = what the clip needs)`);
+  const offSel = mkSel('Off-hand', A.offhand, (v) => { A.offhand = v; A.playerKey = ''; A.host.rerender(); }, `Held in the other hand (auto = what the clip needs, e.g. a shield)`);
+  const gripTarget = heldItemFor(clip) || offhandFor(clip);
   host.dom.toolbar.append(
     el('button', { class: 'ghost small', text: A.playing ? '⏸ Pause' : '▶ Play', onclick: () => { A.playing = !A.playing; A.host.rerender(); } }),
     el('button', { class: 'ghost small', text: '⏮', title: 'Back to the start', onclick: () => { A.t = 0; A.playerKey = ''; } }),
     seg(null, [[0.25, '¼×'], [0.5, '½×'], [1, '1×']], A.speed, (v) => { A.speed = v; A.host.rerender(); }),
     seg(null, [['auto', 'Auto'], ['front', 'Front'], ['back', 'Back']], A.view, (v) => { A.view = v; A.playerKey = ''; A.host.rerender(); }),
     itemSel,
+    offSel,
+    gripTarget ? el('button', { class: 'ghost small' + (A.gripEdit ? ' on' : ''), text: '✋ Grip', title: 'Adjust how the item sits in the hand: drag the item to move its grip point, Shift+drag to turn it (pauses playback)', onclick: () => toggleGripEdit(gripTarget) }) : null,
     clip ? el('button', { class: 'ghost small' + (A.onion ? ' on' : ''), text: 'Onion skin', title: 'Ghost the previous and next stops', onclick: () => { A.onion = !A.onion; A.host.rerender(); } }) : null,
     clip ? el('button', { class: 'ghost small' + (A.handles ? ' on' : ''), text: 'Pose handles', title: 'Drag joints to pose the selected stop (pauses playback)', onclick: () => { A.handles = !A.handles; A.host.rerender(); } }) : null,
     el('span', { class: 'grow' }),
@@ -486,6 +520,7 @@ function renderInspector(host) {
   const p = host.puppet;
   const clip = currentClip();
   const slot = A.sel?.slot ? studio.assets.animationSet.slots.find((s) => s.id === A.sel.slot) : null;
+  add(gripEditCard(host));
 
   if (slot) {
     const choose = el('select');
@@ -506,7 +541,7 @@ function renderInspector(host) {
         ['Source', slot.source],
         ['Loops', slot.loop ? 'yes' : 'no'],
         ['View', slot.view || 'front'],
-        ['Needs', [slot.requires?.item && `item: ${slot.requires.item}`, slot.requires?.prop && `prop: ${slot.requires.prop}`].filter(Boolean).join(', ') || '—'],
+        ['Needs', [slot.requires?.item && `item: ${slot.requires.item}`, slot.requires?.offhand && `off-hand: ${slot.requires.offhand}`, slot.requires?.prop && `prop: ${slot.requires.prop}`].filter(Boolean).join(', ') || '—'],
         ['Markers', (slot.markers || []).join(', ') || '—'],
         ['Fallback', slot.fallback || '—'],
       ]),
@@ -524,10 +559,16 @@ function renderInspector(host) {
   for (const c of CATEGORY_ORDER) cat.add(new Option(c, c));
   cat.value = d.category;
   cat.onchange = () => { ensureDraft().category = cat.value; markDirty(); };
-  const itemReq = el('select');
-  for (const [v, t] of [['', 'no item'], ['any', 'any item'], ['one_hand_blade', 'one-hand blade']]) itemReq.add(new Option(t, v));
-  itemReq.value = d.requires?.item || '';
-  itemReq.onchange = () => { const x = ensureDraft(); x.requires = { ...(x.requires || {}) }; if (itemReq.value) x.requires.item = itemReq.value; else delete x.requires.item; markDirty(); host.rerender(); };
+  const gripOptions = [['', 'no item'], ['any', 'any item'], ...GRIP_TYPES.map((g) => [g, GRIP_LABEL[g]])];
+  const reqSel = (key) => {
+    const sel = el('select');
+    for (const [v, t] of gripOptions) sel.add(new Option(t, v));
+    sel.value = d.requires?.[key] || '';
+    sel.onchange = () => { const x = ensureDraft(); x.requires = { ...(x.requires || {}) }; if (sel.value) x.requires[key] = sel.value; else delete x.requires[key]; markDirty(); host.rerender(); };
+    return sel;
+  };
+  const itemReq = reqSel('item');
+  const offReq = reqSel('offhand');
   const propReq = el('select');
   for (const [v, t] of [['', 'no prop'], ...studio.assets.props.map((pp) => [pp.kind, pp.name])]) propReq.add(new Option(t, v));
   propReq.value = d.requires?.prop || '';
@@ -542,6 +583,15 @@ function renderInspector(host) {
     el('label', { class: 'check' }, [el('input', { type: 'checkbox', checked: d.grounded !== false, onchange: (e) => { ensureDraft().grounded = e.target.checked; markDirty(); } }), 'Keep feet on the ground (body.y lifts it)']),
     el('label', { class: 'field' }, ['Needs item', itemReq]),
     d.requires?.item ? seg('Item at start', [['held', 'In hand'], ['hidden', 'Hidden']], d.itemStart || 'held', (v) => { ensureDraft().itemStart = v; markDirty(); }) : null,
+    seg('Item hand', [['r', 'Right (facing side)'], ['l', 'Left']], d.hand || 'r', (v) => { const x = ensureDraft(); if (v === 'l') x.hand = 'l'; else delete x.hand; markDirty(); host.rerender(); }, 'The off-hand item goes in the other hand.'),
+    el('label', { class: 'field' }, ['Needs off-hand item', offReq]),
+    d.requires?.offhand ? seg('Off-hand item at start', [['held', 'In hand'], ['hidden', 'Hidden']], d.offhandStart || 'held', (v) => { ensureDraft().offhandStart = v; markDirty(); }, 'grab / release markers with value "offhand" toggle it.') : null,
+    d.itemFrame === 'hand'
+      ? el('div', { class: 'small muted', text: 'Item angles are measured from the hand (0 = the item continues the hand, 90 = at a right angle, tipped forward) — the same on every rig.' })
+      : el('div', { class: 'btnrow' }, [
+          el('span', { class: 'small warn', text: 'Legacy item angles (from upright).' }),
+          el('button', { class: 'ghost small', text: 'Convert to hand frame', title: 'Converts every item angle (exact for hands hanging straight down)', onclick: () => { convertItemFrame(); host.rerender(); } }),
+        ]),
     el('label', { class: 'field' }, ['Needs prop', propReq]),
     slider('Overlap (hand trails shoulder)', { min: 0, max: 0.5, step: 0.01, value: d.overlap ?? 0, fmt: (v) => Math.round(v * 100) + '%', hint: 'Joints further down a limb start later and catch up — the hand-animated "successive breaking of joints". Every joint still arrives on the stop.', onChange: (v) => { const x = ensureDraft(); if (v) x.overlap = v; else delete x.overlap; markDirty(); } }),
     el('div', { class: 'small muted', text: 'Limb depth for the whole clip (stops can change it): auto = from the pose (an arm raised or bent forward comes in front of the chest).' }),
@@ -590,7 +640,18 @@ function renderInspector(host) {
       ...single('Torso', 'torso'), ...single('Head', 'head'),
       ...single('Body x', null, 'x'), ...single('Body y', null, 'y'),
       ...single('Body rot', null, 'rot'), ...single('Item', 'item'),
-      ...single('Prop 0–1', 'prop', null, 0.05),
+      ...single('Off item', 'offItem'), ...single('Prop 0–1', 'prop', null, 0.05),
+    ]);
+    const handSel = (a) => {
+      const sel = el('select', { title: 'grip = the fingers close over a held item (default when holding); open = the item lies over the open hand' });
+      sel.add(new Option(`(${full.hands?.[a] || 'auto'})`, ''));
+      for (const h of HAND_POSES) sel.add(new Option(h, h));
+      sel.value = s.pose?.hands?.[a] || '';
+      sel.onchange = () => setPose((po) => { po.hands = { ...(po.hands || {}) }; if (sel.value) po.hands[a] = sel.value; else delete po.hands[a]; if (!Object.keys(po.hands).length) delete po.hands; });
+      return sel;
+    };
+    const hands = el('div', { class: 'chan-grid', style: 'grid-template-columns:70px 1fr 70px 1fr' }, [
+      el('span', { class: 'lbl', text: 'Hand R' }), handSel('arm_r'), el('span', { class: 'lbl', text: 'Hand L' }), handSel('arm_l'),
     ]);
     add(card(`Stop ${A.stop + 1}${s.label ? ' — ' + s.label : ''}`, [
       el('label', { class: 'field' }, ['Label', label]),
@@ -603,6 +664,7 @@ function renderInspector(host) {
       el('span', { class: 'small muted', text: 'Angles in degrees: + raises a limb forward / bends a joint / leans and nods forward. Empty = carried over from the previous stop (shown greyed).' }),
       grid,
       singles,
+      hands,
       el('div', { class: 'small muted', text: 'Limb depth from this stop on (empty = carried over). In front = in front of the chest, over face = in front of the face too, behind = behind the back; the back view flips them.' }),
       depthGrid(el, s.pose?.depth || {}, full.depth, (l, v) => setPose((po) => { po.depth = { ...(po.depth || {}) }; if (v) po.depth[l] = v; else delete po.depth[l]; if (!Object.keys(po.depth).length) delete po.depth; })),
       reachGrid(el, s, full, setPose),
@@ -726,9 +788,6 @@ function drawScene(c, out, clip) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#090d14';
   ctx.fillRect(0, 0, c.width, c.height);
-  const rigH = puppet.rig.height || 550;
-  const sf = (c.height * 0.7) / rigH;
-  const cx = c.width * (clip?.requires?.prop ? 0.42 : 0.5);
   const groundY = c.height * 0.9;
   ctx.strokeStyle = '#1e293b';
   ctx.beginPath();
@@ -736,46 +795,116 @@ function drawScene(c, out, clip) {
   ctx.lineTo(c.width, groundY);
   ctx.stroke();
   const garments = garmentsFor(puppet, host.garments);
-  const prop = propFor(clip);
-  const place = prop ? propPlacement(clip, puppet, cx, groundY, sf, artFacing(puppet)) : null;
-  const propOpen = out.frame.pose.clip?.prop ?? 0;
-  if (prop && prop.layer === 'behind') drawProp(ctx, prop, propOpen, place);
   const item = heldItemFor(clip);
-  const showItem = item && (!clip || A.player?.itemShown !== false || !A.playing);
-  const base = { puppet, clear: false, cx, groundY, scaleFactor: sf, garments, hiddenLayers: studio.hiddenLayers, faceSets: studio.assets.faceSets, forceSide: A.view === 'auto' ? null : A.view };
+  const offhand = offhandFor(clip);
+  const base = {
+    puppet, width: c.width, height: c.height, groundY, garments, hiddenLayers: studio.hiddenLayers, faceSets: studio.assets.faceSets,
+    props: studio.assets.props, view: A.view,
+  };
   // onion skin: previous / next stop
   if (clip && A.onion && !A.playing) {
     const timing = clipTiming(clip);
     for (const k of [A.stop - 1, A.stop + 1]) {
       if (k < 0 || k >= clip.stops.length) continue;
-      const f = clipFrameAt(puppet, clip, timing.arrive[k], { view: A.view, prop: propFor(clip) });
-      ctx.save();
-      ctx.globalAlpha = 0.22;
-      renderPuppetFrame(ctx, f.frame, { ...base, itemDef: null });
-      ctx.restore();
+      drawClipScene(ctx, { ...base, clip, t: timing.arrive[k], alpha: 0.22, prop: null });
     }
   }
-  const itemVisible = clip ? (!A.playing ? itemVisibleAt(clip, A.t) : A.player.itemShown) : true;
+  const paused = !A.playing;
   A.reachNow = out.frame.pose.clip?.reach || null;
   A.info = null;
-  renderPuppetFrame(ctx, out.frame, {
+  drawClipScene(ctx, {
     ...base,
+    clip,
+    t: A.t,
+    frame: out.frame,
     physics: A.playing ? A.physics : null,
-    itemDef: showItem && itemVisible ? { id: item.id, held: item.held } : null,
-    weaponHand: clip?.hand === 'l' ? 'left_hand' : 'right_hand',
-    overlay: clip && A.handles && !A.playing ? captureHandles : null,
-    between: prop && prop.layer === 'between' ? (c2) => drawProp(c2, prop, propOpen, place) : null,
+    item,
+    offhand,
+    itemVisible: item ? (clip ? (paused ? itemVisibleAt(clip, A.t, 'main') : A.player.itemShown) : true) : false,
+    offhandVisible: offhand ? (clip ? (paused ? itemVisibleAt(clip, A.t, 'offhand') : A.player.offhandShown !== false) : true) : false,
+    overlay: clip && (A.handles || A.gripEdit) && paused ? captureHandles : null,
   });
-  if (prop && prop.layer === 'front') drawProp(ctx, prop, propOpen, place);
   if (A.info) drawHandles(ctx);
+  drawGripMarks(ctx);
 }
 
-function itemVisibleAt(clip, t) {
-  let shown = clip.itemStart !== 'hidden';
-  const timing = clipTiming(clip);
-  const events = (clip.markers || []).filter((m) => m.type === 'grab' || m.type === 'release').map((m) => ({ m, at: markerTime(clip, m, timing) })).sort((a, b) => a.at - b.at);
-  for (const e of events) if (e.at <= t + 1e-6) shown = e.m.type === 'grab';
-  return shown;
+// ----- grip editor (held item profiles) -----
+
+function toggleGripEdit(item) {
+  if (A.gripEdit) {
+    if (A.gripEdit.dirty && !confirm('Discard the unsaved grip changes?')) return;
+    A.gripEdit = null;
+  } else if (item) {
+    const src = allItems().find((i) => i.id === item.id) || item;
+    const draft = JSON.parse(JSON.stringify({ id: src.id, name: src.name, grip: gripTypeOf(src) || undefined, held: src.held }));
+    delete draft.origin;
+    A.gripEdit = { id: src.id, draft, dirty: false };
+    A.playing = false;
+  }
+  A.host.rerender();
+}
+
+function gripEditCard(host) {
+  const { el, card, seg, slider } = host.ui;
+  const g = A.gripEdit;
+  if (!g) return null;
+  const side = A.view === 'back' ? 'back' : 'front';
+  const held = g.draft.held;
+  held.views = held.views || {};
+  const v = (held.views[side] ||= { sprite: `Items/${g.id}/${side}` });
+  const hv = heldViewOf(g.draft, side);
+  const set = (fn) => { fn(); g.dirty = true; host.rerender(); };
+  const errs = validateHeldItem(g.draft);
+  return card(`Grip: ${g.draft.name || g.id}${g.dirty ? ' •' : ''}`, [
+    el('div', { class: 'small muted', text: 'Pause and drag the item on the canvas to move where the hand holds it; Shift+drag turns it in the hand. Saved per item (playground), so every puppet holds it the same way.' }),
+    el('div', { class: 'chan-grid', style: 'grid-template-columns:70px 1fr 70px 1fr' }, [
+      el('span', { class: 'lbl', text: `Grip x (${side})` }), numInput(hv.grip?.[0], 0, (x) => set(() => { v.grip = [x ?? 0, hv.grip?.[1] ?? 0]; }), 1),
+      el('span', { class: 'lbl', text: 'Grip y' }), numInput(hv.grip?.[1], 0, (y) => set(() => { v.grip = [hv.grip?.[0] ?? 0, y ?? 0]; }), 1),
+      el('span', { class: 'lbl', text: 'Angle' }), numInput(held.angle, 0, (a) => set(() => { if (a) held.angle = a; else delete held.angle; }), 1),
+      el('span', { class: 'lbl', text: 'Axis' }), numInput(held.axis, 90, (a) => set(() => { if (a === undefined) delete held.axis; else held.axis = a; }), 1),
+    ]),
+    slider('Size (metres)', { min: 0.2, max: 2, step: 0.01, value: held.height ?? 0.7, fmt: (x) => x.toFixed(2) + ' m', onChange: (x) => set(() => { held.height = x; }) }),
+    seg(`Layer (${side})`, [['grip', 'Fingers over it'], ['over', 'Over the hand'], ['under', 'Under the hand']], hv.layer, (l) => set(() => { v.layer = l; })),
+    el('div', { class: 'small muted', text: 'Grip type: ' + (gripTypeOf(g.draft) || '—') + ' · axis = the direction the item points in its picture (90 = up).' }),
+    errs.length ? el('div', {}, errs.map((e) => el('div', { class: 'err', text: e }))) : null,
+    el('div', { class: 'btnrow' }, [
+      el('button', { class: 'pg', text: '💾 Save grip', disabled: !g.dirty || errs.length > 0, onclick: saveGrip }),
+      el('button', { class: 'ghost', text: 'Close', onclick: () => toggleGripEdit(null) }),
+    ]),
+  ]);
+}
+
+async function saveGrip() {
+  const g = A.gripEdit;
+  if (!g) return;
+  const ok = await A.host.busy(async () => {
+    const res = await fetch(`/api/held-items/${g.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(g.draft) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    return true;
+  });
+  if (!ok) return;
+  await loadAssets(true);
+  g.dirty = false;
+  A.host.toast(`Saved how "${g.draft.name || g.id}" is held (playground).`, 'ok');
+  A.host.rerender();
+}
+
+/** Converts a legacy clip's item angles to the hand frame (engine/held.ts legacyItemToHand). */
+function convertItemFrame() {
+  const d = ensureDraft();
+  if (d.itemFrame === 'hand') return;
+  const uses = d.stops.some((s) => s.pose?.item !== undefined || s.pose?.offItem !== undefined);
+  if (uses) {
+    d.stops.forEach((s, i) => {
+      s.pose ||= {};
+      if (s.pose.item !== undefined) s.pose.item = Math.round((180 - s.pose.item) * 100) / 100;
+      else if (i === 0) s.pose.item = 180;
+      if (s.pose.offItem !== undefined) s.pose.offItem = Math.round((180 - s.pose.offItem) * 100) / 100;
+    });
+  }
+  d.itemFrame = 'hand';
+  markDirty();
 }
 
 // ----- pose handles -----
@@ -819,6 +948,23 @@ function captureHandles(ctx, info) {
   }
   const body = info.worldMap.get('body');
   if (body) handles.push({ id: 'body', channel: ['body'], sign: 1, pivot: pt(body), at: pt(body), move: true });
+  // held items: a knob along each item turns its angle channel (item / offItem) for this stop
+  const tp = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
+  const items = [];
+  for (const it of info.items || []) {
+    const r = (it.rotDeg * Math.PI) / 180;
+    const a = (it.axis * Math.PI) / 180;
+    let ax = Math.cos(a);
+    const ay = -Math.sin(a);
+    if (it.flipX) ax = -ax;
+    const len = Math.max(it.w, it.h) * it.scale * 0.55;
+    const dx = (ax * Math.cos(r) - ay * Math.sin(r)) * len;
+    const dy = (ax * Math.sin(r) + ay * Math.cos(r)) * len;
+    const grip = tp(it.x, it.y);
+    const tip = tp(it.x + dx, it.y + dy);
+    items.push({ ...it, screen: grip, m: [m.a, m.b, m.c, m.d] });
+    if (A.handles) handles.push({ id: 'item_' + it.which, channel: [it.which === 'main' ? 'item' : 'offItem'], sign: -1, pivot: grip, at: tip, item: true });
+  }
   // reach targets of the selected stop (drag = move the target)
   for (const [arm, t] of Object.entries(A.reachNow || {})) {
     if (!t || !(t.w > 0)) continue;
@@ -826,14 +972,30 @@ function captureHandles(ctx, info) {
     const w = head ? { x: head.x + t.x, y: head.y + t.y } : t;
     handles.push({ id: 'reach_' + arm, channel: ['reach', arm], sign: 1, pivot: pt(w), at: pt(w), reach: arm });
   }
-  A.info = { handles, flip: Math.sign(m.a) || 1, sf: info.scaleFactor * Math.abs(m.a) };
+  A.info = { handles: A.handles ? handles : handles.filter((h) => h.item), items, flip: Math.sign(m.a) || 1, sf: info.scaleFactor * Math.abs(m.a) };
 }
 
 function drawHandles(ctx) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const h of A.info.handles) {
-    const hot = A.drag?.h.id === h.id;
+    const hot = A.drag?.h?.id === h.id;
+    if (h.item) {
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.moveTo(h.pivot.x, h.pivot.y);
+      ctx.lineTo(h.at.x, h.at.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#0b1120';
+      ctx.arc(h.at.x, h.at.y, hot ? 8 : 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      continue;
+    }
     ctx.fillStyle = h.move ? '#facc15' : h.id.startsWith('neck') || h.id === 'head' ? '#a855f7' : '#38bdf8';
     ctx.strokeStyle = '#0b1120';
     ctx.lineWidth = 2;
@@ -859,6 +1021,25 @@ function drawHandles(ctx) {
   ctx.restore();
 }
 
+function drawGripMarks(ctx) {
+  if (!A.gripEdit || !A.info?.items) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const it of A.info.items) {
+    if (it.id !== A.gripEdit.id) continue;
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(it.screen.x, it.screen.y, 9, 0, Math.PI * 2);
+    ctx.moveTo(it.screen.x - 14, it.screen.y);
+    ctx.lineTo(it.screen.x + 14, it.screen.y);
+    ctx.moveTo(it.screen.x, it.screen.y - 14);
+    ctx.lineTo(it.screen.x, it.screen.y + 14);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function bindCanvas(c) {
   if (c.__animBound) return;
   c.__animBound = true;
@@ -879,7 +1060,16 @@ function bindCanvas(c) {
         best = h;
       }
     }
-    if (!best) return;
+    if (!best) {
+      // grip editor: drag the item itself (Shift = turn it in the hand)
+      const it = A.gripEdit && (A.info.items || []).find((x) => x.id === A.gripEdit.id && Math.hypot(p.x - x.screen.x, p.y - x.screen.y) < Math.max(x.w, x.h) * x.scale * Math.abs(x.m[0] || 1) * 0.7);
+      if (!it) return;
+      const side = A.view === 'back' ? 'back' : 'front';
+      const hv = heldViewOf(A.gripEdit.draft, side);
+      A.drag = { grip: it, start: p, rotate: e.shiftKey, g0: [...(hv.grip || [it.grip[0], it.grip[1]])], a0: A.gripEdit.draft.held.angle || 0, side };
+      c.setPointerCapture(e.pointerId);
+      return;
+    }
     const clip = currentClip();
     const full = resolveStops(clip)[A.stop];
     A.drag = { h: best, start: p, full: JSON.parse(JSON.stringify(full)) };
@@ -890,6 +1080,36 @@ function bindCanvas(c) {
     if (!d) return;
     const p = pos(e);
     const f = artFacing(A.host.puppet) * A.info.flip;
+    if (d.grip) {
+      const g = A.gripEdit;
+      const it = d.grip;
+      const held = g.draft.held;
+      if (d.rotate) {
+        const a0 = Math.atan2(d.start.y - it.screen.y, d.start.x - it.screen.x);
+        const a1 = Math.atan2(p.y - it.screen.y, p.x - it.screen.x);
+        let delta = ((a1 - a0) * 180) / Math.PI;
+        while (delta > 180) delta -= 360;
+        while (delta < -180) delta += 360;
+        held.angle = Math.round((d.a0 - delta * f) * 2) / 2;
+      } else {
+        // screen delta → the item's own sprite pixels (undo the canvas flip, the rotation, the mirror, the scale)
+        const [a, b, cc, dd] = it.m;
+        const det = a * dd - b * cc || 1;
+        const sx = p.x - d.start.x;
+        const sy = p.y - d.start.y;
+        const lx = (dd * sx - cc * sy) / det;
+        const ly = (-b * sx + a * sy) / det;
+        const r = (-it.rotDeg * Math.PI) / 180;
+        let ux = lx * Math.cos(r) - ly * Math.sin(r);
+        const uy = lx * Math.sin(r) + ly * Math.cos(r);
+        if (it.flipX) ux = -ux;
+        held.views = held.views || {};
+        const v = (held.views[d.side] ||= { sprite: `Items/${g.id}/${d.side}` });
+        v.grip = [Math.round(d.g0[0] - ux / it.scale), Math.round(d.g0[1] - uy / it.scale)];
+      }
+      g.dirty = true;
+      return;
+    }
     const draft = ensureDraft();
     const pose = (draft.stops[A.stop].pose ||= {});
     const [ch, k] = d.h.channel;

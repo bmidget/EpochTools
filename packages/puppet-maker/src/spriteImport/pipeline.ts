@@ -1,3 +1,4 @@
+import { type CutCheck, checkCut } from './seamCheck.ts';
 import {
   type BackgroundAnalysis,
   type BackgroundCache,
@@ -17,6 +18,7 @@ import {
   buildRig,
   buildViewParts,
   mirrorView,
+  maskByPolygon,
 } from './assemble.ts';
 import {
   type CutResult,
@@ -29,7 +31,7 @@ import {
   proposeSeams,
   seamParts,
 } from './cutter.ts';
-import type { FeatureFaceConfig, PuppetDefinition, PuppetOutfit, PuppetStature } from '../../../../shared/src/schemas.ts';
+import type { FeatureFaceConfig, PuppetCategory, PuppetDefinition, PuppetOutfit, PuppetStature } from '../../../../shared/src/schemas.ts';
 import { applyStature } from '../engine/stature.ts';
 import {
   type BandSettings,
@@ -42,6 +44,7 @@ import {
   autoFit,
   autoLayerTags,
   boneMap,
+  coverBase,
   cutGarment,
   defaultBands,
   defaultGarmentName,
@@ -52,6 +55,9 @@ import {
   mirrorGarmentView,
   pairSide,
   placeIsland,
+  snapFit,
+  coverageIssues,
+  type CoverageIssue,
 } from './garments.ts';
 import { type IslandAssignment, type LayoutResult, type ViewName, analyzeLayout } from './layout.ts';
 import { BUILTIN_SEAMS, type BodyPlan, type PartOverrides, type PartSpec, SEGMENT_PARTS, resolveParts } from './parts.ts';
@@ -109,6 +115,7 @@ export interface ImportSettings {
 
 /** Puppet fields edited in the studio that are not derived from the image. */
 export interface PuppetMeta {
+  category?: PuppetCategory;
   bodyType?: string;
   features?: FeatureFaceConfig;
   /** Outfit overrides (wardrobe garment per slot; null = take the slot off). */
@@ -119,6 +126,8 @@ export interface PuppetMeta {
   height?: PuppetStature;
   /** Top of the head, rig px above the ground (default: the rig height). */
   crown?: number;
+  /** Draw order of the clothing layers per view, bottom → top (puppet.layerOrder). */
+  layerOrder?: PuppetDefinition['layerOrder'];
 }
 
 export function defaultImportSettings(): ImportSettings {
@@ -148,6 +157,10 @@ export interface ViewCutState {
   figure: ViewFigure;
   proposal: SeamProposal | null;
   seams: Seam[];
+  /** The automatic seams when the seams were placed by hand (to compare and restore). */
+  autoSeams: Seam[] | null;
+  /** Cut sanity checks (seamCheck.ts). */
+  checks: CutCheck[];
   cut: CutResult | null;
   parts: PartSpec[];
   warnings: string[];
@@ -163,14 +176,41 @@ const BUILTIN_SEAMS_CHILDREN = new Set<string>([
 export function applyMeta(puppet: PuppetDefinition, meta: PuppetMeta | undefined): PuppetDefinition {
   if (!meta) return puppet;
   const out: PuppetDefinition = { ...puppet };
+  if (meta.category) out.category = meta.category;
   if (meta.bodyType) out.bodyType = meta.bodyType;
   if (meta.features) out.features = meta.features;
   if (meta.replaces) out.replaces = meta.replaces;
   if (meta.animations && Object.keys(meta.animations).length) out.animations = meta.animations;
+  if (meta.layerOrder && Object.keys(meta.layerOrder).length) out.layerOrder = meta.layerOrder;
   if (meta.outfit && puppet.composition === 'layered') out.outfit = { ...(puppet.outfit ?? {}), ...meta.outfit };
   if (meta.crown && out.rig) out.rig = { ...out.rig, crown: meta.crown };
   if (meta.height) out.height = meta.height;
   return applyStature(out);
+}
+
+/** Union of placed garment drawings (sheet rect), or null. */
+export function placedBounds(placed: Array<{ image: { width: number; height: number }; origin: Point }>): Rect | null {
+  if (!placed.length) return null;
+  const x0 = Math.min(...placed.map((p) => p.origin.x));
+  const y0 = Math.min(...placed.map((p) => p.origin.y));
+  const x1 = Math.max(...placed.map((p) => p.origin.x + p.image.width));
+  const y1 = Math.max(...placed.map((p) => p.origin.y + p.image.height));
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
+/** Default zones of a garment in a view, judged on where its drawings are placed. */
+export function garmentDefaultBands(pl: SpriteImportPipeline, settings: ImportSettings, gk: string, view: ViewName): BandSettings | null {
+  const tags = pl.layerTags(settings).filter((t) => t.view === view && garmentKeyOf(t) === gk);
+  const bv = pl.builtView(settings, view);
+  if (!tags.length || !bv) return null;
+  const layout = pl.layout(settings);
+  const bg = pl.background(settings);
+  const fits = pl.garmentFits(settings);
+  const placed = tags.flatMap((t) => {
+    const isl = layout.islands.find((i) => i.id === t.islandId);
+    return isl ? [placeIsland(islandImage(layout, bg.cutout, isl), fits[String(t.islandId)] ?? { dx: 0, dy: 0, scale: 1 })] : [];
+  });
+  return defaultBands(tags[0]!.slot, tags[0]!.style, view, boneMap(bv, pl.source.width, pl.source.height), placedBounds(placed));
 }
 
 export function planOf(settings: Pick<ImportSettings, 'plan'>): BodyPlan {
@@ -211,6 +251,7 @@ export class SpriteImportPipeline {
   private viewMemo = new Map<ViewName, { key: string; view: BuiltView }>();
   private rigMemo: { key: string; result: RigBuildResult } | null = null;
   private garmentMemo: { key: string; result: { garments: BuiltGarment[]; notes: string[] } } | null = null;
+  private fitsMemo: { key: string; fits: Record<string, GarmentFit> } | null = null;
 
   constructor(source: RgbaImage) {
     this.source = source;
@@ -280,8 +321,19 @@ export class SpriteImportPipeline {
     return autoLayerTags(layout).tags;
   }
 
-  /** Placement of every garment island (user fit or automatic). */
+  /** Placement of every garment island (user fit or automatic). Memoised: automatic fits search. */
   public garmentFits(settings: ImportSettings): Record<string, GarmentFit> {
+    // the views first, so their memo keys describe the bodies the fits are computed on
+    this.builtView(settings, 'front');
+    this.builtView(settings, 'back');
+    const k = key([this.viewMemo.get('front')?.key, this.viewMemo.get('back')?.key, this.bgMemo?.key, settings.layers?.tags ?? null, settings.layers?.fit ?? null, settings.layers?.composition ?? null]);
+    if (this.fitsMemo?.key === k) return this.fitsMemo.fits;
+    const fits = this.computeGarmentFits(settings);
+    this.fitsMemo = { key: k, fits };
+    return fits;
+  }
+
+  private computeGarmentFits(settings: ImportSettings): Record<string, GarmentFit> {
     const tags = this.layerTags(settings);
     const layout = this.layout(settings);
     const bg = this.background(settings);
@@ -298,6 +350,86 @@ export class SpriteImportPipeline {
       if (!base || !isl || base.mirroredFrom) continue;
       const map = boneMap(base, this.source.width, this.source.height);
       out[String(t.islandId)] = autoFit(t.slot, islandImage(layout, bg.cutout, isl), map, pairSide(t, tags, layout.islands), t.style);
+    }
+    return out;
+  }
+
+  /**
+   * Placement helpers (layers-and-outfits.md#placement): new fits that snap the given garment
+   * drawings to the body, keeping their size / stretch / rotation.
+   */
+  public snapFits(settings: ImportSettings, islandIds: number[]): Record<string, GarmentFit> {
+    const tags = this.layerTags(settings);
+    const layout = this.layout(settings);
+    const bg = this.background(settings);
+    const fits = this.garmentFits(settings);
+    const out: Record<string, GarmentFit> = {};
+    for (const id of islandIds) {
+      const t = tags.find((x) => x.islandId === id);
+      if (!t || t.view === 'ignore') continue;
+      const base = this.builtView(settings, t.view);
+      const isl = layout.islands.find((i) => i.id === id);
+      if (!base || !isl || base.mirroredFrom) continue;
+      const map = boneMap(base, this.source.width, this.source.height);
+      const cur = fits[String(id)] ?? { dx: 0, dy: 0, scale: 1 };
+      out[String(id)] = snapFit(t.slot, islandImage(layout, bg.cutout, isl), map, cur, pairSide(t, tags, layout.islands), t.style);
+    }
+    return out;
+  }
+
+  /**
+   * Copies the size / stretch / rotation of a garment's drawings in one view to its drawings in the
+   * other view (matched by side for pairs), then snaps them to that view's body.
+   */
+  public copyFits(settings: ImportSettings, gk: string, from: ViewName, to: ViewName): Record<string, GarmentFit> {
+    const tags = this.layerTags(settings).filter((t) => garmentKeyOf(t) === gk);
+    const layout = this.layout(settings);
+    const fits = this.garmentFits(settings);
+    const src = tags.filter((t) => t.view === from);
+    const dst = tags.filter((t) => t.view === to);
+    const out: Record<string, GarmentFit> = {};
+    const patched: ImportSettings = { ...settings, layers: { ...(settings.layers ?? {}), fit: { ...(settings.layers?.fit ?? {}) } } };
+    for (const t of dst) {
+      const side = pairSide(t, tags, layout.islands);
+      const mate = src.find((x) => pairSide(x, tags, layout.islands) === side) ?? src[0];
+      if (!mate) continue;
+      const f = fits[String(mate.islandId)];
+      const cur = fits[String(t.islandId)] ?? { dx: 0, dy: 0, scale: 1 };
+      if (!f) continue;
+      patched.layers!.fit![String(t.islandId)] = { ...cur, scale: f.scale, sx: f.sx ?? 1, sy: f.sy ?? 1, rot: f.rot ?? 0 };
+    }
+    const snapped = this.snapFits(patched, dst.map((t) => t.islandId));
+    for (const t of dst) {
+      const k = String(t.islandId);
+      if (snapped[k]) out[k] = snapped[k]!;
+    }
+    return out;
+  }
+
+  /** "Skin showing" checks of every placed garment (layers-and-outfits.md#placement). */
+  public coverage(settings: ImportSettings): CoverageIssue[] {
+    const tags = this.layerTags(settings).filter((t) => t.view !== 'ignore');
+    if (!tags.length) return [];
+    const layout = this.layout(settings);
+    const bg = this.background(settings);
+    const fits = this.garmentFits(settings);
+    const out: CoverageIssue[] = [];
+    const byKey = new Map<string, IslandLayerTag[]>();
+    for (const t of tags) {
+      const k = `${garmentKeyOf(t)}|${t.view}`;
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k)!.push(t);
+    }
+    for (const [k, vt] of byKey) {
+      const [gk, view] = k.split('|') as [string, ViewName];
+      const base = this.builtView(settings, view);
+      if (!base || base.mirroredFrom) continue;
+      const map = boneMap(base, this.source.width, this.source.height);
+      const placed = vt.flatMap((t) => {
+        const isl = layout.islands.find((i) => i.id === t.islandId);
+        return isl ? [placeIsland(islandImage(layout, bg.cutout, isl), fits[String(t.islandId)] ?? { dx: 0, dy: 0, scale: 1 })] : [];
+      });
+      out.push(...coverageIssues(gk, vt[0]!.slot, view, placed, map));
     }
     return out;
   }
@@ -398,7 +530,7 @@ export class SpriteImportPipeline {
     let state: ViewCutState;
     if (figure.figureIslandId == null || !figure.figureBounds) {
       const parts = resolveParts(po, [], referenced, plan);
-      state = { figure, proposal: null, seams: [], cut: null, parts, warnings: [] };
+      state = { figure, proposal: null, seams: [], autoSeams: null, cut: null, parts, warnings: [], checks: [] };
     } else {
       const w = this.source.width;
       const mask = createMask(w, this.source.height);
@@ -431,19 +563,25 @@ export class SpriteImportPipeline {
         return parts.map((p) => p.id).filter((r) => fromSeams.has(r) && !provided.has(r));
       };
 
-      let seams: Seam[];
-      if (vs.seams) {
-        seams = normalizeSeams(vs.seams);
-      } else if (!humanoid) {
-        // no humanoid guessing: the body is one piece until limbs are cut / lassoed
-        seams = [];
-      } else {
-        // Two passes: primary cut, then joint cuts across the found limbs.
+      // Two passes: primary cut, then joint cuts across the found limbs.
+      const autoCut = (): Seam[] => {
         const primary = normalizeSeams(proposal.seams);
         const pParts = resolveParts(po, primary.map((s) => s.id), referenced, plan);
         const first = cutFigure({ ...proposalInput, roles: rolesFor(primary, pParts) }, primary, proposal.landmarks.centerX);
         const joints = proposeJointSeams(proposalInput, first, { ...DEFAULT_JOINT_CUTS, ...(layeredBody ? { wrists: true } : {}), ...(vs.jointCuts ?? {}) });
-        seams = normalizeSeams([...proposal.seams, ...joints]);
+        return normalizeSeams([...proposal.seams, ...joints]);
+      };
+      let seams: Seam[];
+      let autoSeams: Seam[] | null = null;
+      if (vs.seams) {
+        seams = normalizeSeams(vs.seams);
+        // the automatic cut, to compare hand-placed (or AI-placed) seams with
+        if (humanoid) autoSeams = autoCut();
+      } else if (!humanoid) {
+        // no humanoid guessing: the body is one piece until limbs are cut / lassoed
+        seams = [];
+      } else {
+        seams = autoCut();
       }
       const parts = resolveParts(po, seams.map((s) => s.id), referenced, plan);
       // Custom seams are oriented toward the part's painted pixels when available.
@@ -458,7 +596,8 @@ export class SpriteImportPipeline {
       const fixed = paint.length > 0 ? this.paintMask(paint, roles, mask, figure.figureBounds) : undefined;
       const cut = cutFigure({ ...input, roles, fixed }, seams, proposal.landmarks.centerX);
       // the proposal's notes talk about arms and legs — only meaningful for humanoids
-      state = { figure, proposal, seams, cut, parts, warnings: [...(humanoid ? proposal.notes : []), ...cut.warnings] };
+      const checks = humanoid ? checkCut({ mask, seams, autoSeams, cut, figureHeight: figure.figureBounds.height }) : [];
+      state = { figure, proposal, seams, autoSeams, cut, parts, warnings: [...(humanoid ? proposal.notes : []), ...cut.warnings], checks };
     }
     this.cutMemo.set(view, { key: k, state });
     return state;
@@ -637,13 +776,34 @@ export class SpriteImportPipeline {
       const pl = placeIsland(islandImage(layout, bg.cutout, isl), fit);
       return [{ islandId: t.islandId, image: pl.image, origin: pl.origin, ...(t.side ? { side: t.side } : {}) }];
     });
-    const bands: BandSettings = settings.layers?.bands?.[`${gk}:${bv.view}`] ?? defaultBands(first.slot, first.style, bv.view, map);
+    const bands: BandSettings = settings.layers?.bands?.[`${gk}:${bv.view}`] ?? defaultBands(first.slot, first.style, bv.view, map, placedBounds(placed));
     const parents = new Map<string, string>();
-    for (const p of bv.parts) if (p.spec.parent) parents.set(p.role, p.spec.parent);
+    const hasTorso = bv.parts.some((p) => p.role === 'torso');
+    for (const p of bv.parts) {
+      if (p.spec.parent) parents.set(p.role, p.spec.parent);
+      // legs hang from the body root in the rig, but at the hip they meet the torso: their pieces
+      // overlap the torso's (trousers stay closed at the hip when a thigh swings up)
+      else if (hasTorso && (p.spec.kind === 'leg' || p.spec.kind === 'extra_leg')) parents.set(p.role, 'torso');
+    }
+    const pieces = cutGarment(first.slot, first.style, placed, map, bands, parents, out);
+    // the garment replaces the body parts it covers (takes over their hidden extensions)
+    const cover = (settings.layers?.replace?.[gk] ?? true) ? coverBase(pieces, map, first.slot) : [];
+    // gloves close over a held item too: the part of a hand piece inside the hand's finger region
+    for (const hand of ['hand_l', 'hand_r'] as const) {
+      const region = bv.fingers?.[hand];
+      const bone = bv.handParents[hand];
+      if (!region || !bone) continue;
+      for (const pc of [...pieces]) {
+        if (pc.bone !== bone || pc.own || pc.band === 'behind' || pc.band === 'under') continue;
+        const sprite = maskByPolygon(pc.sprite, pc.origin, region);
+        if (sprite) pieces.push({ ...pc, sprite, overItem: true });
+      }
+    }
     return {
       view: bv.view,
       islands: vt.map((t) => t.islandId),
-      pieces: cutGarment(first.slot, first.style, placed, map, bands, parents, out),
+      pieces,
+      ...(cover.length ? { cover } : {}),
       ...(bands.mode === 'split' && bands.line !== undefined ? { splitLine: bands.line } : {}),
     };
   }
@@ -673,7 +833,10 @@ export class SpriteImportPipeline {
       };
     }
     const result = this.rigMemo.result;
-    const puppet = applyMeta(result.puppet, settings.meta);
+    const puppet = applyMeta(
+      { ...result.puppet, category: layered ? 'hero' : (settings.meta?.category ?? 'npc') },
+      settings.meta
+    );
     return { ...result, puppet, rig: puppet.rig ?? result.rig, notes: [...notes, ...g.notes] };
   }
 }

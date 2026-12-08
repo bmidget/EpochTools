@@ -192,8 +192,8 @@ describe('Clip library & the ideal animation set', () => {
 
   it('keeps the JSON files in sync with the schema (no stray fields)', () => {
     const raw = JSON.parse(fs.readFileSync(path.resolve('data/master/Sprites/Animations/clips.json'), 'utf8')) as { clips: Array<Record<string, unknown>> };
-    const allowed = new Set(['id', 'name', 'category', 'loop', 'view', 'idle', 'grounded', 'requires', 'hand', 'itemStart', 'propAt', 'overlap', 'reachAnchor', 'depth', 'stops', 'markers']);
-    const poseKeys = new Set(['body', 'torso', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r', 'item', 'prop', 'face', 'depth', 'reach']);
+    const allowed = new Set(['id', 'name', 'category', 'loop', 'view', 'idle', 'grounded', 'requires', 'hand', 'itemStart', 'offhandStart', 'itemFrame', 'propAt', 'overlap', 'reachAnchor', 'depth', 'stops', 'markers']);
+    const poseKeys = new Set(['body', 'torso', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r', 'item', 'offItem', 'hands', 'prop', 'face', 'depth', 'reach']);
     for (const c of raw.clips) {
       for (const k of Object.keys(c)) assert.ok(allowed.has(k), `${c['id']}: ${k}`);
       for (const st of c['stops'] as Array<{ pose: Record<string, unknown> }>) for (const k of Object.keys(st.pose)) assert.ok(poseKeys.has(k), `${c['id']} pose: ${k}`);

@@ -3,12 +3,15 @@ import { describe, it } from 'node:test';
 import { Painter, ellipsePath, hex, polyPath } from '../../packages/puppet-maker/src/art/vector.ts';
 import {
   FACE_SHEET_ORDER,
+  STYLE_INSPIRATION_RULE,
   backViewPrompt,
   buildImageRequest,
   buildListModelsRequest,
   buildVisionJsonRequest,
   faceSetPrompt,
   garmentPrompt,
+  gearPrompt,
+  heroPrompt,
   imageModelsFrom,
   keyStatus,
   layersPrompt,
@@ -233,5 +236,50 @@ describe('AI assist — face sheets', () => {
     assert.deepEqual(Object.keys(built.def.variants), FACE_SHEET_ORDER);
     assert.ok(built.sprites.every((sp) => sp.image.width === 96));
     assert.equal(built.def.spriteRoot, 'FaceParts/eyes_ai');
+  });
+
+  it('builds Hero and Gear prompts with height/pose standards and mandatory style-inspiration suffix', () => {
+    const h = heroPrompt({ description: 'An elven ranger', heightFeet: 6, heightInches: 1, bodyType: 'slim' });
+    assert.ok(h.includes('An elven ranger'));
+    assert.ok(h.includes("6' 1\""));
+    assert.ok(h.includes('Body build: slim'));
+    assert.ok(h.includes('20-30 degrees'));
+    assert.ok(h.includes("Three-quarter (3/4) A-pose slightly facing to the viewer's right"));
+    assert.ok(h.includes('#808080'));
+    assert.ok(h.includes('VERY SHORT SLEEVES'));
+    assert.ok(h.includes('VERY SHORT LEG COVERS'));
+    assert.ok(h.includes('SEPARATE NECKS ONLY'));
+    assert.ok(h.includes('SEPARATE HEADS ONLY'));
+    assert.ok(h.includes('ZERO neck and ZERO neck stump attached'));
+    assert.ok(h.includes('SEPARATE HAIR ONLY'));
+    assert.ok(h.includes('100% SOLID, COMPLETELY FILLED-OUT'));
+    assert.ok(h.includes('NEVER carve a notch'));
+    assert.ok(h.endsWith(STYLE_INSPIRATION_RULE));
+
+    const cloak = gearPrompt({ description: 'Generate a green cloak', slot: 'cloak', bodyType: 'standard' });
+    assert.ok(cloak.includes('Generate a green cloak'));
+    assert.ok(cloak.includes('SLOT: CLOAK (strictly sleeveless'));
+    assert.ok(cloak.includes("three-quarter (3/4) A-pose slightly facing to the viewer's right"));
+    assert.ok(cloak.includes('NO SKIN / HOLLOW OPENINGS'));
+    assert.ok(cloak.endsWith(STYLE_INSPIRATION_RULE));
+
+    const jacket = gearPrompt({ description: 'Leather jacket', slot: 'jacket', bodyType: 'curvy' });
+    assert.ok(jacket.includes('SLOT: JACKET (sleeved outer layer'));
+    assert.ok(jacket.includes('Target body build: curvy'));
+    assert.ok(jacket.endsWith(STYLE_INSPIRATION_RULE));
+
+    const boots = gearPrompt({ description: 'Iron boots', slot: 'boots' });
+    assert.ok(boots.includes('2x2 grid'));
+    assert.ok(boots.includes('Top-Left = Left Boot (Front view)'));
+    assert.ok(boots.includes('Top-Right = Right Boot (Front view)'));
+    assert.ok(boots.includes('Bottom-Left = Left Boot (Back view)'));
+    assert.ok(boots.includes('Bottom-Right = Right Boot (Back view)'));
+    assert.ok(boots.endsWith(STYLE_INSPIRATION_RULE));
+
+    const gloves = gearPrompt({ description: 'Silk gloves', slot: 'gloves' });
+    assert.ok(gloves.includes('2x2 grid'));
+    assert.ok(gloves.includes('Top-Left = Left Glove (Front view)'));
+    assert.ok(gloves.includes('Bottom-Right = Right Glove (Back view)'));
+    assert.ok(gloves.endsWith(STYLE_INSPIRATION_RULE));
   });
 });

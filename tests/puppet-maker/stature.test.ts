@@ -81,15 +81,14 @@ describe('Height in feet & inches', () => {
     assert.ok(Math.abs(out.size.height - 66 * 0.0254 * 1.1) < 0.001);
   });
 
-  it('validation: bad heights are errors, sizes out of sync are warnings; the example heroes are in sync', () => {
+  it('validation: bad heights are errors, sizes out of sync are warnings; existing puppets are in sync', () => {
     const bundle = new DataRepository(process.cwd()).loadScope('merged');
-    const heroes = bundle.puppets.puppets.filter((p) => p.id.startsWith('pg_hero_'));
-    assert.ok(heroes.length >= 2);
-    for (const h of heroes) assert.ok(h.height, `${h.id} has a height`);
+    const withHeight = bundle.puppets.puppets.filter((p) => !!p.height);
+    assert.ok(withHeight.length >= 1);
     assert.deepEqual(validateCampaign(bundle).errors.filter((e) => e.code.startsWith('PUPPET_')), []);
     assert.deepEqual((validateCampaign(bundle).warnings ?? []).filter((e: { code: string }) => e.code === 'PUPPET_HEIGHT_MISMATCH'), []);
-    const man = heroes.find((h) => h.id === 'pg_hero_man')!;
-    bundle.puppets.puppets.push({ ...man, id: 'x_bad', replaces: undefined, height: { feet: 5, inches: 13 } }, { ...man, id: 'x_off', replaces: undefined, size: { ...man.size, height: 3 } });
+    const base = withHeight[0]!;
+    bundle.puppets.puppets.push({ ...base, id: 'x_bad', replaces: undefined, height: { feet: 5, inches: 13 } }, { ...base, id: 'x_off', replaces: undefined, size: { ...base.size, height: 3 } });
     const res = validateCampaign(bundle);
     assert.ok(res.errors.some((e) => e.code === 'PUPPET_BAD_HEIGHT'));
     assert.ok((res.warnings ?? []).some((e: { code: string }) => e.code === 'PUPPET_HEIGHT_MISMATCH'));

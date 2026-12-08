@@ -6,6 +6,22 @@ import { composeViewNodes, sortForDraw, movedDepthOf } from '../src/engine/layer
 import { layoutFeatureFace, featureFaceSprites } from '../src/engine/face.ts';
 import { skinJointsFor, jointTwist, alongJoint, deformPoint } from '../src/engine/skin.ts';
 import { solveReach, blendTarget } from '../src/engine/reach.ts';
+import { heldViewOf, gripAxisOf, itemSpriteRotation } from '../src/engine/held.ts';
+import { resolveLimbDepths } from '../src/engine/clips.ts';
+
+/** Anatomical swing of each limb (+ = forward) from a procedural frame (walks): the upper segment's drive. */
+export function walkSwing(nodes, frame, facing = 1) {
+  const out = {};
+  for (const n of nodes) {
+    const m = motionOf(n);
+    if (!m || m.type !== 'limb' || (m.segment || 0) !== 0 || !m.side) continue;
+    const key = `${m.chain}_${m.side}`;
+    if (key in out) continue;
+    const lp = limbPoseFor(n, frame);
+    if (lp) out[key] = (-lp.upperRotDeg) * facing;
+  }
+  return out;
+}
 
 export const spriteCache = new Map();
 
@@ -861,39 +877,61 @@ export function renderPuppetFrame(ctx, frame, opts) {
   const p = frame.pose.parts;
   let worldMap = null;
   let drawnNodes = [];
+  /** Held items as drawn (canvas px before the frame's flip): for handles and the grip editor. */
+  const drawnItems = [];
   const scaleFactor = opts.scaleFactor ?? 0.52;
 
   if (rigSpec && rigSpec.views && rigSpec.views[side]) {
     const baseNodes = rigSpec.views[side].nodes;
+    const layerOrder = puppet?.layerOrder?.[side] || null;
     const layered = (opts.garments && opts.garments.length) || (opts.hiddenLayers && opts.hiddenLayers.size);
     let nodes = layered
-      ? composeViewNodes(baseNodes, opts.garments || [], side, { hidden: opts.hiddenLayers || [] }).nodes
+      ? composeViewNodes(baseNodes, opts.garments || [], side, { hidden: opts.hiddenLayers || [], order: layerOrder }).nodes
       : [...baseNodes].sort((a, b) => (a.order || 0) - (b.order || 0));
-    // limb depth of this frame (clips: arms in front of the chest, behind the back …)
-    const limbDepth = opts.limbDepth || frame.pose.clip?.depth || null;
+    // limb depth of this frame: the clip's depths and the rig's limb rules (an arm that stays in front,
+    // swings in front / behind while walking, the front leg …) — engine/clips.ts resolveLimbDepths
+    const limbRules = rigSpec.views[side].limbDepth || null;
+    const clipPose0 = frame.pose.clip || null;
+    const limbDepth = opts.limbDepth || resolveLimbDepths({
+      rules: limbRules,
+      clip: clipPose0,
+      swing: clipPose0 ? clipPose0.swing : limbRules ? walkSwing(baseNodes, frame, rigSpec.motion?.facing === -1 ? -1 : 1) : null,
+      view: side,
+    });
     if (limbDepth && Object.values(limbDepth).some((d) => d && d !== 'rig')) {
       nodes = sortForDraw(layered ? nodes : [...baseNodes], { depth: limbDepth, fromSegment: opts.depthFromSegment });
     }
     drawnNodes = nodes;
-    // clips draw the held item with its hand (so it goes behind the body with the arm); presets on top
-    const itemHandSide = weaponHand === 'left_hand' ? 'l' : 'r';
-    let itemAfter = null;
-    if (itemDef && frame.pose.clip) {
-      let best = -1;
-      for (const n of nodes) {
-        if (!n.sprite) continue;
+    // Held items (engine/held.ts): clips draw each item with its hand, so it follows the arm's
+    // depth — `grip` between the hand and its finger overlay (the fist closes around the handle),
+    // `over` the hand, `under` it. Procedural presets draw the item on top, as before.
+    const mainSide = weaponHand === 'left_hand' ? 'l' : 'r';
+    const holds = [];
+    if (itemDef) holds.push({ def: itemDef, side: mainSide, which: 'main' });
+    if (opts.offhandDef) holds.push({ def: opts.offhandDef, side: mainSide === 'r' ? 'l' : 'r', which: 'off' });
+    const clipPose = frame.pose.clip || null;
+    for (const h of holds) {
+      h.view = heldViewOf(h.def, side);
+      h.drawn = false;
+      h.after = null;
+      h.before = null;
+      if (!clipPose) continue;
+      // the hand's part of the arm: forearm + hand (+ their clothes), or the whole arm when it is one
+      // sprite — the item goes just after it (grip / over) or just before it (under)
+      const segOf = (n) => {
         const m = motionOf(n.bone ? baseNodes.find((b) => b.id === n.bone) || n : n);
-        if (m?.type === 'limb' && m.chain === 'arm' && m.side === itemHandSide && (m.segment || 0) >= best) {
-          best = m.segment || 0;
-        }
+        return m?.type === 'limb' && m.chain === 'arm' && m.side === h.side ? m.segment || 0 : -1;
+      };
+      const armNodes = nodes.filter((n) => n.sprite && !n.overItem && segOf(n) >= 0);
+      const from = armNodes.some((n) => segOf(n) >= 1) ? 1 : 0;
+      for (const n of armNodes) {
+        if (segOf(n) < from) continue;
+        h.after = n;
+        if (!h.before) h.before = n;
       }
-      for (const n of nodes) {
-        if (!n.sprite) continue;
-        const m = motionOf(n.bone ? baseNodes.find((b) => b.id === n.bone) || n : n);
-        if (m?.type === 'limb' && m.chain === 'arm' && m.side === itemHandSide && (m.segment || 0) === best) itemAfter = n;
-      }
+      const pose = clipPose.hands?.['arm_' + h.side] || 'auto';
+      h.overlays = h.view.layer === 'grip' && pose !== 'open' ? nodes.filter((n) => n.sprite && n.overItem === h.side) : [];
     }
-    let itemDrawn = false;
     // a prop standing between the body and the hands in front of it (a chest being opened)
     let betweenDrawn = !opts.between;
     const depthOpts = limbDepth ? { depth: limbDepth, fromSegment: opts.depthFromSegment } : null;
@@ -935,37 +973,43 @@ export function renderPuppetFrame(ctx, frame, opts) {
     // soft joints: on when the rig asks for them (rig.skin), unless the caller turns them off
     const softness = opts.softJoints === false ? 0 : typeof opts.softJoints === 'number' ? opts.softJoints : rigSpec.skin ? (typeof rigSpec.skin === 'number' ? rigSpec.skin : 1) : 0;
 
-    function drawHeldItem() {
-      itemDrawn = true;
-      const handId = weaponHand === 'left_hand' ? 'hand_l' : 'hand_r';
+    const rigFacing = rigSpec.motion?.facing === -1 ? -1 : 1;
+    function drawHeldItem(h) {
+      h.drawn = true;
+      const handId = 'hand_' + h.side;
       const handTf = worldMap.get(handId) || { x: 160, y: 220, rotDeg: 0 };
-      const viewCfg = itemDef.held?.views?.[side] || itemDef.held?.views?.front;
-      const itemImg = loadImg((viewCfg?.sprite || ('Items/' + itemDef.id + '/' + side)) + '.png');
-      if (itemImg && itemImg.complete && itemImg.naturalWidth > 0) {
-        const rigPxH = rigSpec.height || 620;
-        const puppetWorldH = puppet?.size?.height || 2.2;
-        const ppu = rigPxH / puppetWorldH;
-        const targetItemPx = (itemDef.held?.height || 0.7) * ppu * scaleFactor;
-        const iScale = targetItemPx / itemImg.naturalHeight;
-        const gripX = viewCfg?.grip ? viewCfg.grip[0] * iScale : (itemImg.naturalWidth * iScale) / 2;
-        const gripY = viewCfg?.grip ? viewCfg.grip[1] * iScale : (itemImg.naturalHeight * iScale) / 2;
-        ctx.save();
-        ctx.translate(cx + handTf.x * scaleFactor, groundY - handTf.y * scaleFactor);
-        ctx.rotate(((handTf.rotDeg + p.heldWeapon.rotationDeg) * Math.PI) / 180);
-        ctx.drawImage(itemImg, -gripX, -gripY, itemImg.naturalWidth * iScale, itemImg.naturalHeight * iScale);
-        ctx.restore();
+      const v = h.view;
+      const itemImg = loadImg(v.sprite + '.png');
+      if (!itemImg || !itemImg.complete || !(itemImg.naturalWidth > 0)) return;
+      const rigPxH = rigSpec.height || 620;
+      const puppetWorldH = puppet?.size?.height || 2.2;
+      const ppu = rigPxH / puppetWorldH;
+      const iScale = (v.height * ppu * scaleFactor) / itemImg.naturalHeight;
+      const gripX = v.grip ? v.grip[0] * iScale : (itemImg.naturalWidth * iScale) / 2;
+      const gripY = v.grip ? v.grip[1] * iScale : (itemImg.naturalHeight * iScale) / 2;
+      let rot;
+      let flipX = false;
+      if (clipPose && clipPose.itemFrame === 'hand') {
+        const deg = (h.which === 'main' ? clipPose.itemDeg : clipPose.offItemDeg) + (v.angle || 0);
+        const r = itemSpriteRotation({ handRotDeg: handTf.rotDeg, gripAxis: gripAxisOf(baseNodes, h.side), itemAxis: v.axis, itemDeg: deg, facing: rigFacing });
+        rot = r.rotDeg;
+        flipX = r.flipX;
+      } else {
+        const legacy = h.which === 'main' ? p.heldWeapon.rotationDeg : (clipPose?.offItemDeg || 0) * rigFacing;
+        rot = handTf.rotDeg + legacy;
       }
+      ctx.save();
+      ctx.translate(cx + handTf.x * scaleFactor, groundY - handTf.y * scaleFactor);
+      ctx.rotate((rot * Math.PI) / 180);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.drawImage(itemImg, -gripX, -gripY, itemImg.naturalWidth * iScale, itemImg.naturalHeight * iScale);
+      ctx.restore();
+      drawnItems.push({
+        which: h.which, side: h.side, id: h.def.id, x: cx + handTf.x * scaleFactor, y: groundY - handTf.y * scaleFactor, rotDeg: rot, flipX,
+        scale: iScale, grip: [gripX / iScale, gripY / iScale], w: itemImg.naturalWidth, h: itemImg.naturalHeight, axis: v.axis, layer: v.layer,
+      });
     }
-    for (const node of nodes) {
-      if (!node.sprite) continue;
-      if (!betweenDrawn && depthOpts && node.band !== 'front') {
-        // hands coming in front of the body go over the prop (legs stepping forward don't)
-        const bm = motionOf(node.bone ? byId.get(node.bone) || node : node);
-        const md = bm?.chain === 'arm' ? movedDepthOf(node, nodes, depthOpts) : null;
-        if (md === 'front' || md === 'face') drawBetween();
-      }
-      if (!betweenDrawn && node.band === 'front') drawBetween();
-      if (opts.hiddenParts && opts.hiddenParts.has(node.id)) continue;
+    function drawSpriteNode(node) {
       const wtf = worldMap.get(node.id) || { x: node.x, y: node.y, rotDeg: 0 };
 
       let spriteName = node.sprite;
@@ -1024,9 +1068,7 @@ export function renderPuppetFrame(ctx, frame, opts) {
       if (dim) ctx.restore();
       if (glow) ctx.restore();
 
-      if (itemAfter === node) drawHeldItem();
-
-      // Feature face (eyes / nose / mouth sets) over the faceless front head
+      // Feature face (eyes / brows / nose / mouth sets) over the faceless front head
       if (node.id === 'head' && side === 'front' && useEmpty && puppet?.features && partImg && partImg.complete && partImg.naturalWidth > 0) {
         drawFeatureFace(ctx, frame, puppet, opts.faceSets || [], node, wtf, partImg, cx, groundY, scaleFactor, opts);
       }
@@ -1068,8 +1110,28 @@ export function renderPuppetFrame(ctx, frame, opts) {
       }
     }
 
+    for (const node of nodes) {
+      if (!node.sprite || node.overItem) continue;
+      if (!betweenDrawn && depthOpts && node.band !== 'front') {
+        // hands coming in front of the body go over the prop (legs stepping forward don't)
+        const bm = motionOf(node.bone ? byId.get(node.bone) || node : node);
+        const md = bm?.chain === 'arm' ? movedDepthOf(node, nodes, depthOpts) : null;
+        if (md === 'front' || md === 'face') drawBetween();
+      }
+      if (!betweenDrawn && node.band === 'front') drawBetween();
+      for (const h of holds) if (!h.drawn && h.before === node && h.view.layer === 'under') drawHeldItem(h);
+      // a bare part a worn garment replaces is not drawn (held items around it still are)
+      if (!(opts.hiddenParts && opts.hiddenParts.has(node.id)) && !node.replacedBy) drawSpriteNode(node);
+      for (const h of holds) {
+        if (h.drawn || h.after !== node || h.view.layer === 'under') continue;
+        drawHeldItem(h);
+        // the fingers close over the handle: the hand's (and glove's) finger overlays on top
+        for (const o of h.overlays) if (!(opts.hiddenParts && opts.hiddenParts.has(o.id)) && !o.replacedBy) drawSpriteNode(o);
+      }
+    }
+
     drawBetween();
-    if (itemDef && !itemDrawn) drawHeldItem();
+    for (const h of holds) if (!h.drawn) drawHeldItem(h);
   } else {
     const cy = 320;
     const legLeftPose = { ...p.legs, x: p.legs.x - 12, y: p.legs.y + 34 };
@@ -1085,9 +1147,9 @@ export function renderPuppetFrame(ctx, frame, opts) {
     }
   }
 
-  if (opts.overlay && worldMap) opts.overlay(ctx, { worldMap, nodes: drawnNodes, cx, groundY, scaleFactor, side });
+  if (opts.overlay && worldMap) opts.overlay(ctx, { worldMap, nodes: drawnNodes, cx, groundY, scaleFactor, side, items: drawnItems });
   ctx.restore();
-  return { root, side, worldMap };
+  return { root, side, worldMap, items: drawnItems };
 }
 
 /**

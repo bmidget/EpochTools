@@ -2,7 +2,7 @@
 // built from an image) or a saved puppet — walks through:
 //   Build:   source → background → views & layers → cut → joints   (import sessions only)
 //   Dress:   outfit & layers (garments, fit, body type)              (sections/outfit.js)
-//   Face:    eyes / nose / mouth sets and placement                   (sections/face.js)
+//   Face:    eyes / brows / nose / mouth, placement                (sections/face.js)
 //   Animate: clips with stops & holds, the ideal animation set        (sections/animate.js)
 //   Finish:  save (name, replaces, export)
 // The Dress / Face / Animate sections are separate modules rendered through `host()`.
@@ -17,9 +17,9 @@ import { formatStature } from '../src/engine/stature.ts';
 // Constants
 // ---------------------------------------------------------------------------
 
-const ROLES = ['head', 'torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
+const ROLES = ['head', 'neck', 'torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
 const BASE_COLOR = {
-  head: [255, 96, 96], torso: [80, 160, 255], arm_l: [80, 220, 120], arm_r: [240, 200, 60],
+  head: [255, 96, 96], neck: [255, 180, 110], torso: [80, 160, 255], arm_l: [80, 220, 120], arm_r: [240, 200, 60],
   leg_l: [190, 100, 255], leg_r: [255, 140, 50], forearm_l: [30, 160, 90], forearm_r: [200, 150, 20],
   palm_l: [150, 255, 180], palm_r: [255, 230, 140], shin_l: [140, 60, 220], shin_r: [225, 100, 20],
   foot_l: [225, 170, 255], foot_r: [255, 195, 140],
@@ -28,7 +28,7 @@ const BASE_COLOR = {
 };
 const EXTRA_COLORS = [[0, 220, 220], [255, 80, 200], [120, 120, 255], [250, 250, 110], [170, 255, 255], [255, 150, 150], [140, 255, 90]];
 const BASE_LABEL = {
-  head: 'Head', torso: 'Torso', arm_l: 'Arm L', arm_r: 'Arm R', leg_l: 'Leg L', leg_r: 'Leg R',
+  head: 'Head', neck: 'Neck', torso: 'Torso', arm_l: 'Arm L', arm_r: 'Arm R', leg_l: 'Leg L', leg_r: 'Leg R',
   forearm_l: 'Forearm L', forearm_r: 'Forearm R', palm_l: 'Hand L', palm_r: 'Hand R',
   shin_l: 'Shin L', shin_r: 'Shin R', foot_l: 'Foot L', foot_r: 'Foot R', figure: 'Whole body (cut it)',
 };
@@ -86,7 +86,7 @@ const STEPS = [
   { id: 'cut', group: 'Build', title: 'Cut & define parts', sub: 'Seams, joints, lasso, extra parts' },
   { id: 'rig', group: 'Build', title: 'Joints & motion', sub: 'Pivots, layers, springs, flex test' },
   { id: 'outfit', group: 'Dress', title: 'Outfit & layers', sub: 'Garments, fit, body type' },
-  { id: 'face', group: 'Face', title: 'Face', sub: 'Eyes, nose, mouth' },
+  { id: 'face', group: 'Face', title: 'Face', sub: 'Eyes, brows, nose, mouth' },
   { id: 'animate', group: 'Animate', title: 'Animations', sub: 'Stops & holds, the ideal set' },
   { id: 'size', group: 'Finish', title: 'Height & lineup', sub: 'Feet & inches, side by side' },
   { id: 'preview', group: 'Finish', title: 'Save', sub: 'Name, replaces, export' },
@@ -151,7 +151,13 @@ const S = {
   brushSize: 14,
   overlayAlpha: 0.45,
   editSeams: null,
+  showAutoSeams: true,
+  /** Freehand seam drawing: { mode: 'hips' } (hip line through the crotch) or { mode: 'seam', id }. */
+  seamDraw: null,
   flex: { on: false, sweep: true, angle: 70, t: 0 },
+  /** Rig step tools: 'pivots' (default) | 'fingers' (lasso a hand's finger region). */
+  rigTool: 'pivots',
+  fingersHand: 'hand_r',
   rigSel: null,
   preview: { preset: 'walk_natural', playing: true, speed: 1, side: 'auto', item: '', hand: 'right_hand', guides: true, pivots: false, frames: {}, idx: 0 },
   presets: [],
@@ -397,7 +403,7 @@ export function newFromImage() {
 function currentMeta() {
   if (S.doc) {
     const p = S.doc.puppet;
-    return { bodyType: p.bodyType, features: p.features, outfit: p.outfit, replaces: p.replaces, animations: p.animations, height: p.height, crown: p.rig?.crown };
+    return { bodyType: p.bodyType, features: p.features, outfit: p.outfit, replaces: p.replaces, animations: p.animations, height: p.height, crown: p.rig?.crown, layerOrder: p.layerOrder };
   }
   return S.settings?.meta || {};
 }
@@ -892,6 +898,12 @@ function renderControls() {
         hint: 'Thin leftover lines (JPEG seams in the checker).',
         onChange: (v) => patchSettings({ background: { removeHairlines: v } }),
       }),
+      slider('Remove leftover white', {
+        min: 0, max: 6, step: 1, value: bgS.whiteFringe ?? 0, fmt: (v) => (v ? v + 'px deep' : 'off'),
+        hint: 'Peels near-white pixels (paper, a white mannequin, generator background) off the edges of the art and out of holes (e.g. the face opening of a hair drawing). Whites inside the art are kept. Leave off for white clothes.',
+        onChange: (v) => patchSettings({ background: { whiteFringe: v } }),
+      }),
+      S.bg?.stats?.whiteRemoved ? el('span', { class: 'small muted', text: `${S.bg.stats.whiteRemoved} leftover white px removed.` }) : null,
       el('label', { class: 'check' }, [
         el('input', { type: 'checkbox', checked: bgS.decontaminate !== false, onchange: (e) => patchSettings({ background: { decontaminate: e.target.checked } }) }),
         'Clean edge colours (no background halo)',
@@ -939,7 +951,20 @@ function renderControls() {
   if (S.step === 'layout') {
     const L = S.layers;
     const comp = S.settings.layers?.composition || 'auto';
+    const cat = S.settings.meta?.category || (L?.layered ? 'hero' : 'npc');
     add(
+      card('Character type', [
+        seg(null, [['hero', 'Hero (Layered)'], ['npc', 'NPC'], ['monster', 'Monster']], cat,
+          (v) => patchSettings({
+            meta: { category: v },
+            ...(v === 'hero' ? { layers: { composition: 'layered' }, plan: 'humanoid' } : {}),
+          })),
+        el('span', { class: 'small muted', text: cat === 'hero'
+          ? 'Heroes use the layered bodysuit + separate neck/head/hair standard and wear wardrobe gear.'
+          : cat === 'monster'
+          ? 'Monsters use single-image / creature body plans (quadruped, spider, insect, bird, custom).'
+          : 'NPCs use single-image character sheets with baked outfits.' }),
+      ]),
       card('What is this image?', [
         seg(null, [['auto', 'Auto'], ['layered', 'Layered sheet'], ['single_image', 'Single image']], comp,
           (v) => patchSettings({ layers: { composition: v === 'auto' ? null : v } })),
@@ -1002,6 +1027,7 @@ function renderControls() {
       S.cutTool === 'seams'
         ? el('p', { class: 'small muted', html: 'Drag handles to move a seam end, drag the line to move it. Double-click a seam to add a bend point, right-click a point to remove it.' })
         : toolHelpCard(S.cutTool),
+      S.cutTool === 'seams' && humanoid && cut?.figure?.figureIslandId ? drawCutsCard() : null,
       partsPanel(cut),
       recipesCard(),
       slider('Overlay opacity', { min: 0, max: 1, step: 0.05, value: S.overlayAlpha, fmt: (v) => Math.round(v * 100) + '%', onInput: (v) => { S.overlayAlpha = v; view.requestDraw(); }, onChange: () => {} }),
@@ -1047,7 +1073,9 @@ function renderControls() {
         slider('Swing', { min: 0, max: 120, value: S.flex.angle, fmt: (v) => v + '°', onInput: (v) => { S.flex.angle = v; view.requestDraw(); }, onChange: () => {} }),
       ]),
       layersCard(),
+      limbRulesCard(),
       S.rigSel ? motionCard(S.rigSel) : el('p', { class: 'small muted', text: 'Select a part (in the list or by clicking its pivot) to set how it moves.' }),
+      handsCard(),
       gaitCard(),
       card('Soft joints (stretch)', [
         slider('Softness', { min: 0, max: 2, step: 0.05, value: f.softJoints ?? 1, fmt: (v) => (v ? Math.round(v * 100) + '%' : 'rigid'),
@@ -1121,7 +1149,7 @@ function saveSummaryCard() {
   if (!b) return null;
   const p = b.puppet;
   const f = p.features;
-  const feats = f ? ['eyes', 'nose', 'mouth'].filter((k) => f[k]?.set).join(', ') || 'none' : 'none';
+  const feats = f ? ['eyes', 'brows', 'nose', 'mouth'].filter((k) => f[k]?.set).join(', ') || 'none' : 'none';
   return card('What gets saved', [kv([
     ['Composition', p.composition === 'layered' ? 'layered' : 'single_image'],
     ['Garments', (b.garments || []).map((g) => g.name).join(', ') || '—'],
@@ -1176,6 +1204,7 @@ function seamHelpCard(id) {
     el('p', { class: 'small muted', text: '💡 ' + h.tip }),
     el('div', { class: 'btnrow' }, [
       el('button', { class: 'small', text: '✎ Re-place with 2 clicks', onclick: () => startGuide([id]) }),
+      el('button', { class: 'small', text: '✏ Draw freehand', title: 'Draw this cut as a curve in one stroke', onclick: () => startSeamDraw({ mode: 'seam', id }) }),
       el('button', { class: 'ghost small', text: 'Delete', onclick: () => { const seams = currentSeams().filter((x) => x.id !== id); S.selSeam = null; patchCut({ seams }); } }),
     ]),
   ]);
@@ -1765,6 +1794,7 @@ function customSeamCard(seam) {
     el('div', { class: 'small', html: `Everything on the <b>${partLabel(child)}</b> side of this line is cut off from <b>${partLabel(seam.parent || 'torso')}</b> and turns around the middle of the line.` }),
     el('div', { class: 'btnrow' }, [
       el('button', { class: 'small', text: '✎ Re-place with 3 clicks', onclick: () => startCutPlace(child, seam.parent) }),
+      el('button', { class: 'small', text: '✏ Draw freehand', title: 'Draw this cut as a curve in one stroke', onclick: () => startSeamDraw({ mode: 'seam', id: seam.id }) }),
       el('button', { class: 'ghost small', text: 'Delete', onclick: () => { const seams = currentSeams().filter((x) => x.id !== seam.id); S.selSeam = null; patchCut({ seams }); } }),
     ]),
   ]);
@@ -1939,6 +1969,49 @@ function rootLegs(bv) {
 }
 
 /** Which leg steps when: applies a gait pattern to every leg chain of the view. */
+/**
+ * Hands & grips (engine/held.ts): where each hand holds items (✚ grip point), which way the hand
+ * points (the grip axis items are angled from — drag the ring at the end of the cyan line), and
+ * the finger region drawn over a held item's handle (lasso it, or use the automatic one).
+ */
+function handsCard() {
+  const bv = buildView();
+  if (!bv) return null;
+  const cur = S.settings.rig?.[S.view] || {};
+  const rows = [];
+  for (const hand of ['hand_r', 'hand_l']) {
+    if (!bv.hands?.[hand]) continue;
+    const side = hand === 'hand_r' ? 'R' : 'L';
+    const axis = bv.grips?.[hand]?.axis;
+    const fo = cur.fingers?.[hand];
+    rows.push(el('div', { class: 'btnrow wrap' }, [
+      el('b', { class: 'small', text: `Hand ${side}` }),
+      el('span', { class: 'small muted', text: axis !== undefined ? `axis ${Math.round(axis)}°${cur.grips?.[hand] ? ' (set)' : ' (auto)'}` : '' }),
+      cur.grips?.[hand] ? el('button', { class: 'ghost small', text: 'Auto axis', onclick: () => patchRigView({ grips: { ...(cur.grips || {}), [hand]: undefined } }) }) : null,
+      el('button', { class: 'ghost small' + (S.rigTool === 'fingers' && S.fingersHand === hand ? ' on' : ''), text: '✏ Fingers', title: 'Lasso the part of the hand that closes over a held item (the fingers)', onclick: () => { S.rigTool = S.rigTool === 'fingers' && S.fingersHand === hand ? 'pivots' : 'fingers'; S.fingersHand = hand; S.flex.on = false; renderControls(); view.requestDraw(); } }),
+      fo !== undefined ? el('button', { class: 'ghost small', text: 'Auto fingers', onclick: () => patchRigView({ fingers: { ...(cur.fingers || {}), [hand]: undefined } }) }) : null,
+      fo !== false ? el('button', { class: 'ghost small', text: 'No overlay', title: 'Items are drawn over the whole hand', onclick: () => patchRigView({ fingers: { ...(cur.fingers || {}), [hand]: false } }) }) : el('span', { class: 'small muted', text: 'no finger overlay' }),
+    ]));
+  }
+  if (!rows.length) return null;
+  return card('Hands & grips', [
+    el('span', { class: 'small muted', html: '✚ = grip point (drag). The cyan line is the hand axis held items are angled from (drag its ring). The glowing part of the hand is drawn <b>over</b> a held item, so the fist closes around the handle. Check it with an item in the live preview.' }),
+    ...rows,
+    S.rigTool === 'fingers' ? el('span', { class: 'small warn', text: `Lasso the fingers of hand ${S.fingersHand === 'hand_r' ? 'R' : 'L'} on the canvas.` }) : null,
+  ]);
+}
+
+/** Patches this view's rig overrides; undefined values remove a key. */
+async function patchRigView(patch) {
+  const cur = JSON.parse(JSON.stringify(S.settings.rig?.[S.view] || {}));
+  for (const [k, v] of Object.entries(patch)) {
+    const clean = Object.fromEntries(Object.entries(v || {}).filter(([, x]) => x !== undefined));
+    if (Object.keys(clean).length) cur[k] = clean;
+    else delete cur[k];
+  }
+  await patchSettings({ rig: { [S.view]: cur } });
+}
+
 function gaitCard() {
   const bv = buildView();
   if (!bv) return null;
@@ -1995,23 +2068,76 @@ function layersCard() {
   if (!bv) return null;
   const parts = [...bv.parts].sort((a, b) => b.order - a.order);
   const list = el('div', { class: 'part-list' });
+  /** Puts part `from` (index in the top-first list) at position `to`: between its new neighbours. */
+  const moveTo = (from, to) => {
+    if (to === from || to < 0 || to >= parts.length) return;
+    const rest = parts.filter((_, k) => k !== from);
+    const above = rest[to - 1];
+    const below = rest[to];
+    const order = above && below ? (above.order + below.order) / 2 : above ? above.order - 0.05 : below.order + 0.05;
+    patchPartEdits(parts[from].role, { order: Math.round(order * 1000) / 1000 });
+  };
   parts.forEach((p, i) => {
-    const up = parts[i - 1];
-    const down = parts[i + 1];
     const m = p.spec?.motion?.type || 'rigid';
-    const row = el('div', { class: 'part-row' + (S.rigSel === p.role ? ' sel' : '') }, [
+    const row = el('div', { class: 'part-row drag-row' + (S.rigSel === p.role ? ' sel' : ''), draggable: 'true', title: 'Drag to draw this part in front of / behind the others (this view)' }, [
       el('span', { html: swatch(partColor(p.role)) }),
       el('span', { class: 'name', text: p.spec?.label || partLabel(p.role) }),
       el('span', { class: 'muted small', text: m }),
       el('span', { class: 'updown' }, [
-        el('button', { class: 'ghost small', text: '▲', title: 'Draw in front of the part above', disabled: !up, onclick: (e) => { e.stopPropagation(); patchPartEdits(p.role, { order: Math.round((up.order + 0.05) * 100) / 100 }); } }),
-        el('button', { class: 'ghost small', text: '▼', title: 'Draw behind the part below', disabled: !down, onclick: (e) => { e.stopPropagation(); patchPartEdits(p.role, { order: Math.round((down.order - 0.05) * 100) / 100 }); } }),
+        el('button', { class: 'ghost small', text: '▲', title: 'Draw in front of the part above', disabled: i === 0, onclick: (e) => { e.stopPropagation(); moveTo(i, i - 1); } }),
+        el('button', { class: 'ghost small', text: '▼', title: 'Draw behind the part below', disabled: i === parts.length - 1, onclick: (e) => { e.stopPropagation(); moveTo(i, i + 1); } }),
       ]),
     ]);
     row.addEventListener('click', () => { S.rigSel = S.rigSel === p.role ? null : p.role; renderControls(); view.requestDraw(); });
+    row.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.effectAllowed = 'move'; row.classList.add('dragging'); });
+    row.addEventListener('dragend', () => row.classList.remove('dragging'));
+    row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drop-target'); });
+    row.addEventListener('dragleave', () => row.classList.remove('drop-target'));
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('drop-target');
+      const from = Number(e.dataTransfer.getData('text/plain'));
+      if (Number.isFinite(from)) moveTo(from, i);
+    });
     list.append(row);
   });
-  return card(`Layers · ${S.view} (top first)`, [list, el('span', { class: 'small muted', text: 'Each view keeps its own order — e.g. arms in front of the body only from behind.' })]);
+  return card(`Layers · ${S.view} (top first)`, [list, el('span', { class: 'small muted', text: 'Drag a part (or ▲▼) to draw it in front of / behind another. Each view keeps its own order — e.g. arms in front of the body only from behind. Clothes follow their part; their own order is in Outfit & layers.' })]);
+}
+
+const LIMB_RULES = [
+  ['rig', 'Layer order', 'Stays where the layer list puts it; clips still bring a raised arm in front of the chest.'],
+  ['swing', 'Swings', 'In front of the body when it swings forward, behind when it swings back — in walks and clips.'],
+  ['front', 'In front', 'Always drawn in front of the body (never disappears behind it when it swings back).'],
+  ['back', 'Behind', 'Always drawn behind the body.'],
+];
+
+/**
+ * How each arm and leg is layered against the body while it moves (rig `limbDepth`, this view):
+ * an arm that stays in front when it swings back in a walk, one that swings in front / behind, the
+ * front leg. Clips that set a limb's depth explicitly still win.
+ */
+function limbRulesCard() {
+  const bv = buildView();
+  if (!bv || planOf() !== 'humanoid') return null;
+  const cur = S.settings.rig?.[S.view]?.limbs || {};
+  const has = (id) => bv.parts.some((p) => p.role === id);
+  const set = (patch) => patchRigView({ limbs: { ...cur, ...patch } });
+  const rows = [];
+  for (const arm of ['arm_l', 'arm_r']) {
+    if (!has(arm)) continue;
+    rows.push(el('span', { class: 'lbl', text: arm === 'arm_l' ? 'Arm L' : 'Arm R' }),
+      seg(null, LIMB_RULES.map(([v, t, tip]) => [v, t, tip]), cur[arm] || 'rig', (v) => set({ [arm]: v === 'rig' ? undefined : v })));
+  }
+  const front = cur.leg_l === 'front' ? 'l' : cur.leg_r === 'front' ? 'r' : 'rig';
+  if (has('leg_l') && has('leg_r')) {
+    rows.push(el('span', { class: 'lbl', text: 'Front leg' }),
+      seg(null, [['rig', 'Layer order'], ['l', 'Left'], ['r', 'Right']], front, (v) => set({ leg_l: v === 'l' ? 'front' : undefined, leg_r: v === 'r' ? 'front' : undefined })));
+  }
+  if (!rows.length) return null;
+  return card(`Arms & legs vs the body · ${S.view}`, [
+    el('div', { class: 'limb-rule' }, rows),
+    el('span', { class: 'small muted', text: 'L / R are the limbs on the left / right of the screen in this view. Check it with Walk in the live preview. A clip that sets a limb’s depth itself still wins.' }),
+  ]);
 }
 
 const SOFT_PRESET = { amount: 0.035, stiffness: 170, damping: 16, squash: 0.02, breath: 0.5 };
@@ -2150,6 +2276,16 @@ function renderToolbar() {
   }
   add(el('span', { class: 'grow' }));
   if (S.session && S.step !== 'preview') {
+    add(
+      el('a', {
+        class: 'ghost small',
+        href: sess('/source.png'),
+        download: (S.session.sourceName || 'source').replace(/\.[^.]+$/, '') + '.png',
+        text: '⬇ Source PNG',
+        title: 'Download the current source image',
+        style: 'text-decoration:none;display:inline-flex;align-items:center;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;color:var(--text);font-size:12px;',
+      })
+    );
     // navigation: hand tool, zoom, wheel behaviour
     add(
       el('button', {
@@ -2283,7 +2419,7 @@ function renderInspector() {
     add(card('How it works', [notesList([
       { kind: 'info', text: 'Build: the background is removed, the front / back drawings (and any garments or loose limbs) are found, the body is cut into parts and its joints set up.' },
       { kind: 'info', text: 'Layered sheets (a bare body + separate hair, shirt, jacket / cloak, pants, shoes, gloves, hat) make puppets that can wear any outfit. A finished single image is stamped single_image.' },
-      { kind: 'info', text: 'Dress, Face, Animate: fit the garments, pick eyes / nose / mouth, and play or edit every animation of the ideal set — with a live preview all the way.' },
+      { kind: 'info', text: 'Dress, Face, Animate: fit the garments, pick eyes / brows / nose / mouth (or cut them from the example image), and play or edit every animation of the ideal set — with a live preview all the way.' },
       { kind: 'info', text: 'Save writes only to data/playground; master puppets stay read-only (a new puppet can replace one).' },
       { kind: 'info', text: 'No layered sheet yet? The ✨ AI tools can split a finished character into layers with your own Gemini key.' },
     ])]));
@@ -2336,6 +2472,7 @@ function renderInspector() {
       ['Joint cuts', segs.length ? segs.join(', ') : 'none'],
       ['Paint / lasso', (S.settings.cut[S.view]?.paint || []).length],
     ])]));
+    add(cutChecksCard(c));
     const warn = c.warnings.map((w) => ({ kind: /leak|No pixels|split into|touch/.test(w) ? 'warn' : 'info', text: w }));
     if (warn.length) add(card('Notes', notesList(warn)));
     add(card('Controls', notesList([
@@ -2367,6 +2504,13 @@ function renderInspector() {
     ])]));
     const notes = [...b.notes.map((t) => ({ kind: 'info', text: t })), ...b.warnings.map((t) => ({ kind: 'warn', text: t }))];
     if (notes.length) add(card('Notes', notesList(notes)));
+    const rc = b.rigChecks || [];
+    add(card('Rig check', [
+      rc.length
+        ? el('div', { class: 'notes' }, rc.map((k) => el('div', { class: 'note ' + k.level }, [el('span', { text: `${k.level === 'bad' ? '✖' : '⚠'} ${k.view}: ${k.text}` })])))
+        : el('span', { class: 'small ok', text: '✓ Bones point the right way, widths measured, pelvis above the hips, both hands can hold items.' }),
+      rc.some((k) => k.level === 'bad') ? el('span', { class: 'small muted', text: 'Most of these come from a seam in the wrong place — see the Cut check in "Cut & define parts".' }) : null,
+    ]));
     if (S.step === 'preview') {
       const thumbs = el('div', { class: 'sprite-thumbs' });
       for (const sp of b.sprites) {
@@ -2434,7 +2578,14 @@ function renderLayoutInspector(add) {
     const roleSel = el('select');
     const pv = shownView === 'back' ? 'back' : 'front';
     roleSel.add(new Option(layered ? 'Base body' : 'Whole body', 'figure'));
-    for (const p of viewParts(pv)) roleSel.add(new Option(p.label, p.id));
+    const seenRoles = new Set(['figure']);
+    for (const p of viewParts(pv)) {
+      roleSel.add(new Option(p.label, p.id));
+      seenRoles.add(p.id);
+    }
+    for (const r of ROLES) {
+      if (!seenRoles.has(r)) roleSel.add(new Option(BASE_LABEL[r] || r, r));
+    }
     if (layered) {
       const og = document.createElement('optgroup');
       og.label = 'Garment';
@@ -2565,13 +2716,17 @@ function setupViewport() {
     hint.dataset.base = 'Click an island to assign it';
   } else if (S.step === 'cut') {
     view.painters.push(paintCutStep);
-    view.setTool(S.guide ? guideTool : S.cutPlace ? cutPlaceTool : cutToolFor(S.cutTool));
+    view.setTool(S.guide ? guideTool : S.cutPlace ? cutPlaceTool : S.seamDraw ? seamDrawTool : cutToolFor(S.cutTool));
     hint.dataset.base = S.cutPlace
       ? `Click ${S.cutPlace.clicks.length + 1} of 3 — ${CUT_CLICKS[S.cutPlace.clicks.length].replace('%', partLabel(S.cutPlace.part))}`
       : S.picking
       ? 'Click on the colours you want to select (e.g. the dark hair and its highlight)'
       : S.guide
       ? `Click ${(S.guide.clicks.length || 0) + 1} of 2 for ${SEAM_HELP[S.guide.queue[S.guide.idx]]?.title}`
+      : S.seamDraw
+      ? S.seamDraw.mode === 'hips'
+        ? 'Draw the hip line in one stroke: from outside one hip, down along the groin to the crotch, up and out past the other hip (Esc cancels)'
+        : `Draw the ${seamLabel({ id: S.seamDraw.id })} cut in one stroke, across the body where it should bend (Esc cancels)`
       : S.cutTool === 'seams'
         ? 'Click a yellow line for help · drag handles to move · double-click to add a bend · right-click a point to delete'
         : S.cutTool === 'erase'
@@ -2818,13 +2973,26 @@ function paintCutStep(ctx, v) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  // the automatic seams, for comparison with hand / AI-placed ones
+  if (S.showAutoSeams && S.settings.cut[S.view]?.seams && cut.autoSeams) {
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = v.px(2);
+    ctx.setLineDash([v.px(6), v.px(4)]);
+    for (const a of cut.autoSeams) {
+      ctx.beginPath();
+      a.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  const flagged = new Set((cut.checks || []).flatMap((k) => (k.seam ? [k.seam] : k.seams || [])));
   // editable seams
   const seams = currentSeams();
   for (const s of seams) {
     const col = partColor(seamChild(s));
     const hot = (seamHover && seamHover.seam === s.id) || S.selSeam === s.id;
-    ctx.strokeStyle = '#0b1120';
-    ctx.lineWidth = v.px(5);
+    ctx.strokeStyle = flagged.has(s.id) ? '#ef4444' : '#0b1120';
+    ctx.lineWidth = v.px(flagged.has(s.id) ? 7 : 5);
     ctx.beginPath();
     s.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.stroke();
@@ -2883,6 +3051,45 @@ function paintCutStep(ctx, v) {
   }
 }
 
+/**
+ * Cut checks (spriteImport/seamCheck.ts): hand- or AI-placed seams far from where the automatic cut
+ * puts them, seams that don't cut across their limb, left / right parts of very different size.
+ * Each comes with the automatic seam as a one-click fix.
+ */
+function cutChecksCard(c) {
+  const checks = c.checks || [];
+  const custom = !!S.settings.cut[S.view]?.seams;
+  const rows = checks.map((k) => {
+    const ids = k.seam ? [k.seam] : k.seams || [];
+    return el('div', { class: 'note ' + (k.level === 'bad' ? 'bad' : 'warn') }, [
+      el('span', { text: (k.level === 'bad' ? '✖ ' : '⚠ ') + k.text }),
+      k.fix === 'auto-seam' && ids.length && c.autoSeams
+        ? el('button', { class: 'ghost small', text: ids.length > 1 ? `Use automatic (${ids.length})` : 'Use automatic', title: 'Replace ' + ids.join(', ') + ' by the automatic seam(s)', onclick: () => useAutoSeams(ids) })
+        : null,
+    ]);
+  });
+  return card('Cut check', [
+    checks.length ? el('div', { class: 'notes' }, rows) : el('span', { class: 'small ok', text: custom ? '✓ Your seams agree with the automatic cut.' : '✓ Automatic seams — nothing to check.' }),
+    custom && c.autoSeams
+      ? el('div', { class: 'btnrow' }, [
+          el('label', { class: 'check' }, [el('input', { type: 'checkbox', checked: S.showAutoSeams, onchange: (e) => { S.showAutoSeams = e.target.checked; view.requestDraw(); } }), 'Show the automatic seams (green dashes)']),
+          checks.length ? el('button', { class: 'ghost small', text: 'Use automatic for all flagged', onclick: () => useAutoSeams([...new Set(checks.flatMap((k) => (k.seam ? [k.seam] : k.seams || [])))]) }) : null,
+        ])
+      : null,
+  ]);
+}
+
+/** Replaces the given seams of this view by the automatic ones (adds them when missing). */
+async function useAutoSeams(ids) {
+  const c = S.cut[S.view];
+  if (!c?.autoSeams) return;
+  const want = new Set(ids);
+  const cur = currentSeams().filter((x) => !want.has(x.id));
+  const auto = c.autoSeams.filter((x) => want.has(x.id)).map((x) => JSON.parse(JSON.stringify(x)));
+  await patchCut({ seams: [...cur, ...auto] });
+  toast(`Using the automatic ${ids.length > 1 ? ids.length + ' seams' : ids[0]}.`, 'ok');
+}
+
 async function patchCut(patch) {
   const cur = S.settings.cut[S.view] || {};
   await patchSettings({ cut: { [S.view]: { ...cur, ...patch } } });
@@ -2932,6 +3139,164 @@ function distSeg(p, a, b) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(a.x + vx * t - p.x, a.y + vy * t - p.y);
 }
+
+// ----- freehand seams -----
+
+/** Ramer–Douglas–Peucker: the fewest points that keep a stroke within `eps` px. */
+function simplifyStroke(pts, eps) {
+  if (pts.length <= 2) return pts.slice();
+  let worst = -1;
+  let wi = 0;
+  const a = pts[0];
+  const b = pts[pts.length - 1];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = distSeg(pts[i], a, b);
+    if (d > worst) {
+      worst = d;
+      wi = i;
+    }
+  }
+  if (worst <= eps) return [a, b];
+  return [...simplifyStroke(pts.slice(0, wi + 1), eps).slice(0, -1), ...simplifyStroke(pts.slice(wi), eps)];
+}
+
+function startSeamDraw(mode) {
+  S.seamDraw = mode;
+  S.cutTool = 'seams';
+  drawStroke = null;
+  setupViewport();
+  renderControls();
+}
+
+function stopSeamDraw() {
+  S.seamDraw = null;
+  drawStroke = null;
+  setupViewport();
+  renderControls();
+}
+
+function drawCutsCard() {
+  if (S.seamDraw) {
+    return card('Drawing a cut', [
+      el('span', { class: 'small', text: S.seamDraw.mode === 'hips'
+        ? 'One stroke: start outside the left hip, follow the groin down to the crotch, and go up and out past the right hip. The lowest point of the stroke becomes the crotch; the thighs start below the line.'
+        : `One stroke across the body where ${seamLabel({ id: S.seamDraw.id })} should bend. Curves are kept (a few points per bend).` }),
+      el('button', { class: 'ghost small', text: 'Cancel (Esc)', onclick: stopSeamDraw }),
+    ]);
+  }
+  const hasCrotch = currentSeams().some((x) => x.id === 'crotch');
+  return card('Draw a cut', [
+    el('span', { class: 'small muted', text: 'Cuts don’t have to be straight: draw the curve where the body should split — the hip line through the groin, or the line between the legs where the thighs touch.' }),
+    el('div', { class: 'btnrow wrap' }, [
+      el('button', { class: 'small', text: '✏ Hip line through the crotch', title: 'One stroke from hip to hip, down through the crotch: replaces Hip L, Hip R and the top of Between legs', onclick: () => startSeamDraw({ mode: 'hips' }) }),
+      el('button', { class: 'small', text: hasCrotch ? '✏ Between the legs' : '✏ Add between the legs', title: 'Draw the line between the legs, from the crotch down to where the legs part', onclick: () => startSeamDraw({ mode: 'seam', id: 'crotch' }) }),
+    ]),
+    el('span', { class: 'small muted', text: 'Any selected cut can also be redrawn freehand (✏ Draw freehand in its card).' }),
+  ]);
+}
+
+let drawStroke = null;
+
+/** Applies a drawn stroke (sheet px) to the seams of this view. */
+async function finishSeamDraw(stroke) {
+  const mode = S.seamDraw;
+  const pts = simplifyStroke(stroke, 1.2).map((q) => ({ x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
+  if (pts.length < 2 || Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 4) {
+    toast('Draw a longer stroke across the body.', 'bad');
+    return;
+  }
+  const seams = JSON.parse(JSON.stringify(currentSeams()));
+  const put = (id, points, flags) => {
+    const s = seams.find((x) => x.id === id);
+    if (s) Object.assign(s, { points, ...flags });
+    else seams.push({ id, points, ...flags });
+  };
+  if (mode.mode === 'hips') {
+    const line = pts[0].x <= pts[pts.length - 1].x ? pts : [...pts].reverse();
+    // the crotch = the lowest point of the stroke (largest y), away from the ends
+    let apex = -1;
+    for (let i = 1; i < line.length - 1; i++) if (apex < 0 || line[i].y > line[apex].y) apex = i;
+    if (apex < 0) {
+      // a straight stroke: split it in the middle
+      const mid = { x: (line[0].x + line[line.length - 1].x) / 2, y: (line[0].y + line[line.length - 1].y) / 2 };
+      line.splice(1, 0, mid);
+      apex = 1;
+    }
+    const c = line[apex];
+    put('hip_l', line.slice(0, apex + 1), { extendStart: true, extendEnd: false, drawn: true });
+    put('hip_r', line.slice(apex), { extendStart: false, extendEnd: true, drawn: true });
+    const crotch = seams.find((x) => x.id === 'crotch');
+    const h = S.cut[S.view]?.figure?.figureBounds?.height || 200;
+    if (crotch && crotch.points.length >= 2) {
+      // keep the between-legs line, starting at the new crotch point
+      const rest = crotch.points.slice(1).filter((q) => q.y > c.y + 2);
+      crotch.points = [c, ...(rest.length ? rest : [{ x: c.x, y: c.y + h * 0.06 }])];
+      crotch.drawn = true;
+    } else {
+      put('crotch', [c, { x: c.x, y: c.y + h * 0.06 }], { extendStart: false, extendEnd: true, drawn: true });
+    }
+  } else {
+    const id = mode.id;
+    const old = seams.find((x) => x.id === id);
+    let points = pts;
+    if (id === 'crotch') {
+      // between the legs runs downward from the crotch point
+      if (points[0].y > points[points.length - 1].y) points = [...points].reverse();
+      const hipEnd = seams.find((x) => x.id === 'hip_l')?.points.slice(-1)[0];
+      if (hipEnd && Math.hypot(hipEnd.x - points[0].x, hipEnd.y - points[0].y) < (S.cut[S.view]?.figure?.figureBounds?.height || 200) * 0.05) points[0] = { ...hipEnd };
+    }
+    put(id, points, old ? { drawn: true } : { extendStart: id !== 'crotch', extendEnd: true, snapEnds: true, drawn: true });
+    S.selSeam = id;
+  }
+  S.seamDraw = null;
+  drawStroke = null;
+  setupViewport();
+  await patchCut({ seams });
+  toast(mode.mode === 'hips' ? 'Hip line and crotch redrawn.' : `${seamLabel({ id: mode.id })} redrawn.`, 'ok');
+}
+
+const seamDrawTool = {
+  cursor: 'crosshair',
+  down(p) {
+    drawStroke = [{ x: p.x, y: p.y }];
+    view.requestDraw();
+  },
+  move(p) {
+    if (!drawStroke) return;
+    const last = drawStroke[drawStroke.length - 1];
+    if (Math.hypot(last.x - p.x, last.y - p.y) >= view.px(2)) drawStroke.push({ x: p.x, y: p.y });
+  },
+  up() {
+    if (!drawStroke) return;
+    const st = drawStroke;
+    drawStroke = null;
+    finishSeamDraw(st);
+  },
+  paint(ctx, v) {
+    const st = drawStroke;
+    if (!st || st.length < 2) {
+      if (v.hover) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = v.px(1.5);
+        ctx.beginPath();
+        ctx.arc(v.hover.x, v.hover.y, v.px(5), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      return;
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#0b1120';
+    ctx.lineWidth = v.px(5);
+    ctx.beginPath();
+    st.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+    ctx.stroke();
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = v.px(2.5);
+    ctx.stroke();
+  },
+  leave() {},
+};
 
 const seamTool = {
   cursor: 'crosshair',
@@ -3476,8 +3841,55 @@ function paintRigStep(ctx, v) {
       ctx.stroke();
     }
   }
+  // grip axes and finger overlays (held items), under the grip handles
+  for (const [hand, p] of Object.entries(bv.hands || {})) {
+    const end = gripAxisEnd(bv, hand);
+    if (!end) continue;
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = v.px(2);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, v.px(rigHover?.kind === 'gripaxis' && rigHover.role === hand ? 7 : 5), 0, Math.PI * 2);
+    ctx.stroke();
+    const side = hand === 'hand_r' ? 'r' : 'l';
+    const par = bv.parts.find((q) => q.role === bv.handParents?.[hand]);
+    const img = partImage(`${S.view}_fingers_${side}`);
+    if (par && img.complete && img.naturalWidth) {
+      ctx.save();
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = v.px(8);
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(img, par.origin.x, par.origin.y, par.width, par.height);
+      ctx.restore();
+    }
+  }
   for (const [hand, p] of Object.entries(bv.hands || {})) handle(ctx, v, p, 'hand', [255, 255, 255], rigHover?.kind === 'hand' && rigHover.role === hand);
+  if (fingerStroke) {
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = v.px(2);
+    ctx.setLineDash([v.px(4), v.px(3)]);
+    ctx.beginPath();
+    fingerStroke.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 }
+
+/** End of a hand's grip-axis handle (sheet px): a line along the rest hand axis. */
+function gripAxisEnd(bv, hand) {
+  const p = bv.hands?.[hand];
+  const axis = bv.grips?.[hand]?.axis;
+  if (!p || axis === undefined) return null;
+  const a = (axis * Math.PI) / 180;
+  const len = Math.max(18, (S.session?.height || 800) * 0.04);
+  return { x: p.x + Math.cos(a) * len, y: p.y - Math.sin(a) * len };
+}
+
+let fingerStroke = null;
 
 
 function handle(ctx, v, p, kind, col, hot) {
@@ -3507,6 +3919,10 @@ function hitRig(p) {
   const bv = buildView();
   if (!bv) return null;
   const tol = view.px(10);
+  for (const hand of Object.keys(bv.hands || {})) {
+    const e = gripAxisEnd(bv, hand);
+    if (e && Math.hypot(e.x - p.x, e.y - p.y) <= tol) return { kind: 'gripaxis', role: hand, pt: e };
+  }
   for (const [hand, q] of Object.entries(bv.hands || {})) if (Math.hypot(q.x - p.x, q.y - p.y) <= tol) return { kind: 'hand', role: hand, pt: q };
   for (const part of bv.parts) {
     if (Math.hypot(part.pivot.x - p.x, part.pivot.y - p.y) <= tol) return { kind: 'pivot', role: part.role, pt: part.pivot };
@@ -3530,6 +3946,20 @@ function hitRig(p) {
 const rigTool = {
   cursor: 'default',
   move(p) {
+    if (fingerStroke) {
+      const last = fingerStroke[fingerStroke.length - 1];
+      if (Math.hypot(last.x - p.x, last.y - p.y) >= 1.5) fingerStroke.push({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
+      view.requestDraw();
+      return;
+    }
+    if (rigDrag?.kind === 'gripaxis') {
+      const bv = buildView();
+      const q = bv.hands[rigDrag.role];
+      const axis = Math.round((Math.atan2(-(p.y - q.y), p.x - q.x) * 180) / Math.PI);
+      bv.grips = { ...(bv.grips || {}), [rigDrag.role]: { axis } };
+      rigDrag.moved = true;
+      return;
+    }
     if (rigDrag) {
       const bv = buildView();
       const dx = p.x - rigDrag.last.x;
@@ -3558,6 +3988,10 @@ const rigTool = {
       S.flex.on = false;
       renderControls();
     }
+    if (S.rigTool === 'fingers') {
+      fingerStroke = [{ x: p.x, y: p.y }];
+      return;
+    }
     const hit = hitRig(p);
     if (!hit) return;
     if (hit.kind === 'pivot' || hit.kind === 'body') {
@@ -3567,9 +4001,26 @@ const rigTool = {
     rigDrag = { ...hit, last: p, moved: false, delta: { x: 0, y: 0 } };
   },
   async up() {
+    if (fingerStroke) {
+      const poly = fingerStroke;
+      fingerStroke = null;
+      if (poly.length < 3) return view.requestDraw();
+      const bv = buildView();
+      const arm = bv?.parts.find((q) => q.role === bv.handParents?.[S.fingersHand]);
+      const off = arm?.offset || { x: 0, y: 0 };
+      const cur = S.settings.rig?.[S.view] || {};
+      S.rigTool = 'pivots';
+      await patchRigView({ fingers: { ...(cur.fingers || {}), [S.fingersHand]: poly.map((q) => ({ x: q.x - off.x, y: q.y - off.y })) } });
+      return;
+    }
     const d = rigDrag;
     rigDrag = null;
     if (!d?.moved) return;
+    if (d.kind === 'gripaxis') {
+      const cur = S.settings.rig?.[S.view] || {};
+      await patchRigView({ grips: { ...(cur.grips || {}), [d.role]: { axis: buildView().grips[d.role].axis } } });
+      return;
+    }
     const bv = buildView();
     const cur = JSON.parse(JSON.stringify(S.settings.rig[S.view] || {}));
     const part = bv.parts.find((q) => q.role === d.role);
@@ -3822,6 +4273,10 @@ export function initImporter(h = {}) {
       else stopGuide();
       renderControls();
       view.requestDraw();
+      return;
+    }
+    if (e.key === 'Escape' && S.seamDraw) {
+      stopSeamDraw();
       return;
     }
     if (e.key === 'Escape' && S.cutPlace) {

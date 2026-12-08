@@ -125,6 +125,7 @@ expression, placed per puppet (position, size, width, spacing, tilt). Built-in s
 (`src/art`) and exported to PNG.
 **Why.** Mix-and-match faces on any faceless head, tunable per puppet without new art; code-drawn
 sets are reviewable, consistent in style and easy to extend. PNG outputs keep engines simple.
+*Extended by D42:* brows became a fourth feature, and sets can also be cut from a picture.
 
 ## D15 — Expression engine: complete conditions, fail closed, seeded randomness
 
@@ -284,6 +285,160 @@ item) within each move; every channel still lands on the stop.
 **Why.** It is the cheapest step from "tweened" to "hand-animated" (successive breaking of joints)
 and never moves stops, holds or markers — the game's sync points stay exact.
 
+## D32 — Cuts and rigs are checked; the automatic seam is always one click away
+
+**Decision.** The import pipeline checks every cut (`spriteImport/seamCheck.ts`): limb seams must
+cut across their limb, a hand- or AI-placed seam far (> 5 % of the body height, or turned > 40°)
+from where the automatic cut puts the same joint is flagged, left / right parts of the same kind
+must be about the same size, an upper arm must not take half the torso. The rig is checked too
+(`engine/rigCheck.ts`): bones of one limb pointing > 75° apart at rest, missing widths, a torso pivot
+below the hips, hands without grips. Hand-placed seams are always compared with the automatic ones
+(shown as green dashes); every finding offers *Use automatic*. AI seams get `extendStart` /
+`extendEnd` / `snapEnds` and are checked right after they are applied, with the automatic seams
+offered for the flagged joints.
+**Why.** Girl start was saved with seams that cut through the chest and the back (the right
+"forearm" held the whole arm, the back view's left "upper arm" held the upper back): the tools
+printed a note but let a worse cut silently replace a good automatic one. Rules that any engine or
+agent can re-run are cheaper than noticing torn puppets in animation.
+
+## D33 — Placement tools: pairs, snapping as a proposal, "skin showing"
+
+**Decision.** Pairs (boots, gloves) are fitted one drawing at a time (Shift = both); arrow keys and
+number fields move precisely; *Snap to body* keeps the size and moves a drawing onto its slot's
+anchor (sole on the ground under its foot, fist over its hand, hood around the neck …); *Copy size*
+carries a garment's size to the other view. Snapping and copying are server-side **proposals** the
+studio applies as ordinary settings patches. A placement check reports body parts a garment should
+hide but doesn't (bare toes, a hand sticking out of a glove) and zones set to *In front of all*.
+Long hair can hang behind the shoulders (`drape`), the chin line is adjustable, and a cloak's
+default hood line follows the placed drawing.
+**Why.** The old controls moved both boots together in 2 px steps on a flat sheet: placing Girl
+start's boots left bare toes and couldn't fix one side. Proposals (not server writes) keep undo and
+the studio's caches consistent. The shirt had been set to *In front of all* to get it over the hair
+— that zone also covers every arm crossing the chest; `drape: "behind"` solves the real problem.
+
+## D34 — Held items are angled from the hand (`itemFrame: "hand"`)
+
+**Decision.** Grip nodes carry the rest hand axis (`grip.axis`); a clip's `item` angle is measured
+from it like one more joint (0 = continuing the hand, 90 = a sword in a fist, + = forward). Items
+declare their main axis (`held.axis`) and an optional extra angle. The shipped clips were migrated
+once (`scripts/migrate-clip-items.ts`, `item′ = 180 − item`, exact for hands hanging straight down)
+and carry `itemFrame: "hand"`; clips without it keep the legacy rule. `sword_idle`'s breathing stop
+(which flipped the blade by 74°) was fixed in the same pass.
+**Alternatives.** Keep angles relative to the sprite's upright (the legacy rule) and tune per rig;
+a per-puppet item offset.
+**Why.** The legacy angle depended on how each rig's hand hangs at rest, so the same clip held a
+sword differently on an A-posed body. Measuring from the hand is what an animator means by "the
+blade is at a right angle to the fist" on every rig, and it is what an engine can reproduce from the
+rig alone. Rigs cut before grips had an axis fall back to the hand bone, or to the forearm when the
+hand bone points back up the arm (hands measured to their underlap).
+
+## D35 — Fingers close over the handle with an overlay cut from the hand
+
+**Decision.** No fist art: the importer cuts a finger overlay from each hand (and each glove on it)
+— the hand beyond a line a little before the grip point, or a lassoed region — drawn only when that
+hand holds an item in the `grip` layer, right after the item. Items also choose `over` (a shield
+face over the hand) or `under` (seen from behind, the arm in front of the straps) per view. A `hands`
+channel (`grip` / `open`) lets a clip show an item on the open palm. One item per hand
+(`clip.hand`, `requires.offhand`, `offItem`).
+**Alternatives.** Fist sprites per hand (new art, or AI), drawing the item over the whole hand.
+**Why.** The cut-out trick reads as a closed hand in every shipped pose, needs no extra drawings
+(layered sheets and single images alike), and gloves follow automatically. Fist sprites remain
+possible later as another hand pose.
+
+## D36 — Leftover generator white is peeled, island references survive it
+
+**Decision.** `background.whiteFringe` (px) peels near-white pixels that touch the outside or a hole
+(white halos, a white speck in the face opening of a hair drawing); interior whites stay. Item
+sprites made by the image generator had a white die-cut border: `scripts/clean-item-sprites.ts`
+peeled it from the bellows, spinner and shield (the sheets keep the originals). Because island ids
+follow reading order, a background change can renumber them; the session remaps garment tags, fits
+and assignments by matching island bounds.
+**Why.** Girl start's hair and head showed white specks, and the items a white outline that looks
+like a sticker next to painted characters. The remap was found the hard way: peeling one pixel off
+a glove's top edge swapped the glove row's ids and sent both gloves onto the wrong hands.
+
+## D37 — Girl start is the reference for the editing tools
+
+**Decision.** Girl start (`pg_ai_layers_mxc53jt6`, playground, layered) was re-cut with the
+automatic seams, 2 px of leftover white removed, the shirt back over its own parts, long hair
+hanging behind the arms (`drape: "behind"`), the cloak's hood snapped around the neck and traced
+over the shoulders with one zone stroke, and finger overlays on both hands and gloves. Its original
+seams and zones are kept as a test fixture (`tests/puppet-maker/fixtures/girl-start-original.json`)
+so the checks keep catching them.
+**Why.** A real AI-generated layered sheet exercises every tool (cut, zones, pairs, hood, long hair,
+gloves, held items) and every clip in both views.
+
+## D38 — The studio renderer runs in Node for review and tests
+
+**Decision.** `scripts/lib/softCanvas.ts` implements the part of Canvas2D the studio renderer uses
+(transforms, clip paths, `drawImage`), so `scripts/render-puppet.ts` renders contact sheets of any
+puppet × clips / pose checks × views × held items with the real `ui/renderer.js` and `ui/scene.js`
+(the Animations step's scene code), and tests can check drawing order (the finger overlay test).
+**Why.** Visual regressions (torn sleeves, bare toes, a blade through the floor) were only visible in
+a browser; a dependency-free software canvas keeps the zero-dependency rule and works in CI.
+
+## D39 — Clothing layer order per puppet and view
+
+**Decision.** A puppet can reorder its clothing slots per view (`layerOrder`, bottom → top), edited
+by dragging rows in *Outfit & layers*. The rank replaces the default slot index in the draw sort, so
+it applies within every zone and body part; zones and limb groups still come first.
+**Alternatives.** Per-piece `orderBias` on wardrobe garments; a free per-node draw order.
+**Why.** Girl start's long hair and her cloak's cape both hang behind the body: which goes over the
+other is a property of this outfit on this character (and of the view), not of the garments — the
+same cloak on a short-haired puppet doesn't care. A slot order is small, portable to a game engine
+and can't break the limb grouping (D19).
+
+## D40 — Limb rules belong to the rig
+
+**Decision.** `rig.views[view].limbDepth` gives each limb a rule (`rig`, `swing`, `front`, `back`) for
+that view, edited in *Joints & motion*. Walks use it (the swing angle comes from the gait), clips use
+it between their explicit and `auto` depths.
+**Why.** Which arm can disappear behind the body and which leg is in front depends on how the
+character is drawn (a 3/4 pose, an A-pose), not on the animation: the far arm of Girl start vanished
+behind her every stride of the procedural walk, which no clip setting could fix.
+
+## D41 — Cuts can be drawn freehand
+
+**Decision.** Any seam can be redrawn as a curve in one stroke; *Hip line through the crotch* draws
+the hip line from hip to hip down through the groin, the lowest point becoming the crotch (hip L /
+hip R / the top of *Between legs* in one go). Drawn seams are marked `drawn` and the cut check no
+longer compares them with the automatic cut (it still checks that they cut across).
+**Why.** Bodies don't split on straight lines: the legs start along the groin's V, the thighs touch
+along a curve. Bend points by double-clicking were possible but slow; a stroke is how an artist
+would mark it. Girl start's front view now uses a V-shaped hip line — kicks and strides turn the
+thigh from the groin instead of from a horizontal cut.
+
+## D42 — Brows are a feature; faces can be cut from the example image
+
+**Decision.** `brows` is a fourth face feature (paired like eyes, drawn after them). Brow sets need
+one drawing: for other expressions the brows *move* (`BROW_MOTION`: raise, frown, tilt) unless the
+set has its own sprite. Eye sets with brows baked into some expressions carry brow-less copies
+(`browless`) used when brows are worn. Eye / brow sets may be **pairs** (`right`: the screen-right
+sprite as drawn, with its own aspect and width). The Face step can **cut a feature out of a picture**
+(box or lasso → skin key with colour un-mixing → derived expressions → playground face set).
+**Alternatives.** Keep brows in the eye art (can't mix styles, can't match a reference); draw a
+brow sprite per expression (four times the art for a shape that mostly moves); redraw each face by
+hand in code to match an example (slow, never exact).
+**Why.** The fastest way to make a puppet look like its concept art is to use the concept art:
+Girl start's eyes, brows, nose and pink lips now come from her example image, and her ¾ face keeps
+its narrower far eye. Deriving expressions from the lid and lip line keeps a one-picture set
+reacting to the expression engine in the drawing's own ink.
+
+## D43 — Worn garments replace the body under them
+
+**Decision.** Pants, shoes, shirts, jackets and gloves stand in for the body parts they cover: when
+cut, a garment grows over the hidden extensions of the parts it covers (extruding its own pixels)
+and over thin slivers of body along its edge; a part it covers (≥ 95 % of the visible art, nothing
+bare at a child's joint) is marked `replaces` and is not drawn while the garment is worn.
+**Alternatives.** Keep drawing the body under everything (today's look at rest, but the bare suit
+peeks through every gap a bend opens); mask the body by the garment at draw time (per-frame
+compositing in every renderer, and it still leaves the hidden extensions bare); bake one sprite per
+outfit (combinatorial).
+**Why.** The artifacts came from the body's *hidden* art: Girl start's thigh underlap and a bump of
+her bodysuit showed between her legs on every wide stance. Doing it once at cut time keeps renderers
+simple (one flag to skip a node) and works for any outfit combination; the joint guard keeps necks,
+shoulders and knees that really show.
+
 ## Known limitations / next steps
 
 * Combat arena and stage studio draw rigs without outfits or feature faces (they only show master,
@@ -301,3 +456,12 @@ and never moves stops, holds or markers — the game's sync points stay exact.
   hems, the back of the cape). Layered sheets don't have this problem.
 * AI calls are not exercised by automated tests (no key in CI); request building and response
   parsing are.
+* Puppets saved before D34 / D35 (the example heroes, Mortimer) have no `grip.axis` and no finger
+  overlays until they are re-opened and saved: items then use the hand / forearm bone's axis and are
+  drawn over the whole hand.
+* One item per hand; a two-handed grip on one item (a bellows pumped with both hands, a greatsword)
+  is not modelled — the second hand can follow with a reach target.
+* Deep hip flexion (crouches beyond ~50°) can still show a small flap of trousers at the hip.
+* Features cut from a picture derive their expressions by geometry (lid traced, lips split along the
+  lip line): very stylised eyes (no distinct upper lid) or open-mouthed drawings derive poorly — box a
+  neutral face, or add hand-made variants. Blush and other skin shading is not a feature yet.

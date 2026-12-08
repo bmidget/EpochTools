@@ -15,6 +15,11 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
+      },
       "mirror": true,
       "size": 0.15,
       "aspect": 1.25,
@@ -38,6 +43,11 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
+      },
       "mirror": true,
       "size": 0.23,
       "aspect": 1.238,
@@ -59,6 +69,11 @@
         "surprised": "surprised",
         "hurt": "hurt",
         "dizzy": "dizzy"
+      },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
       },
       "mirror": true,
       "size": 0.25,
@@ -83,6 +98,11 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
+      },
       "mirror": true,
       "size": 0.23,
       "aspect": 1.19,
@@ -104,6 +124,10 @@
         "surprised": "surprised",
         "hurt": "hurt",
         "dizzy": "dizzy"
+      },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow"
       },
       "mirror": true,
       "size": 0.24,
@@ -128,6 +152,10 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow"
+      },
       "mirror": true,
       "size": 0.12,
       "aspect": 1.25,
@@ -151,6 +179,11 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
+      },
       "mirror": true,
       "size": 0.22,
       "aspect": 0.958,
@@ -173,6 +206,11 @@
         "surprised": "surprised",
         "hurt": "hurt",
         "dizzy": "dizzy"
+      },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
       },
       "mirror": true,
       "size": 0.22,
@@ -198,6 +236,15 @@
         "hurt": "hurt",
         "dizzy": "dizzy"
       },
+      "browless": {
+        "idle": "idle_nobrow",
+        "blink": "blink_nobrow",
+        "happy": "happy_nobrow",
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow",
+        "hurt": "hurt_nobrow"
+      },
       "mirror": true,
       "size": 0.22,
       "aspect": 0.875,
@@ -221,6 +268,11 @@
         "surprised": "surprised",
         "hurt": "hurt",
         "dizzy": "dizzy"
+      },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
       },
       "mirror": true,
       "size": 0.24,
@@ -425,6 +477,129 @@
         "old",
         "dwarf",
         "facial hair"
+      ]
+    },
+    {
+      "id": "mouth_soft_lips",
+      "feature": "mouth",
+      "name": "Soft pink lips",
+      "spriteRoot": "FaceParts/mouth_soft_lips",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.24,
+      "aspect": 0.563,
+      "tags": [
+        "painted",
+        "feminine",
+        "lips",
+        "pink"
+      ]
+    },
+    {
+      "id": "brows_thin",
+      "feature": "brows",
+      "name": "Thin",
+      "spriteRoot": "FaceParts/brows_thin",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.24,
+      "aspect": 0.4,
+      "tags": [
+        "simple",
+        "natural"
+      ]
+    },
+    {
+      "id": "brows_soft",
+      "feature": "brows",
+      "name": "Soft",
+      "spriteRoot": "FaceParts/brows_soft",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.25,
+      "aspect": 0.4,
+      "tags": [
+        "soft",
+        "brown"
+      ]
+    },
+    {
+      "id": "brows_bold",
+      "feature": "brows",
+      "name": "Bold",
+      "spriteRoot": "FaceParts/brows_bold",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.27,
+      "aspect": 0.4,
+      "tags": [
+        "heroic",
+        "stern",
+        "thick"
+      ]
+    },
+    {
+      "id": "brows_arched",
+      "feature": "brows",
+      "name": "High arch",
+      "spriteRoot": "FaceParts/brows_arched",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.25,
+      "aspect": 0.4,
+      "tags": [
+        "elegant",
+        "feminine"
+      ]
+    },
+    {
+      "id": "brows_bushy",
+      "feature": "brows",
+      "name": "Bushy",
+      "spriteRoot": "FaceParts/brows_bushy",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.3,
+      "aspect": 0.473,
+      "tags": [
+        "old",
+        "dwarf",
+        "wizard"
+      ]
+    },
+    {
+      "id": "brows_outlined",
+      "feature": "brows",
+      "name": "Outlined (golden)",
+      "spriteRoot": "FaceParts/brows_outlined",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.25,
+      "aspect": 0.4,
+      "tags": [
+        "blonde",
+        "outlined",
+        "painted"
       ]
     },
     {

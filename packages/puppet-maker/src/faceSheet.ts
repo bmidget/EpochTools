@@ -83,7 +83,7 @@ export function sliceFaceSheet(sheet: RgbaImage, cols = 3, rows = 3): SlicedFace
   return { cells, notes };
 }
 
-const DEFAULT_SIZE: Record<FaceFeature, number> = { eyes: 0.2, nose: 0.09, mouth: 0.26 };
+const DEFAULT_SIZE: Record<FaceFeature, number> = { eyes: 0.2, brows: 0.24, nose: 0.09, mouth: 0.26 };
 
 /** Face-set definition + sprites (scaled to `targetWidth` px) for sliced cells. */
 export function faceSetFromCells(

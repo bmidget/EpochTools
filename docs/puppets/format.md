@@ -8,7 +8,8 @@ Types: `shared/src/schemas.ts` (`PuppetDefinition`, `PuppetRigData`, `PuppetRigN
 | --- | --- | --- |
 | Puppets | `data/master/BaseCampaign/puppets.json` (+ `Sprites/<…>/rig.json` when `rig` is not inline) | `data/playground/sprites/puppets.json` (rig inline) |
 | Puppet sprites | `data/master/Sprites/<spriteRoot>/…` | `data/playground/sprites/Imported/<id>/rig/*.png` |
-| Import recipe (to re-open & re-cut) | — | `data/playground/sprites/Imported/<id>/import.json` + `source.png` |
+| Import recipe (to re-open & re-cut) | — | `data/playground/sprites/Imported/<id>/import.json` + `source.png` (incl. `background.whiteFringe`, `rig.<view>.grips` / `fingers`, garment `layers.fit` / `bands`) |
+| Held item profiles | `data/master/Sprites/Props/props.json → items` | `data/playground/sprites/Props/props.json → items` (grip edits) |
 | Garments | `data/master/Sprites/Wardrobe/wardrobe.json` | `data/playground/sprites/Wardrobe/wardrobe.json` + `Wardrobe/<garment>/*.png` |
 | Clips / animation set | `data/master/Sprites/Animations/{clips,animation_set}.json` | `data/playground/sprites/Animations/clips.json` |
 | Face sets | `data/master/Sprites/FaceParts/face_sets.json` + `FaceParts/<set>/*.png` | `data/playground/sprites/FaceParts/…` |
@@ -28,9 +29,10 @@ up in `data/master/Sprites` first, then `data/playground/sprites`.
 | `composition` | `layered` or `single_image` (see below). **Missing = `single_image`** (every legacy puppet). |
 | `bodyType` | Body shape tag used to choose garment variants: `slim`, `curvy`, `stout` or any custom tag. |
 | `outfit` | Layered only. Garment per slot: `{ "shirt": "pg_hero_man_shirt", "hat": null, … }`. Values are garment *families* (or ids) in the wardrobe. |
-| `features` | Feature face (eyes / nose / mouth) — [face.md](face.md). Takes precedence over a legacy `face`. |
+| `features` | Feature face (eyes / brows / nose / mouth) — [face.md](face.md). Takes precedence over a legacy `face`. |
 | `face`, `moods`, `reactions`, `ambient` | Expression engine data (legacy slot faces live in `face`) — [face.md](face.md). |
 | `animations` | Optional per-puppet clip choice per animation-set slot: `{ "victory": "my_dance" }`. |
+| `layerOrder` | Optional per-view order of the clothing layers, bottom → top (`{ "front": ["base", "pants", "shoes", "shirt", "hair", "jacket", "gloves", "hat"] }`) — [draw order](layers-and-outfits.md#draw-order). |
 | `replaces` | Id of a **master** puppet this puppet takes over (see below). |
 | `actions` | Legacy keyframed actions (still read; the clip editor can convert them). |
 
@@ -109,6 +111,9 @@ converts to world units, `rig.motion.facing` is `1` when the art faces right, `-
 `rig.crown` (**new**, optional) is the top of the head in rig px ([Height](#height)).
 `rig.skin` (**new**, optional) turns on [soft joints](layers-and-outfits.md#soft-joints): a global
 softness multiplier (1 = as authored per node `bend`; 0 / missing = rigid paper hinges).
+`rig.views.<view>.limbDepth` (optional): how each limb is layered against the body while it moves
+(`rig` · `swing` · `front` · `back` per `arm_l` / `arm_r` / `leg_l` / `leg_r`) —
+[limb rules](animation-clips.md#limb-rules-of-a-rig-walks-and-clips).
 
 | Node field | Meaning |
 | --- | --- |
@@ -123,13 +128,26 @@ softness multiplier (1 = as authored per node `bend`; 0 / missing = rigid paper 
 | `joints`, `jointOverlap` | Internal elbow/knee + wrist/ankle of a single-sprite limb (bent in the renderer). |
 | `sole` | Heel / toe points used to plant the feet. |
 | `facelessSprite` | Head without a face (for slot / feature faces). |
+| `grip` | On grip nodes `hand_l` / `hand_r`: `{ axis }` — the rest hand axis (rig degrees, y up: wrist → knuckles) held items are angled from ([held items](animation-clips.md#held-items)). `angle` is legacy (unused). |
+| `overItem`, `bone` | **New.** Finger overlay `fingers_l` / `fingers_r`: the fingers cut from the hand sprite (same size & pivot, riding `bone`), drawn only over a held item in that hand so the fist closes around the handle. Garment pieces carry `overItem: true` for a glove's fingers. |
+| `replacedBy` | Runtime only (`composeViewNodes`): a bare part a worn garment covers whole (piece `replaces`) — kept in the rig, not drawn. See [layers-and-outfits.md](layers-and-outfits.md#garments-replace-the-body). |
 
 ### Standard bones of a layered base body
 
 `torso, head, arm_l, arm_r, forearm_l, forearm_r, leg_l, leg_r, shin_l, shin_r, foot_l, foot_r`
 (hands `palm_*` optional). Limbs must be **segmented** (elbow / knee / ankle cuts) so each garment
 piece can ride its own segment — `checkLayeredBase()` reports missing bones. Grip nodes `hand_l` /
-`hand_r` (no sprite) mark where held items attach.
+`hand_r` (no sprite) mark where held items attach and which way the hand points (`grip.axis`); the
+importer adds the finger overlays `fingers_l` / `fingers_r`.
+
+### Rig check
+
+`checkRig()` (`src/engine/rigCheck.ts`, shown in *Joints & motion*): a limb segment pointing more
+than 75° away from its parent at rest (a cut in the wrong place), limb bones without a measured
+`width`, a torso pivot below the hips, a hand without a grip node. The import pipeline also checks
+the cut itself (`src/spriteImport/seamCheck.ts`, shown in *Cut & define parts*): seams that don't cut
+across their limb, hand- or AI-placed seams far from the automatic ones, left / right parts of very
+different size, an upper arm that took part of the torso — each with the automatic seam as the fix.
 
 ## Validation summary (what tools and the game can rely on)
 

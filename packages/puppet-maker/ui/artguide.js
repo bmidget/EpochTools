@@ -186,20 +186,18 @@ const TABS = [
  * separately, so the puppet can wear any outfit. Shown with the real example sheet.
  */
 export const LAYERED_GUIDE = {
-  title: 'Layered character — base body + garments (swappable outfits)',
+  title: 'Hero (Layered) — base bodysuit + separate neck, head, hair & gear',
   example: 'Examples/hero-man-full-example.jpg',
   callouts: [
-    '<b>Column 1 / 4: the bare base body</b>, front and back — bald head, <b>blank face</b> (the face is added from eye / nose / mouth sets), plain tight underwear. Same A-pose rules as a humanoid sheet.',
-    '<b>Column 2: the front of every garment</b>, top to bottom: hair, shirt / vest, jacket / cloak. <b>Column 3: their backs</b> in the same order. Pants under each body.',
-    '<b>Bottom row: pairs</b> — shoes / boots and gloves / bracers, front then back. A hat goes above the hair.',
-    'Draw every garment <b>exactly at the size it is worn</b> on that body (as if traced over it), but <b>separately</b>, with space around it — the studio places it on the body and cuts it along the body’s own joints.',
-    'Hair: draw the whole hairdo (the part behind the head too). The studio keeps the fringe on the head and puts the inside of the hair behind the face; long hair hangs behind the body.',
-    'A cloak: draw it whole. Its cape goes behind the body (and sways on a spring), the collar stays in front.',
+    '<b>Column 1 / 4: the Hero base body</b>, front and back — headless body in a <b>neutral mid-tone matte bodysuit (#808080)</b> with <b>very short sleeves</b> (bare forearms/hands) and <b>very short leg covers</b> (bare lower thighs/shins/feet). Neutral A-pose (arms 20–30° away from torso, clear leg gap, shared ground line).',
+    '<b>Separate Neck &amp; Bald Head</b> — detached <b>neck</b> (front + back, with slight top/bottom overlap margin) and detached <b>bald, blank-face head</b> (front + back, solid skin color only).',
+    '<b>Separate Hair &amp; Clothing</b> — <b>hair</b> (front + back, back hair 100% solid with no head cutout), <b>shirt</b>, <b>pants</b>, <b>cloak</b> (sleeveless front collar + back cape) vs. <b>jacket</b> (sleeved), and optional <b>hat</b>. Keep neck/waist/cuff openings hollow with ZERO skin drawn inside.',
+    '<b>4-Piece Boots &amp; Gloves (2×2 grid)</b> — Top-Left = Left Front, Top-Right = Right Front, Bottom-Left = Left Back, Bottom-Right = Right Back.',
+    'Draw every garment <b>exactly at the size it is worn</b> on that body, with wide #FFFFFF padding around each island (no bounding boxes touching).',
   ],
   extra: [
-    'A finished character drawn in one piece works too — it becomes a <b>single_image</b> puppet (no outfits). The ✨ AI tools can split one into a layered sheet.',
-    'Missing back drawings are mirrored from the front; missing garments are simply not worn.',
-    'Other layered characters can wear these garments: they are resized per bone to each body (slim, curvy, stout).',
+    'Use the <b>Prompt Generator</b> in the header to generate standardized Hero or Gear prompts ready to paste into your agent or run with Gemini.',
+    'Other Hero bodies can wear these garments: they are resized per bone to each body (standard, slim, curvy, stout).',
     COMMON_DO.alpha,
     COMMON_DO.margin,
     COMMON_DO.size,

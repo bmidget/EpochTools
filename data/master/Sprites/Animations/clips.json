@@ -9,9 +9,10 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
-     "move": 1.0,
+     "move": 1,
      "hold": 1.1,
      "ease": "easeInOut",
      "pose": {
@@ -42,14 +43,14 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "drift": 0.15,
      "label": "settle"
     },
     {
-     "move": 1.0,
+     "move": 1,
      "hold": 1.1,
      "ease": "easeInOut",
      "pose": {
@@ -86,6 +87,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -119,7 +121,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0
+      "item": 180
      },
      "label": "ready"
     },
@@ -311,7 +313,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0
+      "item": 180
      },
      "label": "recover"
     }
@@ -343,6 +345,7 @@
    "idle": 0.5,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.05,
@@ -364,7 +367,8 @@
        35,
        0
       ],
-      "face": "hurt"
+      "face": "hurt",
+      "item": 180
      },
      "label": "recoil"
     },
@@ -400,7 +404,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "recover"
@@ -423,6 +427,7 @@
    "idle": 0.3,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.04,
@@ -455,7 +460,8 @@
        45,
        0
       ],
-      "face": "hurt_big"
+      "face": "hurt_big",
+      "item": 180
      },
      "label": "impact"
     },
@@ -525,7 +531,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "recover"
@@ -553,6 +559,7 @@
    "idle": 0,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.05,
@@ -656,6 +663,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.25,
@@ -733,6 +741,7 @@
    "idle": 0.8,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.35,
@@ -766,7 +775,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "talk"
      },
      "label": "point"
@@ -838,6 +847,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.12,
@@ -885,6 +895,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.1,
@@ -946,6 +957,7 @@
    "grounded": true,
    "overlap": 0.12,
    "reachAnchor": "head",
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.35,
@@ -979,7 +991,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle",
       "depth": {
        "arm_r": "face"
@@ -1052,7 +1064,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle",
       "depth": {
        "arm_r": "auto"
@@ -1079,6 +1091,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.07,
@@ -1101,7 +1114,8 @@
       ],
       "torso": -12,
       "head": -14,
-      "face": "surprised"
+      "face": "surprised",
+      "item": 180
      },
      "label": "startle"
     },
@@ -1159,7 +1173,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "relax"
@@ -1182,6 +1196,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.25,
@@ -1215,7 +1230,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "happy"
      },
      "label": "raise"
@@ -1265,6 +1280,7 @@
     0.1,
     0
    ],
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -1298,7 +1314,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "prop": 0,
       "face": "idle"
      },
@@ -1462,7 +1478,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "prop": 1,
       "face": "happy"
      },
@@ -1505,6 +1521,7 @@
    "requires": {
     "item": "any"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.15,
@@ -1531,7 +1548,8 @@
        60,
        0
       ],
-      "face": "surprised"
+      "face": "surprised",
+      "item": 180
      },
      "label": "crouch"
     },
@@ -1565,7 +1583,7 @@
       ],
       "torso": -4,
       "head": -10,
-      "item": 150,
+      "item": 30,
       "face": "happy"
      },
      "drift": 0.08,
@@ -1603,7 +1621,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "lower"
@@ -1635,6 +1653,7 @@
     "item": "any"
    },
    "itemStart": "hidden",
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.4,
@@ -1663,7 +1682,7 @@
        20,
        0
       ],
-      "item": 145,
+      "item": 100,
       "reach": {
        "arm_r": [
         0.42,
@@ -1690,7 +1709,8 @@
         0.03,
         1
        ]
-      }
+      },
+      "item": 100
      },
      "label": "grab"
     },
@@ -1726,7 +1746,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140,
+      "item": 40,
       "face": "happy",
       "reach": {
        "arm_r": [
@@ -1764,6 +1784,7 @@
    "requires": {
     "item": "any"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.15,
@@ -1797,7 +1818,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140
+      "item": 40
      },
      "label": "hold"
     },
@@ -1816,7 +1837,7 @@
       "body": {
        "x": 8
       },
-      "item": 140,
+      "item": 40,
       "face": "happy"
      },
      "label": "offer"
@@ -1853,7 +1874,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "happy"
      },
      "label": "withdraw"
@@ -1883,6 +1904,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.3,
@@ -1895,7 +1917,8 @@
        0
       ],
       "torso": 6,
-      "head": 4
+      "head": 4,
+      "item": 180
      },
      "label": "reach"
     },
@@ -1948,7 +1971,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0
+      "item": 180
      },
      "label": "back"
     }
@@ -1982,6 +2005,7 @@
     0.12,
     0
    ],
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -2015,7 +2039,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "prop": 0
      },
      "label": "face door"
@@ -2117,7 +2141,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "prop": 1,
       "reach": {
        "arm_r": [
@@ -2177,6 +2201,7 @@
     "item": "one_hand_blade"
    },
    "itemStart": "hidden",
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.3,
@@ -2190,7 +2215,7 @@
       ],
       "torso": -6,
       "head": 6,
-      "item": 300
+      "item": -120
      },
      "label": "reach hilt"
     },
@@ -2206,7 +2231,7 @@
       ],
       "torso": 4,
       "head": 0,
-      "item": 120
+      "item": 60
      },
      "label": "draw"
     },
@@ -2231,7 +2256,7 @@
        0
       ],
       "torso": 5,
-      "item": 140,
+      "item": 40,
       "face": "angry"
      },
      "label": "ready"
@@ -2263,6 +2288,7 @@
    "requires": {
     "item": "one_hand_blade"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.6,
@@ -2296,7 +2322,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140
+      "item": 40
      },
      "drift": 0.2,
      "label": "guard"
@@ -2313,7 +2339,7 @@
       ],
       "torso": 6,
       "head": 2,
-      "item": 66
+      "item": 36
      },
      "drift": 0.2,
      "label": "breathe"
@@ -2333,6 +2359,7 @@
    "requires": {
     "item": "one_hand_blade"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -2366,7 +2393,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140
+      "item": 40
      },
      "label": "guard"
     },
@@ -2382,7 +2409,7 @@
       ],
       "torso": -8,
       "head": -4,
-      "item": 140,
+      "item": 40,
       "face": "angry"
      },
      "label": "wind up"
@@ -2407,7 +2434,7 @@
        25,
        0
       ],
-      "item": 145
+      "item": 35
      },
      "label": "slash"
     },
@@ -2431,7 +2458,7 @@
        10,
        0
       ],
-      "item": 140,
+      "item": 40,
       "face": "idle"
      },
      "label": "recover"
@@ -2467,6 +2494,7 @@
    "requires": {
     "item": "one_hand_blade"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -2500,7 +2528,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140
+      "item": 40
      },
      "label": "guard"
     },
@@ -2518,7 +2546,7 @@
       "body": {
        "x": -8
       },
-      "item": 150,
+      "item": 30,
       "face": "angry"
      },
      "label": "pull back"
@@ -2547,7 +2575,7 @@
        10,
        0
       ],
-      "item": 175
+      "item": 5
      },
      "label": "thrust"
     },
@@ -2575,7 +2603,7 @@
        5,
        0
       ],
-      "item": 140,
+      "item": 40,
       "face": "idle"
      },
      "label": "recover"
@@ -2606,6 +2634,7 @@
    "requires": {
     "item": "one_hand_blade"
    },
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0,
@@ -2639,7 +2668,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 140
+      "item": 40
      },
      "label": "guard"
     },
@@ -2655,7 +2684,7 @@
       ],
       "torso": -6,
       "head": 6,
-      "item": 300
+      "item": -120
      },
      "label": "to hip"
     },
@@ -2669,7 +2698,7 @@
        100,
        0
       ],
-      "item": 285
+      "item": -105
      },
      "label": "slide in"
     },
@@ -2705,7 +2734,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "relax"
@@ -2733,6 +2762,7 @@
    "idle": 1,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.15,
@@ -2761,7 +2791,8 @@
        25,
        0
       ],
-      "face": "angry"
+      "face": "angry",
+      "item": 180
      },
      "drift": 0.1,
      "label": "guard up"
@@ -2798,7 +2829,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "lower"
@@ -2821,6 +2852,7 @@
    "idle": 0.3,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.15,
@@ -2838,7 +2870,8 @@
        0
       ],
       "torso": -8,
-      "face": "angry"
+      "face": "angry",
+      "item": 180
      },
      "label": "wind up"
     },
@@ -2896,7 +2929,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "idle"
      },
      "label": "recover"
@@ -2924,6 +2957,7 @@
    "idle": 0.4,
    "grounded": true,
    "overlap": 0.12,
+   "itemFrame": "hand",
    "stops": [
     {
      "move": 0.3,
@@ -2957,7 +2991,7 @@
        "y": 0,
        "rot": 0
       },
-      "item": 0,
+      "item": 180,
       "face": "dizzy"
      },
      "label": "lean back"
@@ -2987,6 +3021,488 @@
     }
    ],
    "markers": []
+  },
+  {
+   "id": "shield_guard",
+   "name": "Shield guard (off-hand)",
+   "category": "combat",
+   "loop": false,
+   "view": "front",
+   "idle": 0.6,
+   "grounded": true,
+   "overlap": 0.12,
+   "itemFrame": "hand",
+   "requires": {
+    "offhand": "shield"
+   },
+   "depth": {
+    "arm_l": "front"
+   },
+   "stops": [
+    {
+     "label": "ready",
+     "move": 0,
+     "hold": 0.1,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_l": [
+       20,
+       40,
+       0
+      ],
+      "arm_r": [
+       10,
+       30,
+       0
+      ],
+      "leg_l": [
+       0,
+       0,
+       0
+      ],
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "x": 0,
+       "y": 0,
+       "rot": 0
+      },
+      "offItem": 0,
+      "face": "idle"
+     }
+    },
+    {
+     "label": "raise shield",
+     "move": 0.18,
+     "hold": 0.05,
+     "ease": "easeOut",
+     "pose": {
+      "arm_l": [
+       55,
+       75,
+       0
+      ],
+      "arm_r": [
+       -10,
+       40,
+       0
+      ],
+      "torso": -4,
+      "head": -3,
+      "leg_l": [
+       -12,
+       8,
+       0
+      ],
+      "leg_r": [
+       18,
+       14,
+       0
+      ],
+      "face": "angry"
+     }
+    },
+    {
+     "label": "brace",
+     "move": 0.1,
+     "hold": 0.45,
+     "ease": "overshoot",
+     "drift": 0.1,
+     "pose": {
+      "arm_l": [
+       60,
+       80,
+       0
+      ],
+      "torso": 6,
+      "head": 2,
+      "body": {
+       "x": -6
+      }
+     }
+    },
+    {
+     "label": "recover",
+     "move": 0.35,
+     "hold": 0.1,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_l": [
+       20,
+       40,
+       0
+      ],
+      "arm_r": [
+       10,
+       30,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "x": 0
+      },
+      "leg_l": [
+       0,
+       0,
+       0
+      ],
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "face": "idle"
+     }
+    }
+   ],
+   "markers": [
+    {
+     "stop": 2,
+     "type": "contact",
+     "value": "block"
+    },
+    {
+     "stop": 2,
+     "type": "sfx",
+     "value": "shield_clang"
+    }
+   ]
+  },
+  {
+   "id": "tool_use",
+   "name": "Use a tool (bellows puff)",
+   "category": "item",
+   "loop": false,
+   "view": "front",
+   "idle": 0.5,
+   "grounded": true,
+   "overlap": 0.12,
+   "itemFrame": "hand",
+   "requires": {
+    "item": "tool"
+   },
+   "stops": [
+    {
+     "label": "hold",
+     "move": 0,
+     "hold": 0.15,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_r": [
+       25,
+       55,
+       0
+      ],
+      "arm_l": [
+       5,
+       20,
+       0
+      ],
+      "leg_l": [
+       0,
+       0,
+       0
+      ],
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "x": 0,
+       "y": 0,
+       "rot": 0
+      },
+      "item": 15,
+      "face": "idle"
+     }
+    },
+    {
+     "label": "aim",
+     "move": 0.3,
+     "hold": 0.1,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_r": [
+       65,
+       25,
+       0
+      ],
+      "arm_l": [
+       20,
+       35,
+       0
+      ],
+      "torso": 6,
+      "head": 4,
+      "leg_r": [
+       12,
+       8,
+       0
+      ],
+      "item": 0,
+      "face": "angry"
+     }
+    },
+    {
+     "label": "puff",
+     "move": 0.12,
+     "hold": 0.12,
+     "ease": "snap",
+     "pose": {
+      "arm_r": [
+       72,
+       10,
+       0
+      ],
+      "arm_l": [
+       25,
+       30,
+       0
+      ],
+      "torso": 10,
+      "body": {
+       "x": 8
+      },
+      "item": -8
+     }
+    },
+    {
+     "label": "puff again",
+     "move": 0.14,
+     "hold": 0.18,
+     "ease": "overshoot",
+     "pose": {
+      "arm_r": [
+       68,
+       18,
+       0
+      ],
+      "arm_l": [
+       22,
+       35,
+       0
+      ],
+      "torso": 8,
+      "body": {
+       "x": 4
+      },
+      "item": 4
+     }
+    },
+    {
+     "label": "recover",
+     "move": 0.35,
+     "hold": 0.1,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_r": [
+       25,
+       55,
+       0
+      ],
+      "arm_l": [
+       5,
+       20,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "x": 0
+      },
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "item": 15,
+      "face": "idle"
+     }
+    }
+   ],
+   "markers": [
+    {
+     "stop": 2,
+     "type": "contact",
+     "value": "puff"
+    },
+    {
+     "stop": 2,
+     "type": "vfx",
+     "value": "wind_gust"
+    },
+    {
+     "stop": 3,
+     "type": "vfx",
+     "value": "wind_gust"
+    }
+   ]
+  },
+  {
+   "id": "device_raise",
+   "name": "Raise a device (clockwork spinner)",
+   "category": "item",
+   "loop": false,
+   "view": "front",
+   "idle": 0.5,
+   "grounded": true,
+   "overlap": 0.12,
+   "itemFrame": "hand",
+   "requires": {
+    "item": "device"
+   },
+   "stops": [
+    {
+     "label": "hold",
+     "move": 0,
+     "hold": 0.15,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_r": [
+       35,
+       70,
+       0
+      ],
+      "arm_l": [
+       0,
+       10,
+       0
+      ],
+      "leg_l": [
+       0,
+       0,
+       0
+      ],
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "x": 0,
+       "y": 0,
+       "rot": 0
+      },
+      "item": 70,
+      "face": "idle"
+     }
+    },
+    {
+     "label": "wind up",
+     "move": 0.25,
+     "hold": 0.05,
+     "ease": "easeIn",
+     "pose": {
+      "arm_r": [
+       15,
+       100,
+       0
+      ],
+      "torso": -4,
+      "leg_l": [
+       20,
+       35,
+       0
+      ],
+      "leg_r": [
+       20,
+       35,
+       0
+      ],
+      "item": 90
+     }
+    },
+    {
+     "label": "raise",
+     "move": 0.22,
+     "hold": 0.55,
+     "ease": "overshoot",
+     "drift": 0.1,
+     "pose": {
+      "arm_r": [
+       160,
+       5,
+       0
+      ],
+      "arm_l": [
+       20,
+       30,
+       0
+      ],
+      "torso": -6,
+      "head": -14,
+      "leg_l": [
+       0,
+       0,
+       0
+      ],
+      "leg_r": [
+       0,
+       0,
+       0
+      ],
+      "body": {
+       "y": 6
+      },
+      "item": 0,
+      "face": "happy"
+     }
+    },
+    {
+     "label": "lower",
+     "move": 0.4,
+     "hold": 0.1,
+     "ease": "easeInOut",
+     "pose": {
+      "arm_r": [
+       35,
+       70,
+       0
+      ],
+      "arm_l": [
+       0,
+       10,
+       0
+      ],
+      "torso": 0,
+      "head": 0,
+      "body": {
+       "y": 0
+      },
+      "item": 70,
+      "face": "idle"
+     }
+    }
+   ],
+   "markers": [
+    {
+     "stop": 2,
+     "type": "contact",
+     "value": "activate"
+    },
+    {
+     "stop": 2,
+     "type": "vfx",
+     "value": "spinner_whirr"
+    },
+    {
+     "stop": 2,
+     "offset": 0.1,
+     "type": "sfx",
+     "value": "clockwork"
+    }
+   ]
   }
  ]
 }

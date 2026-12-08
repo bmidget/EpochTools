@@ -83,6 +83,13 @@ from it.
 | `sword_thrust` |  | `sword_thrust` | once | front | item: one_hand_blade | contact | `sword_slash` | Pull back, lunge forward. | A second attack shape so combos read differently. |
 | `sheathe_sword` |  | `sheathe_sword` | once | front | item: one_hand_blade | release | `idle` | Returns the sword to the hip. | Leaving combat; the release marker hides the sword. |
 
+### Items: tools & devices
+
+| Slot | Req. | Plays | Loop | View | Needs | Markers | Fallback | What | Why |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `tool_use` |  | `tool_use` | once | front | item: tool | contact | `press_switch` | Aims the tool held by its handle (the bellows) and works it twice; the contact marker is the first puff. | Tools are pointed at something rather than swung; one clip covers them through the grip type, and each tool's profile (axis, angle) makes it sit right in the fist. |
+| `device_raise` |  | `device_raise` | once | front | item: device | contact | `item_get` | Brings the device held by its handle (the clockwork spinner) down, then thrusts it up overhead where it activates. | Devices are shown off and set off, not swung; the contact marker is when the effect starts. |
+
 ### Combat (no item needed)
 
 | Slot | Req. | Plays | Loop | View | Needs | Markers | Fallback | What | Why |
@@ -90,6 +97,7 @@ from it.
 | `guard` | ✔ | `guard` | once | front | — | contact | `idle` | Arms up, braced. | Defend intent / blocking; works with or without an item. |
 | `unarmed_strike` | ✔ | `unarmed_strike` | once | front | — | contact | `idle` | Wind-up and punch. | Attack when no weapon is equipped, and the fallback for any missing attack. |
 | `staggered` |  | `staggered` | loop | front | — | — | `hurt` | Dizzy wobble (loops). | Stun / stagger status; loops until the status ends. |
+| `shield_guard` |  | `shield_guard` | once | front | off-hand: shield | contact | `guard` | Raises the shield on the off-hand forearm in front of the body and braces behind it. | Blocking with a shield reads differently from an empty-handed guard; the shield rides the off-hand so a sword can stay in the main hand. |
 
 ## Props & held items for the set
 
@@ -97,11 +105,18 @@ from it.
 | --- | --- | --- |
 | `wooden_door` (kind `door`, 1.75 m wide, frame 2.4 m / panel 2.08 m tall, **behind** the puppet, ring handle at [0.38, 0.78] → [−0.43, 0.78] open) | `open_door` | `Props/props.json`, sprites `Props/wooden_door/{frame,light,panel}` |
 | `treasure_chest` (kind `chest`, 0.95 × 0.6 m, **between** the body and the hands, lid lip at [0, 0.56] → [−0.02, 0.81] open) | `open_chest` | `Props/props.json`, sprites `Props/treasure_chest/{base,inside,lid}` |
-| `iron_sword` (grip `one_hand_blade`, 0.95 m, grip at (60, 400) of 120 × 480) | sword slots | `Props/props.json → items`, sprites `Items/iron_sword/{front,back}` |
+| `iron_sword` (grip `one_hand_blade`, 0.95 m, grip at (60, 400) of 120 × 480, painted in the characters' watercolour-and-ink style from code) | sword slots, `any` | `Props/props.json → items`, sprites `Items/iron_sword/{front,back}` (`src/art/props.ts`) |
+| `wind_bellows` (grip `tool`, 0.6 m, held by the right handle, body and nozzle along axis −98°) | `tool_use` | profile in `Props/props.json → items`, campaign item art `Items/wind_bellows/{front,back}` |
+| `clockwork_spinner` (grip `device`, 0.7 m, held by the handle under the dial, axis 90°) | `device_raise` | profile in `Props/props.json → items`, art `Items/clockwork_spinner/{front,back}` |
+| `ricochet_shield` (grip `shield`, 0.8 m, grip at the boss, straps along the hand axis; `over` the hand from the front, `under` it from behind) | `shield_guard` (off-hand) | profile in `Props/props.json → items`, art `Items/ricochet_shield/{front,back}` |
 
 Props are sized in metres (1 world unit = 1 m), like puppet heights ([format.md](format.md#height)),
 so a 5′ 4″ and a 6′ 4″ character open the same door. `handle` / `handleOpen` are where a hand
 holds the prop closed / fully open: reach targets follow the handle as the `prop` channel opens it.
+Held items are sized in metres too; how they sit in the hand (grip frame, finger overlays, layers)
+is in [animation-clips.md](animation-clips.md#held-items). The campaign items' art had a white
+die-cut border from the image generator; `scripts/clean-item-sprites.ts` peeled it off so they sit
+in a hand like painted parts.
 
 ## Staging rules: making interactions look right
 
@@ -126,10 +141,15 @@ These are the rules the shipped clips follow, and what to check when authoring a
    and the head trail the torso, so moves read hand-animated rather than tweened.
 6. **Hands near the face use `face` depth** (shading the eyes, hand to the chin) and a head-anchored
    reach target (`reachAnchor: "head"`).
+7. **Items are angled from the hand** (`itemFrame: "hand"`): 90 holds a sword in a fist, 0 continues
+   the hand. Keep a gripping hand's item between ~60 and ~120 so the handle crosses the fist (the
+   finger overlay closes over it); use the `hands` channel `open` to show an item lying on the palm.
+8. **Off-hand items** (a shield) ride the hand the item doesn't use; give that arm `front` depth when
+   the item must cover the body.
 
 The game substitutes its own door / chest art and items: clips only need the prop **kind** and the
 item **grip type**. How the shipped props animate with the `prop` channel is described in
-[animation-clips.md](animation-clips.md#items--props).
+[animation-clips.md](animation-clips.md#props).
 
 ## Single images & fallbacks
 

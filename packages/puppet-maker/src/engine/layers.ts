@@ -4,6 +4,7 @@ import type {
   GarmentPieceData,
   LayerBand,
   LayerSlot,
+  PuppetCategory,
   PuppetDefinition,
   PuppetOutfit,
   PuppetRigNodeData,
@@ -56,12 +57,21 @@ export const BAND_RANK: Record<LayerBand, number> = { behind: 0, under: 1, body:
 /** Body types the tools offer (any other tag is allowed). */
 export const BODY_TYPES = ['slim', 'curvy', 'stout'];
 
+/** Neutral mid-tone matte color for Hero base bodysuits (separates cleanly from #FFFFFF). */
+export const HERO_BODYSUIT_COLOR = '#808080';
+
 /**
- * Bones a layered base body is expected to have. Limbs must be segmented (elbow, knee, ankle
- * cuts) so garments can ride each segment; hands (palm_*) are optional.
+ * Core articulated bones a layered base body is expected to have for garment cutting.
+ * Limbs must be segmented (elbow, knee, ankle cuts) so garments can ride each segment;
+ * hands (palm_*) are optional.
  */
 export const STANDARD_BONES = [
   'torso', 'head', 'arm_l', 'arm_r', 'forearm_l', 'forearm_r', 'leg_l', 'leg_r', 'shin_l', 'shin_r', 'foot_l', 'foot_r',
+];
+
+/** Full Hero bone set including the separate `neck` bone between `torso` and `head`. */
+export const HERO_BONES = [
+  'torso', 'neck', 'head', 'arm_l', 'arm_r', 'forearm_l', 'forearm_r', 'leg_l', 'leg_r', 'shin_l', 'shin_r', 'foot_l', 'foot_r',
 ];
 
 /** Where a piece goes when its bone is missing on a body: the next bone up the chain. */
@@ -76,6 +86,40 @@ export const BONE_FALLBACK: Record<string, string> = {
   shin_r: 'leg_r',
 };
 
+/**
+ * Rank of a slot in a puppet's own layer order (bottom → top, `puppet.layerOrder[view]`), else its
+ * default place in the stack. Slots missing from a custom order keep their default index.
+ */
+export function slotRankIn(order: readonly string[] | undefined | null, slot: LayerSlot | undefined): number {
+  if (order && slot) {
+    const k = order.indexOf(slot);
+    if (k >= 0) return k;
+  }
+  return slotIndex(slot);
+}
+
+/** A full layer order (bottom → top) with every slot, starting from a (partial) custom one. */
+export function normalizeLayerOrder(order: readonly string[] | undefined | null): LayerSlot[] {
+  const all = LAYER_SLOTS.map((s) => s.id);
+  const seen = new Set<string>();
+  const out: LayerSlot[] = [];
+  for (const s of order ?? []) {
+    if (all.includes(s as LayerSlot) && !seen.has(s)) {
+      out.push(s as LayerSlot);
+      seen.add(s);
+    }
+  }
+  // missing slots go in at their default position relative to the ones around them
+  for (const s of all) {
+    if (seen.has(s)) continue;
+    const idx = all.indexOf(s);
+    const before = out.findIndex((o) => all.indexOf(o) > idx);
+    out.splice(before < 0 ? out.length : before, 0, s);
+    seen.add(s);
+  }
+  return out;
+}
+
 export function slotIndex(slot: LayerSlot | undefined): number {
   const i = LAYER_SLOTS.findIndex((s) => s.id === (slot ?? 'base'));
   return i < 0 ? 0 : i;
@@ -88,6 +132,14 @@ export function slotInfo(slot: LayerSlot): LayerSlotInfo {
 /** Legacy puppets (no `composition`) are single images: everything is baked into the body. */
 export function compositionOf(puppet: Pick<PuppetDefinition, 'composition'> | null | undefined): 'layered' | 'single_image' {
   return puppet?.composition === 'layered' ? 'layered' : 'single_image';
+}
+
+/** Category of a puppet (`hero`, `npc`, or `monster`). Layered puppets default to `hero`; others default to `npc`. */
+export function categoryOf(puppet: Pick<PuppetDefinition, 'category' | 'composition'> | null | undefined): PuppetCategory {
+  if (puppet?.category === 'hero' || puppet?.category === 'npc' || puppet?.category === 'monster') {
+    return puppet.category;
+  }
+  return compositionOf(puppet) === 'layered' ? 'hero' : 'npc';
 }
 
 /** True when the game may draw wardrobe garments on this puppet. */
@@ -161,6 +213,11 @@ export interface LayerNode extends PuppetRigNodeData {
   bonePivot?: { pivotX: number; pivotY: number };
   /** Stiff garment piece: no soft-joint bending. */
   stiff?: boolean;
+  /**
+   * Base part covered whole by a worn garment (its piece `replaces` it): kept in the rig (hierarchy,
+   * feet on the ground, internal joints) but not drawn. The value is the garment id.
+   */
+  replacedBy?: string;
 }
 
 /** Measured (or estimated) rest metrics of a bone node. */
@@ -233,6 +290,8 @@ export interface OutfitNodeOptions {
   hidden?: Iterable<LayerSlot | string>;
   /** Skip fitting (pieces drawn 1:1, e.g. on the body they were cut on). */
   noFit?: boolean;
+  /** The puppet's layer order for this view (bottom → top), `puppet.layerOrder[view]`. */
+  order?: readonly string[] | null;
 }
 
 /**
@@ -250,15 +309,17 @@ export function composeViewNodes(
   const byId = new Map<string, PuppetRigNodeData>();
   for (const n of baseNodes) byId.set(n.id, n);
   const out: LayerNode[] = [];
+  /** Base bone → garment replacing it (a worn garment piece marked `replaces`). */
+  const replaced = new Map<string, string>();
   for (const n of baseNodes) {
     const layer = n.layer ?? 'base';
     if (hidden.has(layer) && n.sprite) {
       // keep the node for the hierarchy (children hang from it) but drop its sprite
       const { sprite: _s, ...rest } = n;
-      out.push({ ...rest, layer, band: 'body', slotRank: slotIndex(layer) });
+      out.push({ ...rest, layer, band: 'body', slotRank: slotRankIn(opts.order, layer) });
       continue;
     }
-    out.push({ ...n, layer, band: 'body', slotRank: slotIndex(layer) });
+    out.push({ ...n, layer, band: 'body', slotRank: slotRankIn(opts.order, layer) });
   }
   for (const g of garments) {
     if (hidden.has(g.slot)) continue;
@@ -287,12 +348,14 @@ export function composeViewNodes(
         order: (bone.order ?? 0) + (piece.orderBias ?? 0),
         layer: g.slot,
         band: piece.band,
-        slotRank: slotIndex(g.slot),
+        slotRank: slotRankIn(opts.order, g.slot),
         bone: bone.id,
         garment: g.id,
         bonePivot: { pivotX: bone.pivotX ?? 0.5, pivotY: bone.pivotY ?? 0.5 },
       };
       if (g.stiff) node.stiff = true;
+      if (piece.replaces && bone.id === piece.bone && !replaced.has(bone.id)) replaced.set(bone.id, g.id);
+      if (piece.overItem) node.overItem = bone.side ?? (bone.id.endsWith('_l') ? 'l' : 'r');
       if (bone.motion) node.motion = bone.motion;
       if (bone.side) node.side = bone.side;
       if (bone.joints) node.joints = bone.joints;
@@ -311,6 +374,14 @@ export function composeViewNodes(
       }
       out.push(node);
     });
+  }
+  // garments in use replace the bare parts they cover whole (and a bare hand's finger overlay)
+  if (replaced.size) {
+    for (const n of out) {
+      if ((n as LayerNode).garment || !n.sprite) continue;
+      const by = replaced.get(n.id) ?? (n.overItem && (n as LayerNode).bone ? replaced.get((n as LayerNode).bone!) : undefined);
+      if (by) (n as LayerNode).replacedBy = by;
+    }
   }
   return { nodes: sortForDraw(out), issues };
 }

@@ -25,7 +25,7 @@ Code: `packages/puppet-maker/src/engine/gemini.ts` (requests, parsing, prompts �
 | **Split into layers** | a finished character (current image or an upload) | a *layered sheet* (base body front/back + hair, shirt, jacket/cloak, pants, shoes, gloves, front & back), with the body under the clothes **filled in** → imported as a new session stamped `layered` |
 | **Add a back view** | a single front image | a front + back sheet → new session (the puppet gets a real back instead of a mirrored front) |
 | **New garment** | a layered sheet + a description and slot | a new layered sheet with the garment front / back on the same body → new session; saving adds the garment to the wardrobe for every layered puppet |
-| **Face set** | a style description + eyes / nose / mouth | a 3 × 3 sheet (`idle, blink, happy, angry, sad, surprised, hurt, dizzy, talk`) → sliced into a face set preview → saved to the playground face library |
+| **Face set** | a style description + eyes / brows / nose / mouth | a 3 × 3 sheet (`idle, blink, happy, angry, sad, surprised, hurt, dizzy, talk`) → sliced into a face set preview → saved to the playground face library |
 
 The prompts (`layersPrompt`, `backViewPrompt`, `garmentPrompt`, `faceSetPrompt`) describe **exactly
 the sheet layout the importer recognises** (see the layered sheet in

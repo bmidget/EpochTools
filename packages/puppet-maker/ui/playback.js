@@ -45,6 +45,7 @@ export class Player {
     this.fired = [];
     this.eventCursor = 0;
     this.itemShown = true;
+    this.offhandShown = true;
     const src = this.source;
     if (src.kind === 'preset') {
       if (src.preset.gait) this.rig.gaitStyle = src.preset.gait;
@@ -56,6 +57,7 @@ export class Player {
       this.duration = clipTiming(src.clip).duration;
       this.loop = !!src.clip.loop;
       this.itemShown = src.clip.itemStart !== 'hidden';
+      this.offhandShown = src.clip.offhandStart !== 'hidden';
     }
     if (this.opts.faceOverride) this.rig.expressionEngine.forcedState = this.opts.faceOverride;
     this.rig.update(0);
@@ -87,8 +89,10 @@ export class Player {
     const clip = src.clip;
     for (const m of markersBetween(clip, t0, this.t)) {
       markers.push(m);
-      if (m.type === 'grab') this.itemShown = true;
-      if (m.type === 'release') this.itemShown = false;
+      // grab / release markers show / hide the held item; value "offhand" = the other hand's item
+      const key = m.value === 'offhand' ? 'offhandShown' : 'itemShown';
+      if (m.type === 'grab') this[key] = true;
+      if (m.type === 'release') this[key] = false;
     }
     if (!this.loop && !this.noReplay && this.t > this.duration + 0.6) {
       // one-shot clips hold their last pose briefly, then replay

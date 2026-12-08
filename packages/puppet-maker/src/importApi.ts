@@ -5,8 +5,9 @@ import type { DataRepository } from '../../../shared/src/repository.ts';
 import { savePlaygroundGarment } from '../../../shared/src/puppetAssets.ts';
 import { metaErrors } from './studioApi.ts';
 import { renderBackgroundVariants } from './spriteImport/background.ts';
-import { ZONE_COLORS, boneMap, defaultBands, detectLayeredSheet, garmentKeyOf, islandImage } from './spriteImport/garments.ts';
-import type { ImportSettings } from './spriteImport/pipeline.ts';
+import { REPLACING_SLOTS, ZONE_COLORS, boneMap, defaultBands, detectLayeredSheet, garmentKeyOf, islandImage } from './spriteImport/garments.ts';
+import { type ImportSettings, garmentDefaultBands } from './spriteImport/pipeline.ts';
+import { checkRig } from './engine/rigCheck.ts';
 import { encodePng, resizeImage } from './spriteImport/raster.ts';
 import { type ImportSession, type ImportSessionStore, decodeImageBytes, isValidPuppetId } from './spriteImport/session.ts';
 
@@ -23,11 +24,13 @@ import { type ImportSession, type ImportSessionStore, decodeImageBytes, isValidP
  *   GET  /api/import/sessions/:id/variants        contact sheet of alternatives
  *   GET  /api/import/sessions/:id/layout          islands + assignments
  *   GET  /api/import/sessions/:id/layout-map.png  island id per pixel (R + G·256)
- *   GET  /api/import/sessions/:id/cut/:view       seams, landmarks, warnings
+ *   GET  /api/import/sessions/:id/cut/:view       seams, landmarks, warnings, cut checks, automatic seams
  *   GET  /api/import/sessions/:id/cut/:view.png   part index per pixel (R = role+1)
  *   GET  /api/import/sessions/:id/build           draft puppet (preview rig) + part geometry
  *   GET  /api/import/sessions/:id/sprites/:name.png
- *   GET  /api/import/sessions/:id/layers          layered sheet: tags, fits, bands, garment pieces
+ *   GET  /api/import/sessions/:id/layers          layered sheet: tags, fits, bands, garment pieces, coverage checks
+ *   POST /api/import/sessions/:id/layers/snap     fits that snap garment drawings to the body ({ islands? } → { fit })
+ *   POST /api/import/sessions/:id/layers/copy-fit fits copying a garment's size to the other view ({ garment, from, to } → { fit })
  *   GET  /api/import/sessions/:id/island/:n.png   one island's pixels (garment fitting)
  *   GET  /api/import/sessions/:id/zones/:key/:view garment zone map (zone tint + part boundaries)
  *   POST /api/import/sessions/:id/save            write to data/playground (puppet, sprites, garments)
@@ -75,6 +78,17 @@ function roundPoints<T>(value: T): T {
   return JSON.parse(JSON.stringify(value, (_k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
 }
 
+/** Zone settings that usually look wrong in motion (layers-and-outfits.md#zones). */
+export function zoneWarnings(bands: Record<string, { mode?: string } | undefined>): Array<{ key: string; text: string }> {
+  const out: Array<{ key: string; text: string }> = [];
+  for (const [key, b] of Object.entries(bands)) {
+    if (b?.mode === 'front' && !key.startsWith('hair:back')) {
+      out.push({ key, text: `${key.replace(':', ' (')}) is "In front of all": it is drawn over arms crossing the body and over the hair. Use "None" (over its own part) unless it really must cover everything.` });
+    }
+  }
+  return out;
+}
+
 export function sessionSummary(s: ImportSession): unknown {
   return { ...s.info, analysis: s.pipeline.analysis };
 }
@@ -97,6 +111,8 @@ function previewBuild(s: ImportSession) {
     topY: v.topY,
     hands: v.hands,
     handParents: v.handParents,
+    grips: v.grips ?? {},
+    fingers: v.fingers ?? {},
     parts: v.parts.map((p) => ({
       role: p.role,
       origin: p.origin,
@@ -120,6 +136,7 @@ function previewBuild(s: ImportSession) {
     scale: result.scale,
     warnings: result.warnings,
     notes: result.notes,
+    rigChecks: checkRig(result.rig),
     sprites: result.sprites.map((sp) => ({ name: sp.name, width: sp.image.width, height: sp.image.height })),
     views: roundPoints(views),
   };
@@ -331,6 +348,8 @@ export async function handleImportRequest(
           proposedSeams: state.proposal?.seams ?? [],
           areas: state.cut?.areas ?? {},
           warnings: state.warnings,
+          checks: state.checks ?? [],
+          autoSeams: state.autoSeams ?? null,
           customSeams: !!settings.cut[view]?.seams,
           paint: settings.cut[view]?.paint ?? [],
         })
@@ -357,7 +376,7 @@ export async function handleImportRequest(
           anchors[v.view] = { head: map.bbox.get('head') ?? null, torso: map.bbox.get('torso') ?? null };
           for (const g of built.garments) {
             const k = `${g.key}:${v.view}`;
-            bands[k] = settings.layers?.bands?.[k] ?? defaultBands(g.slot, g.style, v.view, map);
+            bands[k] = settings.layers?.bands?.[k] ?? garmentDefaultBands(pl, settings, g.key, v.view) ?? defaultBands(g.slot, g.style, v.view, map);
           }
         }
       }
@@ -376,15 +395,39 @@ export async function handleImportRequest(
           slot: g.slot,
           style: g.style ?? null,
           name: g.name,
+          stiff: g.stiff,
+          replace: settings.layers?.replace?.[g.key] ?? true,
+          replacing: REPLACING_SLOTS.includes(g.slot),
           views: Object.fromEntries(Object.entries(g.views).map(([v, gv]) => [v, {
             islands: gv!.islands,
             mirroredFrom: gv!.mirroredFrom ?? null,
             splitLine: gv!.splitLine ?? null,
-            pieces: gv!.pieces.map((pc) => ({ bone: pc.bone, band: pc.band, origin: pc.origin, width: pc.sprite.width, height: pc.sprite.height })),
+            cover: gv!.cover ?? [],
+            pieces: gv!.pieces.map((pc) => ({ bone: pc.bone, band: pc.band, origin: pc.origin, width: pc.sprite.width, height: pc.sprite.height, ...(pc.replaces ? { replaces: true } : {}) })),
           }])),
         })),
         keys: [...new Set(tags.filter((t) => t.view !== 'ignore').map(garmentKeyOf))],
+        coverage: layered ? pl.coverage(settings) : [],
+        zoneWarnings: layered ? zoneWarnings(settings.layers?.bands ?? {}) : [],
       }));
+      return true;
+    }
+    if (req.method === 'POST' && (sub === '/layers/snap' || sub === '/layers/copy-fit')) {
+      const body = JSON.parse((await ctx.readBody(req)) || '{}') as { islands?: number[]; garment?: string; from?: 'front' | 'back'; to?: 'front' | 'back' };
+      const pl = session.pipeline;
+      let fit: Record<string, unknown>;
+      if (sub === '/layers/snap') {
+        const ids = body.islands?.length ? body.islands : pl.layerTags(settings).filter((t) => t.view !== 'ignore').map((t) => t.islandId);
+        fit = pl.snapFits(settings, ids);
+      } else {
+        if (!body.garment || !body.from || !body.to || body.from === body.to) {
+          sendJson(res, 400, { error: 'Provide garment, from and to (front / back).' });
+          return true;
+        }
+        fit = pl.copyFits(settings, body.garment, body.from, body.to);
+      }
+      // a proposal: the studio applies it as a normal settings patch (so it can be undone)
+      sendJson(res, 200, { fit });
       return true;
     }
     const zoneMatch = sub.match(/^\/zones\/([a-z0-9_]+)\/(front|back)$/);

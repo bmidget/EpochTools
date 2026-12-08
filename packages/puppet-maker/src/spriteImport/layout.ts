@@ -7,13 +7,13 @@ import { type Mask, type Point, type Rect, labelComponents } from './raster.ts';
  */
 
 export type ViewName = 'front' | 'back';
-/** The six classic part ids (any other part id is allowed too). */
-export type PartRole = 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r';
+/** The six classic part ids plus detached neck (any other part id is allowed too). */
+export type PartRole = 'head' | 'neck' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r';
 /** `figure` = a connected body that still has to be cut into parts; otherwise a part id. */
 export type IslandRole = 'figure' | PartRole | (string & {});
 export type IslandKind = 'major' | 'caption' | 'speck';
 
-export const PART_ROLES: PartRole[] = ['head', 'torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
+export const PART_ROLES: PartRole[] = ['head', 'neck', 'torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
 
 export interface Island {
   id: number;
@@ -308,5 +308,36 @@ export function proposeAssignments(islands: Island[], notes: string[] = []): Isl
     }
   }
   out.sort((a, b) => a.islandId - b.islandId);
+  return out;
+}
+
+/**
+ * Island ids are numbered in reading order, so a background change that moves an island's top
+ * edge by a pixel can renumber neighbours on the same row. This maps old ids to new ones by
+ * matching bounds (best overlap, ≥ 50 % IoU) so tags, fits and assignments keep pointing at the
+ * same drawings.
+ */
+export function matchIslands(before: Island[], after: Island[]): Map<number, number> {
+  const iou = (a: Rect, b: Rect) => {
+    const x0 = Math.max(a.x, b.x);
+    const y0 = Math.max(a.y, b.y);
+    const x1 = Math.min(a.x + a.width, b.x + b.width);
+    const y1 = Math.min(a.y + a.height, b.y + b.height);
+    const inter = Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+    return inter / Math.max(1, a.width * a.height + b.width * b.height - inter);
+  };
+  const out = new Map<number, number>();
+  for (const o of before) {
+    let best: Island | null = null;
+    let bestScore = 0.5;
+    for (const n of after) {
+      const s = iou(o.bounds, n.bounds);
+      if (s > bestScore) {
+        bestScore = s;
+        best = n;
+      }
+    }
+    if (best) out.set(o.id, best.id);
+  }
   return out;
 }

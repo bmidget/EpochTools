@@ -1,6 +1,6 @@
 import type { FaceSetDefinition } from '../../../../shared/src/schemas.ts';
 import type { RgbaImage } from '../spriteImport/raster.ts';
-import { Painter, Path, type Rgba, downsample2, ellipsePath, hex, polyPath } from './vector.ts';
+import { Painter, Path, type Pt, type Rgba, downsample2, ellipsePath, hex, polyPath } from './vector.ts';
 
 /**
  * Built-in face feature library (eyes / noses / mouths), generated from code so it is
@@ -33,6 +33,15 @@ function render(w: number, h: number, draw: Draw): RgbaImage {
   return downsample2(p.img);
 }
 
+/** Off while rendering the brow-less copies of eye art (eyes worn together with a brows feature). */
+let BROWS_ON = true;
+
+function sameImage(a: RgbaImage, b: RgbaImage): boolean {
+  if (a.width !== b.width || a.height !== b.height) return false;
+  for (let i = 0; i < a.data.length; i++) if (Math.abs(a.data[i]! - b.data[i]!) > 2) return false;
+  return true;
+}
+
 function makeSet(
   id: string,
   feature: FaceSetDefinition['feature'],
@@ -45,9 +54,19 @@ function makeSet(
 ): GeneratedFaceSet {
   const images: Record<string, RgbaImage> = {};
   const names: Record<string, string> = {};
+  const browless: Record<string, string> = {};
   for (const [k, draw] of Object.entries(variants)) {
     images[k] = render(w, h, draw);
     names[k] = k;
+    if (feature === 'eyes') {
+      BROWS_ON = false;
+      const bare = render(w, h, draw);
+      BROWS_ON = true;
+      if (!sameImage(bare, images[k]!)) {
+        images[`${k}_nobrow`] = bare;
+        browless[k] = `${k}_nobrow`;
+      }
+    }
   }
   return {
     def: {
@@ -56,7 +75,8 @@ function makeSet(
       name,
       spriteRoot: `FaceParts/${id}`,
       variants: names,
-      ...(feature === 'eyes' ? { mirror: true } : {}),
+      ...(Object.keys(browless).length ? { browless } : {}),
+      ...(feature === 'eyes' || feature === 'brows' ? { mirror: true } : {}),
       size,
       aspect: Math.round((h / w) * 1000) / 1000,
       tags,
@@ -104,6 +124,7 @@ function spiral(p: Painter, W: number, cy: number, r: number, lw: number): void 
 
 /** Brow: `slant` > 0 = inner end lower (angry), < 0 = inner end higher (sad). */
 function brow(p: Painter, W: number, y: number, half: number, slant: number, lw: number, arch = 0): void {
+  if (!BROWS_ON) return;
   const cx = W * 0.5;
   p.stroke(new Path().moveTo(cx - half, y - slant).quadTo(cx, y - arch - (slant * 0.1), cx + half, y + slant), INK, lw);
 }
@@ -452,6 +473,7 @@ function eyesNarrow(): GeneratedFaceSet {
     p.stroke(new Path().moveTo(cx - hw * 0.8, cy + ht * 0.9).quadTo(cx, cy + ht * 1.6, cx + hw * 0.8, cy + ht * 0.9), INK, W * 0.035);
   };
   const thickBrow = (y: number, slant: number): Draw => (p, W, H) => {
+    if (!BROWS_ON) return;
     const cx = W * 0.5;
     p.fill(polyPath([[cx - W * 0.4, H * y - slant * H], [cx + W * 0.4, H * y + slant * H], [cx + W * 0.38, H * y + slant * H + H * 0.09], [cx - W * 0.38, H * y - slant * H + H * 0.07]]), INK);
   };
@@ -773,6 +795,72 @@ function mouthLips(): GeneratedFaceSet {
   }, ['feminine', 'lips']);
 }
 
+function mouthSoftLips(): GeneratedFaceSet {
+  // painted look (like the Girl start example): no outline, rose upper lip, light pink lower lip
+  // with a highlight, one tapered dark lip line that runs past the left corner (broken near the
+  // right one), a short shadow under the lower lip
+  const W0 = 128;
+  const H0 = 72;
+  const UPPER = hex('#d9737c');
+  const LOWER = hex('#ee9c9e');
+  const LINE = hex('#3a1d1d');
+  const lips = (smile: number, open: number, squeeze = 1, teeth = false): Draw => (p, W, H) => {
+    const cx = W * 0.5;
+    const cy = H * 0.44;
+    const hw = W * 0.27 * squeeze;
+    const lift = smile * H * 0.16;
+    const cornerY = cy - lift;
+    const midY = cy + H * 0.03 + Math.max(0, smile) * H * 0.05;
+    const gap = open * H;
+    // mouth opening + teeth / tongue
+    if (open > 0.02) {
+      const hole = new Path().moveTo(cx - hw * 0.9, cornerY + H * 0.01).quadTo(cx, midY - H * 0.03, cx + hw * 0.9, cornerY + H * 0.01).quadTo(cx, midY + gap * 2, cx - hw * 0.9, cornerY + H * 0.01).close();
+      p.fill(hole, MOUTH);
+      p.setClip(hole);
+      if (teeth) p.fill(polyPath([[0, 0], [W, 0], [W, midY + gap * 0.5], [0, midY + gap * 0.5]]), TOOTH);
+      else p.fill(ellipsePath(cx + hw * 0.1, midY + gap * 1.2, hw * 0.5, gap * 0.6), TONGUE);
+      p.setClip(null);
+    }
+    // lower lip: a rounded trapezoid (shifted down when open)
+    const ly = midY + gap;
+    const lower = new Path()
+      .moveTo(cx - hw * 0.92, cornerY + gap * 0.4 + H * 0.01)
+      .quadTo(cx, ly, cx + hw * 0.92, cornerY + gap * 0.4 + H * 0.01)
+      .quadTo(cx + hw * 0.6, ly + H * 0.26, cx + hw * 0.05, ly + H * 0.27)
+      .quadTo(cx - hw * 0.6, ly + H * 0.25, cx - hw * 0.92, cornerY + gap * 0.4 + H * 0.01)
+      .close();
+    p.fill(lower, LOWER);
+    p.fill(ellipsePath(cx + hw * 0.18, ly + H * 0.12, hw * 0.26, H * 0.04), hex('#fff4f0', 0.65));
+    // upper lip: cupid's bow
+    const upper = new Path()
+      .moveTo(cx - hw, cornerY)
+      .quadTo(cx - hw * 0.6, cy - H * 0.17, cx - hw * 0.12, cy - H * 0.15)
+      .quadTo(cx, cy - H * 0.11, cx + hw * 0.15, cy - H * 0.16)
+      .quadTo(cx + hw * 0.65, cy - H * 0.16, cx + hw, cornerY)
+      .quadTo(cx, midY + H * 0.005, cx - hw, cornerY)
+      .close();
+    p.fill(upper, UPPER);
+    // the lip line: pointed far left, thick, thinning toward the right; a short stroke at the right corner
+    const sag = (midY - (cornerY + cornerY) / 2) / H;
+    p.fill(browPath(W, H, { x0: (cx - hw * 1.4) / W, y0: (cornerY - lift * 0.3) / H - 0.03, x1: (cx + hw * 0.45) / W, y1: midY / H - 0.005, arch: -sag * 0.55, peak: 0.35, t0: 0.02, tMid: 0.1, t1: 0.06 }), LINE);
+    p.fill(browPath(W, H, { x0: (cx + hw * 0.62) / W, y0: midY / H - 0.02, x1: (cx + hw * 1.12) / W, y1: (cornerY - lift * 0.3) / H - 0.03, arch: -sag * 0.15, peak: 0.5, t0: 0.06, tMid: 0.07, t1: 0.03 }), LINE);
+    // shadow under the lower lip
+    p.fill(browPath(W, H, { x0: (cx - hw * 0.32) / W, y0: (ly + H * 0.33) / H, x1: (cx + hw * 0.36) / W, y1: (ly + H * 0.32) / H, arch: -0.02, peak: 0.5, t0: 0.03, tMid: 0.065, t1: 0.03 }), LINE);
+  };
+  return makeSet('mouth_soft_lips', 'mouth', 'Soft pink lips', 0.24, W0, H0, {
+    idle: lips(0.04, 0),
+    happy: lips(0.5, 0.06, 1.06, true),
+    angry: lips(-0.3, 0.06, 0.9, true),
+    sad: lips(-0.4, 0),
+    surprised: lips(0, 0.14, 0.7),
+    hurt: lips(-0.2, 0.08, 1, true),
+    dizzy: (p, W, H) => {
+      lips(0, 0)(p, W, H);
+    },
+    talk: lips(0.1, 0.1),
+  }, ['painted', 'feminine', 'lips', 'pink']);
+}
+
 function mouthFangs(): GeneratedFaceSet {
   // monster / vampire: two fangs over the lower lip
   const W0 = 124;
@@ -884,6 +972,112 @@ function mouthMustache(): GeneratedFaceSet {
 }
 
 // ---------------------------------------------------------------------------
+// Brow sets (screen-left brow: outer end at the left, inner end — toward the nose — at the right).
+// Brows only need `idle`: for other expressions they move (BROW_MOTION in engine/face.ts).
+// ---------------------------------------------------------------------------
+
+interface BrowShape {
+  /** Outer / inner end (fractions of W, H). */
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Arch height above the chord (fraction of H) and where its peak sits (0 = outer, 1 = inner). */
+  arch: number;
+  peak?: number;
+  /** Thickness at the outer / inner end and at the peak (fractions of H). */
+  t0: number;
+  t1: number;
+  tMid?: number;
+}
+
+/** Closed outline of a tapered brow following a curved centre line. */
+function browPath(W: number, H: number, b: BrowShape, n = 40): Path {
+  const peak = b.peak ?? 0.4;
+  const ax = b.x0 * W;
+  const ay = b.y0 * H;
+  const bx = b.x1 * W;
+  const by = b.y1 * H;
+  // control point so the curve's highest point sits near `peak`
+  const cx = ax + (bx - ax) * peak;
+  const cy = ay + (by - ay) * peak - b.arch * H * 2;
+  const at = (t: number): [number, number] => [
+    (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx,
+    (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * cy + t * t * by,
+  ];
+  const thick = (t: number): number => {
+    const mid = b.tMid ?? (b.t0 + b.t1) / 2;
+    const v = t < peak ? b.t0 + (mid - b.t0) * Math.sin(((t / peak) * Math.PI) / 2) : mid + (b.t1 - mid) * ((t - peak) / (1 - peak));
+    return v * H;
+  };
+  const top: Pt[] = [];
+  const bot: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const [x, y] = at(t);
+    const [x2, y2] = at(Math.min(1, t + 1e-3));
+    const [x1, y1] = at(Math.max(0, t - 1e-3));
+    let nx = -(y2 - y1);
+    let ny = x2 - x1;
+    const l = Math.hypot(nx, ny) || 1;
+    nx /= l;
+    ny /= l;
+    if (ny > 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const h = thick(t) / 2;
+    top.push([x + nx * h, y + ny * h]);
+    bot.push([x - nx * h, y - ny * h]);
+  }
+  // round the thick inner end with a few points
+  const [ex, ey] = at(1);
+  const cap: Pt[] = [];
+  const r = thick(1) / 2;
+  for (let k = 1; k < 6; k++) {
+    const a = -Math.PI / 2 + (k / 6) * Math.PI;
+    cap.push([ex + Math.cos(a) * r * 0.8, ey + Math.sin(a) * r]);
+  }
+  return polyPath([...top, ...cap, ...bot.reverse()]);
+}
+
+function browSet(id: string, name: string, size: number, w: number, h: number, draw: Draw, tags: string[]): GeneratedFaceSet {
+  return makeSet(id, 'brows', name, size, w, h, { idle: draw }, tags);
+}
+
+function brows(): GeneratedFaceSet[] {
+  const W0 = 110;
+  const H0 = 44;
+  return [
+    browSet('brows_thin', 'Thin', 0.24, W0, H0, (p, W, H) => {
+      p.fill(browPath(W, H, { x0: 0.08, y0: 0.66, x1: 0.92, y1: 0.6, arch: 0.2, t0: 0.06, t1: 0.16, tMid: 0.14 }), hex('#3a281d'));
+    }, ['simple', 'natural']),
+    browSet('brows_soft', 'Soft', 0.25, W0, H0, (p, W, H) => {
+      p.fill(browPath(W, H, { x0: 0.06, y0: 0.7, x1: 0.93, y1: 0.58, arch: 0.2, t0: 0.08, t1: 0.34, tMid: 0.26, peak: 0.45 }), hex('#6b4a33'));
+    }, ['soft', 'brown']),
+    browSet('brows_bold', 'Bold', 0.27, W0, H0, (p, W, H) => {
+      p.fill(browPath(W, H, { x0: 0.05, y0: 0.5, x1: 0.9, y1: 0.56, arch: 0.05, t0: 0.26, t1: 0.42, tMid: 0.4, peak: 0.5 }), hex('#231712'));
+    }, ['heroic', 'stern', 'thick']),
+    browSet('brows_arched', 'High arch', 0.25, W0, H0, (p, W, H) => {
+      p.fill(browPath(W, H, { x0: 0.06, y0: 0.8, x1: 0.94, y1: 0.66, arch: 0.34, t0: 0.05, t1: 0.12, tMid: 0.16, peak: 0.35 }), hex('#2b1d16'));
+    }, ['elegant', 'feminine']),
+    browSet('brows_bushy', 'Bushy', 0.3, W0, 52, (p, W, H) => {
+      const FUR = hex('#8a7a6a');
+      p.fillStroke(browPath(W, H, { x0: 0.05, y0: 0.62, x1: 0.88, y1: 0.58, arch: 0.16, t0: 0.3, t1: 0.46, tMid: 0.5, peak: 0.45 }), FUR, INK, 4);
+      // tufts
+      for (let k = 0; k < 7; k++) {
+        const x = W * (0.14 + k * 0.11);
+        const y = H * (0.4 + Math.sin(k * 1.7) * 0.05);
+        p.stroke(new Path().moveTo(x, y + H * 0.1).quadTo(x - W * 0.03, y - H * 0.04, x - W * 0.06, y - H * 0.1), INK, 3);
+      }
+    }, ['old', 'dwarf', 'wizard']),
+    browSet('brows_outlined', 'Outlined (golden)', 0.25, W0, H0, (p, W, H) => {
+      p.fillStroke(browPath(W, H, { x0: 0.07, y0: 0.7, x1: 0.9, y1: 0.5, arch: 0.22, t0: 0.08, t1: 0.32, tMid: 0.3, peak: 0.5 }), hex('#c9a049'), INK, 4);
+    }, ['blonde', 'outlined', 'painted']),
+  ];
+}
+
+// ---------------------------------------------------------------------------
 // Nose sets
 // ---------------------------------------------------------------------------
 
@@ -944,7 +1138,8 @@ export function builtinFaceSets(): GeneratedFaceSet[] {
     eyesBead(), eyesRound(), eyesSparkle(), eyesSleepy(), eyesFierce(), eyesButton(),
     eyesAlmond(), eyesBigPupil(), eyesNarrow(), eyesLashes(),
     mouthLine(), mouthCartoon(), mouthCat(), mouthToothy(),
-    mouthSmall(), mouthSmirk(), mouthLips(), mouthFangs(), mouthMustache(),
+    mouthSmall(), mouthSmirk(), mouthLips(), mouthFangs(), mouthMustache(), mouthSoftLips(),
+    ...brows(),
     ...noses(),
   ];
 }

@@ -13,6 +13,7 @@ import type { Point } from './raster.ts';
 
 export type PartKind =
   | 'torso'
+  | 'neck'
   | 'head'
   | 'arm'
   | 'forearm'
@@ -147,6 +148,7 @@ export const SOFT_PRESET: SoftParams = { amount: 0.035, stiffness: 170, damping:
 
 export const KIND_LABEL: Record<PartKind, string> = {
   torso: 'Torso',
+  neck: 'Neck',
   head: 'Head',
   arm: 'Upper arm',
   forearm: 'Forearm',
@@ -177,6 +179,7 @@ const BASE_ORDER: Record<PartKind, number> = {
   arm: 2.2,
   extra_arm: 1.8,
   torso: 4,
+  neck: 4.2,
   cloth: 3.5,
   tail: 0.5,
   wing: 0.7,
@@ -193,6 +196,8 @@ export function defaultMotion(kind: PartKind, side: Side | null): MotionSpec {
   switch (kind) {
     case 'torso':
       return { type: 'body' };
+    case 'neck':
+      return { type: 'rigid' };
     case 'head':
       return { type: 'head' };
     case 'arm':
@@ -367,7 +372,8 @@ export function resolveParts(
     else if (BUILTIN_PARTS.some((b) => b.id === id)) {
       const b = BUILTIN_PARTS.find((x) => x.id === id)!;
       out.set(id, { ...b, motion: { ...b.motion } as MotionSpec });
-    } else out.set(id, makePart(id, 'accessory', null, 'torso', false, id));
+    } else if (id === 'neck') out.set(id, makePart('neck', 'neck', null, 'torso', true, 'Neck'));
+    else out.set(id, makePart(id, 'accessory', null, 'torso', false, id));
   }
   // Name split limbs for what they are now: the piece above the elbow / knee.
   for (const side of ['l', 'r'] as const) {
@@ -383,6 +389,9 @@ export function resolveParts(
     const p = out.get(id);
     if (p) out.set(id, { ...p, ...e } as PartSpec);
   }
+  // If a separate neck part exists, parent head to neck so torso -> neck -> head animates cleanly.
+  const headPart = out.get('head');
+  if (headPart && out.has('neck') && !overrides?.edits?.['head']?.parent) headPart.parent = 'neck';
   // parents must exist
   for (const p of out.values()) {
     if (p.parent && !out.has(p.parent)) p.parent = 'torso';

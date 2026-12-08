@@ -355,4 +355,49 @@ describe('Layered sheets — detached head on headless body suit', () => {
     assert.ok(head.origin.y + head.sprite.height > torso.origin.y, 'chin overlaps top of neck');
     assert.ok(head.origin.y < torso.origin.y, 'head sits above torso');
   });
+
+  it('maps 4-piece 2x2 grids for boots and gloves deterministically', async () => {
+    const { assignFourPieceGridTags } = await import('../../packages/puppet-maker/src/spriteImport/garments.ts');
+    const mk = (id: number, x: number, y: number) => ({
+      id,
+      bounds: { x, y, width: 40, height: 40 },
+      area: 1200,
+      centroid: { x: x + 20, y: y + 20 },
+      kind: 'major' as const,
+      attachTo: null,
+    });
+    const grid = [mk(10, 10, 10), mk(11, 100, 10), mk(12, 10, 100), mk(13, 100, 100)];
+    const boots = assignFourPieceGridTags(grid, 'shoes');
+    assert.deepEqual(
+      boots.map((t) => [t.islandId, t.view, t.side]),
+      [
+        [10, 'front', 'l'],
+        [11, 'front', 'r'],
+        [12, 'back', 'l'],
+        [13, 'back', 'r'],
+      ]
+    );
+    const gloves = assignFourPieceGridTags(grid, 'gloves');
+    assert.deepEqual(
+      gloves.map((t) => [t.islandId, t.slot, t.view, t.side]),
+      [
+        [10, 'gloves', 'front', 'l'],
+        [11, 'gloves', 'front', 'r'],
+        [12, 'gloves', 'back', 'l'],
+        [13, 'gloves', 'back', 'r'],
+      ]
+    );
+  });
+
+  it('resolves separate neck part with kind neck and torso parent', async () => {
+    const { resolveParts } = await import('../../packages/puppet-maker/src/spriteImport/parts.ts');
+    const parts = resolveParts(undefined, [], ['neck'], 'humanoid');
+    const neck = parts.find((p) => p.id === 'neck');
+    const head = parts.find((p) => p.id === 'head');
+    assert.ok(neck);
+    assert.equal(neck.kind, 'neck');
+    assert.equal(neck.parent, 'torso');
+    assert.equal(neck.label, 'Neck');
+    assert.equal(head?.parent, 'neck');
+  });
 });

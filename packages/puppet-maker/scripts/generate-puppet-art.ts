@@ -2,7 +2,8 @@
  * Regenerates the built-in puppet art and its JSON definitions under data/master/Sprites:
  *   FaceParts/face_sets.json + FaceParts/<set>/<expression>.png   (eyes / noses / mouths)
  *   Props/props.json + Props/<prop>/*.png                          (treasure chest, door)
- *   Items/iron_sword/{front,back}.png                               (reference sword)
+ *   Items/iron_sword/{front,back}.png                               (reference sword, painted style)
+ *   Props/props.json → items                                       (held item profiles: sword, bellows, spinner, shield)
  *
  *   node packages/puppet-maker/scripts/generate-puppet-art.ts [repoRoot]
  *
@@ -62,7 +63,9 @@ const props: PropsFile & { items: unknown[] } = {
       layer: 'behind',
     },
   ],
-  // Reference held items for previewing the item animations (the game maps its own items by grip).
+  // Held item profiles for previewing item animations (docs/puppets/animation-clips.md#held-items).
+  // The game maps its own items by grip type; campaign items (bellows, spinner, shield) get a
+  // profile here so the studio can hold them: grip point, main axis, layer relative to the hand.
   items: [
     {
       id: 'iron_sword',
@@ -70,10 +73,62 @@ const props: PropsFile & { items: unknown[] } = {
       grip: 'one_hand_blade',
       held: {
         height: 0.95,
-        hold: 'hang',
+        hold: 'thrust',
+        // the blade points up from the grip; the fist closes over the leather grip
+        axis: 90,
+        layer: 'grip',
         views: {
           front: { sprite: 'Items/iron_sword/front', grip: sword.grip },
           back: { sprite: 'Items/iron_sword/back', grip: sword.grip },
+        },
+      },
+    },
+    {
+      id: 'wind_bellows',
+      name: 'Wind Bellows',
+      grip: 'tool',
+      held: {
+        height: 0.6,
+        hold: 'hang',
+        // held by the right handle; the body (and the nozzle) hangs away from the hand
+        axis: -98,
+        layer: 'grip',
+        views: {
+          front: { sprite: 'Items/wind_bellows/front', grip: [238, 70] },
+          back: { sprite: 'Items/wind_bellows/back', grip: [245, 80] },
+        },
+      },
+    },
+    {
+      id: 'clockwork_spinner',
+      name: 'Clockwork Spinner',
+      grip: 'device',
+      held: {
+        height: 0.7,
+        hold: 'raise',
+        // held by the handle under the dial; the device stands up from the fist
+        axis: 90,
+        layer: 'grip',
+        views: {
+          front: { sprite: 'Items/clockwork_spinner/front', grip: [250, 432] },
+          back: { sprite: 'Items/clockwork_spinner/back', grip: [188, 432] },
+        },
+      },
+    },
+    {
+      id: 'ricochet_shield',
+      name: 'Ricochet Shield',
+      grip: 'shield',
+      held: {
+        height: 0.8,
+        hold: 'brace',
+        // strapped to the forearm: the straps run along the hand's axis; the face covers the hand
+        // seen from the front, the arm passes in front of the straps seen from behind
+        axis: 0,
+        layer: 'over',
+        views: {
+          front: { sprite: 'Items/ricochet_shield/front', grip: [230, 229], layer: 'over' },
+          back: { sprite: 'Items/ricochet_shield/back', grip: [231, 229], layer: 'under' },
         },
       },
     },
@@ -81,4 +136,4 @@ const props: PropsFile & { items: unknown[] } = {
 };
 fs.writeFileSync(path.join(sprites, 'Props', 'props.json'), JSON.stringify(props, null, 2) + '\n');
 
-console.log(`Wrote ${sets.length} face sets, 2 props and the reference sword under ${path.relative(root, sprites)}`);
+console.log(`Wrote ${sets.length} face sets, 2 props, the reference sword and ${props.items.length} held item profiles under ${path.relative(root, sprites)}`);

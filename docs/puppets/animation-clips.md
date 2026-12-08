@@ -38,7 +38,9 @@ expression engine blinks. A clip overrides the body pose; the rig keeps doing th
 | `view` | `front`, `back` or `any` — the view the clip is authored for (doors are opened from behind). |
 | `idle` | 0..1 — amount of breathing layered under the clip (torso ±0.9°, head ±0.7°). |
 | `grounded` | Plant the lowest foot on the ground (default true). `body.y` then lifts the planted puppet. |
-| `requires.item` | `any` or a grip type (`one_hand_blade`). `itemStart`: `held` / `hidden`; `hand`: `r` / `l`. |
+| `requires.item` | `any` or a grip type (`one_hand_blade`, `tool`, `device`, `shield` — [held items](#held-items)). `itemStart`: `held` / `hidden`; `hand`: `r` / `l` (the item's hand). |
+| `requires.offhand` | Grip type of an item in the **other** hand (a shield). `offhandStart`: `held` / `hidden`. |
+| `itemFrame` | `hand`: `item` / `offItem` are measured from the hand's axis ([held items](#held-items)). Every shipped clip uses it; missing = legacy angles (from upright). |
 | `requires.prop`, `propAt` | Prop kind (`door`, `chest`) and where it stands: [forward, up] in puppet heights. |
 | `overlap` | 0..0.5 — overlapping action: joints further down a chain start later and catch up ([below](#overlap)). |
 | `depth` | Default limb depth for the clip (`{ arm_l: 'front' … }`, missing = `auto`) ([below](#limb-depth)). |
@@ -60,7 +62,9 @@ All angles are **anatomical degrees**, independent of which way the art faces:
 | `leg_l`, `leg_r` | `[hip, knee, ankle]` | thigh forward · bend the knee (shin goes back) · **ankle = foot angle to the ground** (0 = flat, + = toes up) |
 | `torso`, `head` | deg | lean / nod forward |
 | `body` | `{ x, y, rot }` | forward offset, lift above the planted position (rig px at a 550 px tall rig; scaled with the puppet), lean of the whole body |
-| `item` | deg | held item relative to the hand: 0 = as drawn (pointing away from the hand), + = tipped forward. ≈ 90 puts a blade across the fist, ≈ 140 continues the forearm, ≈ 300 points it down at the hip |
+| `item` | deg | held item, from the hand's axis like one more joint after the wrist: 0 = the item continues the hand (a blade pointing on past the knuckles), 90 = at a right angle, tipped forward (a sword held in a fist), + = forward. Same look on every rig ([held items](#held-items)) |
+| `offItem` | deg | the off-hand item (the other hand than `clip.hand`), same frame |
+| `hands` | `{ arm_l?, arm_r? }`: `auto` · `grip` · `open` | discrete like `face`: `grip` closes the fingers over a held item (what `auto` does when holding), `open` shows the item over the open hand (offering it) |
 | `prop` | 0..1 | prop progress (door / lid open) — tweened like any channel so the prop stays in sync |
 | `face` | expression | applied from the start of the move into this stop, until another stop sets one |
 | `depth` | `{ arm_l?, arm_r?, leg_l?, leg_r? }`: `auto` · `rig` · `front` · `face` · `back` | discrete like `face`: from the start of the move into this stop ([limb depth](#limb-depth)) |
@@ -77,7 +81,9 @@ With `f` = art facing (+1 right, −1 left), rotations in screen convention (+ =
 ```
 arm:  upper = −shoulder·f    mid = −elbow·f    end = −wrist·f
 leg:  upper = −hip·f         mid = +knee·f     end = (−ankle·f) − (upper + mid)
-torso = torso·f   head = head·f   bodyRot = body.rot·f   item = item·f
+torso = torso·f   head = head·f   bodyRot = body.rot·f
+item (itemFrame hand): direction = gripAxis − handRot + item·f   (rig degrees, y up; see held items)
+item (legacy):         sprite rotation = handRot + item·f
 bodyOffsetX = body.x·f·k   air = body.y·k        k = rig.height / 550
 ```
 
@@ -115,6 +121,26 @@ trick); **legs: the whole leg**, but `front` legs stay under the torso (the hip 
 over the other limbs. A single-sprite limb (no lower segment) moves as a whole. `front` = just above
 the torso group, `face` = above everything, `back` = below everything. The held item is drawn with
 its hand, so a sword held behind the back goes behind the body.
+
+### Limb rules of a rig (walks and clips)
+
+A character drawn in a 3/4 pose has arms that should not disappear behind the body when they swing
+back, and a near leg that is always the front leg — that is a property of the **rig**, not of each
+clip. `rig.views[view].limbDepth` (edited in *Joints & motion → Arms & legs vs the body*) gives each
+limb a rule for that view, in screen terms:
+
+| Rule | Meaning |
+| --- | --- |
+| `rig` (default) | the rig's layer order; clips' `auto` depth still brings a raised arm in front |
+| `swing` | in front of the body when the limb swings forward, behind when it swings back — in walks (from the gait) and in clips (from the pose); flipped for the back view like clip depths |
+| `front` | always in front of the body (a leg: the front leg, over the other leg) |
+| `back` | always behind the body |
+
+Precedence per limb and frame (`resolveLimbDepths`, `engine/clips.ts`): the clip's **explicit** depth
+→ the rule (`front` / `back`, or `swing` when the limb is clearly forward / back) → the clip's `auto`
+depth → the rig order. Walks have no clip, so the rules are what lay the limbs out there (the swing
+angle comes from the gait: `walkSwing` in `ui/renderer.js`). Girl start: the far arm stays in front,
+the near arm swings, the right leg is the front leg (front view).
 
 ## Reach targets
 
@@ -188,18 +214,83 @@ including across a loop's wrap (`markersBetween`).
 | --- | --- |
 | `contact` | apply the hit / press / pick-up now (damage frame, switch press). |
 | `sfx` / `vfx` | play the sound / effect named in `value`. |
-| `grab` / `release` | show / hide the held item (attach to / detach from the hand). |
+| `grab` / `release` | show / hide the held item (attach to / detach from the hand); `value: "offhand"` = the off-hand item. |
 | `prop` | advance the prop's state machine (`value`: `open`). The visual is driven by the `prop` channel. |
 | `event` | a gameplay cue named in `value` (e.g. `walk_through` after a door opens). |
 
-## Items & props
+## Held items
 
-* Items attach to the grip node `hand_r` / `hand_l` (`clip.hand`), drawn with the item's `grip`
-  point on the node, rotated by the hand's world rotation plus the `item` channel. Visibility starts
-  from `itemStart` and follows `grab` / `release` markers. Reference item: `iron_sword`
-  (`Props/props.json → items`, grip type `one_hand_blade`). The game maps its own items by grip type.
-* Clips draw the held item right after its hand (so it follows the arm's depth); procedural
-  presets still draw it on top.
+Code: `packages/puppet-maker/src/engine/held.ts` (maths, grip types, profiles), `ui/renderer.js`
+(drawing), `ui/scene.js` (clip scene). Tests: `tests/puppet-maker/held-items.test.ts`.
+
+**Grip frame.** Each hand has a grip node `hand_l` / `hand_r` (no sprite): the point an item's
+`grip` lands on, and the rest **hand axis** `grip.axis` (rig degrees, y up: wrist → knuckles; the
+importer measures it, *Joints & motion → Hands & grips* edits it; missing = the axis of the bone the
+grip hangs from). With `clip.itemFrame: "hand"` the `item` channel is an angle from that axis, like
+one more joint after the wrist:
+
+```
+direction (rig deg, y up) = gripAxis − handRot + (item + held.angle) · f
+sprite rotation (canvas)  = −(direction − held.axis)        (mirrored for art facing left)
+```
+
+`handRot` is the hand's world rotation this frame (canvas degrees, 0 at rest), `f` the art facing.
+Because the axis belongs to the rig, one clip holds a sword the same way on an A-posed hero and on a
+puppet whose hands hang straight down. Values to remember: `0` continues the hand, `90` is a sword in
+a fist (blade forward when the arm hangs), `180` points back up the arm.
+
+*Legacy clips* (no `itemFrame`) keep the old rule — the item sprite turns with the hand from
+upright, `item` + = clockwise facing right. `legacyItemToHand(a) = 180 − a` converts them exactly for
+hands hanging straight down (what the legacy values were authored on);
+`scripts/migrate-clip-items.ts` migrated the shipped clips once, the clip editor has a *Convert to
+hand frame* button for playground ones. Procedural presets (walk armed) still use the legacy rule.
+
+**Fingers over the handle.** The importer cuts a **finger overlay** from each hand: the part of the
+hand (and of a glove on it) beyond a line a little before the grip point — or a region lassoed in
+*Joints & motion → Hands & grips*. Overlays are nodes `fingers_l` / `fingers_r` (`overItem`, riding
+the hand bone, same sprite size and pivot) and glove pieces with `overItem: true`. They are **only
+drawn when that hand holds an item in the `grip` layer**, right after the item:
+
+```
+… forearm, hand, glove (+ sleeve pieces) → ITEM → finger overlays (base, then glove)
+```
+
+so the fist closes around the handle without any new art; an empty hand draws nothing extra. A hand
+pose `open` (the `hands` channel) skips the overlays: the item lies over the open hand.
+
+**Item layers** (`held.layer`, per view `held.views.<view>.layer`): `grip` (default, above),
+`over` — over the whole hand (a shield seen from the front), `under` — just below the hand's
+forearm and hand (a shield seen from behind, the arm in front of its straps). Items are drawn with
+their hand, so they follow its depth (behind the body when the arm swings back).
+
+**Grip types** (clips require one; the game maps its own items): `one_hand_blade` (sword, knife),
+`tool` (held by a handle and pointed — the bellows), `device` (held up by a handle — the clockwork
+spinner), `shield` (strapped to the off-hand forearm). An item names its grip in `grip` /
+`held.grip`, else it follows from `held.hold` (`thrust` → blade, `hang` → tool, `raise` → device,
+`brace` → shield).
+
+**Item profiles** (`Props/props.json → items`, playground overrides in
+`data/playground/sprites/Props/props.json`): for previews and as the reference for engines —
+
+| Field | Meaning |
+| --- | --- |
+| `grip` | grip type |
+| `held.height` | size in metres (the sprite is scaled to it; 1 unit = 1 m) |
+| `held.views.<front/back>.sprite`, `.grip` | art per view and the grip point in its pixels |
+| `held.axis` | the item's main axis in its sprite (degrees, y up; 90 = pointing up from the grip) |
+| `held.angle` | extra angle added to the clip's `item` (an item naturally held tilted) |
+| `held.layer`, `held.views.<v>.layer` | `grip` / `over` / `under` (above) |
+
+The Animations step has an **✋ Grip** editor: pause, drag the item on the canvas to move where the
+hand holds it, Shift+drag to turn it (`held.angle`), set size / axis / layer, save (playground). A
+knob on each held item (when pose handles are on) turns the stop's `item` / `offItem` channel.
+
+**Two hands.** `clip.hand` holds the item, the other hand the off-hand item (`requires.offhand`,
+`offItem`, `offhandStart`, markers with `value: "offhand"`). Two-handed grips on one item are not
+modelled yet (a second hand can use a reach target).
+
+## Props
+
 * Props stand on the ground at `propAt` (puppet heights, forward / up) and draw `behind` the
   puppet, `between` its body and the hands in front of it (renderer option `between`, drawn just
   before the first hand that comes in front), or in `front` (`props.json → layer`). Drawing rules for
@@ -213,14 +304,17 @@ including across a loop's wrap (`markersBetween`).
 
 * Left: the ideal animation set with what this puppet plays per slot (library default, the puppet's
   own pick, fallback or missing) plus other clips. Procedural slots (walk / run) show as procedural.
-* Centre: live preview with the prop and held item. Pause → **pose handles** on elbows, wrists,
-  knees, ankles, neck (torso lean), head top and pelvis (body x / y); dragging one rotates the joint
-  above it. Onion skin ghosts the previous and next stops.
+* Centre: live preview with the prop and the held items (toolbar: *Item* for the clip's hand,
+  *Off-hand*, ✋ *Grip* editor). Pause → **pose handles** on elbows, wrists, knees, ankles, neck
+  (torso lean), head top and pelvis (body x / y), and a knob on each held item (its `item` /
+  `offItem` angle); dragging one rotates the joint above it. Onion skin ghosts the previous and next
+  stops.
 * Bottom: the timeline — hatched = move, solid = hold; drag a block's right edge to retime; click a
   stop to select & pose it; `+ Stop` copies the selected pose; markers sit under the track.
 * Right: slot info and *this puppet plays …* (per-puppet choice), clip settings (overlap, default
-  limb depth, reach anchor), the selected stop's channels (empty = carried over, shown greyed) incl.
-  limb depth selects and reach targets (weight, forward, up), markers, save. Reach targets show as
+  limb depth, reach anchor, item / off-hand needs, item hand), the selected stop's channels (empty =
+  carried over, shown greyed) incl. item / off-hand angles, hand poses, limb depth selects and reach
+  targets (weight, forward, up), markers, save. Reach targets show as
   red crosshairs on the canvas; drag one to move the target.
 * Master clips are never edited: saving writes a playground copy with the same id (the merged data
   uses it). New clips are created with `+ New clip` / `Duplicate`.

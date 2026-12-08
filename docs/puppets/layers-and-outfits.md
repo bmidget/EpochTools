@@ -56,8 +56,16 @@ Defaults (`defaultBands`, overridable per garment and view in `layers.bands["<ke
   shoulders — is `body` (over the head). *Why the neck strip and not "everything below the chin":*
   with a straight line the shoulders of a shirt cut across the hair in a hard horizontal edge; hair
   that falls beside the neck drapes over the shoulders in the drawings, so it stays on top.
-* **cloak, front view** — mode `split` at 14 % of the torso height: hood / collar above on the torso,
-  cape below `behind` the body (and on a spring). Back view — on the torso over the back.
+  **Long hair** that the arms should be drawn in front of (it hangs behind the shoulders in the
+  reference) sets `drape: "behind"`: everything below the chin goes behind the body. `chin` (fraction
+  of the head height, default 0.92, 0.8 with `drape: "behind"`) says where "below the chin" starts —
+  raise it if a hood or collar around the neck is cut flat by the hair. (*Outfit step → Zones:
+  "Long hair hangs behind the shoulders and arms"*, *Chin line*.)
+* **cloak, front view** — mode `split`: the hood / collar above the line on the torso, the cape below
+  `behind` the body (and on a spring). The line is at 16 % of the **placed drawing's** height (or 14 %
+  of the torso, whichever is lower), so it follows the hood wherever the cloak is placed. Hood folds
+  that hang lower than a straight line: lasso them *Over its part* (Girl start traces her hood with
+  one stroke). Back view — on the torso over the back.
 * everything else — `body`.
 
 **Painting zones** (Outfit step → select a garment → *Zones*): show the zone map (tint per zone,
@@ -66,6 +74,48 @@ dark lines where the body part changes), then paint with a brush or a lasso. A s
 **body part** the pixels ride, or both; later strokes win. Use it for a sleeve cuff that should ride
 the hand, a thigh boot's top on the thigh, a scarf end that should hang behind, etc. The zone map is
 served by `GET /api/import/sessions/:id/zones/:key/:view`.
+
+## Placement (fitting drawings on the body)
+
+Code: `src/spriteImport/garments.ts` (`snapFit`, `coverageIssues`), `src/spriteImport/pipeline.ts`
+(`snapFits`, `copyFits`, `coverage`), `ui/sections/outfit.js`. Tests:
+`tests/puppet-maker/placement-joints.test.ts`.
+
+*Outfit & layers → Fit on sheet* places each garment drawing (and a detached head) on the base
+body. Everything is a normal recipe edit (undo / redo, saved with the puppet):
+
+* **Pairs one at a time.** Boots and gloves are two drawings: clicking one selects it alone (the
+  other stays dimmed), so a left and a right boot can sit differently; Shift+drag (or *Move: Both*)
+  moves the pair.
+* **Precise moves.** Arrow keys nudge the selected drawing(s) or the head by 1 px (Shift = 10 px);
+  *X / Y offset* fields, size / width / height / rotation sliders, corner / edge / rotation handles.
+* **🧲 Snap to body** keeps the size, stretch and rotation and moves the drawing onto its anchor:
+  boot soles on the ground under their foot (centred on the boot's lowest rows), a glove's fist over
+  its hand, hair on the head top, a hooded cloak's hood around the neck (its top a little above the
+  chin), a shirt / jacket collar at the neck, pants at the hips. The server proposes the fits
+  (`POST …/layers/snap`) and the studio applies them as a settings patch (so Ctrl+Z undoes it).
+* **Copy size → other view** gives the back drawing(s) the front's size / stretch / rotation (matched
+  by side for pairs) and snaps them to the back body (`POST …/layers/copy-fit`).
+* **Placement check** (right column): *skin showing* — the share of a foot / hand / thigh that the
+  shoes / gloves / pants leave visible at rest (more than 10 % / 25 % / 15 % is reported, with a
+  *Snap* button) — and zones set to *In front of all*, which cover arms crossing the body and the hair
+  (with a *Defaults* button).
+* **Live preview** (right column): any clip, procedural preset or **pose check** (arms up, across the
+  chest, long stride, deep crouch, kick, guard holding the item …, or *cycle through all*) with an
+  optional held item, so garments, joints and grips are judged in motion while they are placed.
+* The detached head shows semi-transparent while selected; drag it, nudge it, or *Auto-place* it on
+  the neck.
+* **Getting around** (like the cut step): the wheel zooms (or pans — *Wheel: zoom / pan*, shared with
+  the cut step), a pinch / Ctrl+wheel always zooms, Shift+wheel pans sideways, right- / middle-drag,
+  Space+drag or the *✋ Pan* tool pans, + / − zoom. The zone brush shows its circle under the cursor
+  before you paint (`[` / `]` change its size).
+* *🖼 Example image* shows the puppet's own example picture (the finished character attached at
+  import) next to the canvas; the sheet, library images or an upload can be picked instead.
+
+Changing a background setting can renumber the sheet's islands (they are numbered in reading order,
+so a one-pixel change to an edge can swap two drawings on the same row). The session remaps garment
+tags, fits and assignments by matching island bounds (`matchIslands`, `remapIslandRefs`), so a
+placement never jumps to another drawing.
 
 ## How garments move: clone nodes
 
@@ -83,12 +133,59 @@ springs and internal joints included. Exceptions:
 * With soft joints on (below) a clone bends exactly like its bone, so clothes stay on the body at
   every angle.
 
-## Draw order (exact)
+## Garments replace the body
+
+A worn garment **stands in for the body part it covers** instead of lying on top of it
+(`coverBase` in `src/spriteImport/garments.ts`, when the garment is cut; `composeViewNodes` when it
+is drawn). Slots: pants, shoes, shirt, jacket, gloves — hair and hats never replace the head.
+
+1. **It takes over the part's hidden extensions.** Every base part carries art nobody sees at rest —
+   the thigh's top reaching up under the hip, the torso's fill under the legs and arms — so bending
+   never opens a hole (joint fills, see *Importing a layered sheet*). Where the garment covers the
+   visible part next to such an extension, the garment grows over it, extruding its own pixels (like
+   the body's `extrude` fill). Thin slivers of base art along the garment's edge (a bodysuit outline a
+   pixel wider than the trousers) go to the garment too. A stride now opens onto trouser, not onto
+   the bare body's suit. Extensions that continue *uncovered* art (a bare midriff) stay the body's.
+2. **The bare part is not drawn while the garment is worn.** When the grown garment covers at least
+   95 % of a part's visible art (`REPLACE_COVERAGE`) and none of the uncovered rest shows where a child
+   part joins (a neck above a collar, shoulders out of a vest, a knee under shorts), its piece is
+   marked `replaces`. `composeViewNodes` then tags the base node `replacedBy: <garment>` and the
+   renderer skips it (the node stays in the rig: hierarchy, feet on the ground, internal joints). A
+   bare hand's finger overlay goes with its hand. Take the garment off (or hide its layer in the
+   Outfit step) and the bare part is drawn again.
+
+Girl start: trousers replace both thighs and shins, boots the feet (and shins), gloves the hands
+and forearms; the crop top and the cloak's hood only take over the torso's hidden edges (her
+midriff and neck stay). The bump of bodysuit that showed between her legs on a wide stance is gone.
+
+*Outfit step → select a garment → Fit:* **Replaces the body under it** (on by default,
+`layers.replace[<garment key>] = false` turns it off) lists the parts the garment replaces; the
+inspector marks those pieces `· replaces`. `GET …/layers` reports per garment and view `cover`:
+`{ bone, total, visible, before, after, added, replaces }`.
+
+## Draw order
+
+Two orders, both edited by dragging rows (or ▲▼):
+
+* **Clothing layers** — *Outfit & layers → Layers · front / back (top first)*: the order of the
+  slots (body, pants, shoes, shirt, jacket / cloak, gloves, hair, hat) **per view**, saved on the
+  puppet as `layerOrder: { front?: [...], back?: [...] }` (bottom → top). It applies inside every zone
+  and on every body part of that view. Example — Girl start, front view: her long hair hangs behind
+  the shoulders (zone `behind`) and so does the cloak's cape; with *Hair* dragged below *Jacket /
+  cloak* the cape is drawn over the hair (by default hair goes over a collar). Missing slots keep
+  their default place (`normalizeLayerOrder`).
+* **Body parts** — *Joints & motion → Layers (top first)*: the rig order of the base parts per view
+  (torso over the arms, the right leg over the left …). How a limb leaves that order while it moves
+  (an arm that stays in front when it swings back, the front leg) is a limb rule of the rig —
+  [animation-clips.md](animation-clips.md#limb-rules-of-a-rig-walks-and-clips).
+
+### Draw order (exact)
 
 ```
-nodes = base nodes (layer "base", band "body", slotRank 0)
-      + one clone per garment piece (layer = slot, band = piece.band, slotRank = slot index,
+nodes = base nodes (layer "base", band "body", slotRank = rank of "base")
+      + one clone per garment piece (layer = slot, band = piece.band, slotRank = rank of the slot,
         order = bone.order + piece.orderBias)
+rank(slot) = index in puppet.layerOrder[view] if set, else the slot's default index
 group(node) = "<chain>:<side>" for limb bones (arm:l, leg:r …, from motion.chain / side), else the bone id
 sort (stable):
   1. band: behind < (under, body) < front
@@ -172,6 +269,8 @@ and rigs with `skin` 0 draw as plain rotated sprites.
 * `ref`: the bone's `length`, `width`, `axis` on the body the garment was cut on (the *reference*).
 * `at`: offset of the piece's own pivot from the bone pivot, reference rig px, y up.
 * `stiff`: the garment hinges instead of bending on soft joints (boots, bracers, armour).
+* `replaces` (piece): the piece covers its bone's whole base art — while the garment is worn the bare
+  part is not drawn ([Garments replace the body](#garments-replace-the-body)).
 
 ## Resizing to another body
 
@@ -225,7 +324,9 @@ Pipeline (`SpriteImportPipeline`):
    than 85 % of the body); medium ones by vertical order — the top one near the head line is hair,
    one with two legs at the bottom is pants, else shirt. At most two shoe / glove drawings per view
    (the ones nearest the body); extras are ignored. Every tag is editable (`layers.tags`).
-3. **Cut the body** exactly like a single image (seams, joints, fills) — garment islands are never
+3. **Cut the body** exactly like a single image (seams, joints, fills; a cut can be **drawn
+   freehand** as a curve — the hip line through the groin in one stroke, the line between the legs
+   where the thighs touch — see decisions D41) — garment islands are never
    part of the body.
 4. **Fit & size** (`autoFit`): an anchor per slot (hair top at the head top, shirt top at the torso
    top, pants from the hips, shoes on the feet, gloves at the hands), then a ±8 % search maximising
@@ -235,7 +336,8 @@ Pipeline (`SpriteImportPipeline`):
    `layers.fit[islandId] = { dx, dy, scale, sx?, sy?, rot? }` (`placeIsland`: resized about the
    drawing's centre, then rotated). *Why per drawing and not per piece:* the artist drew the garment
    for this body; a global fit keeps its proportions, the per-bone resizing (below) handles other
-   bodies.
+   bodies. The placement tools (snap, pairs, copy to the other view, checks) are described in
+   [Placement](#placement-fitting-drawings-on-the-body).
 5. **Cut the garment** (`cutGarment`):
    * **Part per pixel by connectivity through the garment.** Garment pixels lying on a base part the
      slot may use take that part; the rest take the part they connect to *through the garment
@@ -248,10 +350,15 @@ Pipeline (`SpriteImportPipeline`):
      the torso. Fewer than 15 % wrapped → no sleeve at all.
    * **Joint overlap:** each child piece also takes the garment pixels within about half its limb's
      width across its joint (into the parent's area; 4 px … 8 % of the body height), like the
-     body's own underlap, so hinges never open a wedge.
+     body's own underlap, so hinges never open a wedge. Legs hang from the rig's root but meet the
+     torso at the hip: their pieces overlap the torso's (trousers stay closed at the hip when a thigh
+     swings up).
    * **Seam padding:** a piece reaches 2 px under the neighbouring pieces drawn above it, so two
      pieces meeting on a zone cut (hood over / cape behind) never show a hairline gap when scaled.
 6. **Zones** — see *Zones* above; strokes are applied last.
+   **Glove fingers:** a glove piece on a hand also gets a finger overlay (`overItem: true`) cut with
+   the hand's finger region, drawn over a held item's handle — see
+   [animation-clips.md](animation-clips.md#held-items).
 7. **Mirror** a garment view that has no drawing from the other view (noted in the UI).
 8. **Export** (`buildRig`): base nodes get `layer: "base"` and `width`; every garment becomes a
    wardrobe definition (`<puppetId>_<key>`) whose pieces carry the bone metrics; the puppet gets
@@ -296,6 +403,9 @@ per-segment depth, stiff gear and hinges for extreme angles — see decision D26
 
 ## Limitations (and the way forward)
 
+* A garment worn on *another* body replaces that body's parts too (resized per bone); a body much
+  bigger than the one it was cut on can show a sliver of background where its bare part used to peek
+  out. Untick *Replaces the body under it* for such a garment.
 * Long coats are cut onto the torso / legs and can separate at the hip on big strides — use a
   `cloak` style or split the coat into a jacket + skirt garment.
 * Zone splits are lines, a hairline, the wrap test and user strokes — not ink-line aware.

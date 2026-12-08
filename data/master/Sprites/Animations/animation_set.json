@@ -413,6 +413,44 @@
    "why": "Leaving combat; the release marker hides the sword."
   },
   {
+   "id": "tool_use",
+   "name": "Use a tool",
+   "category": "item",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "tool_use",
+   "view": "front",
+   "requires": {
+    "item": "tool"
+   },
+   "markers": [
+    "contact"
+   ],
+   "fallback": "press_switch",
+   "description": "Aims the tool held by its handle (the bellows) and works it twice; the contact marker is the first puff.",
+   "why": "Tools are items you point at something rather than swing; one clip covers them through the grip type, the item's own axis and angle make each tool sit right in the fist."
+  },
+  {
+   "id": "device_raise",
+   "name": "Raise a device",
+   "category": "item",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "device_raise",
+   "view": "front",
+   "requires": {
+    "item": "device"
+   },
+   "markers": [
+    "contact"
+   ],
+   "fallback": "item_get",
+   "description": "Brings the device held by its handle (the clockwork spinner) down, then thrusts it up overhead where it activates.",
+   "why": "Devices are shown off and set off, not swung; the contact marker is when the effect starts."
+  },
+  {
    "id": "guard",
    "name": "Guard",
    "category": "combat",
@@ -427,6 +465,25 @@
    "fallback": "idle",
    "description": "Arms up, braced.",
    "why": "Defend intent / blocking; works with or without an item."
+  },
+  {
+   "id": "shield_guard",
+   "name": "Shield guard",
+   "category": "combat",
+   "required": false,
+   "loop": false,
+   "source": "clip",
+   "default": "shield_guard",
+   "view": "front",
+   "requires": {
+    "offhand": "shield"
+   },
+   "markers": [
+    "contact"
+   ],
+   "fallback": "guard",
+   "description": "Raises the shield on the off-hand forearm in front of the body and braces behind it.",
+   "why": "Blocking with a shield reads differently from an empty-handed guard; the shield rides the off-hand so a sword can stay in the main hand."
   },
   {
    "id": "unarmed_strike",

@@ -18,6 +18,7 @@ import {
   createImage,
   distanceFromSeeds,
   flipImageX,
+  pointInPolygon,
   resizeImage,
 } from './raster.ts';
 
@@ -112,6 +113,15 @@ export interface RigOverrides {
   /** Elbow/knee and wrist/ankle positions of single-sprite limbs. */
   joints?: Record<string, [Point, Point]>;
   hands?: Partial<Record<'hand_l' | 'hand_r', Point>>;
+  /** Rest hand axis per grip (rig degrees, y up: wrist → knuckles). Default: wrist → grip point. */
+  grips?: Partial<Record<'hand_l' | 'hand_r', { axis?: number }>>;
+  /**
+   * Finger overlay region per hand (sheet polygon): the part of the hand drawn over a held item's
+   * handle. `false` = no overlay. Default: the hand beyond the grip point (engine/held.ts).
+   */
+  fingers?: Partial<Record<'hand_l' | 'hand_r', Point[] | false>>;
+  /** Limb depth rules of this view (rig `limbDepth`): an arm that stays in front, the front leg … */
+  limbs?: Partial<Record<'arm_l' | 'arm_r' | 'leg_l' | 'leg_r', 'rig' | 'swing' | 'front' | 'back'>>;
   /** Translation applied to separately drawn parts to assemble them. */
   offsets?: Record<string, Point>;
   /** Legacy draw-order overrides (part specs carry the order now). */
@@ -138,6 +148,12 @@ export interface BuiltPart {
   offset: Point;
   /** Pixels added as cap / underlap / hidden fill. */
   fillStats: { cap: number; underlap: number; hidden: number };
+  /**
+   * The part's own visible pixels (sprite-local, 1 = drawn in the art, 0 = hidden fill / underlap).
+   * Tips, bone axes and grip points are measured on these, so an underlap reaching up into the
+   * forearm can't make a hand "point" back at the elbow.
+   */
+  own?: Uint8Array;
 }
 
 export interface BuiltView {
@@ -146,6 +162,12 @@ export interface BuiltView {
   hands: Partial<Record<'hand_l' | 'hand_r', Point>>;
   /** Part each grip node hangs from. */
   handParents: Partial<Record<'hand_l' | 'hand_r', string>>;
+  /** Rest hand axis per grip (rig degrees, y up). */
+  grips?: Partial<Record<'hand_l' | 'hand_r', { axis: number }>>;
+  /** Finger overlay region per hand (sheet polygon) — see RigOverrides.fingers. */
+  fingers?: Partial<Record<'hand_l' | 'hand_r', Point[]>>;
+  /** Limb depth rules (RigOverrides.limbs). */
+  limbs?: RigOverrides['limbs'];
   /** Sheet-space ground line and centre used as rig origin. */
   groundY: number;
   originX: number;
@@ -546,6 +568,7 @@ export function buildViewParts(
       height: bb.y1 - bb.y0 + 1 + pad * 2,
     };
     const sprite = createImage(rect.width, rect.height);
+    const own = new Uint8Array(rect.width * rect.height);
     const known = new Uint8Array(rect.width * rect.height);
     const target = new Uint8Array(rect.width * rect.height);
     const colors = partColor[k];
@@ -560,6 +583,7 @@ export function buildViewParts(
         if (a <= 0) continue;
         const d = (y * rect.width + x) * 4;
         const li = y * rect.width + x;
+        if (roleOf[i] === k && a >= 0.5) own[li] = 1;
         const marker = colors ? colors[i * 4 + 3]! : 0;
         if (marker === 1) {
           sprite.data[d] = colors![i * 4]!;
@@ -586,7 +610,7 @@ export function buildViewParts(
       ((cutRoles.has(role) && (sp.kind === 'torso' || sp.kind === 'head' || (isLimbKind(sp.kind) && sp.builtin))) || sp.overlay ? null : attachPivot(k)) ??
       defaultPivot(sp, cut, centerX, rect, sprite);
     const limbLike = isLimbKind(sp.kind) || isSegmentKind(sp.kind);
-    const tip = limbLike ? farthestPoint(sprite, rect, pivot) : null;
+    const tip = limbLike ? farthestPoint(sprite, rect, pivot, own) : null;
     // single-sprite limbs (no segment below them) bend internally at joints
     const hasChildSegment = [...present].some((r) => r !== role && spec(r).parent === role && isSegmentKind(spec(r).kind));
     let joints: [Point, Point] | null = null;
@@ -610,14 +634,16 @@ export function buildViewParts(
       cut: cutRoles.has(role),
       offset: { x: 0, y: 0 },
       fillStats: fillStats[k]!,
+      own,
     });
   }
 
-  // ---- Assemble separately drawn parts (close the layout gap) -----------------------------
+  // ---- Assemble separately drawn parts (close the layout gap; neck before head) ----------
   const torso = parts.find((p) => p.role === 'torso');
-  for (const p of parts) {
+  const assembleOrder = [...parts.filter((p) => p.role === 'neck'), ...parts.filter((p) => p.role !== 'neck')];
+  for (const p of assembleOrder) {
     if (p.cut || p.role === 'torso') continue;
-    const off = overrides.offsets?.[p.role] ?? (torso ? autoAssembleOffset(p, torso) : { x: 0, y: 0 });
+    const off = overrides.offsets?.[p.role] ?? (torso ? autoAssembleOffset(p, torso, parts) : { x: 0, y: 0 });
     applyOffset(p, off);
   }
 
@@ -634,6 +660,8 @@ export function buildViewParts(
   // ---- Hands (grip points) on the deepest arm segment -----------------------------------
   const hands: BuiltView['hands'] = {};
   const handParents: BuiltView['handParents'] = {};
+  const grips: NonNullable<BuiltView['grips']> = {};
+  const fingers: NonNullable<BuiltView['fingers']> = {};
   for (const side of ['l', 'r'] as const) {
     const hand = side === 'l' ? 'hand_l' : 'hand_r';
     const chain = ['palm_' + side, 'forearm_' + side, 'arm_' + side]
@@ -646,6 +674,17 @@ export function buildViewParts(
     if (o) hands[hand] = { x: o.x + deepest.offset.x, y: o.y + deepest.offset.y };
     else if (deepest.spec.kind === 'hand') hands[hand] = centroidOf(deepest) ?? deepest.pivot;
     else hands[hand] = handPoint(deepest);
+    // grip frame: the hand's rest axis and the finger overlay drawn over a held item
+    const g = hands[hand]!;
+    const tip = deepest.tip ?? g;
+    const toward = deepest.spec.kind === 'hand' || Math.hypot(g.x - deepest.pivot.x, g.y - deepest.pivot.y) > 3 ? g : tip;
+    const autoAxis = (Math.atan2(-(toward.y - deepest.pivot.y), toward.x - deepest.pivot.x) * 180) / Math.PI;
+    const axis = overrides.grips?.[hand]?.axis ?? Math.round(autoAxis * 10) / 10;
+    grips[hand] = { axis };
+    const fo = overrides.fingers?.[hand];
+    if (fo === false) continue;
+    if (fo && fo.length >= 3) fingers[hand] = fo.map((q) => ({ x: q.x + deepest.offset.x, y: q.y + deepest.offset.y }));
+    else fingers[hand] = autoFingerRegion(deepest.pivot, g, tip, axis);
   }
 
   // ---- Ground & origin ----------------------------------------------------------------------------
@@ -658,7 +697,24 @@ export function buildViewParts(
     topY = Math.min(topY, p.origin.y + b.y);
   }
   const originX = torso ? torso.pivot.x : centerX;
-  return { view, parts, hands, handParents, groundY, originX, topY };
+  return { view, parts, hands, handParents, grips, fingers, limbs: overrides.limbs ? { ...overrides.limbs } : undefined, groundY, originX, topY };
+}
+
+/**
+ * Default finger overlay of a hand (sheet polygon): everything beyond a line across the hand a
+ * little before the grip point (toward the wrist), so the fingers cover a handle held at the grip.
+ */
+export function autoFingerRegion(pivot: Point, grip: Point, tip: Point, axisDeg: number): Point[] {
+  const a = (axisDeg * Math.PI) / 180;
+  const d = { x: Math.cos(a), y: -Math.sin(a) };
+  const n = { x: -d.y, y: d.x };
+  const along = (grip.x - pivot.x) * d.x + (grip.y - pivot.y) * d.y;
+  const len = Math.max(along, (tip.x - pivot.x) * d.x + (tip.y - pivot.y) * d.y, 1);
+  const margin = Math.max(4, Math.min(0.3 * Math.max(along, 1), 0.12 * len));
+  const t0 = along - margin;
+  const R = Math.max(60, len * 4);
+  const at = (t: number, s: number) => ({ x: Math.round((pivot.x + d.x * t + n.x * s) * 10) / 10, y: Math.round((pivot.y + d.y * t + n.y * s) * 10) / 10 });
+  return [at(t0, -R), at(t0, R), at(t0 + R, R), at(t0 + R, -R)];
 }
 
 /**
@@ -732,9 +788,10 @@ function centroidOf(p: BuiltPart): Point | null {
   let sx = 0;
   let sy = 0;
   let n = 0;
+  const own = p.own && p.own.some((v) => v) ? p.own : null;
   for (let y = 0; y < p.sprite.height; y++) {
     for (let x = 0; x < p.sprite.width; x++) {
-      if (p.sprite.data[(y * p.sprite.width + x) * 4 + 3]! >= 128) {
+      if (own ? own[y * p.sprite.width + x] : p.sprite.data[(y * p.sprite.width + x) * 4 + 3]! >= 128) {
         sx += x;
         sy += y;
         n++;
@@ -821,7 +878,7 @@ function defaultPivot(sp: PartSpec, cut: CutResult | null, centerX: number, rect
     const c = rowCentroid(sprite, rect, top, top + H * 0.3);
     return { x: c?.x ?? rect.x + sprite.width / 2, y: top + H * 0.15 };
   }
-  if (sp.kind === 'head') {
+  if (sp.kind === 'head' || sp.kind === 'neck') {
     const c = rowCentroid(sprite, rect, top + H * 0.8, top + H);
     return { x: c?.x ?? rect.x + sprite.width / 2, y: top + H * 0.9 };
   }
@@ -830,12 +887,13 @@ function defaultPivot(sp: PartSpec, cut: CutResult | null, centerX: number, rect
   return { x: c?.x ?? rect.x + sprite.width / 2, y: top + H * 0.12 };
 }
 
-function farthestPoint(sprite: RgbaImage, rect: Rect, from: Point): Point {
+function farthestPoint(sprite: RgbaImage, rect: Rect, from: Point, ownMask?: Uint8Array): Point {
   let best = from;
   let bestD = -1;
+  const own = ownMask && ownMask.some((v) => v) ? ownMask : null;
   for (let y = 0; y < sprite.height; y++) {
     for (let x = 0; x < sprite.width; x++) {
-      if (sprite.data[(y * sprite.width + x) * 4 + 3]! < 128) continue;
+      if (own ? !own[y * sprite.width + x] : sprite.data[(y * sprite.width + x) * 4 + 3]! < 128) continue;
       const px = rect.x + x;
       const py = rect.y + y;
       const d = (px - from.x) ** 2 + (py - from.y) ** 2;
@@ -1049,7 +1107,7 @@ function handPoint(arm: BuiltPart): Point {
  * Separately drawn parts sit apart from the body on the sheet; slide them
  * toward the torso until they tuck under its edge.
  */
-function autoAssembleOffset(p: BuiltPart, torso: BuiltPart): Point {
+function autoAssembleOffset(p: BuiltPart, torso: BuiltPart, parts: BuiltPart[] = []): Point {
   const tb = alphaBounds(torso.sprite);
   const pb = alphaBounds(p.sprite);
   if (!tb || !pb) return { x: 0, y: 0 };
@@ -1088,7 +1146,21 @@ function autoAssembleOffset(p: BuiltPart, torso: BuiltPart): Point {
     const bottom = torsoColBottom(p.pivot.x) ?? T.y + T.h;
     return { x: 0, y: bottom - P.y - P.h * 0.35 };
   }
+  if (k === 'neck') {
+    const neckExt = torsoRowExtent(T.y + Math.min(8, T.h * 0.08)) ?? [T.x, T.x + T.w];
+    const neckX = (neckExt[0] + neckExt[1]) / 2;
+    return { x: neckX - p.pivot.x, y: T.y - (P.y + P.h) + P.h * 0.3 };
+  }
   if (k === 'head') {
+    const neckPart = parts.find((x) => x.role === 'neck');
+    if (neckPart) {
+      const nb = alphaBounds(neckPart.sprite);
+      if (nb) {
+        const neckTopY = neckPart.origin.y + nb.y;
+        const neckX = neckPart.origin.x + nb.x + nb.width / 2;
+        return { x: neckX - p.pivot.x, y: neckTopY - (P.y + P.h) + P.h * 0.15 };
+      }
+    }
     // Snap detached head horizontally onto the torso's top neck center and vertically so the chin
     // overlaps the top of the neck cleanly (allowing independent head motion without neck gaps).
     const neckExt = torsoRowExtent(T.y + Math.min(8, T.h * 0.08)) ?? [T.x, T.x + T.w];
@@ -1102,6 +1174,34 @@ function autoAssembleOffset(p: BuiltPart, torso: BuiltPart): Point {
 // Mirroring (back view from front)
 // ---------------------------------------------------------------------------
 
+/**
+ * The pixels of a sprite (origin in sheet coords) inside a sheet polygon, as a sprite of the same
+ * size (so pivots carry over), or null when fewer than 12 opaque pixels fall inside.
+ */
+export function maskByPolygon(sprite: RgbaImage, origin: Point, poly: Point[]): RgbaImage | null {
+  const out = createImage(sprite.width, sprite.height);
+  let n = 0;
+  for (let y = 0; y < sprite.height; y++) {
+    for (let x = 0; x < sprite.width; x++) {
+      const i = (y * sprite.width + x) * 4;
+      if (!sprite.data[i + 3]) continue;
+      if (!pointInPolygon({ x: origin.x + x + 0.5, y: origin.y + y + 0.5 }, poly)) continue;
+      out.data[i] = sprite.data[i]!;
+      out.data[i + 1] = sprite.data[i + 1]!;
+      out.data[i + 2] = sprite.data[i + 2]!;
+      out.data[i + 3] = sprite.data[i + 3]!;
+      if (sprite.data[i + 3]! >= 128) n++;
+    }
+  }
+  return n >= 12 ? out : null;
+}
+
+function flipMaskX(m: Uint8Array, w: number, h: number): Uint8Array {
+  const out = new Uint8Array(m.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + (w - 1 - x)] = m[y * w + x]!;
+  return out;
+}
+
 export function mirrorView(src: BuiltView, as: ViewName, flip: boolean): BuiltView {
   const mx = (x: number) => (flip ? 2 * src.originX - x : x);
   const mp = (q: Point) => ({ x: mx(q.x), y: q.y });
@@ -1110,6 +1210,7 @@ export function mirrorView(src: BuiltView, as: ViewName, flip: boolean): BuiltVi
     role: flip ? mirrorId(p.role) : p.role,
     spec: flip ? mirrorPart(p.spec) : p.spec,
     sprite: flip ? flipImageX(p.sprite) : p.sprite,
+    own: p.own && flip ? flipMaskX(p.own, p.sprite.width, p.sprite.height) : p.own,
     origin: flip ? { x: mx(p.origin.x + p.sprite.width), y: p.origin.y } : { ...p.origin },
     pivot: mp(p.pivot),
     tip: p.tip ? mp(p.tip) : null,
@@ -1118,13 +1219,21 @@ export function mirrorView(src: BuiltView, as: ViewName, flip: boolean): BuiltVi
   }));
   const hands: BuiltView['hands'] = {};
   const handParents: BuiltView['handParents'] = {};
+  const grips: NonNullable<BuiltView['grips']> = {};
+  const fingers: NonNullable<BuiltView['fingers']> = {};
   for (const [k, v] of Object.entries(src.hands) as Array<['hand_l' | 'hand_r', Point]>) {
     const key = flip ? (k === 'hand_l' ? 'hand_r' : 'hand_l') : k;
     hands[key] = mp(v);
     const par = src.handParents[k];
     if (par) handParents[key] = flip ? mirrorId(par) : par;
+    const g = src.grips?.[k];
+    if (g) grips[key] = { axis: flip ? Math.round((180 - g.axis) * 10) / 10 : g.axis };
+    const f = src.fingers?.[k];
+    if (f) fingers[key] = f.map(mp);
   }
-  return { ...src, view: as, parts, hands, handParents, mirroredFrom: src.view };
+  const limbs: RigOverrides['limbs'] = src.limbs ? {} : undefined;
+  for (const [k, v] of Object.entries(src.limbs ?? {})) (limbs as Record<string, string>)[flip ? mirrorId(k) : k] = v!;
+  return { ...src, view: as, parts, hands, handParents, grips, fingers, limbs, mirroredFrom: src.view };
 }
 
 // ---------------------------------------------------------------------------
@@ -1285,10 +1394,44 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
       const par = v.handParents[hand];
       if (!pt || !par) continue;
       const pos = toRig(pt);
-      nodes.push({ id: hand, role: hand, parent: par, x: pos.x, y: pos.y, grip: { angle: 90 } });
+      const axis = v.grips?.[hand]?.axis;
+      nodes.push({ id: hand, role: hand, parent: par, x: pos.x, y: pos.y, grip: { angle: 90, ...(axis !== undefined ? { axis } : {}) } });
+      // finger overlay: the hand's pixels in the finger region, drawn over a held item's handle
+      const region = v.fingers?.[hand];
+      const hp = v.parts.find((q) => q.role === par);
+      const parentNode = nodes.find((q) => q.id === par);
+      if (!region || !hp || !parentNode?.sprite) continue;
+      const overlay = maskByPolygon(hp.sprite, hp.origin, region);
+      if (!overlay) continue;
+      const side = hand === 'hand_l' ? 'l' : 'r';
+      const name = `${v.view}_fingers_${side}`;
+      const sw = Math.max(1, Math.round(overlay.width * scale));
+      const sh = Math.max(1, Math.round(overlay.height * scale));
+      sprites.push({ name, image: scale === 1 ? overlay : resizeImage(overlay, sw, sh) });
+      const fnode: PuppetRigNodeData & Record<string, unknown> = {
+        id: `fingers_${side}`,
+        role: 'fingers',
+        kind: 'fingers',
+        label: `Fingers ${side.toUpperCase()} (over held items)`,
+        parent: par,
+        x: parentNode.x,
+        y: parentNode.y,
+        sprite: name,
+        pivotX: parentNode.pivotX,
+        pivotY: parentNode.pivotY,
+        order: (parentNode.order ?? 0) + 0.01,
+        bone: par,
+        overItem: side,
+      };
+      // the overlay is drawn exactly like its hand: same bone metrics (garment fitting, checks)
+      for (const k of ['axis', 'length', 'width', 'bend', 'bendStart'] as const) if (parentNode[k] !== undefined) fnode[k] = parentNode[k];
+      if (parentNode.layer) fnode.layer = parentNode.layer;
+      nodes.push(fnode);
     }
     maxWidth = Math.max(maxWidth, maxX - minX);
     rigViews[v.view] = { nodes };
+    const rules = Object.fromEntries(Object.entries(v.limbs ?? {}).filter(([, r]) => r && r !== 'rig'));
+    if (Object.keys(rules).length) rigViews[v.view]!.limbDepth = rules;
     if (!ids.has('torso')) warnings.push(`${v.view} view has no torso.`);
   }
 
@@ -1317,7 +1460,7 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
         const toRig = (q: Point) => ({ x: round((q.x - v.originX) * scale), y: round((v.groundY - q.y) * scale) });
         const pieces: GarmentPieceData[] = [];
         gv.pieces.forEach((pc, i) => {
-          const name = `${v.view}_${pc.bone}_${pc.band}${i ? '_' + i : ''}`;
+          const name = `${v.view}_${pc.bone}_${pc.band}${pc.overItem ? '_fingers' : ''}${i ? '_' + i : ''}`;
           const sw = Math.max(1, Math.round(pc.sprite.width * scale));
           const sh = Math.max(1, Math.round(pc.sprite.height * scale));
           gs.push({ name, image: scale === 1 ? pc.sprite : resizeImage(pc.sprite, sw, sh) });
@@ -1330,6 +1473,8 @@ export function buildRig(views: BuiltView[], out: OutputSettings, fill: JointFil
             pivotY: round(1 - (pivot.y - pc.origin.y) / pc.sprite.height, 10000),
             band: pc.band,
           };
+          if (pc.overItem) piece.overItem = true;
+          if (pc.replaces) piece.replaces = true;
           if (bone?.length && bone.axis != null) piece.ref = { length: bone.length, width: bone.width ?? 0, axis: bone.axis };
           if (pc.own) {
             const a = toRig(pc.own.pivot);

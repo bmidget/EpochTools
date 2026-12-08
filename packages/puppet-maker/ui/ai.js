@@ -5,7 +5,7 @@ import {
   DEFAULT_IMAGE_MODELS, DEFAULT_TEXT_MODELS, buildImageRequest, buildVisionJsonRequest, buildListModelsRequest,
   imageModelsFrom, textModelsFrom, keyStatus, looksLikeKey, parseImageResponse, parseJsonResponse,
   layersPrompt, backViewPrompt, garmentPrompt, faceSetPrompt, rigDefPrompt, rigDefToSettingsPatch,
-  sheetQaPrompt, parseSheetQaResponse,
+  sheetQaPrompt, parseSheetQaResponse, heroPrompt, gearPrompt,
 } from '../src/engine/gemini.ts';
 import { getHost } from './importer.js';
 
@@ -321,7 +321,7 @@ const TOOLS = {
   },
   face: {
     title: 'Face set',
-    help: 'Generates a set of eyes, a nose or a mouth in every expression (a 3 × 3 grid), slices it and saves it to the face library.',
+    help: 'Generates a set of eyes, brows, a nose or a mouth in every expression (a 3 × 3 grid), slices it and saves it to the face library.',
     prompt: () => faceSetPrompt(P.feature || 'eyes', P.notes),
     composition: null,
   },
@@ -514,7 +514,7 @@ function renderPanel() {
     toolBody.push(el('label', { class: 'field' }, ['Slot', slot]));
   }
   if (P.tool === 'face') {
-    toolBody.push(seg('Feature', [['eyes', 'Eyes'], ['mouth', 'Mouth'], ['nose', 'Nose']], P.feature || 'eyes', (v) => { P.feature = v; P.prompt = null; renderPanel(); }));
+    toolBody.push(seg('Feature', [['eyes', 'Eyes'], ['brows', 'Brows'], ['mouth', 'Mouth'], ['nose', 'Nose']], P.feature || 'eyes', (v) => { P.feature = v; P.prompt = null; renderPanel(); }));
     const idIn = el('input', { value: P.setId || '', placeholder: 'id, e.g. eyes_starry' });
     idIn.onchange = () => (P.setId = idIn.value.trim());
     const nameIn = el('input', { value: P.setName || '', placeholder: 'name, e.g. Starry' });
@@ -706,6 +706,34 @@ async function applyRigResult() {
   try {
     await host.patchSettings(P.rigResult.patch);
     document.getElementById('overlay').hidden = true;
+    // AI coordinates are estimates: check the seams against the automatic cut (seamCheck.ts) and offer
+    // to keep the automatic seam wherever the AI one would tear the puppet
+    const flagged = {};
+    for (const v of ['front', 'back']) {
+      if (!P.rigResult.patch.cut?.[v]?.seams) continue;
+      try {
+        const c = await host.api(host.sess(`/cut/${v}`));
+        const ids = [...new Set((c.checks || []).filter((k) => k.level === 'bad' || k.fix === 'auto-seam').flatMap((k) => (k.seam ? [k.seam] : k.seams || [])))];
+        if (ids.length && c.autoSeams) flagged[v] = { ids, cut: c };
+      } catch {
+        /* no figure in that view */
+      }
+    }
+    const views = Object.keys(flagged);
+    if (views.length) {
+      const list = views.map((v) => `${v}: ${flagged[v].ids.join(', ')}`).join('\n');
+      if (confirm(`Some AI seams disagree with the automatic cut and would likely tear the puppet:\n\n${list}\n\nUse the automatic seams for those? (You can still adjust them in "Cut & define parts".)`)) {
+        const cut = {};
+        for (const v of views) {
+          const { ids, cut: c } = flagged[v];
+          const want = new Set(ids);
+          cut[v] = { ...(host.settings.cut?.[v] || {}), seams: [...c.seams.filter((x) => !want.has(x.id)), ...c.autoSeams.filter((x) => want.has(x.id))] };
+        }
+        await host.patchSettings({ cut });
+        host.toast(`Applied the AI definitions; kept the automatic seams for ${views.map((v) => flagged[v].ids.length).reduce((a, b) => a + b, 0)} joint(s).`, 'ok');
+        return;
+      }
+    }
     host.toast('Applied AI joint, area & mask definitions to the working puppet.', 'ok');
   } catch (e) {
     host.toast(e.message, 'bad');
@@ -769,4 +797,391 @@ async function importResult() {
   } catch (e) {
     host.toast(e.message, 'bad');
   }
+}
+
+// ---------------------------------------------------------------------------
+// Standalone Hero & Gear Prompt Studio (works with or without a Gemini key)
+// ---------------------------------------------------------------------------
+
+const PS = {
+  tab: 'hero',
+  heroDesc: '',
+  heightFeet: 5,
+  heightInches: 8,
+  heroBodyType: 'standard',
+  heroNotes: '',
+  gearDesc: '',
+  gearSlot: 'cloak',
+  gearBodyType: 'standard',
+  gearNotes: '',
+  styleRef: null, // { mimeType, data, name } | null
+  busy: false,
+  result: null,
+};
+
+export function openPromptStudio() {
+  const ov = document.getElementById('overlay');
+  ov.hidden = false;
+  renderPromptStudio();
+}
+
+function currentStudioPrompt() {
+  if (PS.tab === 'hero') {
+    return heroPrompt({
+      description: PS.heroDesc,
+      heightFeet: PS.heightFeet,
+      heightInches: PS.heightInches,
+      bodyType: PS.heroBodyType,
+      notes: PS.heroNotes,
+    });
+  }
+  return gearPrompt({
+    description: PS.gearDesc,
+    slot: PS.gearSlot,
+    bodyType: PS.gearBodyType,
+    notes: PS.gearNotes,
+  });
+}
+
+function renderPromptStudio() {
+  const ov = document.getElementById('overlay');
+  const host = getHost();
+  const st = aiStatus();
+  const modal = el('div', { class: 'ov-modal' });
+
+  const closeBtn = el('button', { class: 'ghost small', text: '✕ Close', onclick: () => (ov.hidden = true) });
+  modal.append(
+    el('div', { class: 'ov-head' }, [
+      el('b', { text: '📝 Hero & Gear Prompt Generator' }),
+      el('span', { class: 'muted small', text: 'Write a short description — game height, A-pose & sprite-separation standards are injected automatically' }),
+      closeBtn,
+    ])
+  );
+
+  const body = el('div', { style: 'padding: 16px; display: flex; flex-direction: column; gap: 12px;' });
+  body.append(
+    el('div', { class: 'seg' }, [
+      ['hero', '🧍 Hero Character'],
+      ['gear', '🧥 Clothing / Gear'],
+    ].map(([k, label]) =>
+      el('button', {
+        type: 'button',
+        class: PS.tab === k ? 'on' : '',
+        text: label,
+        onclick: () => {
+          PS.tab = k;
+          PS.result = null;
+          renderPromptStudio();
+        },
+      })
+    ))
+  );
+
+  const promptPreview = el('textarea', {
+    class: 'prompt',
+    id: 'promptStudioOutput',
+    rows: '14',
+    style: 'width: 100%; min-height: 240px; font-family: monospace; font-size: 12px;',
+  });
+  const refreshPreview = () => {
+    promptPreview.value = currentStudioPrompt();
+  };
+
+  if (PS.tab === 'hero') {
+    const descIn = el('textarea', {
+      rows: '3',
+      placeholder: 'Describe your Hero (e.g. "A wiry elven rogue with olive skin and pointed ears")',
+      style: 'width: 100%;',
+    });
+    descIn.value = PS.heroDesc;
+    descIn.oninput = () => {
+      PS.heroDesc = descIn.value;
+      refreshPreview();
+    };
+
+    const ftIn = el('input', { type: 'number', min: '1', max: '12', style: 'width: 64px;' });
+    ftIn.value = String(PS.heightFeet);
+    ftIn.oninput = () => {
+      PS.heightFeet = Number(ftIn.value) || 5;
+      refreshPreview();
+    };
+
+    const inIn = el('input', { type: 'number', min: '0', max: '11', step: '0.5', style: 'width: 64px;' });
+    inIn.value = String(PS.heightInches);
+    inIn.oninput = () => {
+      PS.heightInches = Number(inIn.value) || 0;
+      refreshPreview();
+    };
+
+    const btSel = el('select', {});
+    for (const [v, l] of [['standard', 'Standard'], ['slim', 'Slim'], ['curvy', 'Curvy'], ['stout', 'Stout']]) {
+      btSel.append(el('option', { value: v, text: l }));
+    }
+    btSel.value = PS.heroBodyType;
+    btSel.onchange = () => {
+      PS.heroBodyType = btSel.value;
+      refreshPreview();
+    };
+
+    const notesIn = el('input', { type: 'text', placeholder: 'Optional extra notes (hair color, skin tone, etc.)', style: 'width: 100%;' });
+    notesIn.value = PS.heroNotes;
+    notesIn.oninput = () => {
+      PS.heroNotes = notesIn.value;
+      refreshPreview();
+    };
+
+    body.append(
+      el('label', { class: 'small', text: 'Character description' }),
+      descIn,
+      el('div', { style: 'display: flex; flex-wrap: wrap; gap: 12px; align-items: center;' }, [
+        el('span', { class: 'small', text: 'Game height:' }),
+        ftIn,
+        el('span', { class: 'small muted', text: 'ft' }),
+        inIn,
+        el('span', { class: 'small muted', text: 'in' }),
+        el('span', { class: 'small', text: 'Body type:' }),
+        btSel,
+      ]),
+      el('label', { class: 'small', text: 'Extra notes (optional)' }),
+      notesIn
+    );
+  } else {
+    const descIn = el('textarea', {
+      rows: '3',
+      placeholder: 'Describe the gear (e.g. "Generate a green hooded travel cloak with gold clasp")',
+      style: 'width: 100%;',
+    });
+    descIn.value = PS.gearDesc;
+    descIn.oninput = () => {
+      PS.gearDesc = descIn.value;
+      refreshPreview();
+    };
+
+    const slotSel = el('select', {});
+    const GEAR_OPTIONS = [
+      ['cloak', 'Cloak (sleeveless front/back)'],
+      ['jacket', 'Jacket (sleeved front/back)'],
+      ['shirt', 'Shirt (front/back)'],
+      ['pants', 'Pants (front/back)'],
+      ['boots', 'Boots / Shoes (4-piece 2×2 grid)'],
+      ['gloves', 'Gloves / Bracers (4-piece 2×2 grid)'],
+      ['hat', 'Hat / Helm (front/back)'],
+      ['hair', 'Hair (front/back)'],
+    ];
+    for (const [v, l] of GEAR_OPTIONS) slotSel.append(el('option', { value: v, text: l }));
+    slotSel.value = PS.gearSlot;
+    slotSel.onchange = () => {
+      PS.gearSlot = slotSel.value;
+      refreshPreview();
+    };
+
+    const btSel = el('select', {});
+    for (const [v, l] of [['standard', 'Standard'], ['slim', 'Slim'], ['curvy', 'Curvy'], ['stout', 'Stout']]) {
+      btSel.append(el('option', { value: v, text: l }));
+    }
+    btSel.value = PS.gearBodyType;
+    btSel.onchange = () => {
+      PS.gearBodyType = btSel.value;
+      refreshPreview();
+    };
+
+    const notesIn = el('input', { type: 'text', placeholder: 'Optional extra notes (material, trim, etc.)', style: 'width: 100%;' });
+    notesIn.value = PS.gearNotes;
+    notesIn.oninput = () => {
+      PS.gearNotes = notesIn.value;
+      refreshPreview();
+    };
+
+    body.append(
+      el('label', { class: 'small', text: 'Gear description' }),
+      descIn,
+      el('div', { style: 'display: flex; flex-wrap: wrap; gap: 12px; align-items: center;' }, [
+        el('span', { class: 'small', text: 'Gear type:' }),
+        slotSel,
+        el('span', { class: 'small', text: 'Body type:' }),
+        btSel,
+      ]),
+      el('label', { class: 'small', text: 'Extra notes (optional)' }),
+      notesIn
+    );
+  }
+
+  refreshPreview();
+
+  const styleFileIn = el('input', {
+    type: 'file',
+    id: 'promptStyleFile',
+    accept: 'image/*',
+    onchange: async () => {
+      const f = styleFileIn.files?.[0];
+      if (!f) return;
+      const data = await blobToBase64(f);
+      PS.styleRef = { mimeType: f.type || 'image/png', data, name: f.name };
+      renderPromptStudio();
+    },
+  });
+  const styleBtns = [styleFileIn];
+  if (host.session) {
+    styleBtns.push(
+      el('button', {
+        class: 'ghost small',
+        text: 'Use current sheet',
+        onclick: async () => {
+          const img = await currentSourceImage();
+          if (img) {
+            PS.styleRef = { ...img, name: 'source.png' };
+            renderPromptStudio();
+          } else host.toast('No current sheet image found.', 'bad');
+        },
+      })
+    );
+    if (host.session.hasExample) {
+      styleBtns.push(
+        el('button', {
+          class: 'ghost small',
+          text: 'Use current example',
+          onclick: async () => {
+            const img = await currentExampleImage();
+            if (img) {
+              PS.styleRef = { ...img, name: 'example.png' };
+              renderPromptStudio();
+            } else host.toast('No example image found.', 'bad');
+          },
+        })
+      );
+    }
+  }
+  if (PS.styleRef) {
+    styleBtns.push(
+      el('button', {
+        class: 'ghost small',
+        text: '✕ Clear image',
+        onclick: () => {
+          PS.styleRef = null;
+          renderPromptStudio();
+        },
+      })
+    );
+  }
+  const styleChildren = [el('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px; align-items: center;' }, styleBtns)];
+  if (PS.styleRef) {
+    styleChildren.push(
+      el('div', { style: 'display: flex; align-items: center; gap: 8px; margin-top: 6px;' }, [
+        el('img', {
+          src: `data:${PS.styleRef.mimeType};base64,${PS.styleRef.data}`,
+          style: 'height: 56px; width: 56px; object-fit: contain; border: 1px solid #334155; border-radius: 4px; background: #fff;',
+        }),
+        el('span', { class: 'small muted', text: `Attached: ${PS.styleRef.name}` }),
+      ])
+    );
+  }
+  body.append(
+    el('label', { class: 'small', text: 'Style reference image (attached to Gemini & saved as example)' }),
+    el('div', {}, styleChildren)
+  );
+
+  const copyBtn = el('button', {
+    class: 'pg',
+    text: '📋 Copy Prompt',
+    onclick: async () => {
+      const text = promptPreview.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        host.toast('Prompt copied to clipboard!', 'ok');
+      } catch {
+        promptPreview.select();
+        document.execCommand('copy');
+        host.toast('Prompt copied!', 'ok');
+      }
+    },
+  });
+
+  const runBtn = el('button', {
+    class: 'ghost',
+    text: PS.busy ? 'Generating…' : '✨ Run with Gemini',
+    disabled: !st.hasKey || PS.busy,
+    title: st.hasKey ? `Generate image using ${st.model}` : 'Add a Gemini API key in ✨ AI to run directly',
+    onclick: async () => {
+      if (!confirmSpend(`Generate ${PS.tab === 'hero' ? 'Hero' : PS.gearSlot} sheet: 1 Gemini image generation.`, st.model)) return;
+      PS.busy = true;
+      PS.result = null;
+      renderPromptStudio();
+      try {
+        const images = PS.styleRef ? [{ mimeType: PS.styleRef.mimeType, data: PS.styleRef.data }] : [];
+        const out = await generateImage(promptPreview.value, images);
+        if (out.images.length) {
+          PS.result = out.images[0];
+          host.toast('Generated! Click "Import as draft" to load it.', 'ok');
+        } else {
+          host.toast(out.blocked ? `Gemini blocked: ${out.blocked}` : 'No image returned.', 'bad');
+        }
+      } catch (e) {
+        host.toast(e.message || String(e), 'bad');
+      } finally {
+        PS.busy = false;
+        renderPromptStudio();
+      }
+    },
+  });
+
+  const btnRow = [copyBtn, runBtn];
+  if (PS.result) {
+    btnRow.push(
+      el('button', {
+        class: 'pg',
+        text: '→ Import as draft',
+        onclick: async () => {
+          const name = `prompt-${PS.tab}-${Date.now().toString(36)}.png`;
+          const payload = { name, dataBase64: PS.result.data };
+          if (PS.styleRef?.data) {
+            payload.exampleBase64 = PS.styleRef.data;
+            payload.exampleName = PS.styleRef.name || 'style-ref.png';
+          }
+          const res = await fetch('/api/import/sessions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const summary = await res.json();
+          if (res.ok) {
+            await fetch(`/api/import/sessions/${summary.id}/settings`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ layers: { composition: 'layered' }, meta: { category: 'hero' } }),
+            });
+            ov.hidden = true;
+            const { openSessionById } = await import('./importer.js');
+            await openSessionById(summary.id, 'layout');
+            host.toast('Imported as a Hero layered draft!', 'ok');
+          }
+        },
+      }),
+      el('a', {
+        href: `data:${PS.result.mimeType};base64,${PS.result.data}`,
+        download: `prompt-${PS.tab}-${Date.now().toString(36)}.png`,
+        text: '⬇ Download PNG',
+        class: 'small',
+        style: 'align-self: center;',
+      })
+    );
+  }
+
+  body.append(
+    el('label', { class: 'small', text: 'Generated prompt (ready to paste to your agent)' }),
+    promptPreview,
+    el('div', { class: 'btnrow' }, btnRow)
+  );
+
+  if (PS.result) {
+    body.append(
+      el('img', {
+        src: `data:${PS.result.mimeType};base64,${PS.result.data}`,
+        style: 'max-width: 100%; max-height: 260px; object-fit: contain; border: 1px solid #334155; border-radius: 6px;',
+      })
+    );
+  }
+
+  modal.append(body);
+  ov.innerHTML = '';
+  ov.append(modal);
 }

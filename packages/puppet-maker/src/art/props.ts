@@ -1,5 +1,6 @@
 import type { RgbaImage } from '../spriteImport/raster.ts';
-import { Painter, Path, downsample2, ellipsePath, hex, polyPath, roundRectPath } from './vector.ts';
+import { Painter, Path, type Pt, downsample2, ellipsePath, hex, polyPath, roundRectPath } from './vector.ts';
+import { glaze, inkLine, outlineOf, wash } from './paint.ts';
 
 /**
  * Built-in item & prop art used by the standard animation set (sword, treasure chest, door),
@@ -21,26 +22,71 @@ export interface GeneratedSprite {
   image: RgbaImage;
 }
 
-/** One-handed sword pointing up; the grip centre is at (60, 400) of the 120×480 sprite. */
+/**
+ * One-handed sword pointing up; the grip centre is at (60, 400) of the 120×480 sprite. Painted in
+ * the characters' style: watercolour washes with pigment pooling at the edges, a two-tone bevelled
+ * blade with a fuller, a brass guard and pommel, a leather-wrapped grip and wobbly brown ink lines.
+ */
 export function swordSprites(): { sprites: GeneratedSprite[]; grip: [number, number]; size: [number, number] } {
   const W0 = 120;
   const H0 = 480;
-  const img = render(W0, H0, (p, W, H) => {
-    const cx = W / 2;
+  const ink = hex('#3a2418');
+  const img = render(W0, H0, (p, W) => {
     const s = W / W0;
-    // blade
-    const blade = polyPath([[cx, 10 * s], [cx + 17 * s, 48 * s], [cx + 15 * s, 330 * s], [cx - 15 * s, 330 * s], [cx - 17 * s, 48 * s]]);
-    p.fillStroke(blade, hex('#dfe6ee'), INK, 6 * s);
-    p.fill(polyPath([[cx, 24 * s], [cx + 5 * s, 50 * s], [cx + 4 * s, 322 * s], [cx, 322 * s]]), hex('#a9b6c4'));
-    p.stroke(polyPath([[cx, 40 * s], [cx, 318 * s]], false), hex('#8593a3'), 3 * s);
-    // crossguard
-    p.fillStroke(roundRectPath(cx - 50 * s, 328 * s, 100 * s, 20 * s, 9 * s), hex('#c99a3b'), INK, 6 * s);
-    p.fill(ellipsePath(cx, 338 * s, 8 * s, 8 * s), hex('#8f2d2d'));
-    // grip with leather wrap
-    p.fillStroke(roundRectPath(cx - 11 * s, 348 * s, 22 * s, 96 * s, 5 * s), hex('#6b3f22'), INK, 5 * s);
-    for (let y = 356; y < 440; y += 12) p.stroke(polyPath([[cx - 10 * s, y * s], [cx + 10 * s, (y + 7) * s]], false), hex('#3f2413'), 3 * s);
-    // pommel
-    p.fillStroke(ellipsePath(cx, 456 * s, 17 * s, 15 * s), hex('#c99a3b'), INK, 6 * s);
+    const cx = W / 2;
+    const P = (x: number, y: number): Pt => [cx + x * s, y * s];
+    // blade: a slightly leaf-shaped arming sword, point up
+    const bladePts: Pt[] = [P(0, 10), P(9, 34), P(15, 60), P(15.5, 200), P(14, 318), P(13, 330), P(-13, 330), P(-14, 318), P(-15.5, 200), P(-15, 60), P(-9, 34)];
+    const blade = polyPath(bladePts);
+    wash(p, blade, hex('#c4ced8'), {
+      seed: 11,
+      pool: 0.34,
+      blotch: 0.2,
+      band: 6 * s,
+      // bevel: the left face catches the light, the right face is in shade
+      shade: (x, y) => (x < cx - 0.5 * s ? 1.12 : x > cx + 0.5 * s ? 0.8 : 0.95) * (1 - 0.06 * Math.sin(y / (40 * s))),
+    });
+    // fuller (the groove down the middle)
+    wash(p, polyPath([P(-2.6, 58), P(2.6, 58), P(2.2, 300), P(-2.2, 300)]), hex('#7f8c9b'), { seed: 12, pool: 0.2, blotch: 0.1, band: 2 * s });
+    // a long soft highlight on the lit face and a glint near the point
+    glaze(p, polyPath([P(-10, 64), P(-6, 64), P(-7, 300), P(-11, 300)]), hex('#ffffff'), 0.55, 13);
+    glaze(p, polyPath([P(-2, 22), P(3, 30), P(-1, 48)]), hex('#ffffff'), 0.5, 14);
+    // a warm reflection across the shaded face and a cool one low on the blade
+    glaze(p, polyPath([P(2, 150), P(15, 140), P(15, 175), P(2, 185)]), hex('#d9b98f'), 0.22, 15);
+    glaze(p, polyPath([P(-15, 250), P(15, 240), P(15, 270), P(-15, 280)]), hex('#8fa7c4'), 0.2, 16);
+    inkLine(p, bladePts, ink, 5.6 * s, 21, true);
+    inkLine(p, [P(0, 40), P(0, 312)], hex('#55606e'), 1.6 * s, 22);
+    // crossguard: a brass bar curving a little toward the blade, with rounded ends
+    const guard = new Path()
+      .moveTo(cx - 50 * s, 330 * s)
+      .quadTo(cx, 322 * s, cx + 50 * s, 330 * s)
+      .quadTo(cx + 57 * s, 336 * s, cx + 50 * s, 344 * s)
+      .quadTo(cx, 340 * s, cx - 50 * s, 344 * s)
+      .quadTo(cx - 57 * s, 336 * s, cx - 50 * s, 330 * s)
+      .close();
+    wash(p, guard, hex('#c8923a'), { seed: 31, pool: 0.35, blotch: 0.16, band: 4 * s, shade: (_x, y) => (y < 334 * s ? 1.12 : 0.88) });
+    glaze(p, polyPath([P(-44, 331), P(44, 331), P(44, 334), P(-44, 334)]), hex('#fff2c2'), 0.55, 32);
+    glaze(p, polyPath([P(-48, 340), P(48, 340), P(48, 344), P(-48, 344)]), hex('#6b4210'), 0.4, 37);
+    inkLine(p, outlineOf(guard), ink, 4.6 * s, 33, true);
+    // a little garnet in the middle of the guard
+    const gem = ellipsePath(cx, 337 * s, 6 * s, 5.5 * s);
+    wash(p, gem, hex('#9e2f33'), { seed: 34, pool: 0.4, band: 2 * s });
+    glaze(p, ellipsePath(cx - 2 * s, 335 * s, 2 * s, 1.6 * s), hex('#ffd9d2'), 0.8, 35);
+    inkLine(p, outlineOf(gem), ink, 2.4 * s, 36, true);
+    // grip: leather wrapped over wood, slightly waisted
+    const gripPts: Pt[] = [P(-9, 344), P(9, 344), P(8, 394), P(9.5, 442), P(-9.5, 442), P(-8, 394)];
+    const grip = polyPath(gripPts);
+    wash(p, grip, hex('#7b4a2b'), { seed: 41, pool: 0.3, blotch: 0.18, band: 4 * s, shade: (x) => (x < cx ? 1.12 : 0.86) });
+    for (let y = 350; y < 440; y += 11) {
+      inkLine(p, [P(-8.5, y), P(8.5, y + 7)], hex('#3f2313'), 2.2 * s, 42 + y);
+      glaze(p, polyPath([P(-7, y + 2), P(0, y + 4.5), P(0, y + 6.5), P(-7, y + 4)]), hex('#c98d5c'), 0.45, 43 + y);
+    }
+    inkLine(p, gripPts, ink, 4.4 * s, 44, true);
+    // pommel: a brass disc
+    const pommel = ellipsePath(cx, 456 * s, 15 * s, 13.5 * s);
+    wash(p, pommel, hex('#c8923a'), { seed: 51, pool: 0.38, blotch: 0.16, band: 4 * s, shade: (x, y) => (x < cx && y < 456 * s ? 1.15 : 0.9) });
+    glaze(p, ellipsePath(cx - 5 * s, 450 * s, 4.5 * s, 3.2 * s), hex('#fff2c2'), 0.7, 52);
+    inkLine(p, outlineOf(pommel), ink, 4.6 * s, 53, true);
   });
   return { sprites: [{ path: 'Items/iron_sword/front', image: img }, { path: 'Items/iron_sword/back', image: img }], grip: [60, 400], size: [W0, H0] };
 }

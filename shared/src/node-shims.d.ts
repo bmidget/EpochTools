@@ -4,7 +4,6 @@ declare var process: {
   cwd(): string;
   argv: string[];
   env: Record<string, string | undefined>;
-  exitCode?: number;
 };
 
 declare class Buffer extends Uint8Array {
@@ -35,7 +34,6 @@ declare module 'node:fs' {
     export function mkdtempSync(prefix: string): string;
     export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
     export function readdirSync(path: string): string[];
-    export function copyFileSync(source: string, destination: string): void;
     export function cpSync(
       source: string,
       destination: string,
@@ -48,17 +46,6 @@ declare module 'node:fs' {
     ): FSWatcher;
   }
   export default fs;
-}
-
-declare module 'node:crypto' {
-  interface Hash {
-    update(data: string | Uint8Array): Hash;
-    digest(encoding: 'hex' | 'base64'): string;
-  }
-  const crypto: {
-    createHash(algorithm: string): Hash;
-  };
-  export default crypto;
 }
 
 declare module 'node:path' {

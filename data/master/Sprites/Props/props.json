@@ -54,7 +54,9 @@
       "grip": "one_hand_blade",
       "held": {
         "height": 0.95,
-        "hold": "hang",
+        "hold": "thrust",
+        "axis": 90,
+        "layer": "grip",
         "views": {
           "front": {
             "sprite": "Items/iron_sword/front",
@@ -69,6 +71,89 @@
               60,
               400
             ]
+          }
+        }
+      }
+    },
+    {
+      "id": "wind_bellows",
+      "name": "Wind Bellows",
+      "grip": "tool",
+      "held": {
+        "height": 0.6,
+        "hold": "hang",
+        "axis": -98,
+        "layer": "grip",
+        "views": {
+          "front": {
+            "sprite": "Items/wind_bellows/front",
+            "grip": [
+              238,
+              70
+            ]
+          },
+          "back": {
+            "sprite": "Items/wind_bellows/back",
+            "grip": [
+              245,
+              80
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "clockwork_spinner",
+      "name": "Clockwork Spinner",
+      "grip": "device",
+      "held": {
+        "height": 0.7,
+        "hold": "raise",
+        "axis": 90,
+        "layer": "grip",
+        "views": {
+          "front": {
+            "sprite": "Items/clockwork_spinner/front",
+            "grip": [
+              250,
+              432
+            ]
+          },
+          "back": {
+            "sprite": "Items/clockwork_spinner/back",
+            "grip": [
+              188,
+              432
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ricochet_shield",
+      "name": "Ricochet Shield",
+      "grip": "shield",
+      "held": {
+        "height": 0.8,
+        "hold": "brace",
+        "axis": 0,
+        "layer": "over",
+        "views": {
+          "front": {
+            "sprite": "Items/ricochet_shield/front",
+            "grip": [
+              230,
+              229
+            ],
+            "layer": "over"
+          },
+          "back": {
+            "sprite": "Items/ricochet_shield/back",
+            "grip": [
+              231,
+              229
+            ],
+            "layer": "under"
           }
         }
       }

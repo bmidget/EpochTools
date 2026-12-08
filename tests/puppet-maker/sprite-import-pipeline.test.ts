@@ -159,13 +159,18 @@ describe('Sprite import pipeline — real character sheets', () => {
     const ids = (v: string) => rig.rig.views[v]!.nodes.map((n) => n.id).sort();
     for (const v of ['front', 'back']) {
       assert.deepEqual(ids(v), [
-        'arm_l', 'arm_r', 'body', 'foot_l', 'foot_r', 'forearm_l', 'forearm_r', 'hand_l', 'hand_r',
+        'arm_l', 'arm_r', 'body', 'fingers_l', 'fingers_r', 'foot_l', 'foot_r', 'forearm_l', 'forearm_r', 'hand_l', 'hand_r',
         'head', 'leg_l', 'leg_r', 'shin_l', 'shin_r', 'torso',
       ]);
     }
     // grips hang from the deepest arm segment; feet carry sole points for walking
     const byId = (id: string) => rig.rig.views.front!.nodes.find((n) => n.id === id)!;
     assert.equal(byId('hand_r').parent, 'forearm_r');
+    // the grip knows which way the hand points, and the fingers overlay rides the same part
+    assert.equal(typeof byId('hand_r').grip?.axis, 'number');
+    assert.equal(byId('fingers_r').parent, 'forearm_r');
+    assert.equal(byId('fingers_r').overItem, 'r');
+    assert.equal(byId('fingers_r').pivotX, byId('forearm_r').pivotX);
     assert.ok(Array.isArray(byId('foot_l').sole));
     assert.deepEqual(byId('shin_l').motion, { type: 'limb', chain: 'leg', side: 'l', segment: 1, gain: 1, mirror: false });
     const nodes = rig.rig.views.front!.nodes;

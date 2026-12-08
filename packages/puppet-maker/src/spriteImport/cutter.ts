@@ -36,6 +36,8 @@ export interface Seam {
    * outline instead of running on into the body.
    */
   snapEnds?: boolean;
+  /** Drawn freehand in the studio (a deliberate curve: not compared with the automatic cut). */
+  drawn?: boolean;
 }
 
 /** Parent/child parts a seam separates. */

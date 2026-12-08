@@ -199,6 +199,10 @@ export interface GameTrigger {
 export interface HeldViewConfig {
   sprite: string;
   grip: [number, number];
+  /** Main axis of the item in this sprite (degrees, y up; default `held.axis` / 90 = up). */
+  axis?: number;
+  /** Layer in this view (default `held.layer`): `grip` (fingers over the handle), `over`, `under` the hand. */
+  layer?: 'grip' | 'over' | 'under';
 }
 
 export interface HeldActionKeyframe {
@@ -224,6 +228,14 @@ export interface HeldActionConfig {
 export interface HeldItemConfig {
   height: number;
   hold: 'hang' | 'raise' | 'thrust' | string;
+  /** Grip type (clips require one); default from `hold` (engine/held.ts HOLD_TO_GRIP). */
+  grip?: string;
+  /** Main axis of the item in its sprites (degrees, y up; default 90 = pointing up from the grip). */
+  axis?: number;
+  /** Extra angle added to the clip's `item` channel (an item naturally held tilted). */
+  angle?: number;
+  /** Default layer relative to the hand (engine/held.ts): grip | over | under. */
+  layer?: 'grip' | 'over' | 'under';
   views?: Record<string, HeldViewConfig>;
   actions?: Record<string, HeldActionConfig>;
 }
@@ -640,6 +652,11 @@ export interface PuppetInternalJoint {
 
 export interface PuppetGripData {
   angle?: number;
+  /**
+   * Rest hand axis (rig degrees, y up): wrist → knuckles. Held items are angled from it
+   * (engine/held.ts). Missing = the axis of the bone the grip hangs from.
+   */
+  axis?: number;
 }
 
 export interface PuppetRigNodeData {
@@ -672,11 +689,27 @@ export interface PuppetRigNodeData {
   layer?: LayerSlot;
   /** Rest thickness across the bone (rig px) — used to resize garments to this body. */
   width?: number;
+  /**
+   * Finger overlay of a hand (`l` / `r`): the fingers cut from the hand sprite, drawn over a held
+   * item so the fist closes around the handle; not drawn when the hand is empty. Rides `bone`.
+   */
+  overItem?: 'l' | 'r';
+  /** Bone an overlay / clone node rides on (draw group, soft joints). */
+  bone?: string;
 }
 
 export interface PuppetRigViewData {
   nodes: PuppetRigNodeData[];
+  /**
+   * How each limb is layered against the body in this view while it moves (screen terms,
+   * docs/puppets/animation-clips.md#limb-depth): `rig` = the rig order (clips may still bring it in
+   * front), `swing` = in front of the body when it swings forward, behind when it swings back (walks
+   * and clips), `front` = always in front, `back` = always behind. A leg in `front` is the front leg.
+   */
+  limbDepth?: Partial<Record<ClipLimbId, LimbDepthRule>>;
 }
+
+export type LimbDepthRule = 'rig' | 'swing' | 'front' | 'back';
 
 export interface PuppetRigData {
   pixelsPerUnit?: number;
@@ -697,9 +730,13 @@ export interface PuppetRigData {
   views: Record<string, PuppetRigViewData>;
 }
 
+export type PuppetCategory = 'hero' | 'npc' | 'monster';
+
 export interface PuppetDefinition {
   id: string;
   origin?: DataOrigin;
+  /** Sprite category: hero (layered wardrobe rig), npc, or monster. */
+  category?: PuppetCategory;
   /** Display name (optional; the id is used when missing). */
   name?: string;
   base?: string;
@@ -739,6 +776,12 @@ export interface PuppetDefinition {
   height?: PuppetStature;
   /** Per-puppet animation choices: animation-set slot id → clip id (overrides the library default). */
   animations?: Record<string, string>;
+  /**
+   * Draw order of the clothing layers per view, bottom → top (`base` = the body itself), replacing the
+   * default slot stack for this puppet (docs/puppets/layers-and-outfits.md#draw-order). Applies inside
+   * every zone and body part: e.g. hair below the cloak puts long hair behind the cape.
+   */
+  layerOrder?: Partial<Record<'front' | 'back', LayerSlot[]>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -791,6 +834,16 @@ export interface GarmentPieceData {
   ref?: GarmentBoneMetrics;
   /** Fine draw-order adjustment inside its band. */
   orderBias?: number;
+  /**
+   * Finger overlay of a glove on a hand bone: drawn over a held item (so the fist closes around
+   * the handle) and skipped when the hand holds nothing (the piece itself already shows it).
+   */
+  overItem?: boolean;
+  /**
+   * The piece covers its bone's whole base art (docs/puppets/layers-and-outfits.md#garments-replace-the-body):
+   * while the garment is worn, the bare body part under it is not drawn.
+   */
+  replaces?: boolean;
 }
 
 export interface GarmentViewData {
@@ -828,7 +881,7 @@ export interface WardrobeFile {
 // Feature faces (docs/puppets/face.md)
 // ---------------------------------------------------------------------------
 
-export type FaceFeature = 'eyes' | 'nose' | 'mouth';
+export type FaceFeature = 'eyes' | 'brows' | 'nose' | 'mouth';
 
 export interface FaceSetDefinition {
   id: string;
@@ -838,13 +891,31 @@ export interface FaceSetDefinition {
   spriteRoot: string;
   /** Expression → sprite file name (no extension). `idle` is required. */
   variants: Record<string, string>;
-  /** Eyes: the art is the screen-left eye; the other eye is drawn mirrored. */
+  /** Eyes / brows: the art is the screen-left one; the other is drawn mirrored. */
   mirror?: boolean;
+  /**
+   * Eyes / brows taken from a picture as a pair: the screen-right sprite per expression, drawn as-is
+   * (not mirrored) — e.g. the far eye of a ¾ face. `aspect` is its height / width, `scale` its width
+   * relative to the left sprite (default 1). Missing expressions fall back to the mirrored left one.
+   */
+  right?: { variants: Record<string, string>; aspect: number; scale?: number };
+  /**
+   * Eyes: expression → sprite without the brows baked into the eye art, used instead of `variants`
+   * when the puppet also wears a `brows` feature (so brows are never drawn twice).
+   */
+  browless?: Record<string, string>;
+  /**
+   * Brows: move with the expression (raise when surprised, tilt in when angry …, `BROW_MOTION`) for
+   * expressions the set has no sprite of its own for. Default true.
+   */
+  motion?: boolean;
   /** Default drawn width as a fraction of the head sprite width. */
   size: number;
   /** Sprite height / width (lets engines lay out without loading the image). */
   aspect: number;
   tags?: string[];
+  /** Where the art came from (e.g. "example.png of pg_ai_layers_mxc53jt6"), for sets taken from a picture. */
+  source?: string;
 }
 
 export interface FaceSetsFile {
@@ -861,14 +932,15 @@ export interface FeaturePlacement {
   size: number;
   /** Horizontal stretch (>1 wider, <1 narrower). */
   width: number;
-  /** Eyes only: distance between the eye centres as a fraction of the head width. */
+  /** Eyes / brows: distance between the two centres as a fraction of the head width. */
   spacing?: number;
-  /** Degrees; eyes tilt mirrored. */
+  /** Degrees; the second eye / brow tilts mirrored. */
   rotation?: number;
 }
 
 export interface FeatureFaceConfig {
   eyes?: FeaturePlacement;
+  brows?: FeaturePlacement;
   nose?: FeaturePlacement;
   mouth?: FeaturePlacement;
   /** Optional per-puppet remap: expression → variant per feature. */
@@ -910,8 +982,15 @@ export interface ClipPose {
   arm_r?: ClipLimbAngles;
   leg_l?: ClipLimbAngles;
   leg_r?: ClipLimbAngles;
-  /** Held item angle relative to the hand (deg, forward = positive). */
+  /**
+   * Held item angle (deg). With `clip.itemFrame: "hand"`: from the hand's axis, 0 = continuing the
+   * hand, + = forward (engine/held.ts). Legacy clips: from upright, + = clockwise facing right.
+   */
   item?: number;
+  /** Off-hand item angle (the other hand than `clip.hand`), same frame as `item`. */
+  offItem?: number;
+  /** Hand poses: `grip` closes the fingers over a held item, `open` shows the item over the open hand. */
+  hands?: Partial<Record<'arm_l' | 'arm_r', 'auto' | 'grip' | 'open'>>;
   /** Prop progress 0..1 (door open, chest lid open). */
   prop?: number;
   /** Expression set when the move into this stop starts. */
@@ -960,11 +1039,15 @@ export interface AnimationClip {
   idle?: number;
   /** Plant the lowest foot on the ground (default true). */
   grounded?: boolean;
-  requires?: { item?: string; prop?: string };
-  /** Hand holding the item (`r` = the facing-side hand). */
+  requires?: { item?: string; prop?: string; offhand?: string };
+  /** Hand holding the item (`r` = the facing-side hand). The off-hand item goes in the other hand. */
   hand?: 'l' | 'r';
   /** Item visibility when the clip starts; `grab` / `release` markers toggle it. */
   itemStart?: 'held' | 'hidden';
+  /** Off-hand item visibility at the start; markers with `value: "offhand"` toggle it. */
+  offhandStart?: 'held' | 'hidden';
+  /** `hand`: `item` angles are measured from the hand's axis (engine/held.ts). Missing = legacy. */
+  itemFrame?: 'hand';
   /** Where the prop stands, in puppet heights from the character's origin (forward, up). */
   propAt?: [number, number];
   /**
@@ -998,7 +1081,8 @@ export interface AnimationSetSlot {
   /** Default clip (source clip) or procedural preset id. */
   default: string;
   view?: 'front' | 'back' | 'any';
-  requires?: { item?: string; prop?: string };
+  /** Item (grip type or `any`) for the hand, off-hand item (grip type) and prop kind the slot needs. */
+  requires?: { item?: string; prop?: string; offhand?: string };
   /** Marker types the clip must contain for the game to sync with it. */
   markers?: ClipMarkerType[];
   /** Slot used when this one has nothing. */
@@ -2100,365 +2184,4 @@ export interface StageDefinition {
   entrances: StageEntrance[];
   connectors: StageConnector[];
   variation: StageVariationConfig;
-}
-
-/**
- * Placeables (`placeables/<id>.json`, Stage Studio → Items)
- *
- * Items that fill the world: in-world (overworld stages / monuments) and in-town (2D side-view town layouts) now,
- * in-building and in-cave later. Named "placeables" so they never clash with equipment (`items.json`) or the
- * puppet-interaction props (`Sprites/Props/props.json`). Design notes: packages/stage-studio/ITEMS_PLAN.md.
- */
-
-export type PlaceableStatus = 'draft' | 'production';
-export type PlaceableContext = 'world' | 'town' | 'building' | 'cave';
-
-/** Palette roles of a procedural placeable (missing roles come from the archetype's epoch palette). */
-export interface PlaceablePalette {
-  main?: string;
-  trim?: string;
-  accent?: string;
-  detail?: string;
-}
-
-export interface PlaceableProcedural {
-  /** Archetype id (packages/stage-studio/src/placeableShapes.ts → placeableArchetypes()). */
-  archetype: string;
-  params: Record<string, number | string | boolean>;
-  palette: PlaceablePalette;
-  seed?: string;
-}
-
-/** Per-epoch override of the look (only what differs from the base). */
-export interface PlaceableEpochVisual {
-  mode?: 'procedural' | 'sprite';
-  procedural?: Partial<PlaceableProcedural>;
-  sprite?: string;
-  stateSprites?: Record<string, string>;
-}
-
-export interface PlaceableVisual {
-  mode: 'procedural' | 'sprite';
-  /** standee = one card on a slotted foot; slotted = cards crossing on the centre line; stacked = parallel layers. */
-  form: 'standee' | 'slotted' | 'stacked';
-  cards: [number, number];
-  /** Same meaning as foliage cutouts: how far the card bends (0 = rigid) and the rigid share at the base. */
-  flex: number;
-  trunk: number;
-  /** Whether the world builder may mirror it (signs with text should not). */
-  flip: boolean;
-  procedural?: PlaceableProcedural;
-  /** Sprite mode: base image, path under the sprite roots without `.png`. */
-  sprite?: string;
-  /** Sprite mode: one image per interaction state that looks different (e.g. `open`). */
-  stateSprites?: Record<string, string>;
-  /** Base centre of the image (0..1, y down from the top). */
-  pivot?: [number, number];
-  epochs?: Record<string, PlaceableEpochVisual>;
-}
-
-export interface PlaceablePlacement {
-  /** `any`, or a weight per biome id. */
-  biomes: 'any' | Record<string, number>;
-  /** Epochs it appears in (art is required for these only). */
-  epochs: string[];
-  /** Relative weight among eligible items, 0..1. */
-  frequency: number;
-  /** Stage Studio bands it may scatter into (wild scene). */
-  bands: string[];
-  cluster: [number, number];
-  /** Minimum distance to another copy, in units. */
-  spacing: number;
-  maxPerStage: number;
-  near: string[];
-  avoid: string[];
-  town: { slots: string[] };
-  /** Only present while these scenario flags hold (same shape as Stage Creator `when`). */
-  when?: { flags: string[]; notFlags: string[] };
-}
-
-export interface PlaceableTrigger {
-  eventId?: string;
-  setsFlags?: string[];
-  note?: string;
-}
-
-export interface PlaceableInteraction {
-  /** Interaction kind id (placeable-catalogue.json → interactionKinds). */
-  kind: string;
-  params: Record<string, unknown>;
-  initialState?: string;
-  trigger?: PlaceableTrigger;
-}
-
-export interface PlaceableRequest {
-  id: string;
-  kind: 'art' | 'data' | 'unity' | 'batch';
-  status: 'open' | 'done';
-  createdAt: string;
-  missing: string[];
-  /** The prompt as sent (possibly edited). */
-  prompt?: string;
-  via?: 'copy' | 'download' | 'gemini';
-  closedAt?: string;
-  note?: string;
-}
-
-export interface PlaceableDefinition {
-  schemaVersion: number;
-  id: string;
-  name: string;
-  status: PlaceableStatus;
-  contexts: PlaceableContext[];
-  category: string;
-  tags: string[];
-  description: string;
-  source: { kind: 'procedural' | 'image' | 'json' | 'agent' | 'foliage' | 'prop' | string; importedFrom?: string; createdAt?: string; requestId?: string };
-  /** World units (1 u ≈ 1 m; Mortimer is 2.43 u). Width is the card width at mid height. */
-  size: { height: [number, number]; width: number };
-  visual: PlaceableVisual;
-  /** Stage Creator grid (bricks) — world context. */
-  footprint?: { w: number; d: number; blocksMovement: boolean };
-  /** Town layouts (bricks) — town context. */
-  sideView?: { w: number; h: number; mount: 'ground' | 'wall' | 'hang' | 'roof' | string };
-  placement: PlaceablePlacement;
-  interaction: PlaceableInteraction | null;
-  requests: PlaceableRequest[];
-  notes?: string;
-}
-
-export interface PlaceableParamSpec {
-  type: 'int' | 'number' | 'bool' | 'text' | 'string' | 'enum' | 'ref' | 'flag';
-  label?: string;
-  min?: number;
-  max?: number;
-  default?: unknown;
-  options?: string[];
-  /** ref: events | cards | items | keyTags | npcs | stages | epochs */
-  ref?: string;
-  /** Needed before the item can go to production. */
-  required?: boolean;
-  /** Only required when another param has a value, e.g. `{ "reach": "item" }`. */
-  requiredWhen?: Record<string, unknown>;
-  hint?: string;
-}
-
-export interface PlaceableInteractionKind {
-  id: string;
-  label: string;
-  icon?: string;
-  description: string;
-  params: Record<string, PlaceableParamSpec>;
-  /** States the interaction moves through (first = initial). */
-  states: string[];
-  /** True when each state must look different (sprite items need an image per state). */
-  visualStates: boolean;
-  /** Puppet animation slot (animation_set.json). */
-  animation?: string;
-  /** What the game already has for it: a hot-spot type, a puzzle prefab, a puppet prop. */
-  handoff?: { hotspot?: string; prefab?: string; puppetProp?: string; townSpot?: string };
-  /** A `trigger` (event / flags / note) is required. */
-  needsTrigger?: boolean;
-  oneShot?: boolean;
-}
-
-export interface PlaceableCatalogueFile {
-  schemaVersion: number;
-  /** 1 brick in world units (town layouts and Stage Creator grids). */
-  brickUnits: number;
-  contexts: Array<{ id: string; label: string; enabled: boolean; description?: string }>;
-  categories: Array<{ id: string; label: string; icon?: string }>;
-  interactionKinds: PlaceableInteractionKind[];
-  townSlots: Array<{ id: string; label: string; description: string }>;
-  mounts: Array<{ id: string; label: string; description: string }>;
-  nearTags: Array<{ id: string; label: string }>;
-  avoidTags: Array<{ id: string; label: string }>;
-  artStyle: { summary: string; rules: string[] };
-}
-
-/** Scatter settings per biome × scene (Stage Studio → Items → Dressing). */
-export interface DressingScene {
-  /** Chance that a placement slot gets an item, 0..1. */
-  density: number;
-  /** Distance between placement slots, in units (wild) or bricks (town). */
-  spacing: number;
-  /** Explicit weights; empty = every eligible item by its own placement rules. */
-  entries: Array<{ id: string; weight: number }>;
-}
-
-export interface DressingFile {
-  schemaVersion: number;
-  biomes: Record<string, { wild?: DressingScene; town?: DressingScene }>;
-}
-
-/** A placeable put into a town layout by hand (`towns/<id>.json → props`). */
-export interface TownLayoutProp {
-  id: string;
-  placeableId: string;
-  /** Bricks from the left edge (continuous; the column is floor(x)). */
-  x: number;
-  /** Standing height (a surface at that column). */
-  y: number;
-  /** back = against the facades, street = behind the walking lane, front = foreground. */
-  depth?: 'back' | 'street' | 'front';
-  /** Wall / hanging mounts: bricks above the surface. */
-  lift?: number;
-  flip?: boolean;
-  required?: boolean;
-  chance?: number;
-  state?: string;
-}
-
-// ---------------------------------------------------------------------------------------------
-// World objects (Stage Studio → World Objects maker; data/master/BaseCampaign/world-objects.json,
-// playground overlay data/playground/stage/world-objects.json). See
-// packages/stage-studio/WORLD_OBJECTS_PLAN.md.
-// ---------------------------------------------------------------------------------------------
-
-/** Scale: 1 Stage Creator brick = 1 world unit. */
-export type WorldObjectCategory =
-  | 'container'
-  | 'fence'
-  | 'light'
-  | 'marker'
-  | 'clutter'
-  | 'furniture'
-  | 'structure'
-  | 'mechanism'
-  | 'landmark';
-
-export type WorldObjectScope = 'generic' | 'monument' | 'town_monument' | 'epoch_landmark' | 'puzzle';
-
-/** Catalogue the link points into: Stage Creator's stage-definitions.json groups, prefabs.json, or epochs.json landmarks. */
-export type WorldObjectLinkCatalogue =
-  | 'objects'
-  | 'overlay'
-  | 'specialObjects'
-  | 'townBuildings'
-  | 'connectorTypes'
-  | 'hotspotTypes'
-  | 'prefabs'
-  | 'landmarks';
-
-export interface WorldObjectLink {
-  catalogue: WorldObjectLinkCatalogue;
-  key: string;
-  /** This object is the default visual for the key (one per key). */
-  default?: boolean;
-}
-
-export interface WorldObjectMonumentLink {
-  monumentId: string;
-  role: 'hero' | 'support';
-  scenarioIds?: string[];
-}
-
-/** Where a sprite came from (never contains an API key). */
-export interface WorldObjectArtProvenance {
-  origin: 'import' | 'ai' | 'bake';
-  file?: string;
-  model?: string;
-  prompt?: string;
-  promptVersion?: number;
-  referenceImage?: string;
-  createdAt?: string;
-}
-
-export interface WorldObjectProceduralSource {
-  type: 'procedural';
-  generator: string;
-  params?: Record<string, unknown>;
-  seed?: string;
-}
-
-export interface WorldObjectSpriteSource {
-  type: 'sprite';
-  /** Sprite path (without .png) under a sprite root, e.g. `WorldObjects/crate/base__default__1a2b3c4d`. */
-  sprite: string;
-  /** Per-state sprites (state id → sprite path); states without one use `sprite`. */
-  states?: Record<string, string>;
-  provenance?: WorldObjectArtProvenance;
-}
-
-export type WorldObjectSource = WorldObjectProceduralSource | WorldObjectSpriteSource;
-
-export interface WorldObjectPalette {
-  main?: string;
-  dark?: string;
-  light?: string;
-  accent?: string;
-  trim?: string;
-  glow?: string;
-}
-
-export interface WorldObjectEpochVariant {
-  /** `look` = base art + the epoch look (tint / overlay / rim); `swap` = its own art. */
-  mode: 'look' | 'swap';
-  label?: string;
-  source?: WorldObjectSource;
-  palette?: WorldObjectPalette;
-}
-
-export interface WorldObjectCondition {
-  flags?: string[];
-  notFlags?: string[];
-}
-
-export interface WorldObjectState {
-  id: string;
-  label?: string;
-  /** Stage `when` flags that select this state in the game. */
-  when?: WorldObjectCondition | null;
-  /** Generator param overrides (procedural art), e.g. `{ open: 1 }`. */
-  params?: Record<string, unknown>;
-  /** The object is not there in this state (e.g. the harbor ship while the berth is empty). */
-  hidden?: boolean;
-}
-
-export interface WorldObjectMotion {
-  /** Bends with the wind / cursor (0…1). */
-  sway?: number;
-  /** Flame flicker (0…1). */
-  flicker?: number;
-  /** Bobbing on water (0…1). */
-  bob?: number;
-}
-
-export interface WorldObjectEmission {
-  color: string;
-  /** 0…2. */
-  amount: number;
-}
-
-export interface WorldObjectDefinition {
-  id: string;
-  label: string;
-  category: WorldObjectCategory;
-  scope: WorldObjectScope;
-  status: 'draft' | 'production';
-  description?: string;
-  tags?: string[];
-  links: WorldObjectLink[];
-  monument?: WorldObjectMonumentLink | null;
-  /** Bricks (= world units): w across, d in depth, h tall. */
-  size: { w: number; d: number; h: number };
-  /** Biome ids the object suits (`*` = any). */
-  biomes?: string[];
-  /** Fallback form; procedural generators decide their own form. Sprites are always standees. */
-  form?: 'standee' | 'folded';
-  source: WorldObjectSource;
-  palette?: WorldObjectPalette;
-  epochs?: Record<string, WorldObjectEpochVariant>;
-  states?: WorldObjectState[];
-  motion?: WorldObjectMotion;
-  emission?: WorldObjectEmission | null;
-  /** Standee base point as a fraction of the image ([0.5, 1] = bottom centre). */
-  anchor?: [number, number];
-  /** Set on merged loads: which file the definition came from. */
-  origin?: DataOrigin;
-}
-
-export interface WorldObjectsFile {
-  schemaVersion: 1;
-  objects: WorldObjectDefinition[];
 }

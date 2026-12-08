@@ -4,10 +4,12 @@
 //  - a live preview dock (right column) plays the current draft in every step
 import { initImporter, showImporter, openPuppetDoc, openSessionById, newFromImage, getHost, ensureDraft } from './importer.js';
 import { sections } from './sections/index.js';
-import { renderPuppetFrame, preloadPuppet, preloadExtras, whenLoaded } from './renderer.js';
+import { renderPuppetFrame, preloadPuppet, preloadExtras, whenLoaded, loadImg } from './renderer.js';
 import { Player, restFrameFor } from './playback.js';
+import { drawClipScene } from './scene.js';
+import { STRESS_CLIPS } from './stress.js';
 import { resolveOutfit } from '../src/engine/layers.ts';
-import { aiStatus, openAiPanel, onAiChange } from './ai.js';
+import { aiStatus, openAiPanel, openPromptStudio, onAiChange } from './ai.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -77,7 +79,10 @@ function escapeHtml(s) {
 // Library overlay
 // ---------------------------------------------------------------------------
 
-export async function openLibrary() {
+let libFilter = 'all';
+
+export async function openLibrary(filter = libFilter) {
+  libFilter = filter;
   const ov = $('overlay');
   ov.hidden = false;
   ov.innerHTML = '<div class="ov-modal"><div class="ov-head"><b>Library</b><span class="muted small">Loading…</span></div></div>';
@@ -94,6 +99,21 @@ export async function openLibrary() {
   head.append(close);
   modal.append(head);
 
+  const filterBar = document.createElement('div');
+  filterBar.className = 'lib-filter';
+  const segWrap = document.createElement('div');
+  segWrap.className = 'seg';
+  for (const [k, label] of [['all', 'All'], ['hero', 'Heroes'], ['npc', 'NPCs'], ['monster', 'Monsters']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (libFilter === k) b.classList.add('on');
+    b.onclick = () => openLibrary(k);
+    segWrap.append(b);
+  }
+  filterBar.append(segWrap);
+  modal.append(filterBar);
+
   const section = (title, items) => {
     const wrap = document.createElement('div');
     wrap.className = 'ov-section';
@@ -105,56 +125,23 @@ export async function openLibrary() {
     wrap.append(grid);
     modal.append(wrap);
   };
-  const tile = (title, sub, tags, onOpen, thumb, onDelete = null) => {
+  const tile = (title, sub, tags, onOpen, thumb) => {
     const d = document.createElement('div');
     d.className = 'lib-tile';
     d.innerHTML = `<div class="thumb"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div><b>${escapeHtml(title)}</b><span class="small muted">${escapeHtml(sub)}</span><div class="tags">${tags.join(' ')}</div>`;
-    if (onDelete) {
-      const del = document.createElement('button');
-      del.className = 'lib-del';
-      del.title = 'Delete from library';
-      del.textContent = '✕';
-      del.onclick = async (e) => {
-        e.stopPropagation();
-        await onDelete();
-      };
-      d.append(del);
-    }
     d.onclick = async () => {
       ov.hidden = true;
       await onOpen();
     };
     return d;
   };
-  const deletePuppet = async (p) => {
-    if (!confirm(`Delete playground puppet "${p.name || p.id}"?`)) return;
-    try {
-      const res = await fetch(`/api/puppets/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Delete failed');
-      getHost().toast(`Deleted "${p.name || p.id}"`, 'ok');
-      await openLibrary();
-    } catch (err) {
-      getHost().toast(err.message || String(err), 'bad');
-    }
-  };
-  const deleteSession = async (s) => {
-    if (!confirm(`Delete draft "${s.name || s.sourceName}"?`)) return;
-    try {
-      const res = await fetch(`/api/import/sessions/${encodeURIComponent(s.id)}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Delete failed');
-      getHost().toast(`Deleted draft "${s.name || s.sourceName}"`, 'ok');
-      await openLibrary();
-    } catch (err) {
-      getHost().toast(err.message || String(err), 'bad');
-    }
-  };
   const puppetTile = (p) => {
+    const cat = p.category || (p.composition === 'layered' ? 'hero' : 'npc');
     const t = tile(
       p.name,
       p.id,
       [
+        `<span class="tag ${cat}">${cat}</span>`,
         p.origin === 'master' ? '<span class="tag master">master</span>' : '<span class="tag pg">playground</span>',
         p.composition === 'layered' ? '<span class="tag layered">layered</span>' : '<span class="tag single">single_image</span>',
         p.replaces ? `<span class="tag">replaces ${escapeHtml(p.replaces)}</span>` : '',
@@ -162,25 +149,18 @@ export async function openLibrary() {
         !p.hasRig ? '<span class="tag warn">no rig</span>' : '',
       ].filter(Boolean),
       () => openPuppet(p),
-      '',
-      p.origin === 'playground' ? () => deletePuppet(p) : null
+      ''
     );
     if (p.hasRig) renderThumb(p.id, t.querySelector('.thumb'));
     return t;
   };
-  section('Playground puppets', lib.puppets.filter((p) => p.origin === 'playground').map(puppetTile));
-  section('Master puppets (read-only)', lib.puppets.filter((p) => p.origin !== 'playground').map(puppetTile));
+  const matchesCat = (p) => libFilter === 'all' || (p.category || (p.composition === 'layered' ? 'hero' : 'npc')) === libFilter;
+  section('Playground puppets', lib.puppets.filter((p) => p.origin === 'playground' && matchesCat(p)).map(puppetTile));
+  section('Master puppets (read-only)', lib.puppets.filter((p) => p.origin !== 'playground' && matchesCat(p)).map(puppetTile));
   section(
     'Drafts (import sessions)',
     lib.sessions.map((s) =>
-      tile(
-        s.name || s.sourceName,
-        s.savedAs ? `saved as ${s.savedAs}` : `${s.width}×${s.height} · not saved yet`,
-        ['<span class="tag draft">draft</span>'],
-        () => openSessionById(s.id, 'layout'),
-        `/api/import/sessions/${s.id}/source.png`,
-        () => deleteSession(s)
-      )
+      tile(s.name || s.sourceName, s.savedAs ? `saved as ${s.savedAs}` : `${s.width}×${s.height} · not saved yet`, ['<span class="tag draft">draft</span>'], () => openSessionById(s.id, 'layout'), `/api/import/sessions/${s.id}/source.png`)
     )
   );
   ov.innerHTML = '';
@@ -235,7 +215,7 @@ export async function openPuppet(entry, step = null) {
 // Live preview dock
 // ---------------------------------------------------------------------------
 
-const dock = { canvas: null, player: null, key: '', anim: 'idle', view: 'auto', last: 0, physics: {}, pending: false };
+const dock = { canvas: null, player: null, key: '', anim: 'idle', view: 'auto', item: '', last: 0, physics: {}, pending: false, cycleT: 0, cycleIdx: 0 };
 
 function setupDock() {
   const box = $('liveDock');
@@ -255,7 +235,14 @@ function setupDock() {
     dock.view = side.value;
     dock.key = '';
   };
-  head.append(Object.assign(document.createElement('b'), { textContent: 'Live preview' }), sel, side);
+  const item = document.createElement('select');
+  item.id = 'dockItem';
+  item.title = 'Held item in the live preview (checks the grip while you fit gloves and joints)';
+  item.onchange = () => {
+    dock.item = item.value;
+    dock.key = '';
+  };
+  head.append(Object.assign(document.createElement('b'), { textContent: 'Live preview' }), sel, side, item);
   dock.canvas = document.createElement('canvas');
   dock.canvas.width = 300;
   dock.canvas.height = 250;
@@ -274,13 +261,26 @@ function fillDockSelect() {
   const og2 = document.createElement('optgroup');
   og2.label = 'Procedural';
   for (const p of studio.assets.presets) og2.append(new Option(p.name, 'preset:' + p.id));
-  sel.append(og1, og2);
+  const og3 = document.createElement('optgroup');
+  og3.label = 'Pose checks';
+  og3.append(new Option('Cycle through all pose checks', 'stress:cycle'));
+  for (const c of STRESS_CLIPS) og3.append(new Option(c.name, 'stress:' + c.id));
+  sel.append(og1, og2, og3);
   sel.value = 'clip:idle';
   dock.anim = 'clip:idle';
+  const item = $('dockItem');
+  if (item && !item.options.length) {
+    item.add(new Option('No item', ''));
+    for (const it of studio.assets.heldItems || []) item.add(new Option(it.name, it.id));
+  }
 }
 
 function dockSource() {
   const [kind, id] = dock.anim.split(':');
+  if (kind === 'stress') {
+    const clip = id === 'cycle' ? STRESS_CLIPS[dock.cycleIdx % STRESS_CLIPS.length] : STRESS_CLIPS.find((c) => c.id === id);
+    return clip ? { kind: 'clip', clip } : null;
+  }
   if (kind === 'preset') {
     const preset = studio.assets.presets.find((p) => p.id === id);
     return preset ? { kind: 'preset', preset } : null;
@@ -311,7 +311,12 @@ function dockTick(now) {
     return;
   }
   const garments = garmentsFor(puppet, host.garments);
-  const key = `${dock.anim}|${dock.view}|${puppet.rig?.spriteRoot}|${JSON.stringify(puppet.features || null)}|${garments.map((g) => g.spriteRoot).join(',')}`;
+  if (dock.anim === 'stress:cycle' && now - dock.cycleT > 1600) {
+    dock.cycleT = now;
+    dock.cycleIdx++;
+    dock.key = '';
+  }
+  const key = `${dock.anim}|${dock.view}|${dock.item}|${dock.cycleIdx}|${puppet.rig?.spriteRoot}|${JSON.stringify(puppet.features || null)}|${garments.map((g) => g.spriteRoot).join(',')}`;
   if (key !== dock.key) {
     dock.key = key;
     const src = dockSource();
@@ -319,7 +324,8 @@ function dockTick(now) {
     const prop = propKind ? studio.assets.props.find((pp) => pp.kind === propKind) || null : null;
     dock.player = src ? new Player(puppet, src, { view: dock.view, prop }) : null;
     dock.physics = {};
-    whenLoaded([...preloadPuppet(puppet, ''), ...preloadExtras(garments, puppet.features, studio.assets.faceSets)]);
+    const itemDef = (studio.assets.heldItems || []).find((i) => i.id === dock.item);
+    whenLoaded([...preloadPuppet(puppet, ''), ...preloadExtras(garments, puppet.features, studio.assets.faceSets), ...Object.values(itemDef?.held?.views || {}).map((v) => loadImg(v.sprite + '.png'))]);
   }
   if (!dock.player) return;
   const dt = dock.last ? Math.min(0.1, (now - dock.last) / 1000) : 0;
@@ -330,16 +336,26 @@ function dockTick(now) {
   ctx.fillStyle = '#090d14';
   ctx.fillRect(0, 0, c.width, c.height);
   const rigH = puppet.rig?.height || 550;
-  renderPuppetFrame(ctx, out.frame, {
+  const src = dock.player.source;
+  const clip = src.kind === 'clip' ? src.clip : null;
+  const item = (studio.assets.heldItems || []).find((i) => i.id === dock.item) || null;
+  drawClipScene(ctx, {
     puppet,
-    clear: false,
+    clip,
+    t: dock.player.t,
+    frame: out.frame,
+    width: c.width,
+    height: c.height,
     cx: c.width / 2,
     groundY: c.height - 14,
     scaleFactor: (c.height * 0.8) / rigH,
     garments,
     hiddenLayers: studio.hiddenLayers,
     faceSets: studio.assets.faceSets,
+    props: studio.assets.props,
     physics: dock.physics,
+    item,
+    itemVisible: item ? dock.player.itemShown !== false || !clip?.requires?.item : false,
   });
   dock.msg.textContent = puppet.composition === 'layered' ? `layered · ${garments.length} garment(s)` : 'single_image';
 }
@@ -354,6 +370,7 @@ async function boot() {
   renderAiBadge();
   onAiChange(renderAiBadge);
   $('aiBtn').onclick = () => openAiPanel();
+  $('promptGenBtn').onclick = () => openPromptStudio();
   $('libraryBtn').onclick = () => openLibrary();
   $('newBtn').onclick = () => newFromImage();
   $('overlay').addEventListener('click', (e) => {

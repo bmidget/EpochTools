@@ -77,13 +77,15 @@ export function loadPuppetAssets(repo: DataRepository, scope: DataScope = 'merge
     return merge(master, play);
   };
   const propsFile = readJson<PropsFile & { items?: HeldPreviewItem[] }>(m(ASSET_FILES.props), { props: [] });
+  // held item profiles (grip point, axis, layer …): playground edits override master ones by id
+  const pgItems = usePg ? (readJson<{ items?: HeldPreviewItem[] }>(pg(ASSET_FILES.props), {}).items ?? []) : [];
   return {
     wardrobe: list<GarmentDefinition>(ASSET_FILES.wardrobe, 'garments'),
     clips: list<AnimationClip>(ASSET_FILES.clips, 'clips'),
     animationSet: readJson<AnimationSetFile>(m(ASSET_FILES.animationSet), { version: 1, slots: [] }),
     faceSets: list<FaceSetDefinition>(ASSET_FILES.faceSets, 'sets'),
     props: propsFile.props ?? [],
-    heldItems: (propsFile.items ?? []).map((i) => ({ ...i, origin: 'master' as const })),
+    heldItems: merge(propsFile.items ?? [], pgItems) as HeldPreviewItem[],
   };
 }
 
@@ -125,6 +127,16 @@ export function deletePlaygroundClip(repo: DataRepository, id: string): boolean 
 export function savePlaygroundGarment(repo: DataRepository, garment: GarmentDefinition): string {
   const file = path.join(playgroundSpritesDir(repo), ASSET_FILES.wardrobe);
   upsert(file, 'garments', garment);
+  return file;
+}
+
+/**
+ * Saves a held item profile (grip point, axis, angle, layer — props.json `items`) to the
+ * playground; the merged scope then uses it instead of the master one with the same id.
+ */
+export function savePlaygroundHeldItem(repo: DataRepository, item: HeldPreviewItem): string {
+  const file = path.join(playgroundSpritesDir(repo), ASSET_FILES.props);
+  upsert(file, 'items', item);
   return file;
 }
 

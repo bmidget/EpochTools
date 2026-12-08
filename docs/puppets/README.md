@@ -61,6 +61,10 @@ Shared libraries (data/<scope>/Sprites/…)
 | Clips (sampling, easing, markers, screen conversion) | `src/engine/clips.ts` | `clips.test.ts` |
 | Animation set coverage | `src/engine/animationSet.ts` | `clips.test.ts` |
 | Feature faces | `src/engine/face.ts` | `face-features.test.ts` |
+| Held items: grip frame, grip types, profiles, finger overlays | `src/engine/held.ts` (+ `ui/renderer.js`, `ui/scene.js`) | `held-items.test.ts` |
+| Rig check (bones, widths, pelvis, grips) | `src/engine/rigCheck.ts` | `placement-joints.test.ts` |
+| Cut check (seams vs the automatic cut) | `src/spriteImport/seamCheck.ts` | `placement-joints.test.ts` |
+| Placement (snap, copy, "skin showing"), leftover white, island remap | `src/spriteImport/garments.ts`, `pipeline.ts`, `background.ts`, `layout.ts`, `session.ts` | `placement-joints.test.ts` |
 | Expression engine, gait, springs | `src/rig.ts` | `face-features.test.ts`, `rig-fidelity.test.ts` |
 | Gemini request / response / prompts | `src/engine/gemini.ts` | `ai-gemini.test.ts` |
 | Layered sheet import (tags, fit & size, cut, zones) | `src/spriteImport/garments.ts` (+ `pipeline.ts`, `assemble.ts`) | `layered-import.test.ts` |
@@ -68,7 +72,8 @@ Shared libraries (data/<scope>/Sprites/…)
 | Built-in art (face parts, door, chest, sword) | `src/art/*.ts`, `scripts/generate-puppet-art.ts` | `face-features.test.ts` |
 | Asset library loading / saving | `shared/src/puppetAssets.ts` | `studio-api.test.ts` |
 | HTTP API | `src/server.ts`, `src/importApi.ts`, `src/studioApi.ts` | `studio-api.test.ts`, `sprite-import-api.test.ts` |
-| Studio UI | `ui/app.js`, `ui/importer.js`, `ui/sections/*.js`, `ui/renderer.js`, `ui/playback.js` | `studio-ui.test.ts` (headless Chrome) |
+| Studio UI | `ui/app.js`, `ui/importer.js`, `ui/sections/*.js`, `ui/renderer.js`, `ui/playback.js`, `ui/scene.js`, `ui/stress.js` | `studio-ui.test.ts` (headless Chrome) |
+| Rendering in Node (contact sheets, render tests) | `scripts/render-puppet.ts`, `scripts/lib/softCanvas.ts` | `held-items.test.ts` |
 
 The engine modules are plain, DOM-free TypeScript with erasable syntax only. The studio server
 serves them to the browser type-stripped (`GET /src/engine/*.ts`, Node's `stripTypeScriptTypes`),
@@ -79,6 +84,10 @@ against the same tests.
 
 ```bash
 npm run dev:puppets                 # http://127.0.0.1:4102 — the Create / Edit studio
-npm run gen:puppet-art              # regenerate face parts, props and the reference sword
+npm run gen:puppet-art              # regenerate face parts, props, the reference sword and held item profiles
+npm run render:puppet -- --puppet pg_ai_layers_mxc53jt6 --clips all --views front,back --out /tmp/girl.png
+                                    # contact sheet of a puppet with the studio's own renderer (no browser)
+node packages/puppet-maker/scripts/clean-item-sprites.ts   # peel generator white borders off item art
+node packages/puppet-maker/scripts/migrate-clip-items.ts   # legacy clip item angles → hand frame (idempotent)
 node --test tests/puppet-maker/*.test.ts   # all puppet tests (UI tests run when CHROME_PATH points at Chrome)
 ```

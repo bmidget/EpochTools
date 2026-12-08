@@ -93,6 +93,17 @@ export interface BandSettings {
    * (default 0.55). Hair below the chin outside it drapes over the shoulders (`above`).
    */
   neck?: number;
+  /**
+   * Mode `face`: where long hair below the chin goes. `over` (default): only the strip behind the
+   * neck goes behind, the rest drapes over the shoulders. `behind`: all of it hangs behind the body
+   * (long hair the arms are drawn in front of).
+   */
+  drape?: 'over' | 'behind';
+  /**
+   * Mode `face`: where "below the chin" starts, as a fraction of the head height from its top
+   * (default 0.92; 0.8 with `drape: 'behind'`, so a hood or collar around the neck shows whole).
+   */
+  chin?: number;
   strokes?: BandStroke[];
 }
 
@@ -109,6 +120,11 @@ export interface LayerSettings {
   names?: Record<string, string>;
   /** Stiff material per garment key (default: shoes and gloves are stiff). */
   stiff?: Record<string, boolean>;
+  /**
+   * Per garment key: the garment replaces the body parts it covers (default true) — it takes over
+   * their hidden extensions and the bare part is not drawn under it (`coverBase`).
+   */
+  replace?: Record<string, boolean>;
 }
 
 export interface BuiltGarmentPiece {
@@ -120,6 +136,13 @@ export interface BuiltGarmentPiece {
   pivot: Point;
   /** Own pivot + motion (cloak panel on a spring). */
   own?: { pivot: Point; motion: { type: string; [k: string]: unknown } };
+  /** Finger overlay of a glove (drawn over a held item's handle). */
+  overItem?: boolean;
+  /**
+   * The piece covers its bone's whole base art (after `coverBase` grew it over the base part's hidden
+   * extensions): while the garment is worn the bare part is not drawn at all.
+   */
+  replaces?: boolean;
 }
 
 export interface BuiltGarmentView {
@@ -129,6 +152,8 @@ export interface BuiltGarmentView {
   mirroredFrom?: ViewName;
   /** The resolved split line (sheet y) when the band mode is split. */
   splitLine?: number;
+  /** How much of each base part the garment covers / replaces (`coverBase`). */
+  cover?: CoverStats[];
 }
 
 export interface BuiltGarment {
@@ -233,6 +258,26 @@ function isHeadlessFigure(layout: LayoutResult, fig: Island): boolean {
 }
 
 /**
+ * Maps a 2×2 grid of 4 paired islands (boots or gloves) deterministically:
+ *   Top-Left = Left Front, Top-Right = Right Front,
+ *   Bottom-Left = Left Back, Bottom-Right = Right Back.
+ */
+export function assignFourPieceGridTags(islands: Island[], slot: 'shoes' | 'gloves'): IslandLayerTag[] {
+  if (islands.length !== 4) return [];
+  const cy = (i: Island) => i.bounds.y + i.bounds.height / 2;
+  const cx = (i: Island) => i.bounds.x + i.bounds.width / 2;
+  const byY = [...islands].sort((a, b) => cy(a) - cy(b));
+  const top = byY.slice(0, 2).sort((a, b) => cx(a) - cx(b));
+  const bottom = byY.slice(2, 4).sort((a, b) => cx(a) - cx(b));
+  return [
+    { islandId: top[0]!.id, slot, view: 'front', side: 'l' },
+    { islandId: top[1]!.id, slot, view: 'front', side: 'r' },
+    { islandId: bottom[0]!.id, slot, view: 'back', side: 'l' },
+    { islandId: bottom[1]!.id, slot, view: 'back', side: 'r' },
+  ];
+}
+
+/**
  * Proposes base-figure assignments and garment tags for a layered sheet. Heuristics (shape
  * relative to the body; vertical order in each view's column), always user-correctable:
  *  - when the base body is headless, the most compact oval head-sized island near the top of each
@@ -257,8 +302,8 @@ export function autoLayerTags(layout: LayoutResult): { base: IslandAssignment[];
     return Math.abs(cx(i) - cx(figs.front)) <= Math.abs(cx(i) - cx(figs.back)) ? 'front' : 'back';
   };
 
-  // Detect detached bald head islands when the base figure(s) are headless
-  const detachedHeadIds = new Set<number>();
+  // Detect detached bald head (and optional detached neck) islands when the base figure(s) are headless
+  const detachedBaseIds = new Set<number>();
   const headless = isHeadlessFigure(layout, figs.front) || (figs.back ? isHeadlessFigure(layout, figs.back) : false);
   if (headless) {
     for (const view of ['front', 'back'] as ViewName[]) {
@@ -283,13 +328,29 @@ export function autoLayerTags(layout: LayoutResult): { base: IslandAssignment[];
         });
       const best = candidates[0];
       if (best) {
-        detachedHeadIds.add(best.id);
+        detachedBaseIds.add(best.id);
         base.push({ islandId: best.id, view, role: 'head' });
+      }
+      // Detached neck: compact vertical cylinder near the top/head region, smaller than the head
+      const neckCandidates = allOthers
+        .filter((isl) => viewOf(isl) === view && !detachedBaseIds.has(isl.id))
+        .filter((isl) => {
+          const h = isl.bounds.height / bodyH;
+          const aspect = isl.bounds.width / Math.max(1, isl.bounds.height);
+          const fill = isl.area / Math.max(1, isl.bounds.width * isl.bounds.height);
+          const nearTop = isl.bounds.y < fig.bounds.y + 0.35 * bodyH;
+          return nearTop && h >= 0.04 && h < 0.16 && aspect >= 0.45 && aspect <= 1.8 && fill >= 0.55 && bottomRuns(layout, isl) <= 1;
+        })
+        .sort((a, b) => a.bounds.y - b.bounds.y);
+      const neckBest = neckCandidates[0];
+      if (neckBest) {
+        detachedBaseIds.add(neckBest.id);
+        base.push({ islandId: neckBest.id, view, role: 'neck' });
       }
     }
   }
 
-  const others = allOthers.filter((i) => !detachedHeadIds.has(i.id));
+  const others = allOthers.filter((i) => !detachedBaseIds.has(i.id));
   const medium: Array<{ isl: Island; view: ViewName }> = [];
   for (const isl of others) {
     const h = isl.bounds.height / bodyH;
@@ -304,8 +365,24 @@ export function autoLayerTags(layout: LayoutResult): { base: IslandAssignment[];
       medium.push({ isl, view });
     }
   }
-  // paired garments: at most two drawings per view (the two nearest the figure); extras ignored
+  // paired garments: if 4 islands form a 2×2 grid (not already 2 front + 2 back), map deterministically;
+  // otherwise keep at most two drawings per view (the two nearest the figure).
   for (const slot of ['shoes', 'gloves'] as GarmentSlot[]) {
+    const allSlot = tags.filter((t) => t.slot === slot);
+    const frontCount = allSlot.filter((t) => t.view === 'front').length;
+    const backCount = allSlot.filter((t) => t.view === 'back').length;
+    if (allSlot.length === 4 && !(frontCount === 2 && backCount === 2)) {
+      const slotIslands = allSlot.map((t) => others.find((i) => i.id === t.islandId)!);
+      const mapped = assignFourPieceGridTags(slotIslands, slot);
+      for (const m of mapped) {
+        const target = allSlot.find((t) => t.islandId === m.islandId);
+        if (target) {
+          target.view = m.view;
+          target.side = m.side;
+        }
+      }
+      continue;
+    }
     for (const view of ['front', 'back'] as ViewName[]) {
       const fig = view === 'front' ? figs.front : figs.back;
       const mine = tags.filter((t) => t.slot === slot && t.view === view);
@@ -534,12 +611,133 @@ export function autoFit(slot: GarmentSlot, src: IslandImage, map: BoneMap, side:
   return { dx: Math.round(best.dx), dy: Math.round(best.dy), scale: 1 };
 }
 
+/** Opaque extent of an island image (its own pixels), in sheet coordinates. */
+function opaqueRows(src: IslandImage, y0: number, y1: number): { x0: number; x1: number } | null {
+  const b = src.bounds;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  for (let y = Math.max(0, y0); y < Math.min(b.height, y1); y++) {
+    for (let x = 0; x < b.width; x++) {
+      if (src.image.data[(y * b.width + x) * 4 + 3]! < 128) continue;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+    }
+  }
+  return x1 >= x0 ? { x0: b.x + x0, x1: b.x + x1 } : null;
+}
+
+/**
+ * Snap a placed garment drawing to the body (docs/puppets/layers-and-outfits.md#placement): keeps
+ * the user's size, stretch and rotation and moves the drawing so the slot's anchor lands on the
+ * body — boot soles on the ground under their foot, a glove's fist over its hand, hair on the head
+ * top, a shirt's collar at the neck, a hooded cloak's hood around the neck, pants at the hips.
+ * `side` picks the foot / hand of paired garments (-1 = screen left, +1 = screen right).
+ */
+export function snapFit(slot: GarmentSlot, src: IslandImage, map: BoneMap, fit: GarmentFit, side: -1 | 0 | 1 = 0, style?: string): GarmentFit {
+  const bb = (ids: string[]) => unionRects(ids.map((id) => map.bbox.get(id)));
+  const b = src.bounds;
+  const s = fit.scale > 0 ? fit.scale : 1;
+  const hw = (b.width * s * (fit.sx ?? 1)) / 2;
+  const hh = (b.height * s * (fit.sy ?? 1)) / 2;
+  const sideIds = (ids: string[]) => (side === 0 ? ids : ids.filter((id) => id.endsWith(side < 0 ? '_l' : '_r')));
+  const head = map.bbox.get('head');
+  const torso = map.bbox.get('torso');
+  let cx: number | null = null;
+  let cy: number | null = null;
+  if (slot === 'shoes') {
+    const foot = bb(sideIds(['foot_l', 'foot_r'])) ?? bb(sideIds(['shin_l', 'shin_r']));
+    if (foot) {
+      // the sole on the ground line, the boot's foot (its lowest rows) centred on the foot
+      const low = opaqueRows(src, Math.round(b.height * 0.8), b.height);
+      const lowCx = low ? (low.x0 + low.x1) / 2 : b.x + b.width / 2;
+      cx = foot.x + foot.width / 2 - (lowCx - (b.x + b.width / 2)) * s * (fit.sx ?? 1);
+      cy = foot.y + foot.height + 1 - hh;
+    }
+  } else if (slot === 'gloves') {
+    const hand = bb(sideIds(['palm_l', 'palm_r'])) ?? bb(sideIds(['forearm_l', 'forearm_r']));
+    if (hand) {
+      cx = hand.x + hand.width / 2;
+      cy = hand.y + hand.height + 2 - hh;
+    }
+  } else if ((slot === 'hair' || slot === 'hat') && head) {
+    cx = head.x + head.width / 2;
+    cy = slot === 'hair' ? head.y - head.height * 0.06 + hh : head.y + head.height * 0.35 - hh;
+  } else if (slot === 'jacket' && style === 'cloak' && torso) {
+    cx = torso.x + torso.width / 2;
+    // the hood sits around the neck: its top a little above the chin
+    cy = (head ? head.y + head.height * 0.78 : torso.y - torso.height * 0.12) + hh;
+  } else if ((slot === 'shirt' || slot === 'jacket') && torso) {
+    cx = torso.x + torso.width / 2;
+    cy = torso.y - torso.height * 0.05 + hh;
+  } else if (slot === 'pants') {
+    const legs = bb(['leg_l', 'leg_r']);
+    if (legs) {
+      cx = legs.x + legs.width / 2;
+      cy = legs.y - legs.height * 0.15 + hh;
+    }
+  }
+  if (cx === null || cy === null) return fit;
+  return { ...fit, dx: Math.round(cx - (b.x + b.width / 2)), dy: Math.round(cy - (b.y + b.height / 2)) };
+}
+
+/** Body parts a slot is expected to hide, and how much may show before it is reported. */
+const COVER_BONES: Partial<Record<GarmentSlot, { bones: string[]; allow: number; what: string }>> = {
+  shoes: { bones: ['foot_l', 'foot_r'], allow: 0.1, what: 'bare foot' },
+  gloves: { bones: ['palm_l', 'palm_r'], allow: 0.25, what: 'bare hand' },
+  pants: { bones: ['leg_l', 'leg_r'], allow: 0.15, what: 'bare leg' },
+};
+
+export interface CoverageIssue {
+  garment: string;
+  view: ViewName;
+  bone: string;
+  /** Share of the bone's visible pixels not covered by the garment (0..1). */
+  showing: number;
+  text: string;
+}
+
+/**
+ * "Skin showing" check of a placed garment: the share of each body part the slot should hide that
+ * is still visible at rest (bare toes under a boot placed too high, a hand sticking out of a glove).
+ */
+export function coverageIssues(gk: string, slot: GarmentSlot, view: ViewName, placed: Array<{ image: RgbaImage; origin: Point }>, map: BoneMap): CoverageIssue[] {
+  const rule = COVER_BONES[slot];
+  if (!rule) return [];
+  const out: CoverageIssue[] = [];
+  const covered = (x: number, y: number) =>
+    placed.some((pl) => {
+      const lx = x - pl.origin.x;
+      const ly = y - pl.origin.y;
+      if (lx < 0 || ly < 0 || lx >= pl.image.width || ly >= pl.image.height) return false;
+      return pl.image.data[(ly * pl.image.width + lx) * 4 + 3]! >= 96;
+    });
+  for (const bone of rule.bones) {
+    const k = map.bones.indexOf(bone) + 1;
+    if (!k) continue;
+    let total = 0;
+    let bare = 0;
+    for (let y = 0; y < map.rect.height; y++) {
+      for (let x = 0; x < map.rect.width; x++) {
+        if (map.labels[y * map.rect.width + x] !== k) continue;
+        total++;
+        if (!covered(x + map.rect.x, y + map.rect.y)) bare++;
+      }
+    }
+    if (total < 20) continue;
+    const showing = bare / total;
+    if (showing > rule.allow) {
+      out.push({ garment: gk, view, bone, showing: Math.round(showing * 100) / 100, text: `${Math.round(showing * 100)}% of ${bone} shows outside the ${slot} (${rule.what}) in the ${view} view — move or resize the drawing, or use Snap.` });
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Bands
 // ---------------------------------------------------------------------------
 
 /** Default band behaviour per slot / style / view. */
-export function defaultBands(slot: GarmentSlot, style: string | undefined, view: ViewName, map: BoneMap): BandSettings {
+export function defaultBands(slot: GarmentSlot, style: string | undefined, view: ViewName, map: BoneMap, placed?: Rect | null): BandSettings {
   const head = map.bbox.get('head');
   const torso = map.bbox.get('torso');
   if (slot === 'hair' && view === 'front' && head) {
@@ -547,7 +745,11 @@ export function defaultBands(slot: GarmentSlot, style: string | undefined, view:
     return { mode: 'face', line: Math.round(head.y + head.height * 0.34), dip: 0.14, above: 'body', below: 'under', longBelow: 'behind', neck: 0.55 };
   }
   if (slot === 'jacket' && style === 'cloak') {
-    if (view === 'front' && torso) return { mode: 'split', line: Math.round(torso.y + torso.height * 0.14), above: 'body', below: 'behind' };
+    // hood / collar over the shoulders, the cape behind: the hood is the top ~16 % of the drawing
+    if (view === 'front' && torso) {
+      const line = Math.max(torso.y + torso.height * 0.14, placed ? placed.y + placed.height * 0.16 : -Infinity);
+      return { mode: 'split', line: Math.round(line), above: 'body', below: 'behind' };
+    }
     // back view: over the back on the torso (the head & hair still go on top of it)
     return { mode: 'body' };
   }
@@ -567,7 +769,8 @@ function bandAt(b: BandSettings, x: number, y: number, head: Rect | undefined, o
     const u = (x - (head.x + head.width / 2)) / (head.width / 2);
     const hairline = mid + (b.dip ?? 0.14) * head.height * Math.min(1, u * u);
     if (y > hairline && onHead(x, y)) return b.below ?? 'under';
-    if (y > head.y + head.height * 0.92 && Math.abs(u) < (b.neck ?? 0.55)) return b.longBelow ?? 'behind';
+    const chin = b.chin ?? (b.drape === 'behind' ? 0.8 : 0.92);
+    if (y > head.y + head.height * chin && (b.drape === 'behind' || Math.abs(u) < (b.neck ?? 0.55))) return b.longBelow ?? 'behind';
     return b.above ?? 'body';
   }
   return b.mode === 'auto' ? 'body' : b.mode;
@@ -1019,4 +1222,245 @@ export function pairSide(tag: IslandLayerTag, all: IslandLayerTag[], islands: Is
   };
   const sorted = [...mates].sort((a, b) => cx(a.islandId) - cx(b.islandId));
   return sorted[0]!.islandId === tag.islandId ? -1 : sorted[sorted.length - 1]!.islandId === tag.islandId ? 1 : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Garments replace the body parts they cover
+// ---------------------------------------------------------------------------
+
+/**
+ * Share of a base part's *visible* art a garment must cover for the bare part to be dropped (the
+ * rest — a bump of bodysuit showing past the trousers' crotch, a pixel of outline — goes with it).
+ */
+export const REPLACE_COVERAGE = 0.95;
+
+/** Slots that replace the body under them (hair and hats leave the face and ears alone). */
+export const REPLACING_SLOTS: GarmentSlot[] = ['pants', 'shoes', 'shirt', 'jacket', 'gloves'];
+
+export interface CoverStats {
+  bone: string;
+  /** Base part pixels (opaque). */
+  total: number;
+  /** Share of the part's visible art the garment covers (incl. slivers along its edge). */
+  visible: number;
+  /** Base pixels covered by the garment before / after growing it. */
+  before: number;
+  after: number;
+  /** Pixels added to the garment (base extensions it took over, slivers of base along its edges). */
+  added: number;
+  replaces: boolean;
+}
+
+/**
+ * A worn garment *replaces* the body under it instead of lying on top of it:
+ *
+ *  - Each base part carries hidden extensions (the thigh's top reaching up under the hip, the
+ *    torso's fill under the legs and arms …) so bending never opens a hole. Where the garment covers
+ *    the visible part next to such an extension, the garment takes the extension over — painted by
+ *    extruding the garment's own pixels (like the body's `extrude` fill) — so a stride shows trouser
+ *    under the hip, not the bare body's suit.
+ *  - Thin slivers of base art along the garment's edge (a base outline a pixel wider than the
+ *    trousers) are taken over too.
+ *  - When the grown garment covers (almost) all of the base part, its piece is marked `replaces`:
+ *    while the garment is worn the bare part is not drawn at all (engine/layers.ts composeViewNodes).
+ *
+ * Uncovered visible base art (a bare midriff under a crop top) stays the body's. Pieces in the
+ * `behind` / `under` zones, spring panels and finger overlays never replace anything.
+ */
+export function coverBase(pieces: BuiltGarmentPiece[], map: BoneMap, slot: GarmentSlot): CoverStats[] {
+  const stats: CoverStats[] = [];
+  if (!REPLACING_SLOTS.includes(slot)) return stats;
+  const bones = [...new Set(pieces.map((p) => p.bone))];
+  for (const bone of bones) {
+    const part = map.parts.get(bone);
+    if (!part) continue;
+    const covering = pieces.filter((p) => p.bone === bone && !p.own && !p.overItem && (p.band === 'body' || p.band === 'front'));
+    if (!covering.length) continue;
+    // the piece that grows: the biggest body-zone piece (else the biggest front one)
+    const area = (p: BuiltGarmentPiece) => {
+      let n = 0;
+      for (let i = 3; i < p.sprite.data.length; i += 4) if (p.sprite.data[i]! >= 128) n++;
+      return n;
+    };
+    const bodyPieces = covering.filter((p) => p.band === 'body');
+    const target = (bodyPieces.length ? bodyPieces : covering).reduce((a, b) => (area(b) > area(a) ? b : a));
+    const S = part.sprite;
+    const sx0 = Math.round(part.origin.x);
+    const sy0 = Math.round(part.origin.y);
+    // work box: base sprite ∪ target piece (sheet coords)
+    const bx0 = Math.min(sx0, target.origin.x);
+    const by0 = Math.min(sy0, target.origin.y);
+    const bx1 = Math.max(sx0 + S.width, target.origin.x + target.sprite.width);
+    const by1 = Math.max(sy0 + S.height, target.origin.y + target.sprite.height);
+    const W = bx1 - bx0;
+    const H = by1 - by0;
+    const n = W * H;
+    const baseA = new Uint8Array(n);
+    const own = new Uint8Array(n);
+    for (let y = 0; y < S.height; y++) {
+      for (let x = 0; x < S.width; x++) {
+        const a = S.data[(y * S.width + x) * 4 + 3]!;
+        if (!a) continue;
+        const i = (y + sy0 - by0) * W + (x + sx0 - bx0);
+        baseA[i] = a;
+        own[i] = part.own ? part.own[y * S.width + x]! : 1;
+      }
+    }
+    const gA = new Uint8Array(n);
+    for (const p of covering) {
+      for (let y = 0; y < p.sprite.height; y++) {
+        const yy = y + p.origin.y - by0;
+        if (yy < 0 || yy >= H) continue;
+        for (let x = 0; x < p.sprite.width; x++) {
+          const xx = x + p.origin.x - bx0;
+          if (xx < 0 || xx >= W) continue;
+          const a = p.sprite.data[(y * p.sprite.width + x) * 4 + 3]!;
+          const i = yy * W + xx;
+          if (a > gA[i]!) gA[i] = a;
+        }
+      }
+    }
+    let baseCount = 0;
+    let before = 0;
+    const C = new Uint8Array(n);
+    const U = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (baseA[i]! < 128) continue;
+      baseCount++;
+      if (gA[i]! >= 128) {
+        before++;
+        if (own[i]) C[i] = 1;
+      } else if (own[i]) U[i] = 1;
+    }
+    if (!before || !baseCount) continue;
+    // thin slivers of visible base along the garment's edge (opening of U with radius 2, near C)
+    const notU = new Uint8Array(n);
+    for (let i = 0; i < n; i++) notU[i] = U[i] ? 0 : 1;
+    const inU = distanceFromSeeds(W, H, notU);
+    const core = new Uint8Array(n);
+    for (let i = 0; i < n; i++) core[i] = U[i] && inU[i]! > 2 ? 1 : 0;
+    const nearCore = distanceFromSeeds(W, H, core);
+    const nearC = distanceFromSeeds(W, H, C);
+    const thin = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (U[i] && nearCore[i]! > 2.5 && nearC[i]! <= 3) thin[i] = 1;
+    let visCount = 0;
+    let visCovered = 0;
+    for (let i = 0; i < n; i++) {
+      if (!C[i] && !U[i]) continue;
+      visCount++;
+      if (C[i] || thin[i]) visCovered++;
+    }
+    const visible = visCount ? visCovered / visCount : 0;
+    // bare art where a child part joins (a neck above a collar, shoulders out of a vest, a knee
+    // under shorts) must stay: the part is not replaced when any shows near a child's joint
+    let jointBare = false;
+    for (const child of map.parts.values()) {
+      const joins = child.spec.parent === bone || (bone === 'torso' && !child.spec.parent && (child.spec.kind === 'leg' || child.spec.kind === 'extra_leg'));
+      if (!joins || child.role === bone) continue;
+      const cs = child.sprite;
+      const r = Math.max(6, Math.min(cs.width, cs.height) * 0.35);
+      const px = child.pivot.x - bx0;
+      const py = child.pivot.y - by0;
+      for (let y = Math.max(0, Math.floor(py - r)); y <= Math.min(H - 1, Math.ceil(py + r)) && !jointBare; y++) {
+        for (let x = Math.max(0, Math.floor(px - r)); x <= Math.min(W - 1, Math.ceil(px + r)); x++) {
+          const i = y * W + x;
+          if (U[i] && !thin[i] && (x - px) ** 2 + (y - py) ** 2 <= r * r) {
+            jointBare = true;
+            break;
+          }
+        }
+      }
+      if (jointBare) break;
+    }
+    const replaces = visible >= REPLACE_COVERAGE && !jointBare;
+    // hidden extensions follow the visible pixel they continue: covered → the garment's (the ones
+    // continuing uncovered art — a bump of bodysuit past the trousers — go with that art)
+    const lab = new Int32Array(n);
+    const region = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (baseA[i]! < 128) continue;
+      region[i] = 1;
+      if (C[i] || thin[i]) lab[i] = 1;
+      else if (U[i]) lab[i] = 2;
+    }
+    const grown = growLabels(lab, W, H, region);
+    const ext = new Uint8Array(n);
+    let added = 0;
+    for (let i = 0; i < n; i++) {
+      if (!baseA[i] || gA[i]! >= 128) continue;
+      if (thin[i] || (!own[i] && grown[i] === 1)) {
+        ext[i] = 1;
+        added++;
+      }
+    }
+    // soft edge of the base art next to extended pixels (anti-aliased outline)
+    for (let i = 0; i < n; i++) {
+      if (ext[i] || !baseA[i] || baseA[i]! >= 128 || gA[i]! >= 128) continue;
+      const x = i % W;
+      const y = (i - x) / W;
+      let touch = false;
+      for (let dy = -1; dy <= 1 && !touch; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx;
+        const yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < W && yy < H && ext[yy * W + xx] && baseA[yy * W + xx]! >= 128) {
+          touch = true;
+          break;
+        }
+      }
+      if (touch) ext[i] = 2;
+    }
+    let after = before;
+    for (let i = 0; i < n; i++) if (ext[i] === 1 && baseA[i]! >= 128) after++;
+    if (added) {
+      // extrude: every new pixel takes the colour of the nearest solid pixel of the growing piece
+      const seeds = new Int32Array(n);
+      const T = target.sprite;
+      const tx0 = target.origin.x - bx0;
+      const ty0 = target.origin.y - by0;
+      for (let y = 0; y < T.height; y++) {
+        for (let x = 0; x < T.width; x++) {
+          const si = (y * T.width + x) * 4;
+          if (T.data[si + 3]! >= 200) seeds[(y + ty0) * W + x + tx0] = y * T.width + x + 1;
+        }
+      }
+      const all = new Uint8Array(n).fill(1);
+      const nearest = growLabels(seeds, W, H, all);
+      // new sprite over the union box
+      let ux0 = W;
+      let uy0 = H;
+      let ux1 = -1;
+      let uy1 = -1;
+      const mark = (x: number, y: number) => {
+        if (x < ux0) ux0 = x;
+        if (y < uy0) uy0 = y;
+        if (x > ux1) ux1 = x;
+        if (y > uy1) uy1 = y;
+      };
+      for (let y = 0; y < T.height; y++) for (let x = 0; x < T.width; x++) if (T.data[(y * T.width + x) * 4 + 3]) mark(x + tx0, y + ty0);
+      for (let i = 0; i < n; i++) if (ext[i]) mark(i % W, Math.floor(i / W));
+      const w = ux1 - ux0 + 1;
+      const h = uy1 - uy0 + 1;
+      const img = createImage(w, h);
+      for (let y = 0; y < T.height; y++) {
+        const yy = y + ty0 - uy0;
+        img.data.set(T.data.subarray(y * T.width * 4, (y + 1) * T.width * 4), (yy * w + (tx0 - ux0)) * 4);
+      }
+      for (let i = 0; i < n; i++) {
+        if (!ext[i]) continue;
+        const src = nearest[i]! - 1;
+        if (src < 0) continue;
+        const x = (i % W) - ux0;
+        const y = Math.floor(i / W) - uy0;
+        const d = (y * w + x) * 4;
+        const a = Math.max(img.data[d + 3]!, baseA[i]!);
+        for (let k = 0; k < 3; k++) img.data[d + k] = img.data[d + 3]! >= 200 ? img.data[d + k]! : T.data[src * 4 + k]!;
+        img.data[d + 3] = a;
+      }
+      target.sprite = img;
+      target.origin = { x: ux0 + bx0, y: uy0 + by0 };
+    }
+    if (replaces) target.replaces = true;
+    stats.push({ bone, total: baseCount, visible: Math.round(visible * 1000) / 1000, before, after, added, replaces });
+  }
+  return stats;
 }

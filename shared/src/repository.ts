@@ -520,16 +520,6 @@ export class DataRepository {
     return saveCampaignFile(path.join(this.playgroundDir, 'sprites'), 'puppets.json', current);
   }
 
-  public deletePlaygroundPuppet(id: string): boolean {
-    const filePath = path.join(this.playgroundDir, 'sprites', 'puppets.json');
-    const current = readOptionalJson<{ puppets: PuppetDefinition[] }>(filePath, { puppets: [] });
-    const next = current.puppets.filter((p) => p.id !== id);
-    if (next.length === current.puppets.length) return false;
-    current.puppets = next;
-    saveCampaignFile(path.join(this.playgroundDir, 'sprites'), 'puppets.json', current);
-    return true;
-  }
-
   public savePlaygroundScenario(scenario: MonumentScenario): string {
     const filePath = path.join(this.playgroundDir, 'scenarios', 'scenarios.json');
     const current = readOptionalJson<ScenariosFile>(filePath, { scenarios: [] });

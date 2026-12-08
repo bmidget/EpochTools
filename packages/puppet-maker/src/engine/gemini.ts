@@ -267,6 +267,147 @@ export function backViewPrompt(notes = ''): string {
   ].filter(Boolean).join('\n');
 }
 
+export const STYLE_INSPIRATION_RULE =
+  'Use the attached image as inspiration for style but follow the description and rules.';
+
+export interface HeroPromptOptions {
+  description: string;
+  heightFeet?: number;
+  heightInches?: number;
+  bodyType?: string;
+  notes?: string;
+}
+
+/**
+ * Generates a standardized Hero Base Body + Separate Neck/Head/Hair prompt for an agent or image model.
+ * Enforces game height & proportion standards so shared wardrobe garments can stretch/scale per bone.
+ */
+export function heroPrompt(opts: HeroPromptOptions): string {
+  const desc = (opts.description || '').trim() || 'A stylized fantasy hero character';
+  const ft = Number.isFinite(opts.heightFeet) ? opts.heightFeet! : 5;
+  const inch = Number.isFinite(opts.heightInches) ? opts.heightInches! : 8;
+  const bodyType = (opts.bodyType || 'standard').trim();
+  return [
+    `Create a LAYERED HERO BASE SPRITE SHEET for: ${desc}.`,
+    '',
+    'GAME HEIGHT & PROPORTION STANDARDS (for wardrobe compatibility):',
+    `- Target standing height in-game: ${ft}' ${inch}" (1 world unit = 1 metre; exported rig height 550 px, draw figure >= 600 px tall).`,
+    `- Body build: ${bodyType}. Keep consistent head-to-body proportions and limb thickness so shared wardrobe clothing can stretch/scale per bone and fit with minimal adjustments.`,
+    '- Three-quarter (3/4) A-pose slightly facing to the viewer\'s right (NOT dead-straight-on): arms straight out at 20-30 degrees from the torso (clear armpit gap), elbows and knees straight/unbent, clear gap between the legs from crotch down, feet planted on a shared horizontal ground line.',
+    '- Front view (left) and Back view (right) MUST both use this same 3/4 right-facing angle at identical scale, identical limb angles, and aligned on the exact same ground line.',
+    '',
+    'REQUIRED 4-PART HERO SEPARATION (draw ONLY these 4 completely separated groups surrounded by #FFFFFF — NEVER draw a compiled person with a head on the body):',
+    '1. BODY ONLY — NO HEAD, NO NECK (Left half of canvas: FRONT and BACK):',
+    '   - Draw ONLY the headless, neckless body from the shoulders/collarbone down to the bare feet.',
+    '   - The top of the body MUST end in a flat, clean shoulder/collarbone line with EMPTY WHITE #FFFFFF SPACE directly above the shoulders — ZERO neck and ZERO head attached to the body.',
+    '   - Draw the body in a fitted NEUTRAL MID-TONE MATTE BODYSUIT (#808080 / neutral slate gray) with VERY SHORT SLEEVES (cap/upper-arm coverage only — bare forearms and hands) and VERY SHORT LEG COVERS (briefs/upper-thigh coverage only — bare lower thighs, shins, and feet/toes).',
+    '2. SEPARATE HEADS ONLY — NO NECK (Top-Right of canvas: FRONT and BACK):',
+    '   - Two floating, completely BALD, egg-shaped heads ending cleanly at the rounded chin/jawline with EMPTY WHITE #FFFFFF SPACE below the chin — ZERO neck and ZERO neck stump attached.',
+    '   - 100% UNIFORM BLANK SKIN FACE (solid flat skin color only — ZERO eyes, eyebrows, nose, mouth, or blush).',
+    '3. SEPARATE NECKS ONLY (Middle-Right of canvas, with wide #FFFFFF gap below the heads: FRONT and BACK):',
+    '   - Two standalone short skin-colored neck cylinders ONLY (not touching the heads above or the body to the left), with slight top/bottom overlap margin.',
+    '4. SEPARATE HAIR ONLY (Bottom-Right of canvas: FRONT and BACK):',
+    '   - Detached hair piece(s) matching the character, completely separate from the head, neck, and body (ZERO ears, head, or neck attached).',
+    '   - FRONT HAIR: leave an empty pure #FFFFFF hole where the face goes (ZERO skin drawn inside the hair).',
+    '   - BACK HAIR: draw a 100% SOLID, COMPLETELY FILLED-OUT hair shape from crown to bottom tips — NEVER carve a notch, semicircle, or cutout out of the back hair for the head or neck.',
+    '',
+    'CRITICAL CHECK: The two bodies on the left MUST have NO head and NO neck. The two heads on the top-right MUST have NO neck below the chin. The two necks MUST float alone as separate islands.',
+    '',
+    LAYERS_STYLE_RULES,
+    'Leave >= 40 px of empty #FFFFFF margin around the canvas edges and >= 20 px between every piece.',
+    opts.notes ? `Additional notes: ${opts.notes}` : '',
+    STYLE_INSPIRATION_RULE,
+  ].filter(Boolean).join('\n');
+}
+
+export type GearPromptSlot = 'cloak' | 'jacket' | 'shirt' | 'pants' | 'boots' | 'gloves' | 'hat' | 'hair';
+
+export interface GearPromptOptions {
+  description: string;
+  slot: GearPromptSlot;
+  bodyType?: string;
+  notes?: string;
+}
+
+const GEAR_SLOT_RULES: Record<GearPromptSlot, string[]> = {
+  cloak: [
+    'SLOT: CLOAK (strictly sleeveless outer drape — NEVER draw sleeves or jacket arms):',
+    '- Draw 2 separate non-touching views side by side: FRONT (collar/shoulders/hood clasp only) and BACK (full hanging cape panel).',
+    '- Leave the neck/collar opening hollow (#FFFFFF) with ZERO head, neck, or body skin inside.',
+  ],
+  jacket: [
+    'SLOT: JACKET (sleeved outer layer — distinct from a sleeveless cloak):',
+    '- Draw 2 separate non-touching views side by side: FRONT (front torso/lapels + left/right sleeves) and BACK (back torso + left/right sleeves).',
+    '- Match the Hero neutral A-pose (arms straight out at 20-30 degrees from torso, unbent elbows) so sleeves align over the base arms.',
+    '- Leave neck, waist, and sleeve cuff openings hollow (#FFFFFF) with ZERO skin, neck, or hands inside.',
+  ],
+  shirt: [
+    'SLOT: SHIRT (upper-body garment):',
+    '- Draw 2 separate non-touching views side by side: FRONT and BACK.',
+    '- Match the Hero neutral A-pose (arms at 20-30 degrees if sleeved, unbent elbows) and torso width.',
+    '- Leave neck, waist, and cuff openings hollow (#FFFFFF) with ZERO skin, neck, or hands inside.',
+  ],
+  pants: [
+    'SLOT: PANTS (lower-body garment):',
+    '- Draw 2 separate non-touching views side by side: FRONT and BACK.',
+    '- Match the Hero neutral standing leg stance (clear gap between legs from crotch down, unbent knees, shared ground line).',
+    '- Leave waist and ankle openings hollow (#FFFFFF) with ZERO skin or feet inside.',
+  ],
+  boots: [
+    'SLOT: BOOTS / SHOES (explicit 4-piece layout):',
+    '- Arrange as 4 separate, non-touching items in a clean 2x2 grid on pure #FFFFFF:',
+    '  * Top-Left = Left Boot (Front view)',
+    '  * Top-Right = Right Boot (Front view)',
+    '  * Bottom-Left = Left Boot (Back view)',
+    '  * Bottom-Right = Right Boot (Back view)',
+    '- Leave boot top openings hollow (#FFFFFF) with ZERO bare legs, ankles, or skin inside.',
+  ],
+  gloves: [
+    'SLOT: GLOVES / BRACERS (explicit 4-piece layout):',
+    '- Arrange as 4 separate, non-touching items in a clean 2x2 grid on pure #FFFFFF:',
+    '  * Top-Left = Left Glove (Front view)',
+    '  * Top-Right = Right Glove (Front view)',
+    '  * Bottom-Left = Left Glove (Back view)',
+    '  * Bottom-Right = Right Glove (Back view)',
+    '- Draw ONLY the gloves/bracers themselves — leave cuff openings hollow (#FFFFFF) with ZERO bare skin arms or fingers sticking out unless part of a fingerless glove.',
+  ],
+  hat: [
+    'SLOT: HAT / HELM:',
+    '- Draw 2 separate non-touching views side by side: FRONT and BACK.',
+    '- Leave the underside/head opening hollow (#FFFFFF) with ZERO mannequin head, face, hair, or skin inside.',
+  ],
+  hair: [
+    'SLOT: HAIR (detachable Hero hair):',
+    '- Draw 2 separate non-touching views side by side: FRONT and BACK, completely separate from the head, neck, and body (ZERO ears, head, or neck attached).',
+    '- FRONT HAIR: leave an empty pure #FFFFFF hole in the front view where the face goes (ZERO face, head, ears, or skin drawn inside).',
+    '- BACK HAIR: draw a 100% SOLID, COMPLETELY FILLED-OUT hair shape from crown to bottom tips — NEVER carve a notch, semicircle, or cutout out of the back hair for the head or neck.',
+  ],
+};
+
+/**
+ * Generates a standardized Clothing / Gear sprite sheet prompt for an agent or image model,
+ * aligned to the Hero Base Body proportions and 2x2 / front-back layout rules.
+ */
+export function gearPrompt(opts: GearPromptOptions): string {
+  const desc = (opts.description || '').trim() || `A ${opts.slot}`;
+  const bodyType = (opts.bodyType || 'standard').trim();
+  return [
+    `Create a SEPARATED GEAR SPRITE SHEET for: ${desc}.`,
+    '',
+    'HERO FIT & ALIGNMENT STANDARDS:',
+    `- Target body build: ${bodyType} (proportionally scaled to a 550 px rig / >= 600 px source Hero base body so it stretches/scales cleanly across characters via per-bone metrics).`,
+    '- Match the Hero three-quarter (3/4) A-pose slightly facing to the viewer\'s right (NOT dead-straight-on; arms 20-30 degrees from torso, clear leg gap, unbent joints, shared ground line) and ensure FRONT and BACK views share identical scale, 3/4 right-facing angle, limb angles, and stance alignment.',
+    '- NO SKIN / HOLLOW OPENINGS: Explicitly do NOT draw any skin, mannequin heads, necks, hands, or feet inside any garment. Keep all neck, cuff, waist, and boot openings hollow (#FFFFFF).',
+    '',
+    ...GEAR_SLOT_RULES[opts.slot],
+    '',
+    LAYERS_STYLE_RULES,
+    'Leave >= 40 px of empty #FFFFFF margin around the canvas edges and >= 20 px between every piece.',
+    opts.notes ? `Additional notes: ${opts.notes}` : '',
+    STYLE_INSPIRATION_RULE,
+  ].filter(Boolean).join('\n');
+}
+
 /** A new garment for an existing layered body (the attached sheet shows the body for scale). */
 export function garmentPrompt(description: string, slot: string): string {
   return [
@@ -280,12 +421,20 @@ export function garmentPrompt(description: string, slot: string): string {
 export const FACE_SHEET_ORDER = ['idle', 'blink', 'happy', 'angry', 'sad', 'surprised', 'hurt', 'dizzy', 'talk'];
 
 /** A face feature set: a 3×3 grid in FACE_SHEET_ORDER. */
-export function faceSetPrompt(feature: 'eyes' | 'nose' | 'mouth', style: string): string {
-  const what = feature === 'eyes' ? 'a single LEFT eye (the eye on the left side of the picture), with its eyebrow when the expression needs one' : feature === 'nose' ? 'a nose' : 'a mouth';
+export function faceSetPrompt(feature: 'eyes' | 'brows' | 'nose' | 'mouth', style: string): string {
+  const what =
+    feature === 'eyes'
+      ? 'a single LEFT eye (the eye on the left side of the picture), with its eyebrow when the expression needs one'
+      : feature === 'brows'
+        ? 'a single LEFT eyebrow (the one on the left side of the picture; its inner end, near the nose, on the right)'
+        : feature === 'nose'
+          ? 'a nose'
+          : 'a mouth';
   return [
     `Draw ${what} for a cartoon game character, style: ${style || 'chunky dark outlines, simple flat colours, cute'}.`,
     `Arrange 9 versions in a 3 × 3 grid, reading left to right, top to bottom: ${FACE_SHEET_ORDER.join(', ')}.`,
     feature === 'nose' ? 'Noses barely change with expression: keep them almost the same, only squeezed for angry and hurt.' : '',
+    feature === 'brows' ? 'Brows show the mood by their angle: angry = inner end low, sad = inner end high, surprised = raised high.' : '',
     'Blink = closed; hurt = squeezed shut; dizzy = spirals (eyes) or a wavy line (mouth); talk = half open.',
     'Same size in every cell, centred, lots of empty space between cells.',
     'Plain flat white background. No face, no skin, no text, no grid lines.',
@@ -471,7 +620,7 @@ export function rigDefToSettingsPatch(
       const vr = vc as Record<string, unknown>;
       const viewOut: Record<string, unknown> = {};
       if (Array.isArray(vr['seams'])) {
-        const seamsOut: Array<{ id: string; points: Array<{ x: number; y: number }> }> = [];
+        const seamsOut: Array<{ id: string; points: Array<{ x: number; y: number }>; extendStart: boolean; extendEnd: boolean; snapEnds: boolean }> = [];
         for (const s of vr['seams']) {
           if (!s || typeof s !== 'object') continue;
           const sr = s as Record<string, unknown>;
@@ -479,7 +628,9 @@ export function rigDefToSettingsPatch(
           if (!VALID_SEAMS.has(id)) continue;
           const pts = Array.isArray(sr['points']) ? sr['points'].map(clampPt).filter((pt): pt is { x: number; y: number } => !!pt) : [];
           if (pts.length < 2) continue;
-          seamsOut.push({ id, points: pts });
+          // AI coordinates are estimates: let the ends run on to the silhouette when it is close, so
+          // a seam a few pixels short still cuts across the limb (the studio then checks it, seamCheck.ts)
+          seamsOut.push({ id, points: pts, extendStart: true, extendEnd: true, snapEnds: true });
           summary.seams++;
         }
         if (seamsOut.length) viewOut['seams'] = seamsOut;
