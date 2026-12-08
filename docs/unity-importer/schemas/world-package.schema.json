@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/world-package.schema.json",
+  "title": "epoch.world — a generated overworld, as the game loads it",
+  "description": "Written by packages/world-gen/src/worldPackage.ts (npm run world -- generate --package, POST /api/world/package, the World Generator's 'Export for the game'). Identity = seed + rulesHash + contentHash + generator.version: the same four always build the same world. Units: u (world units); x runs east, z runs north.",
+  "type": "object",
+  "required": ["format", "formatVersion", "generator", "seed", "rulesHash", "units", "biomes", "rooms", "spine", "connections", "portals", "clusters", "towns", "spawns", "npcs", "items", "obstacles", "landmarks", "progression"],
+  "$defs": {
+    "bounds": { "type": "object", "required": ["x0", "x1", "z0", "z1"], "properties": { "x0": { "type": "number" }, "x1": { "type": "number" }, "z0": { "type": "number" }, "z1": { "type": "number" } } },
+    "point": { "type": "object", "required": ["roomId", "x", "z"], "properties": { "roomId": { "type": "string" }, "x": { "type": "number" }, "z": { "type": "number" }, "slot": { "type": "integer" } } },
+    "pathStep": {
+      "type": "object", "required": ["kind", "roomId"],
+      "properties": {
+        "kind": { "enum": ["pickup_key", "clear_obstacle", "reach"] },
+        "roomId": { "type": "string" },
+        "actionId": { "type": ["string", "null"], "description": "item:<itemId> | obstacle:<connectionId> (the ids of the play layer, worldPlay.ts)" },
+        "keyTag": { "type": ["string", "null"] }
+      }
+    },
+    "when": { "type": ["object", "null"], "properties": { "flags": { "type": "array", "items": { "type": "string" } }, "notFlags": { "type": "array", "items": { "type": "string" } } } }
+  },
+  "properties": {
+    "format": { "const": "epoch.world" },
+    "formatVersion": { "const": 1 },
+    "generator": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "integer", "description": "WORLD_GENERATOR_VERSION" } } },
+    "seed": { "type": "string", "description": "RunState.worldSeed" },
+    "rulesHash": { "type": "string", "description": "FNV-1a (base 36) of the resolved world-rules.json" },
+    "contentHash": { "type": ["string", "null"], "description": "FNV-1a (base 36) of the campaign content the generator read" },
+    "units": {
+      "type": "object", "required": ["length", "brickSize", "stageDepth"],
+      "properties": { "length": { "const": "u" }, "brickSize": { "type": "number", "description": "u per Stage Creator brick (1.2)" }, "stageDepth": { "type": "number" }, "rowSpacing": { "type": "number", "description": "map only" }, "axes": { "type": "string" } }
+    },
+    "bounds": { "$ref": "#/$defs/bounds" },
+    "biomes": {
+      "type": "array", "description": "Active biomes, Start → Boss",
+      "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "color": { "type": ["string", "null"] }, "spine": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "[first, last] spine index" } } }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "role", "clusterId", "biomeId", "onSpine", "bounds"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "enum": ["start", "boss", "route", "dead_end", "pocket"] },
+          "row": { "type": "integer" }, "band": { "type": ["integer", "null"], "description": "pockets: the band between rows they sit on" },
+          "clusterId": { "type": "string" }, "biomeId": { "type": "string" },
+          "onSpine": { "type": "boolean" }, "spineIndex": { "type": ["integer", "null"] }, "attachedTo": { "type": ["string", "null"] },
+          "bounds": { "$ref": "#/$defs/bounds" },
+          "content": { "type": "array", "items": { "enum": ["start", "boss", "town", "combat", "key", "treasure", "field"] } }
+        }
+      }
+    },
+    "spine": { "type": "array", "items": { "type": "string" }, "description": "room ids, Start → Boss" },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "type", "from", "to"],
+        "properties": {
+          "id": { "type": "string" }, "type": { "enum": ["walk", "passage"] }, "from": { "type": "string" }, "to": { "type": "string" },
+          "x": { "type": ["number", "null"], "description": "passage position" }, "direction": { "enum": ["north", "south", null] }, "branch": { "type": "boolean" },
+          "portalId": { "type": ["string", "null"] },
+          "lock": { "type": ["object", "null"], "required": ["keyTag", "itemId"], "properties": { "keyTag": { "type": "string" }, "itemId": { "type": "string" }, "placeableId": { "type": ["string", "null"], "description": "the obstacle's look (placeables/<id>.json)" } } }
+        }
+      }
+    },
+    "portals": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "connectionId", "fromCluster", "toCluster", "direction"], "properties": { "id": { "type": "string" }, "connectionId": { "type": "string" }, "fromCluster": { "type": "string" }, "toCluster": { "type": "string" }, "direction": { "enum": ["North", "South"] }, "x": { "type": "number" } } }
+    },
+    "clusters": {
+      "type": "array", "description": "One stage each: a row (incl. its dead ends) or a pocket",
+      "items": {
+        "type": "object", "required": ["id", "kind", "rooms", "biomeId", "bounds", "stage"],
+        "properties": {
+          "id": { "type": "string" }, "kind": { "enum": ["row", "pocket"] }, "rooms": { "type": "array", "items": { "type": "string" } },
+          "biomeId": { "type": "string" }, "bounds": { "$ref": "#/$defs/bounds" }, "start": { "type": "boolean" }, "boss": { "type": "boolean" }, "safe": { "type": "boolean" },
+          "stage": {
+            "oneOf": [
+              { "type": "object", "required": ["type", "seed", "depth"], "properties": { "type": { "const": "procedural" }, "seed": { "type": "string" }, "depth": { "type": "number" } } },
+              {
+                "type": "object", "required": ["type", "stageId", "seed", "mirror"],
+                "properties": {
+                  "type": { "const": "authored" }, "stageId": { "type": "string", "description": "stages/<id>.json (Stage Creator)" }, "isMonument": { "type": "boolean" }, "monumentId": { "type": ["string", "null"] },
+                  "seed": { "type": "string", "description": "variation / NPC / foliage seed (StageRules.Resolve)" }, "mirror": { "type": "boolean" },
+                  "size": { "type": "object" }, "islandBounds": { "type": "object" },
+                  "entry": { "type": ["object", "null"], "properties": { "id": { "type": "string" }, "side": { "type": "string" } } },
+                  "scenario": { "type": ["object", "null"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "kind": { "type": "string" }, "setsFlags": { "type": "array", "items": { "type": "string" } }, "requiredKeyTag": { "type": ["string", "null"] }, "npcId": { "type": ["string", "null"] } } }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "role", "state", "roomId", "gateX"],
+        "properties": {
+          "id": { "type": "string" }, "role": { "type": "string" }, "state": { "enum": ["active", "ruined"] }, "roomId": { "type": "string" }, "gateX": { "type": "number" },
+          "townId": { "type": ["string", "null"] }, "layoutId": { "type": ["string", "null"] }, "seed": { "type": ["string", "null"] }, "mirrored": { "type": "boolean" },
+          "layout": { "type": ["object", "null"], "description": "The built 2D town layout (towns/<layoutId>.json after rollTown, rollTownProps and mirrorTown) — see STAGE_AGENT_INSTRUCTIONS.md" }
+        }
+      }
+    },
+    "spawns": {
+      "type": "object", "required": ["player", "boss", "combat"],
+      "properties": { "player": { "$ref": "#/$defs/point" }, "boss": { "$ref": "#/$defs/point" }, "combat": { "type": "array", "items": { "$ref": "#/$defs/point" } } }
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "roomId", "kind"],
+        "properties": {
+          "id": { "type": "string" }, "npcId": { "type": ["string", "null"], "description": "null = any NPC the game picks" }, "roomId": { "type": "string" },
+          "kind": { "enum": ["town", "stage", "scenario"] }, "townId": { "type": ["string", "null"], "description": "world town id" }, "spotId": { "type": ["string", "null"] },
+          "clusterId": { "type": ["string", "null"] }, "stageId": { "type": ["string", "null"] }, "anchorId": { "type": ["string", "null"] }, "scenarioId": { "type": ["string", "null"] },
+          "when": { "$ref": "#/$defs/when" }, "wanderer": { "type": "boolean" }
+        }
+      }
+    },
+    "items": { "type": "array", "items": { "type": "object", "required": ["itemId", "keyTag", "roomId"], "properties": { "itemId": { "type": "string" }, "keyTag": { "type": "string" }, "roomId": { "type": "string" } } } },
+    "obstacles": {
+      "type": "array",
+      "items": { "type": "object", "required": ["connectionId", "roomId", "keyTag"], "properties": { "connectionId": { "type": "string" }, "roomId": { "type": "string" }, "keyTag": { "type": "string" }, "itemId": { "type": "string" }, "keyRoomId": { "type": "string" }, "placeableId": { "type": ["string", "null"] } } }
+    },
+    "landmarks": { "type": "array", "items": { "type": "object", "required": ["id", "roomId", "initialState"], "properties": { "id": { "type": "string" }, "biomeId": { "type": "string" }, "roomId": { "type": "string" }, "initialState": { "type": "string" } } } },
+    "progression": {
+      "type": "object", "required": ["ok", "criticalPath", "completionPath"],
+      "properties": {
+        "ok": { "type": "boolean", "description": "VerifyProgression: every room reachable" },
+        "criticalPath": { "type": ["array", "null"], "items": { "$ref": "#/$defs/pathStep" }, "description": "fewest pickups / clears from Start to the Boss" },
+        "completionPath": { "type": ["array", "null"], "items": { "$ref": "#/$defs/pathStep" }, "description": "every key and branch room, then the Boss" }
+      }
+    },
+    "checks": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string" }, "ok": { "type": "boolean" } } } }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "flower_box",
+  "name": "Flower Box",
+  "status": "draft",
+  "contexts": ["town"],
+  "category": "decor",
+  "tags": ["street", "flowers"],
+  "description": "A plank planter bursting with cardboard flowers, set beside doors and on terraces.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [0.8, 1], "width": 1.1 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.3,
+    "trunk": 0.45,
+    "flip": true,
+    "procedural": {
+      "archetype": "planter",
+      "params": { "flowers": 5, "box": "planks", "leaves": 0.6 },
+      "palette": {},
+      "seed": "flower_box"
+    }
+  },
+  "sideView": { "w": 1, "h": 1, "mount": "ground" },
+  "placement": {
+    "biomes": { "forest": 1, "desert": 0.4, "tundra": 0.3 },
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.6,
+    "bands": ["ground", "mid"],
+    "cluster": [1, 2],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["door"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["beside_door", "street", "foreground", "terrace"] }
+  },
+  "interaction": null,
+  "requests": []
+}

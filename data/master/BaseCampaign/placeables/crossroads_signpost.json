@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "crossroads_signpost",
+  "name": "Crossroads Signpost",
+  "status": "draft",
+  "contexts": ["world"],
+  "category": "sign",
+  "tags": ["road", "crossing"],
+  "description": "A weathered signpost pointing travellers down the roads out of the stage.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [2, 2.3], "width": 1.3 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": false,
+    "procedural": {
+      "archetype": "signpost",
+      "params": { "boards": 2, "lean": 0, "wear": 0.2 },
+      "palette": {},
+      "seed": "crossroads_signpost"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.4,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["path", "entrance"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street"] }
+  },
+  "interaction": { "kind": "readable", "params": { "text": "← Sun-Dune Oasis · Canopy Hearth →" } },
+  "requests": []
+}

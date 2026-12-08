@@ -161,7 +161,10 @@ export function seqIndex(N: Loose): Loose {
   return N.seqIdx;
 }
 
-/** What a graph event directly causes. Flags are folded into the link ("via"). */
+/**
+ * What a graph event directly causes. Flags are folded into the link ("via"). An edge may carry its own `rel` (the
+ * World Generator's graph does: `here`, `can say`, `enters`); the narrative graph's edges do not.
+ */
 export function seqEffects(N: Loose, gid: string, skipTo?: string | null, skipFlags?: string[]): Loose[] {
   const { outE } = seqIndex(N);
   const res: Loose[] = [];
@@ -174,7 +177,7 @@ export function seqEffects(N: Loose, gid: string, skipTo?: string | null, skipFl
       if (!readers.length) res.push({ ref: { t: 'flag', id: to.label }, rel: 'remembers', via: [] });
       for (const r of readers) res.push({ ref: { t: 'g', id: r.to }, rel: r.kind === 'blocks' ? 'blocks' : 'opens', via: [to.label] });
     } else {
-      res.push({ ref: { t: 'g', id: e.to }, rel: e.kind === 'requires' ? 'unlocks' : e.kind === 'state' ? 'then' : 'also fires', via: [] });
+      res.push({ ref: { t: 'g', id: e.to }, rel: e.rel || (e.kind === 'requires' ? 'unlocks' : e.kind === 'state' ? 'then' : 'also fires'), via: [] });
     }
   }
   return res;
@@ -196,7 +199,7 @@ export function seqCauses(N: Loose, gid: string): Loose[] {
       const all = (inE.get(gid) || []).filter((x: Loose) => x.kind === 'sets');
       res.push({ ref: { t: 'g', id: e.from }, rel: all.length > 1 ? 'any of · sets' : 'sets', via: [(N.nodeById.get(gid) || {}).label] });
     } else {
-      res.push({ ref: { t: 'g', id: e.from }, rel: e.kind === 'requires' ? 'needs' : e.kind === 'triggers' ? (from.kind === 'scenario' ? 'if rolled' : 'on interaction') : 'after', via: [] });
+      res.push({ ref: { t: 'g', id: e.from }, rel: e.rel || (e.kind === 'requires' ? 'needs' : e.kind === 'triggers' ? (from.kind === 'scenario' ? 'if rolled' : 'on interaction') : 'after'), via: [] });
     }
   }
   return res;

@@ -126,14 +126,15 @@
     });
     var silPath = pathFromPolys(bodies.map(function (b) { return b.poly; }), toPx);
     var ink = Math.max(1.2, texH * 0.011);
-    var palette = E.cutoutPalette(cut);
-    var isRock = String(cut.kind) === 'rock';
-    var tint = isRock ? look.rockTint : look.plantTint;
+    // placeables and world objects can carry their own palette and tint choice
+    var palette = cut.palette || design.palette || E.cutoutPalette(cut);
+    var isRock = String(cut.kind) === 'rock' || cut.tint === 'rock';
+    var tint = design.tint ? (design.tint === 'plant' ? look.plantTint : look.rockTint) : isRock ? look.rockTint : look.plantTint;
     var colorCache = {};
     function col(role) {
       if (colorCache[role]) return colorCache[role];
       var base = role === 'ink' ? '#2a2018' : palette[role] || palette.main;
-      var neutral = role === 'ink' || role === 'white' || role === 'blush';
+      var neutral = role === 'ink' || role === 'white' || role === 'blush' || role === 'glow';
       var c = E.shadeColor(base, neutral ? '#ffffff' : tint, neutral ? 0 : tone.hue, neutral ? 1 : tone.sat, neutral ? 1 : tone.val);
       colorCache[role] = c;
       return c;
@@ -175,6 +176,24 @@
         g.stroke();
       }
     });
+    // emissive parts (flames, lamp glass, runes, beams): a soft additive halo over the print
+    var glowParts = design.parts.filter(function (part) { return part.role === 'glow'; });
+    if (glowParts.length) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.shadowColor = col('glow'); g.shadowBlur = texH * 0.035;
+      g.globalAlpha = 0.32;
+      glowParts.forEach(function (part) {
+        if (part.poly) { g.fillStyle = col('glow'); g.fill(pathFromPolys([part.poly], toPx)); }
+        else if (part.line) {
+          g.strokeStyle = col('glow'); g.lineWidth = Math.max(1, (part.width || 0.01) * texH);
+          g.beginPath();
+          part.line.forEach(function (pt, k) { var q = toPx(pt); if (k === 0) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); });
+          g.stroke();
+        }
+      });
+      g.restore();
+    }
     if (palette.accentGlow) {
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = 0.35;
@@ -188,7 +207,7 @@
     shade.addColorStop(1, 'rgba(20,10,0,0.2)');
     g.fillStyle = shade; g.fillRect(0, 0, W, H);
     // overlays settle on rocks and trees; flowers and grass only get a light dusting
-    var affinity = { rock: 1, tree: 1, bush: 0.8, grass: 0.45, flower: 0.15 }[String(cut.kind)];
+    var affinity = typeof cut.overlayAffinity === 'number' ? cut.overlayAffinity : { rock: 1, tree: 1, bush: 0.8, grass: 0.45, flower: 0.15, object: 0.5 }[String(cut.kind)];
     drawOverlay(g, look, silPath, W, H, pad, texH, seedKey, affinity === undefined ? 1 : affinity);
     g.fillStyle = g.createPattern(grain(), 'repeat');
     g.fillRect(0, 0, W, H);
@@ -519,16 +538,18 @@
   }
 
   var imgCache = {};
-  function loadImage(rel) {
-    if (!imgCache[rel]) {
-      imgCache[rel] = new Promise(function (resolve) {
+  /** Loads a sprite (path under the sprite roots, with extension); `version` busts the cache after a re-import. */
+  function loadImage(rel, version) {
+    var key = rel + (version ? '|' + version : '');
+    if (!imgCache[key]) {
+      imgCache[key] = new Promise(function (resolve) {
         var img = new Image();
         img.onload = function () { resolve(img); };
         img.onerror = function () { resolve(null); };
-        img.src = '/api/sprite?path=' + encodeURIComponent(rel);
+        img.src = '/api/sprite?path=' + encodeURIComponent(rel) + (version ? '&v=' + version : '');
       });
     }
-    return imgCache[rel];
+    return imgCache[key];
   }
 
   /** Rest pose of a puppet rig (same conventions as Combat Studio's arena) rendered to a canvas. */
@@ -574,7 +595,15 @@
       drawables: [], layoutDirty: true, lookDirty: true, frames: 0, fps: 0, fpsT: 0, lookVersion: 0,
       W: 0, H: 0, dpr: 1, f: 1, cx: 0, horizon: 0, zones: [], selectedProp: null,
       geo: {}, setColors: {}, footprints: [], selectedPiece: null, pieceDrag: null,
+      // scenes: 'wild' (the biome arena) or 'town' (a side-view town layout as set pieces)
+      scene: 'wild', town: null, viewUnits: VIEW_UNITS, camY: CAMERA.y,
+      // placeables (Items mode): items by id, options, generated instances, texture / design / art caches
+      pl: { items: {}, list: [], catalogue: null, dressing: null, showScatter: true, includeDrafts: true, markDrafts: true, autoDress: false, rollTown: false, labels: true, brickUnits: 1.2, selected: null, flags: null },
+      plInstances: [], plCuts: {}, plTex: {}, plDesigns: {}, plArt: {}, plLooks: {}, plArtVersion: 0,
+      selectedTownProp: null, townDrag: null, placingPlaceable: null,
+      woDefs: {}, woSigs: {}, woCache: {}, woLooks: {}, woSprites: {}, woPlaced: {}, showcase: null, showcaseFrame: null, frameLights: [],
     };
+    S.cam.base = 0;
 
     function resize() {
       var dpr = window.devicePixelRatio || 1;
@@ -583,7 +612,7 @@
       var h = Math.max(200, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       S.dpr = dpr; S.W = w; S.H = h;
-      S.f = (w / VIEW_UNITS) * -CAM_Z;
+      S.f = (w / (S.viewUnits || VIEW_UNITS)) * -CAM_Z;
       S.cx = w / 2; S.horizon = h * HORIZON;
     }
 
@@ -605,13 +634,28 @@
 
     function regenerate() {
       S.layoutDirty = false;
-      if (!S.config) { S.instances = []; return; }
-      S.zones = E.arenaActionZones(S.opts.enemyCount);
-      S.instances = E.generateLayerInstances(S.config, S.biome, S.seed, { exclusions: S.opts.keepClear ? S.zones : [] });
+      if (!S.config) { S.instances = []; S.plInstances = []; return; }
+      if (S.scene === 'town' && S.town && S.town.layout) buildTownScene();
+      else if (S.town) S.town.scene = null;
+      S.zones = townMode() ? [] : E.arenaActionZones(S.opts.enemyCount);
+      var exclusions = !townMode() && S.opts.keepClear ? S.zones.slice() : [];
+      // showcase with the scene on: keep the object's view cone clear, so foliage frames it instead of hiding it
+      var L = !townMode() && S.showcase && S.showcase.foliage ? showcaseLayout() : null;
+      if (L) {
+        var k = (L.z - CAM_Z) / -CAM_Z;
+        var x0 = L.xs[0] - L.w / 2 - 0.6, x1 = (S.showcase.scale !== false ? L.scaleX + 1.4 : L.xs[L.xs.length - 1] + L.w / 2 + 0.6);
+        exclusions = [{ id: 'showcase', x: (x0 + x1) / 2 / k, halfWidth: (x1 - x0) / 2 / k, bands: ['back', 'mid', 'ground', 'front'] }];
+      }
+      var genOpts = { exclusions: exclusions };
+      if (townMode()) genOpts.stageWidth = S.town.scene.width + 12;
+      S.instances = E.generateLayerInstances(activeConfig(), S.biome, S.seed, genOpts);
+      // towns keep the street clear: only back (behind the houses) and mid (between them) foliage
+      if (townMode()) S.instances = S.instances.filter(function (i) { return i.layer === 'back' || i.layer === 'mid'; });
       S.footprints = [];
       biomePieces().forEach(function (piece) { S.footprints = S.footprints.concat(E.setPieceFootprints(piece)); });
       S.byId = {};
       S.instances.forEach(function (i) { S.byId[i.id] = i; });
+      regeneratePlaceables();
     }
 
     function refreshLook() {
@@ -640,6 +684,10 @@
       function stale(t) { return t && t.usedAt !== undefined && now - t.usedAt > 4000 && frameNo - (t.usedFrame || 0) > 120; }
       Object.keys(S.tex).forEach(function (k) { if (stale(S.tex[k])) delete S.tex[k]; });
       Object.keys(S.geo).forEach(function (k) { if (stale(S.geo[k])) delete S.geo[k]; });
+      Object.keys(S.plTex).forEach(function (k) { if (stale(S.plTex[k])) delete S.plTex[k]; });
+      Object.keys(S.woCache).forEach(function (k) { if (stale(S.woCache[k])) delete S.woCache[k]; });
+      Object.keys(S.woPlaced).forEach(function (k) { if (stale(S.woPlaced[k])) delete S.woPlaced[k]; });
+      if (Object.keys(S.woLooks).length > 60) S.woLooks = {};
       if (Object.keys(S.setColors).length > 2000) S.setColors = {};
     }
 
@@ -845,6 +893,8 @@
      * and a cardboard sun and clouds hanging on strings in front of the sky, sorted by depth.
      */
     function drawBackdrop(theme) {
+      var realCamX = S.cam.x, realCamY = CAM_Y;
+      if (townMode()) { S.cam.x = clamp(S.cam.x - S.cam.base, -PAN_UNITS, PAN_UNITS); CAM_Y = CAMERA.y; }
       var key = [S.W, S.H, S.biome, S.lookVersion].join('|');
       if (S.backKey !== key) {
         S.backKey = key;
@@ -862,6 +912,7 @@
       });
       items.sort(function (p, q) { return q.z - p.z; });
       items.forEach(function (it) { it.draw(); });
+      S.cam.x = realCamX; CAM_Y = realCamY;
       drawFloor();
     }
 
@@ -1056,6 +1107,83 @@
       return { canvas: c, top: topY, margin: margin, z: L.z };
     }
 
+    // ---- interior backdrop (showcase of furniture): plank floor, a back wall with wainscoting ----
+
+    /** Room colours per epoch: log walls (stone age), plaster & timber (fantasy), metal panels (sci-fi). */
+    function interiorTheme() {
+      if (S.epoch === 'stone_age') return { wall: '#9C7A55', wall2: '#86643F', trim: '#5E4030', floor: { texture: 'boards', color: '#8A6A48', accent: '#6E5034', scale: 1.2, detail: 0.7 }, window: '#FFD98A', logs: true };
+      if (S.epoch === 'sci_fi') return { wall: '#7E8C99', wall2: '#6A7682', trim: '#3F4A55', floor: { texture: 'checker', color: '#5B6672', accent: '#4B5560', scale: 1, detail: 0.5 }, window: '#7FE8FF', panels: true };
+      return { wall: '#E8D9B8', wall2: '#D8C6A0', trim: '#7A5234', floor: { texture: 'boards', color: '#9C6B43', accent: '#7A5234', scale: 1, detail: 0.6 }, window: '#FFE9A0' };
+    }
+
+    function drawInteriorBackdrop() {
+      var T = interiorTheme();
+      var W = S.W, H = S.H;
+      ctx.fillStyle = lookColor(T.wall2);
+      ctx.fillRect(0, 0, W, H);
+      drawFloor(T.floor);
+      var L = S.showcaseFrame || showcaseLayout();
+      var wz = (L ? L.z : 0) + Math.max(2.5, (L ? L.size.d : 1) * 0.5 + 1.8);
+      var base = project(0, 0, wz);
+      var wallY = base[1];
+      var k = S.f / base[2];
+      ctx.save();
+      // wall
+      var wallGrad = ctx.createLinearGradient(0, 0, 0, wallY);
+      wallGrad.addColorStop(0, lookColor(E.mixColor(T.wall, '#000000', 0.18)));
+      wallGrad.addColorStop(1, lookColor(T.wall));
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, W, wallY);
+      var x0 = S.cam.x - (W / 2) / k - 2, x1 = S.cam.x + (W / 2) / k + 2;
+      ctx.strokeStyle = 'rgba(40,25,10,0.18)';
+      ctx.lineWidth = Math.max(1, k * 0.02);
+      if (T.logs) {
+        for (var ly = 0.4; ly < 9; ly += 0.42) { var yy = project(0, ly, wz)[1]; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke(); }
+      } else if (T.panels) {
+        for (var px = Math.floor(x0); px < x1; px += 1.6) { var q = project(px, 0, wz)[0]; ctx.beginPath(); ctx.moveTo(q, 0); ctx.lineTo(q, wallY); ctx.stroke(); }
+        for (var py2 = 1.2; py2 < 9; py2 += 1.6) { var yq = project(0, py2, wz)[1]; ctx.beginPath(); ctx.moveTo(0, yq); ctx.lineTo(W, yq); ctx.stroke(); }
+      } else {
+        // wallpaper stripes
+        for (var sx = Math.floor(x0); sx < x1; sx += 0.35) { var qx = project(sx, 0, wz)[0]; ctx.beginPath(); ctx.moveTo(qx, 0); ctx.lineTo(qx, wallY); ctx.stroke(); }
+      }
+      // wainscot + skirting
+      var wy = project(0, 1, wz)[1];
+      ctx.fillStyle = lookColor(T.panels ? T.trim : E.mixColor(T.trim, '#FFFFFF', 0.15));
+      ctx.fillRect(0, wy, W, wallY - wy);
+      ctx.strokeStyle = 'rgba(20,10,0,0.35)';
+      for (var vx = Math.floor(x0); vx < x1; vx += 0.8) { var qv = project(vx, 0, wz)[0]; ctx.beginPath(); ctx.moveTo(qv, wy + 3); ctx.lineTo(qv, wallY - 3); ctx.stroke(); }
+      ctx.fillStyle = lookColor(T.trim);
+      ctx.fillRect(0, wy - Math.max(2, k * 0.06), W, Math.max(2, k * 0.06));
+      // a window with light, and a framed picture
+      var win = [project(-3.2, 2.0, wz), project(-1.6, 4.2, wz)];
+      ctx.fillStyle = lookColor(T.trim);
+      ctx.fillRect(win[0][0] - k * 0.12, win[1][1] - k * 0.12, win[1][0] - win[0][0] + k * 0.24, win[0][1] - win[1][1] + k * 0.24);
+      ctx.fillStyle = T.window;
+      ctx.fillRect(win[0][0], win[1][1], win[1][0] - win[0][0], win[0][1] - win[1][1]);
+      ctx.strokeStyle = lookColor(T.trim); ctx.lineWidth = Math.max(2, k * 0.08);
+      ctx.beginPath(); ctx.moveTo((win[0][0] + win[1][0]) / 2, win[1][1]); ctx.lineTo((win[0][0] + win[1][0]) / 2, win[0][1]);
+      ctx.moveTo(win[0][0], (win[0][1] + win[1][1]) / 2); ctx.lineTo(win[1][0], (win[0][1] + win[1][1]) / 2); ctx.stroke();
+      var glowG = ctx.createRadialGradient((win[0][0] + win[1][0]) / 2, (win[0][1] + win[1][1]) / 2, 0, (win[0][0] + win[1][0]) / 2, (win[0][1] + win[1][1]) / 2, k * 3);
+      glowG.addColorStop(0, 'rgba(255,240,200,0.25)'); glowG.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = glowG; ctx.fillRect(0, 0, W, wallY);
+      var pic = [project(2.2, 2.6, wz), project(3.6, 3.7, wz)];
+      ctx.fillStyle = lookColor('#C9A24D');
+      ctx.fillRect(pic[0][0] - k * 0.1, pic[1][1] - k * 0.1, pic[1][0] - pic[0][0] + k * 0.2, pic[0][1] - pic[1][1] + k * 0.2);
+      ctx.fillStyle = lookColor('#5B8C5A');
+      ctx.fillRect(pic[0][0], pic[1][1], pic[1][0] - pic[0][0], pic[0][1] - pic[1][1]);
+      ctx.fillStyle = lookColor('#8FC1E3');
+      ctx.fillRect(pic[0][0], pic[1][1], pic[1][0] - pic[0][0], (pic[0][1] - pic[1][1]) * 0.45);
+      // paper grain over the room and a soft vignette
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = S.grainPattern || (S.grainPattern = ctx.createPattern(grain(), 'repeat'));
+      ctx.fillRect(0, 0, W, wallY);
+      ctx.globalAlpha = 1;
+      var vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.3, W / 2, H * 0.55, W * 0.75);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,0,0.35)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
     // ---- hanging cardboard sun & clouds ----
 
     function windLean() {
@@ -1234,9 +1362,9 @@
      * Perspective-correct textured floor: the biome's seamless floor tile (world-space, top-down)
      * is painted in thin horizontal strips, each with a pattern transform for its depth.
      */
-    function drawFloor() {
+    function drawFloor(override) {
       var W = S.W, H = S.H, hz = S.horizon;
-      var floor = E.resolveFloor(S.config, S.biome);
+      var floor = override || E.resolveFloor(activeConfig(), S.biome);
       var key = JSON.stringify(floor) + '|' + S.lookVersion;
       if (S.floorKey !== key) {
         S.floorKey = key;
@@ -1270,7 +1398,7 @@
     }
 
     function drawZones() {
-      if (!S.opts.showZones) return;
+      if (!S.opts.showZones || townMode()) return;
       var band = S.config && S.config.biomes && S.config.biomes[S.biome] && S.config.biomes[S.biome].ground;
       var depth = band && Array.isArray(band.depth) ? band.depth : E.defaultBandProfile('ground').depth;
       ctx.save();
@@ -1316,6 +1444,11 @@
     function castProps() {
       if (!S.opts.showCast || !S.cast) return [];
       var list = [];
+      if (townMode()) {
+        // the player stands on the street in the middle of the view, for scale
+        if (S.cast.player) list.push({ uid: 'cast-player', defId: 'cast:' + S.cast.player.id, x: S.cam.base, z: 0, y: E.townGroundAt(S.town.scene, S.cam.base), scale: 1, flipped: false, cast: true });
+        return list;
+      }
       var zones = E.arenaActionZones(S.opts.enemyCount);
       if (S.cast.player) list.push({ uid: 'cast-player', defId: 'cast:' + S.cast.player.id, x: zones[0].x, z: 0, scale: 1, flipped: false, cast: true });
       var opps = S.cast.opponents || [];
@@ -1333,9 +1466,178 @@
       return list;
     }
 
+    // ------------------------------------------------------------------ scenes & placeables
+
+    function townMode() { return S.scene === 'town' && !!(S.town && S.town.scene); }
+    /** The foliage config the current scene generates from (towns swap in their set pieces and floor). */
+    function activeConfig() { return townMode() ? S.town.genConfig : S.config; }
+
+    function buildTownScene() {
+      var T = S.town;
+      T.scene = E.townSceneLayout(T.layout, T.defs || {}, { brickUnits: S.pl.brickUnits, roll: !!S.pl.rollTown, seed: S.seed, showOptional: !S.pl.rollTown });
+      var biome = (S.config.biomes && S.config.biomes[S.biome]) || {};
+      var fl = T.scene.floorLook || {};
+      var b2 = Object.assign({}, biome, {
+        setPieces: T.scene.pieces,
+        floor: Object.assign({}, E.resolveFloor(S.config, S.biome), { texture: T.scene.floor }, fl.color ? { color: fl.color, accent: fl.accent } : {}),
+      });
+      ['ground', 'front'].forEach(function (k) { if (b2[k]) b2[k] = Object.assign({}, b2[k], { density: 0 }); });
+      var biomes = Object.assign({}, S.config.biomes);
+      biomes[S.biome] = b2;
+      T.genConfig = Object.assign({}, S.config, { biomes: biomes });
+      clampTownCamera();
+    }
+
+    function clampTownCamera() {
+      if (!townMode()) return;
+      var sc = S.town.scene;
+      var half = (S.viewUnits || VIEW_UNITS) / 2;
+      var lo = sc.x0 + half - 1.5, hi = sc.x0 + sc.width - half + 1.5;
+      S.cam.base = lo > hi ? 0 : clamp(S.cam.base, lo, hi);
+    }
+
+    function hashId(id) {
+      var h = 2166136261 >>> 0;
+      for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h;
+    }
+
+    function initialState(item) {
+      return item && S.pl.catalogue ? E.placeableInitialState(item, S.pl.catalogue) : '';
+    }
+
+    /** A town prop (authored or rolled) as a placeable instance in world space. */
+    function townInstance(p, item, auto) {
+      var w = E.townPropWorld(S.town.scene, p);
+      var look = item ? E.resolvePlaceableLook(item, S.epoch, '') : null;
+      var h = look ? (look.height[0] + look.height[1]) / 2 : 1;
+      var id = (auto ? 'auto:' : 'prop:') + p.id;
+      return { id: id, propId: auto ? null : p.id, auto: !!auto, placeableId: p.placeableId, x: w.x, y: w.y, z: w.z, depth: w.depth, lift: Number(p.lift) || 0,
+        height: h, flipped: !!p.flip, phase: (hashId(id) % 628) / 100, yaw: 0, state: p.state || initialState(item), slot: p.slot || null };
+    }
+
+    function regeneratePlaceables() {
+      var P = S.pl;
+      S.plInstances = [];
+      if (townMode()) {
+        var T = S.town, sc = T.scene;
+        var rolled = P.rollTown ? E.rollTownProps(T.layout, S.seed) : null;
+        var props = (T.props || []).filter(function (p) { return p && (!rolled || rolled.indexOf(p.id) >= 0); });
+        props.forEach(function (p) { S.plInstances.push(townInstance(p, P.items[p.placeableId], false)); });
+        if (P.autoDress) {
+          var taken = props.map(function (p) { var it = P.items[p.placeableId]; return { x: p.x, depth: p.depth || 'street', w: it && it.sideView ? it.sideView.w : 1 }; });
+          var dressB = P.dressing && P.dressing.biomes ? P.dressing.biomes[sc.biomeId || S.biome] : null;
+          var auto = E.dressTown(sc, T.layout, P.list, dressB ? dressB.town : null, { seed: S.seed, biome: sc.biomeId || S.biome, epoch: S.epoch, includeDrafts: P.includeDrafts, flags: P.flags, taken: taken });
+          auto.forEach(function (p) { S.plInstances.push(townInstance(p, P.items[p.placeableId], true)); });
+        }
+        // buildings drawn as placeable standees (market stalls)
+        (sc.standees || []).forEach(function (st) {
+          var syn = { id: '__' + st.id, status: 'production', visual: { mode: 'procedural', form: 'standee', cards: [1, 1], flex: 0.05, trunk: 0.7, flip: true, procedural: { archetype: st.archetype, params: {}, palette: {}, seed: st.id } }, size: { height: [st.height, st.height], width: st.width } };
+          S.plInstances.push({ id: 'standee:' + st.id, synthetic: syn, building: st.buildingId, ghost: !!st.ghost, x: st.x, y: st.y, z: st.z, height: st.height, flipped: false, phase: 0, yaw: 0, state: '' });
+        });
+        return;
+      }
+      if (P.showScatter) {
+        var dressW = P.dressing && P.dressing.biomes ? P.dressing.biomes[S.biome] : null;
+        E.scatterPlaceables(P.list, dressW ? dressW.wild : null, S.biome, S.seed, {
+          epoch: S.epoch, includeDrafts: P.includeDrafts, flags: P.flags, exclusions: S.opts.keepClear ? S.zones : [], footprints: S.footprints, catalogue: P.catalogue,
+        }).forEach(function (i) { i.scatter = true; S.plInstances.push(i); });
+      }
+    }
+
+    /** The cutout-like look of an item in the current epoch and a state (cached per item object). */
+    function plCut(item, state, epoch) {
+      var ep = epoch || S.epoch;
+      var key = item.id + '|' + ep + '|' + (state || '');
+      var c = S.plCuts[key];
+      if (c && c.item === item) return c.cut;
+      var cut = E.placeableCutout(item, ep, state || '');
+      S.plCuts[key] = { item: item, cut: cut };
+      return cut;
+    }
+
+    /** Loaded (trimmed) sprite art for a path without .png; null while loading, false when missing. */
+    function plArt(sprite) {
+      if (!sprite) return false;
+      var a = S.plArt[sprite];
+      if (a === undefined) {
+        S.plArt[sprite] = null;
+        loadImage(sprite + '.png', S.plArtVersion).then(function (img) { S.plArt[sprite] = img ? trimImage(img) : false; });
+        return null;
+      }
+      return a;
+    }
+
+    function lookForEpoch(epoch) {
+      if (!epoch || epoch === S.epoch) return S.look;
+      var key = epoch + '|' + S.lookVersion;
+      if (!S.plLooks[key]) S.plLooks[key] = E.resolveEpochLook(S.config, S.biome, epoch);
+      return S.plLooks[key];
+    }
+
+    /** Card k of a placeable look, baked for texture height texH (null while sprite art loads). */
+    function plTexture(cut, k, cards, texH, look) {
+      var lk = look || S.look;
+      var key = cut.id + '|' + k + '|' + cards + '|' + texH + '|' + S.lookVersion + '|' + (lk === S.look ? '' : 'x' + lk.hueShift + lk.plantTint);
+      var t = S.plTex[key];
+      if (t) { t.usedAt = S.last; t.usedFrame = S.frameNo; return t; }
+      if (cut.mode === 'sprite') {
+        var art = plArt(cut.sprite);
+        if (art === null) return null;
+        if (art === false) {
+          // missing image: a labelled placeholder card of the item's size
+          var ph = E.buildPlaceableDesign({ archetype: '', aspect: cut.aspect });
+          t = bakeCutoutCard({ id: cut.id, kind: 'placeable', tint: 'rock', palette: { main: '#9aa3ad', dark: '#6b737d', light: '#c7d0d6', trunk: '#55626c', trunkDark: '#3a4650', accent: '#fbbf24', center: '#fff', white: '#fff', blush: '#f9a8d4', accentGlow: false } }, ph, lk, toneFor(null), k, 1, texH, cut.id);
+        } else t = bakeSpriteCard(art);
+      } else {
+        var design = S.plDesigns[cut.id] || (S.plDesigns[cut.id] = E.buildPlaceableDesign(cut.design));
+        t = bakeCutoutCard(cut, design, lk, toneFor(null), k, cards, texH, cut.id);
+      }
+      t.usedAt = S.last; t.usedFrame = S.frameNo;
+      S.plTex[key] = t;
+      return t;
+    }
+
+    /** The cards of one placeable instance: [{ yaw, tex, offset }] (null while its art loads). */
+    function plCards(cut, pi, texH) {
+      var c0 = Math.max(1, cut.cards[0] || 1), c1 = Math.max(c0, cut.cards[1] || c0);
+      var n = c0 + (hashId(String(pi.id)) % (c1 - c0 + 1));
+      var stacked = cut.form === 'stacked';
+      var out = [];
+      for (var k = 0; k < n; k++) {
+        var tex = plTexture(cut, k, stacked ? 1 : n, texH);
+        if (!tex) return null;
+        out.push({ yaw: (pi.yaw || 0) + (stacked ? 0 : (k * 180) / n), tex: tex, offset: stacked && n > 1 ? -0.3 + (0.6 * k) / (n - 1) : 0 });
+      }
+      return out;
+    }
+
+    /** World point on the plane z under a screen point. */
+    function screenToPlane(sx, sy, z) {
+      var d = Math.max(0.3, z - CAM_Z);
+      return { x: S.cam.x + ((sx - S.cx) * d) / S.f, y: CAM_Y - ((sy - S.horizon) * d) / S.f };
+    }
+
+    /** Town bricks (x continuous, snapped to quarters; y raw) under a screen point on a depth lane. */
+    function townPointer(sx, sy, depth) {
+      var sc = S.town.scene;
+      var w = screenToPlane(sx, sy, sc.depths[depth] !== undefined ? sc.depths[depth] : sc.depths.street);
+      var xb = Math.round(((w.x - sc.x0) / sc.B) * 4) / 4;
+      return { x: clamp(xb, 0.25, sc.W - 0.25), yRaw: w.y / sc.B + sc.gMin };
+    }
+
+    /** Default depth / lift of a new town prop from the item's mount. */
+    function townMountDefaults(item) {
+      var mount = item && item.sideView ? item.sideView.mount : 'ground';
+      if (mount === 'wall') return { depth: 'back', lift: 1.5 };
+      if (mount === 'hang') return { depth: 'back', lift: 2.5 };
+      return { depth: 'street', lift: 0 };
+    }
+
     // ------------------------------------------------------------------ set pieces
 
     function biomePieces() {
+      if (townMode()) return S.town.scene.pieces;
       var b = S.config && S.config.biomes && S.config.biomes[S.biome];
       return b && Array.isArray(b.setPieces) ? b.setPieces : [];
     }
@@ -1377,25 +1679,27 @@
         case 'brickDark': return E.mixColor(brick, '#000000', 0.16);
         case 'wall': return face.color || '#F3E3C3';
         case 'roof': return face.color || '#C8553D';
-        case 'door': return '#8A5A3A';
-        case 'window': return '#FFE28A';
+        case 'door': return (decal && decal.color) || '#8A5A3A';
+        case 'window': return (decal && decal.color) || '#FFE28A';
         case 'gate': return '#3A2A22';
         case 'slot': return '#2E2218';
         case 'stone': return face.color || '#C9C1B0';
         case 'stoneTop': return E.mixColor(face.color || '#C9C1B0', '#FFFFFF', 0.15);
         case 'flag': return face.color || '#E24B4B';
-        default: return face.color || '#999999';
+        default: return (decal && decal.color) || face.color || '#999999';
       }
     }
 
     /** Material colour under the epoch look (tint + HSV + overlay), cached per look version. */
-    function setLookColor(mat, base, isTop) {
-      var key = mat + '|' + base + '|' + (isTop ? 1 : 0) + '|' + S.lookVersion;
+    function setLookColor(mat, base, isTop, lookArg) {
+      var look = lookArg || S.look;
+      var key = mat + '|' + base + '|' + (isTop ? 1 : 0) + '|' + (lookArg ? lookArg._key : S.lookVersion);
       var c = S.setColors[key];
       if (c) return c;
-      var look = S.look;
+      // emissive materials keep their colour in every epoch
+      if (mat === 'glow') { S.setColors[key] = base; return base; }
       var rocky = mat === 'cliff' || mat === 'cliffTop' || mat.indexOf('brick') === 0 || mat.indexOf('stone') === 0;
-      var planty = mat === 'cover';
+      var planty = mat === 'cover' || mat === 'leaf' || mat === 'straw';
       var tint = rocky ? look.rockTint : planty ? look.plantTint : '#FFFFFF';
       c = E.shadeColor(base, tint, Number(look.hueShift) || 0, isFinite(look.saturation) ? look.saturation : 1, isFinite(look.value) ? look.value : 1);
       var ov = look.overlay || {};
@@ -1434,8 +1738,8 @@
     }
 
     /** Paints one part of a set piece like folded, printed cardboard. Returns its screen bbox. */
-    function drawSetPart(part, piece, dim) {
-      var look = S.look;
+    function drawSetPart(part, piece, dim, lookArg) {
+      var look = lookArg || S.look;
       var ov = look.overlay || {};
       var circuits = ov.type === 'circuits' && (Number(ov.amount) || 0) > 0.05;
       var emission = Math.max(0, Number(look.overlayEmission) || 0);
@@ -1458,21 +1762,33 @@
       vis.sort(function (a, b) { return b.d - a.d; });
       var bbox = [Infinity, Infinity, -Infinity, -Infinity];
       ctx.save();
-      // soft contact shadow on the floor, pushed away from the light
-      var sh = 0.22, ox = 0.35, oz = 0.3;
-      tracePoly([[part.x0 - sh + ox, 0, part.z0 - sh + oz], [part.x1 + sh + ox, 0, part.z0 - sh + oz], [part.x1 + sh + ox, 0, part.z1 + sh + oz], [part.x0 - sh + ox, 0, part.z1 + sh + oz]]);
-      ctx.fillStyle = 'rgba(25,15,5,' + (0.16 * dim) + ')';
-      ctx.fill();
+      // soft contact shadow on the floor, pushed away from the light (world-object sub-parts skip it)
+      if (part.shadow !== false) {
+        var sh = 0.22, ox = 0.35, oz = 0.3, fy = part.floorY || 0;
+        tracePoly([[part.x0 - sh + ox, fy, part.z0 - sh + oz], [part.x1 + sh + ox, fy, part.z0 - sh + oz], [part.x1 + sh + ox, fy, part.z1 + sh + oz], [part.x0 - sh + ox, fy, part.z1 + sh + oz]]);
+        ctx.fillStyle = 'rgba(25,15,5,' + (0.16 * dim) + ')';
+        ctx.fill();
+      }
       ctx.globalAlpha = dim;
       ctx.lineJoin = 'round';
       vis.forEach(function (v) {
         var f = v.f;
         var isTop = v.n[1] > 0.5 || !!f.sheet;
-        var col = litColor(setLookColor(f.mat, setBaseColor(f.mat, f, piece), isTop), v.n);
+        var glowFace = f.mat === 'glow';
+        var col = glowFace ? setLookColor(f.mat, setBaseColor(f.mat, f, piece), isTop, lookArg) : litColor(setLookColor(f.mat, setBaseColor(f.mat, f, piece), isTop, lookArg), v.n);
         if (f.tone) col = E.mixColor(col, f.tone > 0 ? '#FFFFFF' : '#000000', Math.min(0.5, Math.abs(f.tone)));
+        if (f.mat === 'water') col = E.mixColor(col, '#FFFFFF', 0.08 + 0.06 * Math.sin(S.time * 2 + v.d));
         tracePoly(f.pts);
         ctx.fillStyle = col;
         ctx.fill();
+        if (glowFace) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.shadowColor = col; ctx.shadowBlur = 14 * S.dpr;
+          ctx.globalAlpha = dim * 0.55;
+          ctx.fill();
+          ctx.restore();
+        }
         f.pts.forEach(function (p) {
           var q = project(p[0], p[1], p[2]);
           if (q[0] < bbox[0]) bbox[0] = q[0]; if (q[1] < bbox[1]) bbox[1] = q[1];
@@ -1484,9 +1800,20 @@
           ctx.clip();
           (f.decals || []).forEach(function (d) {
             tracePoly(d.pts);
-            ctx.fillStyle = litColor(setLookColor(d.mat, setBaseColor(d.mat, f, piece, d), d.mat === 'cover' ? true : isTop), v.n);
+            var glowDecal = d.mat === 'glow';
+            var dcol = setLookColor(d.mat, setBaseColor(d.mat, f, piece, d), d.mat === 'cover' ? true : isTop, lookArg);
+            ctx.fillStyle = glowDecal ? dcol : litColor(dcol, v.n);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(35,25,15,0.55)'; ctx.lineWidth = lw * 0.8; ctx.stroke();
+            if (glowDecal) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.shadowColor = dcol; ctx.shadowBlur = 10 * S.dpr;
+              ctx.globalAlpha = dim * 0.6;
+              ctx.fill();
+              ctx.restore();
+            } else if (d.mat !== 'shade' && d.mat !== 'leaf' && d.mat !== 'chip') {
+              ctx.strokeStyle = 'rgba(35,25,15,0.55)'; ctx.lineWidth = lw * 0.8; ctx.stroke();
+            }
             if (d.lines && d.lines.length) { ctx.strokeStyle = 'rgba(35,25,15,0.6)'; ctx.lineWidth = lw * 0.7; strokeLines(d.lines); }
           });
           if (f.lines && f.lines.length) {
@@ -1527,6 +1854,439 @@
       return bbox;
     }
 
+    // ------------------------------------------------------------------ world objects
+
+    var WO_PIECE = { type: 'worldObject' };
+    var NEUTRAL_LOOK = {
+      _key: 'neutral', plantTint: '#FFFFFF', rockTint: '#FFFFFF', hueShift: 0, saturation: 1, value: 1,
+      overlay: { type: 'none', amount: 0 }, silhouette: { mode: 'none', amount: 0 }, rim: { color: '#000000', width: 0, emission: 0 },
+      mossColor: '#5E8A3C', snowColor: '#EEF6FF', circuitColor: '#3EF2FF', overlayEmission: 0,
+    };
+
+    /** The epoch look used for a world object: `swap` art keeps its own print (no moss / snow / circuit overlay). */
+    function woLook(epoch, mode) {
+      var key = 'wo|' + epoch + '|' + (mode || 'look') + '|' + S.lookVersion + '|' + S.biome;
+      var L = S.woLooks[key];
+      if (L) return L;
+      var base = E.resolveEpochLook(S.config, S.biome, epoch) || S.look;
+      L = JSON.parse(JSON.stringify(base));
+      if (mode === 'swap') L.overlay = { type: 'none', amount: 0 };
+      L._key = key;
+      S.woLooks[key] = L;
+      return L;
+    }
+
+    function woDef(id) { return S.woDefs[id] || null; }
+
+    /** Cached build of a definition in an epoch / state (rebuilt when the definition changes). */
+    function woBuild(def, epoch, state) {
+      var key = def.id + '|' + (S.woSigs[def.id] || '') + '|' + epoch + '|' + (state || '');
+      var hit = S.woCache[key];
+      if (!hit) {
+        var res = E.resolveWorldObject(def, epoch, state);
+        var build;
+        try { build = E.buildWorldObject(def, epoch, state); } catch (err) {
+          build = { form: 'hidden', lights: [], bounds: { w: 0, d: 0, h: 0 }, error: String((err && err.message) || err) };
+        }
+        hit = S.woCache[key] = { key: key, build: build, res: res, def: def };
+      }
+      hit.usedAt = S.last; hit.usedFrame = S.frameNo;
+      return hit;
+    }
+
+    /** Card textures of a standee build under a look. */
+    function woStandeeTex(hit, look, texH, live) {
+      var b = hit.build;
+      // live cards leave out what an effect animates (flames); thumbnails and bakes print everything
+      var animated = live && b.fx && b.fx.length && b.design.parts.some(function (p) { return p.bakeOnly; });
+      var key = 'wotex|' + hit.key + '|' + look._key + '|' + texH + (animated ? '|live' : '');
+      var t = S.tex[key];
+      if (!t) {
+        var tone = { hue: Number(look.hueShift) || 0, sat: isFinite(look.saturation) ? look.saturation : 1, val: isFinite(look.value) ? look.value : 1 };
+        var design = animated ? Object.assign({}, b.design, { parts: b.design.parts.filter(function (p) { return !p.bakeOnly; }) }) : b.design;
+        t = bakeCutoutCard({ id: 'wo:' + hit.def.id, kind: b.design.kind }, design, look, tone, 0, 1, texH, 'wo|' + hit.key);
+        S.tex[key] = t;
+      }
+      t.usedAt = S.last; t.usedFrame = S.frameNo;
+      return t;
+    }
+
+    /** Sprite art (imported / AI / baked): trimmed image as a card, or null while loading / missing. */
+    function woSpriteTex(sprite) {
+      if (!sprite) return null;
+      var hit = S.woSprites[sprite];
+      if (hit !== undefined) return hit || null;
+      S.woSprites[sprite] = null;
+      loadImage(/\.(png|jpe?g)$/i.test(sprite) ? sprite : sprite + '.png').then(function (img) {
+        S.woSprites[sprite] = img ? bakeSpriteCard(trimImage(img)) : false;
+      });
+      return null;
+    }
+
+    /** Folded parts moved to (x, y, z), cached per position. */
+    function woPlaced(hit, x, y, z) {
+      var key = hit.key + '@' + x.toFixed(3) + ',' + y.toFixed(3) + ',' + z.toFixed(3);
+      var pl = S.woPlaced[key];
+      if (!pl) {
+        var parts = hit.build.parts.map(function (part) {
+          function tp(q) { return [q[0] + x, q[1] + y, q[2] + z]; }
+          var faces = part.faces.map(function (f) {
+            var g = Object.assign({}, f, { pts: f.pts.map(tp) });
+            if (f.lines) g.lines = f.lines.map(function (l) { return l.map(tp); });
+            if (f.decals) g.decals = f.decals.map(function (d) { return Object.assign({}, d, { pts: d.pts.map(tp), lines: d.lines ? d.lines.map(function (l) { return l.map(tp); }) : undefined }); });
+            if (f.crease) g.crease = f.crease.map(tp);
+            return g;
+          });
+          return Object.assign({}, part, { faces: faces, x0: part.x0 + x, x1: part.x1 + x, z0: part.z0 + z, z1: part.z1 + z, y1: part.y1 + y, floorY: y, sortZ: part.sortZ !== undefined ? part.sortZ + z : undefined });
+        });
+        pl = S.woPlaced[key] = { parts: parts };
+      }
+      pl.usedAt = S.last; pl.usedFrame = S.frameNo;
+      return pl.parts;
+    }
+
+    /**
+     * Drawables for one world object standing at (x, z) (y from the surface below). `meta` is
+     * merged into each drawable (prop / showcase bookkeeping). Lights go to S.frameLights.
+     */
+    function woDrawables(def, epoch, state, x, z, dt, meta) {
+      var out = [];
+      var hit = woBuild(def, epoch, state);
+      var b = hit.build;
+      var res = hit.res;
+      var look = woLook(epoch, res.mode);
+      var surf = S.footprints.length ? E.surfaceAt(S.footprints, x, z) : null;
+      var y = surf && surf.kind !== 'block' ? surf.y : 0;
+      var motion = res.motion || {};
+      var bob = (Number(motion.bob) || 0) * 0.06 * Math.sin(S.time * 1.4 + x);
+      (b.lights || []).forEach(function (l) {
+        var flick = (Number(l.flicker) || 0) + (Number(motion.flicker) || 0) * 0.5;
+        var amt = l.amount * (1 + flick * 0.18 * (Math.sin(S.time * 13 + x * 3) * 0.6 + Math.sin(S.time * 7.3 + l.y) * 0.4));
+        S.frameLights.push({ x: x + l.x, y: y + l.y + bob, z: z + l.z, color: l.color, radius: l.radius, amount: amt });
+      });
+      if (b.fx && b.fx.length) woFxDrawables(b.fx, x, y + bob, z, look, def, meta, out, b.form !== 'folded');
+      if (b.form === 'folded') {
+        woPlaced(hit, x, y + bob, z).forEach(function (part) {
+          out.push(Object.assign({ kind: 'woset', part: part, look: look, z: part.sortZ !== undefined ? part.sortZ : (part.z0 + part.z1) / 2, x: (part.x0 + part.x1) / 2, def: def }, meta || {}));
+        });
+        return out;
+      }
+      var tex = null, h = 1, flex = 0, trunk = 0;
+      if (b.form === 'standee') {
+        var sb0 = project(x, y, z), st0 = project(x, y + b.height, z);
+        var texH = clamp(Math.ceil(((sb0[1] - st0[1]) * 1.25) / 32) * 32, 96, 768);
+        tex = woStandeeTex(hit, look, texH, true);
+        h = b.height;
+        flex = Math.max(b.flex || 0, (Number(motion.sway) || 0) * 0.6);
+        trunk = b.flex > 0 ? b.trunk : 0.05;
+      } else if (b.form === 'sprite') {
+        tex = woSpriteTex(b.sprite);
+        h = res.size.h;
+        flex = (Number(motion.sway) || 0) * 0.5;
+      }
+      if (!tex) return out;
+      var o = { x: x, y: y + bob, z: z, h: h, cards: [{ yaw: 0, tex: tex }], flipped: !!(meta && meta.flipped), skew: 0, bx: 0, bz: 0, trunk: trunk, twist: 0, foot: true, rigid: true, hinge: 1 };
+      if (b.form === 'sprite' && res.anchor) {
+        // image art stands on its anchor (the point that touches the floor), not on the image's bottom edge
+        o.x += (0.5 - res.anchor[0]) * h * tex.aspect * (o.flipped ? -1 : 1);
+        o.y -= (1 - res.anchor[1]) * h;
+        o.foot = res.anchor[1] > 0.97;
+      }
+      if (flex > 0.001 && S.config && S.config.wind) {
+        var bend = E.resolveBend(S.config);
+        var w = E.sampleWindOffset(S.config.wind, S.time, flex, x, x * 1.7);
+        var sb = project(x, y, z), st = project(x, y + h, z);
+        var d2 = stepCard('wo|' + (meta && meta.uid ? meta.uid : def.id + '|' + x), w.offsetX, w.offsetY, cursorPush(sb[0], sb, st, flex), dt, bend);
+        o.bx = d2.bend.pos; o.bz = w.offsetY * bend.windResponse; o.twist = d2.twist.pos * 0.3; o.hinge = bend.hinge;
+        o.rigid = Math.abs(d2.bend.pos) < 0.002;
+      }
+      if (bob) o.skew = (Number(motion.bob) || 0) * 0.02 * Math.sin(S.time * 1.1 + x);
+      out.push(Object.assign({ kind: 'wo', o: o, z: z, x: x, y: y, w: h * tex.aspect, h: h, def: def }, meta || {}));
+      return out;
+    }
+
+    /** This frame's animated cards of an object (worldObjectFxFrame), placed at (x, y, z). */
+    function woFxDrawables(fx, x, y, z, look, def, meta, out, tilted) {
+      var items = E.worldObjectFxFrame(fx, S.time);
+      var off = [x, y, z];
+      // effects on a standee lean back with its card (cardTilt)
+      var tilt = tilted ? ((S.config && Number(S.config.cardTilt)) || 0) * Math.PI / 180 : 0;
+      var ct = Math.cos(tilt), stt = Math.sin(tilt);
+      items.forEach(function (it) {
+        if (tilt) it.pts = it.pts.map(function (q) { return [q[0], q[1] * ct, q[2] + q[1] * stt]; });
+        if (it.light) S.frameLights.push({ x: it.light.x + x, y: it.light.y + y, z: it.light.z + z, color: it.light.color, radius: it.light.radius, amount: it.light.amount });
+        out.push(Object.assign({ kind: 'wofx', item: it, off: off, look: look, z: it.sortZ + z, x: x, def: def }, meta || {}));
+      });
+    }
+
+    function fxTrace(pts, off, dx, dy) {
+      ctx.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var q = project(pts[i][0] + off[0], pts[i][1] + off[1], pts[i][2] + off[2]);
+        if (i === 0) ctx.moveTo(q[0] + dx, q[1] + dy); else ctx.lineTo(q[0] + dx, q[1] + dy);
+      }
+    }
+
+    /** Paints one animated card: kraft thickness, flat print, paper grain, ink cut line (or a paper line / ring). */
+    function drawFxItem(it, off, look, dim) {
+      var a = (it.alpha === undefined ? 1 : it.alpha) * dim;
+      if (!(a > 0.01) || !it.pts || it.pts.length < 2) return null;
+      var col = look ? setLookColor(it.glow ? 'glow' : it.mat || 'water', it.color, false, look) : it.color;
+      var q0 = project(it.pts[0][0] + off[0], it.pts[0][1] + off[1], it.pts[0][2] + off[2]);
+      var k = S.f / Math.max(0.5, q0[2]);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (it.kind === 'line') {
+        fxTrace(it.pts, off, 0, 0);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = Math.max(1, (it.width || 0.03) * k);
+        if (it.glow) { ctx.shadowColor = col; ctx.shadowBlur = 8 * S.dpr; }
+        ctx.stroke();
+        ctx.restore();
+        return null;
+      }
+      if (it.soft) {
+        // mist: a soft painted puff (no cut edge)
+        var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        it.pts.forEach(function (pt) { var qq = project(pt[0] + off[0], pt[1] + off[1], pt[2] + off[2]); bx0 = Math.min(bx0, qq[0]); bx1 = Math.max(bx1, qq[0]); by0 = Math.min(by0, qq[1]); by1 = Math.max(by1, qq[1]); });
+        var cx0 = (bx0 + bx1) / 2, cy0 = (by0 + by1) / 2, rr = Math.max(2, Math.max(bx1 - bx0, by1 - by0) / 2);
+        var rgb = E.hexToRgb(col);
+        var gr = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, rr);
+        gr.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.9)');
+        gr.addColorStop(0.6, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.45)');
+        gr.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.ellipse(cx0, cy0, (bx1 - bx0) / 2, (by1 - by0) / 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return null;
+      }
+      if (it.edge) {
+        // the cut card's corrugated edge, peeking out below-right
+        fxTrace(it.pts, off, 1.3 * S.dpr, 1.5 * S.dpr);
+        ctx.closePath();
+        ctx.fillStyle = KRAFT_EDGE;
+        ctx.fill();
+      }
+      fxTrace(it.pts, off, 0, 0);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      if (it.glow) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.shadowColor = col; ctx.shadowBlur = 10 * S.dpr;
+        ctx.fill();
+        ctx.restore();
+      }
+      if (it.stripe) {
+        // split-flap panels: a glowing seam across the middle
+        var p = it.pts;
+        var m0 = [(p[0][0] + p[3][0]) / 2, (p[0][1] + p[3][1]) / 2, (p[0][2] + p[3][2]) / 2];
+        var m1 = [(p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2, (p[1][2] + p[2][2]) / 2];
+        fxTrace([m0, m1], off, 0, 0);
+        ctx.save();
+        ctx.strokeStyle = it.stripe; ctx.lineWidth = Math.max(1, 0.03 * k);
+        ctx.shadowColor = it.stripe; ctx.shadowBlur = 6 * S.dpr;
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (k > 30 * S.dpr) {
+        ctx.save();
+        fxTrace(it.pts, off, 0, 0);
+        ctx.closePath();
+        ctx.clip();
+        ctx.globalAlpha = Math.min(1, a) * 0.45;
+        ctx.fillStyle = S.grainPattern || (S.grainPattern = ctx.createPattern(grain(), 'repeat'));
+        ctx.fill();
+        ctx.restore();
+      }
+      if (it.ink) {
+        fxTrace(it.pts, off, 0, 0);
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(35,25,15,0.78)';
+        ctx.lineWidth = clamp(k * 0.012, 0.6 * S.dpr, 1.8 * S.dpr);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return null;
+    }
+
+    /** Where the showcase stands its object(s): pushed back until they fit the view. */
+    function showcaseLayout() {
+      var sc = S.showcase;
+      var def = sc && woDef(sc.id);
+      if (!def) return null;
+      var epochs = sc.compare ? (sc.epochs || ['stone_age', 'fantasy', 'sci_fi']) : [sc.epoch || S.epoch];
+      var sizes = epochs.map(function (ep) { return woBuild(def, ep, sc.state).build.bounds; });
+      var size = E.resolveWorldObject(def, epochs[0], sc.state).size;
+      var w = 0.5, h = 0.5;
+      sizes.forEach(function (b) { w = Math.max(w, b.w || size.w); h = Math.max(h, b.h || size.h); });
+      var gap = Math.max(1.2, w * 0.35);
+      var total = epochs.length * w + (epochs.length - 1) * gap + (sc.scale !== false ? 2.6 : 0);
+      var f10 = S.f / -CAM_Z;
+      var zH = ((h - CAM_Y + 0.6) * S.f) / (S.horizon * 0.82) + CAM_Z;
+      var zW = (total * S.f) / (S.W * 0.86) + CAM_Z;
+      var z = Math.max(0, zH, zW);
+      void f10;
+      // mouse-wheel zoom: move the object towards / away from the camera
+      var zoom = clamp(Number(sc.zoom) || S.showcaseZoom || 1, 0.5, 4);
+      z = Math.max(CAM_Z + 2.2, CAM_Z + (z - CAM_Z) / zoom);
+      var xs = epochs.map(function (ep, i) { return -((epochs.length - 1) * (w + gap)) / 2 + i * (w + gap); });
+      var scaleX = xs[xs.length - 1] + w / 2 + 1.3;
+      return { def: def, epochs: epochs, xs: xs, z: z, w: w, h: h, size: size, scaleX: scaleX };
+    }
+
+    function showcaseDrawables(dt) {
+      var L = showcaseLayout();
+      if (!L) return [];
+      var out = [];
+      L.epochs.forEach(function (ep, i) {
+        out = out.concat(woDrawables(L.def, ep, S.showcase.state, L.xs[i], L.z, dt, { showcase: i }));
+      });
+      S.showcaseFrame = L;
+      return out;
+    }
+
+    /** Floor grid (1 brick cells), footprint and size label under the showcase object(s). */
+    function drawShowcaseFloor() {
+      var L = S.showcaseFrame;
+      if (!L || !S.showcase || S.showcase.grid === false) return;
+      ctx.save();
+      ctx.lineWidth = Math.max(1, S.dpr);
+      L.xs.forEach(function (cx, i) {
+        var w = L.size.w, d = L.size.d;
+        var gx0 = Math.floor(cx - w / 2 - 1.5), gx1 = Math.ceil(cx + w / 2 + 1.5);
+        var gz0 = Math.floor(L.z - d / 2 - 1), gz1 = Math.ceil(L.z + d / 2 + 1);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        for (var gx = gx0; gx <= gx1; gx++) { var a = project(gx, 0, gz0), b = project(gx, 0, gz1); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+        for (var gz = gz0; gz <= gz1; gz++) { var c = project(gx0, 0, gz), e = project(gx1, 0, gz); ctx.moveTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); }
+        ctx.stroke();
+        var p0 = project(cx - w / 2, 0, L.z - d / 2), p1 = project(cx + w / 2, 0, L.z - d / 2), p2 = project(cx + w / 2, 0, L.z + d / 2), p3 = project(cx - w / 2, 0, L.z + d / 2);
+        ctx.fillStyle = 'rgba(96,165,250,0.16)'; ctx.strokeStyle = 'rgba(96,165,250,0.9)';
+        ctx.setLineDash([5 * S.dpr, 4 * S.dpr]);
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = 'bold ' + Math.round(11 * S.dpr) + 'px ui-sans-serif, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        var lbl = L.epochs.length > 1 ? L.epochs[i].replace(/_/g, ' ') + ' · ' + (E.resolveWorldObject(L.def, L.epochs[i], S.showcase.state).mode === 'swap' ? 'own art' : 'base + look') : L.size.w + ' × ' + L.size.d + ' × ' + L.size.h + ' bricks';
+        var tw = ctx.measureText(lbl).width + 12 * S.dpr;
+        ctx.fillStyle = 'rgba(15,23,42,0.75)';
+        ctx.fillRect((p0[0] + p1[0]) / 2 - tw / 2, p0[1] + 6 * S.dpr, tw, 17 * S.dpr);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(lbl, (p0[0] + p1[0]) / 2, p0[1] + 18 * S.dpr);
+      });
+      ctx.restore();
+    }
+
+    /** Night: a deep blue multiply over the scene, then every light added back as a soft glow. */
+    function drawLights() {
+      var night = !!(S.showcase ? S.showcase.night : S.opts.night);
+      if (night) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = 'rgb(58,70,125)';
+        ctx.fillRect(0, 0, S.W, S.H);
+        ctx.restore();
+      }
+      if (!S.frameLights.length) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      S.frameLights.forEach(function (l) {
+        var p = project(l.x, l.y, l.z);
+        var r = Math.max(4, (l.radius * S.f) / p[2]);
+        var rgb = E.hexToRgb(l.color);
+        var a = clamp(l.amount, 0, 2) * (night ? 0.55 : 0.16);
+        var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        g.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')');
+        g.addColorStop(0.35, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a * 0.45 + ')');
+        g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
+      });
+      ctx.restore();
+    }
+
+    /**
+     * Renders one world object on its own (transparent background), framed to fill `px` pixels:
+     * library thumbnails, the AI reference mock-up and baked PNGs all use it.
+     *
+     * The still (default) prints everything an animation would move, frozen (bake-only parts, a
+     * frame of the falls) but leaves out passing effects (smoke, sparks, glints, leaves).
+     * `opts.live` renders the base that the animated effects play over instead (no bake-only parts,
+     * no effects). `opts.frame` (an object) receives where the object stands in the picture:
+     * `pivot` (object origin, fractions of the image from the top left) and `unitsPerImage` (world
+     * units of the image height at the object) — what a game needs to lay the effects over the art.
+     */
+    function renderObject(def, epoch, state, px, opts) {
+      opts = opts || {};
+      var size = Math.max(16, Math.round(px || 256));
+      var out = makeCanvas(size, size);
+      if (!S.config || !S.look) return out;
+      var hit = woBuild(def, epoch, state);
+      var b = hit.build;
+      // neutral = the raw print (no epoch tint / overlay / rim): what Unity gets, like the foliage export
+      var look = opts.neutral ? NEUTRAL_LOOK : woLook(epoch, hit.res.mode);
+      var g = out.getContext('2d');
+      if (b.form === 'standee' || b.form === 'sprite') {
+        var texH = Math.min(1024, Math.max(128, size * 2));
+        var t = b.form === 'standee' ? woStandeeTex(hit, look, texH, !!opts.live) : woSpriteTex(b.sprite);
+        if (!t) return out;
+        var img = t.face;
+        var sc = Math.min((size * 0.96) / img.width, (size * 0.96) / img.height);
+        var ox = (size - img.width * sc) / 2, oy = size - img.height * sc - size * 0.02;
+        g.drawImage(img, ox, oy, img.width * sc, img.height * sc);
+        if (opts.frame && b.form === 'standee') {
+          // card space: origin at the foot centre, texH pixels per card height (= b.height world units)
+          var pad = Math.ceil(texH * 0.09);
+          opts.frame.pivot = [(ox + (pad + (b.design.aspect / 2) * texH) * sc) / size, (oy + (pad + texH) * sc) / size];
+          opts.frame.unitsPerImage = (size * b.height) / (texH * sc);
+        }
+        return out;
+      }
+      if (b.form !== 'folded' || !b.parts.length) return out;
+      // swap the context and camera for an offscreen pass
+      var saved = { ctx: ctx, W: S.W, H: S.H, f: S.f, cx: S.cx, horizon: S.horizon, camX: S.cam.x, dpr: S.dpr };
+      var z = opts.z !== undefined ? opts.z : Math.max(0, b.bounds.h * 1.2 - 4);
+      var parts = woPlaced(hit, 0, 0, z);
+      S.cam.x = 0; S.dpr = size / 256;
+      S.W = size; S.H = size; S.f = 1; S.cx = 0; S.horizon = 0;
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      parts.forEach(function (part) {
+        part.faces.forEach(function (f) {
+          f.pts.forEach(function (q) {
+            var pp = project(q[0], q[1], q[2]);
+            minX = Math.min(minX, pp[0]); maxX = Math.max(maxX, pp[0]); minY = Math.min(minY, pp[1]); maxY = Math.max(maxY, pp[1]);
+          });
+        });
+      });
+      var k = Math.min((size * 0.9) / Math.max(1e-6, maxX - minX), (size * 0.9) / Math.max(1e-6, maxY - minY));
+      S.f = k;
+      S.cx = size / 2 - ((minX + maxX) / 2) * k;
+      S.horizon = size / 2 - ((minY + maxY) / 2) * k;
+      ctx = g;
+      try {
+        var items = parts.map(function (part) { return { z: part.sortZ !== undefined ? part.sortZ : (part.z0 + part.z1) / 2, part: part }; });
+        // animated objects are shown as one frozen frame (the live base leaves them out)
+        var stillFx = opts.live ? [] : (b.fx || []).filter(function (f) { return opts.allFx || E.worldObjectFxInStill(f); });
+        if (stillFx.length) E.worldObjectFxFrame(stillFx, opts.time !== undefined ? opts.time : 1.35).forEach(function (it) { items.push({ z: it.sortZ + z, fx: it }); });
+        if (opts.frame) {
+          var f0 = project(0, 0, z), f1 = project(0, 1, z);
+          opts.frame.pivot = [f0[0] / size, f0[1] / size];
+          opts.frame.unitsPerImage = size / Math.max(1e-6, f0[1] - f1[1]);
+        }
+        items.sort(function (a, c) { return c.z - a.z; });
+        items.forEach(function (e) {
+          if (e.part) drawSetPart(Object.assign({}, e.part, { shadow: opts.shadow === true ? e.part.shadow : false }), WO_PIECE, 1, look);
+          else drawFxItem(e.fx, [0, 0, z], look, 1);
+        });
+      } finally {
+        ctx = saved.ctx; S.W = saved.W; S.H = saved.H; S.f = saved.f; S.cx = saved.cx; S.horizon = saved.horizon; S.cam.x = saved.camX; S.dpr = saved.dpr;
+      }
+      return out;
+    }
+
     // ------------------------------------------------------------------ frame
 
     function springFor(key) {
@@ -1562,26 +2322,74 @@
       return d;
     }
 
+    /** A placeable instance as a bendable cardboard drawable (null while its art loads or off screen). */
+    function placeableDrawable(pi, item, y, wind, bend, dt, onPieceKey) {
+      var cut = plCut(item, pi.state);
+      var h = pi.height || (cut.height[0] + cut.height[1]) / 2;
+      var sb = project(pi.x, y, pi.z), st = project(pi.x, y + h, pi.z);
+      if (sb[0] < -S.W * 0.6 || sb[0] > S.W * 1.6) return null;
+      var cards = plCards(cut, pi, texSizeFor(h, pi.z));
+      if (!cards) return null;
+      var stacked = cut.form === 'stacked';
+      var o = { x: pi.x, y: y, z: pi.z, h: h, cards: cards, flipped: !!pi.flipped, skew: 0, trunk: cut.trunk, hinge: bend.hinge,
+        foot: cards.length === 1 && !stacked && !(pi.lift > 0), stacked: stacked, small: st[1] - sb[1] > -40 * S.dpr };
+      var w = E.sampleWindOffset(wind, S.time, cut.flex, pi.x, pi.phase || 0);
+      var dd = stepCard('pl|' + pi.id, w.offsetX, w.offsetY, cursorPush(sb[0], sb, st, cut.flex), dt, bend);
+      o.bx = dd.bend.pos; o.bz = w.offsetY * bend.windResponse; o.twist = dd.twist.pos * (cut.flex > 0.1 ? 1 : 0.25);
+      o.rigid = cut.flex <= 0.001 && Math.abs(dd.bend.pos) < 0.002;
+      if (st[1] - sb[1] > -14 * S.dpr) o.rigid = true;
+      var surf = y > 0.01 && S.footprints.length ? E.surfaceAt(S.footprints, pi.x, pi.z) : null;
+      var zKey = surf && surf.kind === 'top' ? onPieceKey(surf.pieceId, pi.z) : pi.z;
+      return { kind: 'pl', pi: pi, item: item, z: zKey, x: pi.x, y: y, w: h * cards[0].tex.aspect, h: h, o: o };
+    }
+
     function buildDrawables(dt) {
       var list = [];
       var L = S.opts.layers;
       var wind = S.config.wind;
       var bend = E.resolveBend(S.config);
       var partKey = {};
-      biomePieces().forEach(function (piece, index) {
+      var groundPiece = {};
+      var sc = S.showcase;
+      var sceneOn = !sc || (!!sc.foliage && !sc.interior);
+      S.frameLights = [];
+      S.showcaseFrame = null;
+      if (sc) {
+        list = list.concat(showcaseDrawables(dt));
+        var SL = S.showcaseFrame;
+        if (SL && sc.scale !== false && S.cast && S.cast.player) {
+          var sp = { uid: 'scale-ref', defId: 'cast:' + S.cast.player.id, x: SL.scaleX + 0.6, z: SL.z, scale: 1, flipped: true, cast: true };
+          var spt = propTexture(sp.defId);
+          if (spt) {
+            var sh = spt.height;
+            list.push({ kind: 'prop', prop: sp, z: sp.z, x: sp.x, y: 0, w: sh * spt.tex.aspect, h: sh,
+              o: { x: sp.x, y: 0, z: sp.z, h: sh, cards: [{ yaw: 0, tex: spt.tex }], flipped: true, skew: 0, bx: 0, bz: 0, trunk: 1, twist: 0, foot: true, rigid: true, hinge: 1 } });
+          }
+        }
+      }
+      (sceneOn ? biomePieces() : []).forEach(function (piece, index) {
+        if (piece.ground) groundPiece[String(piece.id)] = true;
         pieceGeometry(piece).parts.forEach(function (part) {
-          var key = (part.z0 + part.z1) / 2;
+          // town ground steps are the floor: drawn first, and what stands on them sorts by its own depth
+          var key = piece.ground ? 1000 : (part.z0 + part.z1) / 2;
           if (part.id === String(piece.id)) partKey[part.pieceId] = key;
           if (partKey[part.pieceId] === undefined) partKey[part.pieceId] = key;
           list.push({ kind: 'set', piece: piece, pieceIndex: index, part: part, z: key, x: (part.x0 + part.x1) / 2 });
         });
       });
       function onPieceKey(pieceId, z) {
+        if (groundPiece[pieceId]) return z;
         var k = partKey[pieceId];
         return k === undefined ? z : k - 0.01 + (z - k) * 0.001;
       }
-      S.instances.forEach(function (inst) {
+      (sceneOn ? S.instances : []).forEach(function (inst) {
         if (!L[inst.layer]) return;
+        if (inst.objectId) {
+          // a world object scattered by the band
+          var sdef = woDef(inst.objectId);
+          if (sdef) list = list.concat(woDrawables(sdef, S.epoch, undefined, inst.x, inst.z, dt, { inst: inst, uid: inst.id, flipped: inst.flipped }));
+          return;
+        }
         var cut = S.cutouts[inst.cutoutId];
         if (!cut) return;
         var y = inst.y || 0;
@@ -1623,12 +2431,35 @@
         if (st[1] - sb[1] > -14 * S.dpr) o.rigid = true; // a few pixels tall: bending is invisible
         list.push({ kind: 'inst', inst: inst, z: inst.onPiece ? onPieceKey(inst.onPiece, inst.z) : inst.z, x: inst.x, y: y, w: inst.height * aspect, h: inst.height, o: o });
       });
-      castProps().concat(S.props).forEach(function (p) {
+      // placeables: scatter, town props, auto dressing, building standees
+      S.plInstances.forEach(function (pi) {
+        var item = pi.synthetic || S.pl.items[pi.placeableId];
+        if (!item) return;
+        var d = placeableDrawable(pi, item, pi.y || 0, wind, bend, dt, onPieceKey);
+        if (d) list.push(d);
+      });
+      (sc ? [] : castProps()).concat(sceneOn ? S.props : []).forEach(function (p) {
+        if (String(p.defId).indexOf('placeable:') === 0) {
+          // a hand-placed placeable in the wild scene: bends like foliage, drags like a sprite
+          var item = S.pl.items[String(p.defId).slice(10)];
+          if (!item) return;
+          var surf0 = S.footprints.length ? E.surfaceAt(S.footprints, p.x, p.z) : null;
+          var look = E.resolvePlaceableLook(item, S.epoch, '');
+          var pi = { id: 'hp:' + p.uid, x: p.x, z: p.z, height: ((look.height[0] + look.height[1]) / 2) * (p.scale || 1), flipped: !!p.flipped, phase: (hashId(String(p.uid)) % 628) / 100, yaw: 0, state: p.state || initialState(item) };
+          var d2p = placeableDrawable(pi, item, surf0 && surf0.kind !== 'block' ? surf0.y : 0, wind, bend, dt, onPieceKey);
+          if (d2p) { d2p.kind = 'prop'; d2p.prop = p; list.push(d2p); }
+          return;
+        }
+        if (String(p.defId).indexOf('wo:') === 0) {
+          var wdef = woDef(String(p.defId).slice(3));
+          if (wdef) list = list.concat(woDrawables(wdef, S.epoch, undefined, p.x, p.z, dt, { prop: p, uid: p.uid, flipped: !!p.flipped }));
+          return;
+        }
         var pt = propTexture(p.defId);
         if (!pt) return;
         var h = pt.height * (p.scale || 1);
-        var surf = S.footprints.length ? E.surfaceAt(S.footprints, p.x, p.z) : null;
-        var y = surf && surf.kind !== 'block' ? surf.y : 0;
+        var surf = typeof p.y === 'number' ? null : S.footprints.length ? E.surfaceAt(S.footprints, p.x, p.z) : null;
+        var y = typeof p.y === 'number' ? p.y : surf && surf.kind !== 'block' ? surf.y : 0;
         list.push({
           kind: 'prop', prop: p, z: surf && surf.kind !== 'block' ? onPieceKey(surf.pieceId, p.z) : p.z, x: p.x, y: y, w: h * pt.tex.aspect, h: h,
           o: { x: p.x, y: y, z: p.z, h: h, cards: [{ yaw: 0, tex: pt.tex }], flipped: !!p.flipped, skew: 0, bx: 0, bz: 0, trunk: 1, twist: 0, foot: true, rigid: true, hinge: 1 },
@@ -1648,8 +2479,15 @@
       S.frames++; S.fpsT += dt;
       if (S.fpsT >= 0.5) { S.fps = Math.round(S.frames / S.fpsT); S.frames = 0; S.fpsT = 0; }
       S.mouse.vx *= Math.pow(0.001, dt);
-      var targetX = S.mouse.inside && !S.drag && !S.pieceDrag ? ((S.mouse.x / S.W) - 0.5) * 2 * PAN_UNITS : S.pieceDrag ? S.cam.x : 0;
-      S.cam.x += (targetX - S.cam.x) * Math.min(1, dt * 3);
+      var base = townMode() ? S.cam.base : 0;
+      var frozen = S.pieceDrag || S.townDrag;
+      var targetX = S.mouse.inside && !S.drag && !frozen ? base + ((S.mouse.x / S.W) - 0.5) * 2 * PAN_UNITS : frozen ? S.cam.x : base;
+      S.cam.x += (targetX - S.cam.x) * Math.min(1, dt * (townMode() && Math.abs(targetX - S.cam.x) > PAN_UNITS * 2 ? 8 : 3));
+      if (townMode()) {
+        var camTarget = CAMERA.y + E.townGroundAt(S.town.scene, S.cam.base) + ((S.viewUnits || VIEW_UNITS) - VIEW_UNITS) * 0.16;
+        S.camY += (camTarget - S.camY) * Math.min(1, dt * 3);
+        CAM_Y = S.camY;
+      } else { CAM_Y = CAMERA.y; S.camY = CAMERA.y; }
 
       if (!S.config) { ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 0, S.W, S.H); return; }
       if (S.lookDirty) refreshLook();
@@ -1658,20 +2496,33 @@
       if (!S.look) { ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 0, S.W, S.H); return; }
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      drawBackdrop(biomeTheme(S.biome));
-      drawZones();
+      if (S.showcase && S.showcase.interior) S.showcaseFrame = showcaseLayout();
+      if (S.showcase && S.showcase.interior) drawInteriorBackdrop();
+      else drawBackdrop(biomeTheme(S.biome));
       var drawables = buildDrawables(dt);
+      if (!S.showcase) drawZones();
+      drawShowcaseFloor();
       S.drawables = drawables;
       drawables.forEach(function (dr) {
         if (dr.kind === 'set') {
-          var dimSet = S.highlight ? 0.5 : 1;
+          var dimSet = (S.highlight ? 0.5 : 1) * (dr.piece.ghost ? 0.35 : 1);
           dr.bbox = drawSetPart(dr.part, dr.piece, dimSet);
+          return;
+        }
+        if (dr.kind === 'woset') {
+          dr.bbox = drawSetPart(dr.part, WO_PIECE, S.highlight ? 0.5 : 1, dr.look);
+          return;
+        }
+        if (dr.kind === 'wofx') {
+          drawFxItem(dr.item, dr.off, dr.look, S.highlight ? 0.5 : 1);
           return;
         }
         drawShadow(dr.x, dr.z, dr.w, dr.y);
         var pieces = standeePieces(dr.o);
         var thickness = 0.035 + 0.01 * Math.min(dr.h, 4);
         var dim = S.highlight && dr.kind === 'inst' && dr.inst.cutoutId !== S.highlight ? 0.35 : 1;
+        if (dr.kind === 'pl' && dr.pi.ghost) dim = 0.35;
+        if (dr.kind === 'pl' && S.pl.selected && dr.pi.placeableId !== S.pl.selected && S.pl.dimOthers) dim = 0.45;
         var bbox = [Infinity, Infinity, -Infinity, -Infinity];
         pieces.forEach(function (p) {
           drawPiece(p, dim, thickness);
@@ -1684,6 +2535,7 @@
         });
         dr.bbox = bbox;
       });
+      drawLights();
       drawMarkers(drawables);
       drawCursor();
       var ms = performance.now() - now;
@@ -1713,11 +2565,21 @@
           }
         }
       }
+      drawPlaceableMarkers(drawables);
+      var propBoxes = {};
       drawables.forEach(function (dr) {
-        var selectedProp = dr.kind === 'prop' && S.selectedProp && dr.prop.uid === S.selectedProp;
+        if (!dr.prop || !S.selectedProp || dr.prop.uid !== S.selectedProp || !dr.bbox) return;
+        var u = propBoxes[dr.prop.uid];
+        propBoxes[dr.prop.uid] = u ? [Math.min(u[0], dr.bbox[0]), Math.min(u[1], dr.bbox[1]), Math.max(u[2], dr.bbox[2]), Math.max(u[3], dr.bbox[3])] : dr.bbox.slice();
+      });
+      var doneProp = {};
+      drawables.forEach(function (dr) {
+        var selectedProp = !!dr.prop && S.selectedProp && dr.prop.uid === S.selectedProp && !doneProp[dr.prop.uid];
         var hl = dr.kind === 'inst' && S.highlight && dr.inst.cutoutId === S.highlight;
         if (!selectedProp && !hl) return;
-        var b = dr.bbox;
+        if (selectedProp) doneProp[dr.prop.uid] = true;
+        var b = selectedProp ? propBoxes[dr.prop.uid] : dr.bbox;
+        if (!b) return;
         var bob = Math.sin(S.last / 180) * 4 * S.dpr;
         ctx.fillStyle = selectedProp ? '#60a5fa' : '#fbbf24';
         ctx.beginPath();
@@ -1729,10 +2591,88 @@
       ctx.restore();
     }
 
+    /** Draft outlines, the selected item / town prop, and (town scene) building, monument and exit labels. */
+    function drawPlaceableMarkers(drawables) {
+      var P = S.pl;
+      ctx.save();
+      var fs = Math.round(10 * S.dpr);
+      ctx.font = 'bold ' + fs + 'px ui-sans-serif, system-ui, sans-serif';
+      drawables.forEach(function (dr) {
+        var item = dr.item || (dr.kind === 'prop' && dr.prop && String(dr.prop.defId).indexOf('placeable:') === 0 ? S.pl.items[String(dr.prop.defId).slice(10)] : null);
+        if (!item || !dr.bbox || dr.pi && dr.pi.synthetic) return;
+        var b = dr.bbox;
+        var draft = item.status !== 'production';
+        var isSel = P.selected && item.id === P.selected;
+        var isProp = dr.pi && dr.pi.propId && S.selectedTownProp === dr.pi.propId;
+        if (draft && P.markDrafts) {
+          ctx.setLineDash([5 * S.dpr, 4 * S.dpr]);
+          ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+          ctx.lineWidth = 1.5 * S.dpr;
+          ctx.strokeRect(b[0] - 2, b[1] - 2, b[2] - b[0] + 4, b[3] - b[1] + 4);
+          ctx.setLineDash([]);
+          var tw = ctx.measureText('DRAFT').width + 8 * S.dpr;
+          ctx.fillStyle = 'rgba(251,191,36,0.9)';
+          ctx.fillRect(b[0] - 2, b[3] + 3, tw, fs + 4);
+          ctx.fillStyle = '#2a1602';
+          ctx.fillText('DRAFT', b[0] + 2 * S.dpr, b[3] + 3 + fs);
+        }
+        if (dr.pi && dr.pi.auto && P.markAuto !== false) {
+          ctx.fillStyle = 'rgba(167,139,250,0.9)';
+          ctx.beginPath(); ctx.arc(b[2] - 3 * S.dpr, b[1] + 3 * S.dpr, 3 * S.dpr, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isSel || isProp) {
+          var bob = Math.sin(S.last / 180) * 4 * S.dpr;
+          ctx.fillStyle = isProp ? '#60a5fa' : '#38bdf8';
+          var mx = (b[0] + b[2]) / 2, my = b[1] - 8 * S.dpr + bob;
+          ctx.beginPath(); ctx.moveTo(mx - 7 * S.dpr, my - 10 * S.dpr); ctx.lineTo(mx + 7 * S.dpr, my - 10 * S.dpr); ctx.lineTo(mx, my); ctx.closePath(); ctx.fill();
+          if (isProp) { ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2 * S.dpr; ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
+        }
+      });
+      if (townMode() && P.labels) {
+        var sc = S.town.scene;
+        var label = function (text, x, y, z, color) {
+          var q = project(x, y, z);
+          if (q[0] < -200 || q[0] > S.W + 200) return;
+          var w = ctx.measureText(text).width + 10 * S.dpr;
+          ctx.fillStyle = 'rgba(12,16,23,0.72)';
+          ctx.fillRect(q[0] - w / 2, q[1] - fs - 6 * S.dpr, w, fs + 7 * S.dpr);
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.fillText(text, q[0], q[1] - 4 * S.dpr);
+          ctx.textAlign = 'left';
+        };
+        sc.buildings.forEach(function (b) {
+          if (!b.present && P.rollTown) return;
+          label(b.label + (b.required ? '' : ' · ' + b.chance + '%') + (b.interiorStageId ? ' ⌂' : ''), b.worldX, b.worldY + b.worldH + 0.35, sc.depths.facade, b.present ? '#fde68a' : '#94a3b8');
+        });
+        sc.landmarks.forEach(function (l) { label('★ ' + l.label, l.worldX, l.worldY + l.worldH + 0.3, sc.depths.street + 0.2, '#f0abfc'); });
+        sc.exits.forEach(function (e) { label((e.side === 'left' ? '⟵ ' : '') + e.id + (e.side === 'right' ? ' ⟶' : ''), e.worldX + (e.side === 'left' ? 1.2 : -1.2), (e.y - sc.gMin) * sc.B + 2.6, 0, '#93c5fd'); });
+        sc.spots.forEach(function (sp) {
+          var q = project(sp.worldX, sp.worldY + 0.05, 0);
+          ctx.fillStyle = sp.kind === 'npc' ? 'rgba(56,189,248,0.9)' : 'rgba(244,114,182,0.9)';
+          ctx.beginPath(); ctx.ellipse(q[0], q[1], 6 * S.dpr, 2.5 * S.dpr, 0, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
     function drawCursor() {
       if (!S.mouse.inside || !S.config) return;
       ctx.save();
-      if (S.placing) {
+      if (S.placingPlaceable && townMode()) {
+        var it0 = S.pl.items[S.placingPlaceable];
+        var md = townMountDefaults(it0);
+        var tp = townPointer(S.mouse.x, S.mouse.y, md.depth);
+        var sc0 = S.town.scene;
+        var yb = E.townSnapSurface(sc0, Math.floor(tp.x), tp.yRaw - md.lift);
+        var wp = E.townPropWorld(sc0, { x: tp.x, y: yb, depth: md.depth, lift: md.lift });
+        var q0 = project(wp.x, wp.y, wp.z);
+        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2 * S.dpr; ctx.setLineDash([4 * S.dpr, 4 * S.dpr]);
+        ctx.beginPath(); ctx.ellipse(q0[0], q0[1], 22 * S.dpr, 6 * S.dpr, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold ' + Math.round(11 * S.dpr) + 'px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('x ' + tp.x + ' · y ' + yb, q0[0] + 26 * S.dpr, q0[1]);
+      } else if (S.placing || S.placingPlaceable) {
         var fp = unprojectFloor(S.mouse.x, S.mouse.y);
         ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2 * S.dpr; ctx.setLineDash([4 * S.dpr, 4 * S.dpr]);
         if (fp) {
@@ -1769,7 +2709,7 @@
     function hitTest(x, y, kind) {
       for (var i = S.drawables.length - 1; i >= 0; i--) {
         var dr = S.drawables[i];
-        if (kind && dr.kind !== kind) continue;
+        if (kind === 'prop' ? !dr.prop : kind && dr.kind !== kind) continue;
         var b = dr.bbox;
         if (b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return dr;
       }
@@ -1783,6 +2723,17 @@
         var fp = unprojectFloor(p.x, p.y);
         if (fp) { S.drag.prop.x = Math.round(fp.x * 100) / 100; S.drag.prop.z = Math.round(clamp(fp.z, -4.5, 30) * 100) / 100; }
       }
+      if (S.townDrag && townMode()) {
+        var td = S.townDrag;
+        var tp = townPointer(p.x - td.dx, p.y - td.dy, td.depth);
+        var ny = E.townSnapSurface(S.town.scene, Math.floor(tp.x), tp.yRaw - td.lift);
+        if (tp.x !== td.x || ny !== td.y) {
+          td.x = tp.x; td.y = ny; td.moved = true;
+          (S.town.props || []).forEach(function (q) { if (q.id === td.propId) { q.x = tp.x; q.y = ny; } });
+          S.layoutDirty = true;
+          if (hooks.onTownPropMoved) hooks.onTownPropMoved(td.propId, tp.x, ny);
+        }
+      }
       if (S.pieceDrag) {
         var fp2 = unprojectFloor(p.x, p.y);
         if (fp2 && hooks.onPieceMoved) {
@@ -1791,16 +2742,63 @@
           hooks.onPieceMoved(S.pieceDrag.index, nx, nz);
         }
       }
-      canvas.style.cursor = S.placing ? 'crosshair' : S.drag || S.pieceDrag ? 'grabbing' : hitTest(p.x, p.y, 'prop') || hitTest(p.x, p.y, 'set') ? 'grab' : 'default';
+      canvas.style.cursor = S.placing || S.placingPlaceable ? 'crosshair' : S.drag || S.pieceDrag || S.townDrag ? 'grabbing' : hitTest(p.x, p.y, 'prop') || hitTest(p.x, p.y, 'set') ? 'grab' : hitTest(p.x, p.y, 'pl') ? 'pointer' : 'default';
     });
+    canvas.addEventListener('wheel', function (e) {
+      if (!S.showcase) return;
+      e.preventDefault();
+      S.showcaseZoom = clamp((S.showcaseZoom || 1) * Math.pow(1.1, -e.deltaY / 100), 0.5, 4);
+      if (S.showcase.foliage) S.layoutDirty = true;
+      if (hooks.onShowcaseZoom) hooks.onShowcaseZoom(S.showcaseZoom);
+    }, { passive: false });
     canvas.addEventListener('mouseleave', function () {
       S.mouse.inside = false;
       if (S.drag) { S.drag = null; if (hooks.onPropsChanged) hooks.onPropsChanged(S.props); }
       if (S.pieceDrag) { S.pieceDrag = null; if (hooks.onPieceDragEnd) hooks.onPieceDragEnd(); }
+      endTownDrag();
     });
+    function endTownDrag() {
+      if (!S.townDrag) return;
+      var td = S.townDrag;
+      S.townDrag = null;
+      if (td.moved && hooks.onTownPropDragEnd) hooks.onTownPropDragEnd(td.propId);
+    }
+    canvas.addEventListener('wheel', function (e) {
+      if (!townMode()) return;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        api.setZoom(clamp((S.viewUnits || VIEW_UNITS) * (e.deltaY > 0 ? 1.08 : 1 / 1.08), 10, 60));
+        if (hooks.onTownView) hooks.onTownView(api.townView());
+        return;
+      }
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      S.cam.base += delta * 0.012 * ((S.viewUnits || VIEW_UNITS) / VIEW_UNITS);
+      clampTownCamera();
+      if (hooks.onTownView) hooks.onTownView(api.townView());
+    }, { passive: false });
     canvas.addEventListener('mousedown', function (e) {
       var p = evtPos(e);
       if (e.button !== 0) return;
+      if (S.placingPlaceable) {
+        var pid = S.placingPlaceable;
+        var item = S.pl.items[pid];
+        if (townMode()) {
+          var md = townMountDefaults(item);
+          var tp = townPointer(p.x, p.y, md.depth);
+          var yb = E.townSnapSurface(S.town.scene, Math.floor(tp.x), tp.yRaw - md.lift);
+          if (hooks.onTownPropAdd) hooks.onTownPropAdd({ placeableId: pid, x: tp.x, y: yb, depth: md.depth, lift: md.lift });
+        } else {
+          var fpp = unprojectFloor(p.x, p.y);
+          if (fpp) {
+            var hp = { uid: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), defId: 'placeable:' + pid, x: Math.round(fpp.x * 100) / 100, z: Math.round(clamp(fpp.z, -4.5, 30) * 100) / 100, scale: 1, flipped: false };
+            S.props.push(hp);
+            S.selectedProp = hp.uid;
+            if (hooks.onPropsChanged) hooks.onPropsChanged(S.props);
+          }
+        }
+        if (!e.shiftKey) { S.placingPlaceable = null; if (hooks.onPlacingChanged) hooks.onPlacingChanged(null); }
+        return;
+      }
       if (S.placing) {
         var fp = unprojectFloor(p.x, p.y);
         if (fp) {
@@ -1822,16 +2820,38 @@
         return;
       }
       S.selectedProp = null;
-      // topmost of (set piece, cutout) under the cursor: the later-drawn one wins
+      // topmost of (set piece, cutout, placeable) under the cursor: the later-drawn one wins
       var hitAny = null;
       for (var i = S.drawables.length - 1; i >= 0; i--) {
         var dr = S.drawables[i];
-        if ((dr.kind !== 'set' && dr.kind !== 'inst') || !dr.bbox) continue;
+        if ((dr.kind !== 'set' && dr.kind !== 'inst' && dr.kind !== 'pl') || !dr.bbox) continue;
         var bb = dr.bbox;
         if (p.x >= bb[0] && p.x <= bb[2] && p.y >= bb[1] && p.y <= bb[3]) { hitAny = dr; break; }
       }
+      if (hitAny && hitAny.kind === 'pl') {
+        var hp2 = hitAny.pi;
+        if (hp2.propId && townMode()) {
+          S.selectedTownProp = hp2.propId;
+          var anchor = project(hp2.x, hp2.y, hp2.z);
+          var tpp = townPointer(p.x, p.y, hp2.depth || 'street');
+          var cur = (S.town.props || []).find(function (q) { return q.id === hp2.propId; }) || {};
+          S.townDrag = { propId: hp2.propId, depth: hp2.depth || 'street', lift: 0, x: cur.x, y: cur.y, dx: p.x - anchor[0], dy: p.y - project(hp2.x, hp2.y - (hp2.lift || 0) * S.town.scene.B, hp2.z)[1], moved: false };
+          void tpp;
+          if (hooks.onTownPropSelected) hooks.onTownPropSelected(hp2.propId, hp2.placeableId);
+          e.preventDefault();
+          return;
+        }
+        S.selectedTownProp = null;
+        if (hooks.onPlaceablePick) hooks.onPlaceablePick(hp2.placeableId || null, { auto: !!hp2.auto, scatter: !!hp2.scatter, building: hp2.building || null, slot: hp2.slot || null });
+        return;
+      }
+      if (townMode() && S.selectedTownProp) { S.selectedTownProp = null; if (hooks.onTownPropSelected) hooks.onTownPropSelected(null, null); }
       if (hitAny && hitAny.kind === 'set') {
         var piece = hitAny.piece;
+        if (townMode()) {
+          if (hooks.onTownPiecePick) hooks.onTownPiecePick(piece.buildingId || piece.id);
+          return;
+        }
         var fp3 = unprojectFloor(p.x, p.y) || { x: Number(piece.x) || 0, z: Number(piece.z) || 0 };
         S.selectedPiece = hitAny.pieceIndex;
         S.pieceDrag = { index: hitAny.pieceIndex, dx: fp3.x - (Number(piece.x) || 0), dz: fp3.z - (Number(piece.z) || 0) };
@@ -1846,11 +2866,17 @@
     window.addEventListener('mouseup', function () {
       if (S.drag) { S.drag = null; if (hooks.onPropsChanged) hooks.onPropsChanged(S.props); }
       if (S.pieceDrag) { S.pieceDrag = null; if (hooks.onPieceDragEnd) hooks.onPieceDragEnd(); }
+      endTownDrag();
     });
     window.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      if (e.key === 'Escape' && S.placing) { S.placing = null; if (hooks.onPlacingChanged) hooks.onPlacingChanged(null); }
+      if (e.key === 'Escape' && (S.placing || S.placingPlaceable)) { S.placing = null; S.placingPlaceable = null; if (hooks.onPlacingChanged) hooks.onPlacingChanged(null); }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && S.selectedTownProp && townMode()) {
+        if (hooks.onTownPropDelete) hooks.onTownPropDelete(S.selectedTownProp);
+        e.preventDefault();
+        return;
+      }
       if ((e.key === 'Delete' || e.key === 'Backspace') && S.selectedProp) {
         api.removeProp(S.selectedProp);
         e.preventDefault();
@@ -1924,7 +2950,166 @@
         g.drawImage(t.face, (size - t.face.width * s) / 2, (size - t.face.height * s) / 2, t.face.width * s, t.face.height * s);
         return out;
       },
+      /** World-object definitions (the working copy, incl. unsaved edits); also listed as placeable props `wo:<id>`. */
+      setWorldObjects: function (defs) {
+        S.woDefs = {};
+        S.woSigs = {};
+        Object.keys(S.catalog).forEach(function (k) { if (k.indexOf('wo:') === 0) delete S.catalog[k]; });
+        (defs || []).forEach(function (d) {
+          if (!d || !d.id) return;
+          S.woDefs[d.id] = d;
+          S.woSigs[d.id] = String(E.hashSeed(JSON.stringify(d)));
+          S.catalog['wo:' + d.id] = { id: 'wo:' + d.id, label: d.label || d.id, group: 'World objects', visual: { kind: 'worldObject', id: d.id } };
+        });
+      },
+      /** Showcase mode: { id, epoch, state, compare, night, grid, scale, foliage } or null for the normal scene. */
+      setShowcase: function (opts) {
+        var prev = S.showcase;
+        S.showcase = opts ? Object.assign({}, opts) : null;
+        // the scene around the showcase is regenerated when it (or what it frames) changes
+        var sig = function (o) { return o && o.foliage ? [o.id, o.compare, o.scale, o.epoch, o.state].join('|') : ''; };
+        if (sig(prev) !== sig(S.showcase)) S.layoutDirty = true;
+      },
+      getShowcase: function () { return S.showcase ? Object.assign({}, S.showcase) : null; },
+      setShowcaseZoom: function (z) { S.showcaseZoom = clamp(Number(z) || 1, 0.5, 4); S.layoutDirty = true; },
+      showcaseZoom: function () { return S.showcaseZoom || 1; },
+      objectBuild: function (def, epoch, state) { var h = woBuild(def, epoch, state); return { build: h.build, res: h.res }; },
+      /** A rendered image of one object (transparent background); thumbnails, AI reference, bakes. */
+      renderObjectImage: function (def, epoch, state, px, opts) {
+        if (S.lookDirty) refreshLook();
+        return renderObject(def, epoch, state, px, opts);
+      },
+      objectThumbnail: function (def, epoch, state, size) {
+        if (S.lookDirty) refreshLook();
+        var key = 'thumbwo|' + def.id + '|' + String(E.hashSeed(JSON.stringify(def))) + '|' + epoch + '|' + (state || '') + '|' + size + '|' + S.lookVersion;
+        var t = S.tex[key];
+        if (!t) {
+          var hit = woBuild(def, epoch, state);
+          var c = renderObject(def, epoch, state, size);
+          // sprites load asynchronously: only cache once the art is there
+          if (hit.build.form !== 'sprite' || woSpriteTex(hit.build.sprite)) S.tex[key] = t = { canvas: c };
+          else return c;
+        }
+        t.usedAt = S.last; t.usedFrame = S.frameNo;
+        return t.canvas;
+      },
+      spriteReady: function (sprite) { return !!woSpriteTex(sprite); },
+      forgetSprite: function (sprite) { delete S.woSprites[sprite]; delete imgCache[/\.(png|jpe?g)$/i.test(sprite) ? sprite : sprite + '.png']; },
+      lights: function () { return S.frameLights.slice(); },
       debugState: function () { return S; },
+
+      // ---------------------------------------------------------------- scenes (wild / town)
+      /** { kind: 'wild' } or { kind: 'town', layout, defs, props? } (props default to layout.props). */
+      setScene: function (sc) {
+        var kind = sc && sc.kind === 'town' && sc.layout ? 'town' : 'wild';
+        var changedLayout = kind === 'town' && (!S.town || S.town.layout !== sc.layout);
+        S.scene = kind;
+        if (kind === 'town') {
+          S.town = { layout: sc.layout, defs: sc.defs || (S.town && S.town.defs) || {}, props: (sc.props || sc.layout.props || []).map(function (p) { return Object.assign({}, p); }), scene: null };
+          if (changedLayout) { S.cam.base = -1e9; S.selectedTownProp = null; }
+        } else {
+          S.town = null; S.cam.base = 0;
+        }
+        S.layoutDirty = true;
+        S.dyn = {};
+      },
+      sceneKind: function () { return townMode() ? 'town' : 'wild'; },
+      /** Replaces the town's props (after edits in the page). */
+      setTownProps: function (props) {
+        if (!S.town) return;
+        S.town.props = (props || []).map(function (p) { return Object.assign({}, p); });
+        S.layoutDirty = true;
+      },
+      selectTownProp: function (id) { S.selectedTownProp = id || null; },
+      setZoom: function (units) { S.viewUnits = clamp(Number(units) || VIEW_UNITS, 8, 80); resize(); clampTownCamera(); S.backKey = null; },
+      /** Scrolls the town view so `xBricks` is in the middle. */
+      scrollTown: function (xBricks) {
+        if (!townMode()) return;
+        var sc = S.town.scene;
+        S.cam.base = sc.x0 + Number(xBricks) * sc.B;
+        clampTownCamera();
+      },
+      townView: function () {
+        if (!townMode()) return null;
+        var sc = S.town.scene;
+        return { centerBricks: (S.cam.base - sc.x0) / sc.B, width: sc.W, viewUnits: S.viewUnits, visibleBricks: (S.viewUnits || VIEW_UNITS) / sc.B, buildings: sc.buildings, landmarks: sc.landmarks };
+      },
+      townScene: function () { return townMode() ? S.town.scene : null; },
+
+      // ---------------------------------------------------------------- placeables
+      /** items: array of placeable JSON (drafts included); opts: catalogue, dressing, flags… */
+      setPlaceables: function (items, opts) {
+        var o = opts || {};
+        S.pl.list = (items || []).slice();
+        S.pl.items = {};
+        S.pl.list.forEach(function (it) { if (it && it.id) S.pl.items[it.id] = it; });
+        if (o.catalogue) { S.pl.catalogue = o.catalogue; S.pl.brickUnits = o.catalogue.brickUnits || 1.2; }
+        if (o.dressing) S.pl.dressing = o.dressing;
+        // drop cut / design caches of items that changed (the caches are keyed by look)
+        Object.keys(S.plCuts).forEach(function (k) { var c = S.plCuts[k]; if (!S.pl.items[c.item.id] || S.pl.items[c.item.id] !== c.item) delete S.plCuts[k]; });
+        if (Object.keys(S.plDesigns).length > 400) S.plDesigns = {};
+        S.layoutDirty = true;
+      },
+      /** { showScatter, includeDrafts, markDrafts, autoDress, rollTown, labels, flags, dimOthers, markAuto } */
+      setPlaceableOptions: function (o) {
+        Object.keys(o || {}).forEach(function (k) { S.pl[k] = o[k]; });
+        S.layoutDirty = true;
+      },
+      setSelectedPlaceable: function (id) { S.pl.selected = id || null; },
+      startPlacingPlaceable: function (id) {
+        S.placing = null;
+        S.placingPlaceable = id || null;
+        if (hooks.onPlacingChanged) hooks.onPlacingChanged(S.placingPlaceable ? 'placeable:' + S.placingPlaceable : null);
+      },
+      placingPlaceable: function () { return S.placingPlaceable; },
+      /** Forget loaded sprite art (after an import overwrote a file). */
+      refreshPlaceableArt: function () { S.plArtVersion++; S.plArt = {}; S.plTex = {}; },
+      placeableInstances: function () { return S.plInstances.slice(); },
+      /**
+       * A baked card of an item for thumbnails / the inspector: canvas w × h, bottom-aligned. opts: { epoch, state,
+       * pad }. While sprite art loads, the canvas has `pending` (a promise that resolves when it can be redrawn).
+       */
+      renderPlaceable: function (item, w, h, opts) {
+        var o = opts || {};
+        if (S.lookDirty) refreshLook();
+        var out = makeCanvas(w, h);
+        if (!item || !S.look) return out;
+        var cut = plCut(item, o.state || '', o.epoch || S.epoch);
+        var look = lookForEpoch(o.epoch || S.epoch);
+        var pad = typeof o.pad === 'number' ? o.pad : 4;
+        var texH = clamp(Math.ceil(h / 16) * 16, 48, 384);
+        var t = plTexture(cut, 0, 1, texH, look);
+        if (!t) {
+          out.pending = loadImage(cut.sprite + '.png', S.plArtVersion).then(function () { return new Promise(function (r) { setTimeout(r, 20); }); });
+          return out;
+        }
+        var g = out.getContext('2d');
+        var fw = t.face.width - 2 * t.pad, fh = t.face.height - 2 * t.pad;
+        var sc = Math.min((w - 2 * pad) / (t.aspect * t.texH), (h - 2 * pad) / t.texH);
+        if (o.unitsPerPx) sc = Math.min(sc, t.texH ? (((cut.height[0] + cut.height[1]) / 2) / o.unitsPerPx) / t.texH : sc);
+        var dw = t.face.width * sc, dh = t.face.height * sc;
+        g.drawImage(t.face, (w - dw) / 2, h - pad - dh + t.pad * sc, dw, dh);
+        void fw; void fh;
+        return out;
+      },
+      /** The player's rest-pose card { canvas, height } once loaded (for scale references). */
+      playerCard: function () {
+        if (!S.cast || !S.cast.player) return null;
+        var pt = propTexture('cast:' + S.cast.player.id);
+        return pt ? { canvas: pt.tex.face, height: pt.height } : null;
+      },
+      placeableStats: function () {
+        var out = { total: S.plInstances.length, scatter: 0, props: 0, auto: 0, drafts: 0 };
+        S.plInstances.forEach(function (pi) {
+          if (pi.scatter) out.scatter++;
+          if (pi.propId) out.props++;
+          if (pi.auto) out.auto++;
+          var it = S.pl.items[pi.placeableId];
+          if (it && it.status !== 'production') out.drafts++;
+        });
+        out.handPlaced = S.props.filter(function (p) { return String(p.defId).indexOf('placeable:') === 0; }).length;
+        return out;
+      },
     };
     resize();
     requestAnimationFrame(frame);

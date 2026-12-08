@@ -594,7 +594,27 @@ export class StageStore {
     if (blocking.length) {
       throw new StageStoreError(`Export blocked: ${blocking.length} error(s) in production stages / towns`, 422, blocking);
     }
-    return { ...buildStageExport(stages, defs), towns };
+    const bundle = buildStageExport(stages, defs);
+    // which world object (Stage Studio → World Objects, world-objects.json) draws each special object
+    const visuals = this.worldObjectVisuals();
+    for (const so of bundle['specialObjects'] ?? []) {
+      const v = visuals['specialObjects:' + so.key];
+      if (v) so.visual = v;
+    }
+    return { ...bundle, towns };
+  }
+
+  /** `catalogue:key` → id of the default world object for it (master world-objects.json). */
+  public worldObjectVisuals(): Record<string, string> {
+    const file = readJson<any>(path.join(this.campaignDir, 'world-objects.json'), { objects: [] });
+    const out: Record<string, string> = {};
+    for (const o of Array.isArray(file.objects) ? file.objects : []) {
+      for (const l of Array.isArray(o?.links) ? o.links : []) {
+        const k = l?.catalogue + ':' + l?.key;
+        if (l?.default && typeof o.id === 'string' && !out[k]) out[k] = o.id;
+      }
+    }
+    return out;
   }
 
   public writeExport(targetDir: string): { path: string; stageCount: number; specialKeys: string[] } {

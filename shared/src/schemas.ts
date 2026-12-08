@@ -2101,3 +2101,364 @@ export interface StageDefinition {
   connectors: StageConnector[];
   variation: StageVariationConfig;
 }
+
+/**
+ * Placeables (`placeables/<id>.json`, Stage Studio → Items)
+ *
+ * Items that fill the world: in-world (overworld stages / monuments) and in-town (2D side-view town layouts) now,
+ * in-building and in-cave later. Named "placeables" so they never clash with equipment (`items.json`) or the
+ * puppet-interaction props (`Sprites/Props/props.json`). Design notes: packages/stage-studio/ITEMS_PLAN.md.
+ */
+
+export type PlaceableStatus = 'draft' | 'production';
+export type PlaceableContext = 'world' | 'town' | 'building' | 'cave';
+
+/** Palette roles of a procedural placeable (missing roles come from the archetype's epoch palette). */
+export interface PlaceablePalette {
+  main?: string;
+  trim?: string;
+  accent?: string;
+  detail?: string;
+}
+
+export interface PlaceableProcedural {
+  /** Archetype id (packages/stage-studio/src/placeableShapes.ts → placeableArchetypes()). */
+  archetype: string;
+  params: Record<string, number | string | boolean>;
+  palette: PlaceablePalette;
+  seed?: string;
+}
+
+/** Per-epoch override of the look (only what differs from the base). */
+export interface PlaceableEpochVisual {
+  mode?: 'procedural' | 'sprite';
+  procedural?: Partial<PlaceableProcedural>;
+  sprite?: string;
+  stateSprites?: Record<string, string>;
+}
+
+export interface PlaceableVisual {
+  mode: 'procedural' | 'sprite';
+  /** standee = one card on a slotted foot; slotted = cards crossing on the centre line; stacked = parallel layers. */
+  form: 'standee' | 'slotted' | 'stacked';
+  cards: [number, number];
+  /** Same meaning as foliage cutouts: how far the card bends (0 = rigid) and the rigid share at the base. */
+  flex: number;
+  trunk: number;
+  /** Whether the world builder may mirror it (signs with text should not). */
+  flip: boolean;
+  procedural?: PlaceableProcedural;
+  /** Sprite mode: base image, path under the sprite roots without `.png`. */
+  sprite?: string;
+  /** Sprite mode: one image per interaction state that looks different (e.g. `open`). */
+  stateSprites?: Record<string, string>;
+  /** Base centre of the image (0..1, y down from the top). */
+  pivot?: [number, number];
+  epochs?: Record<string, PlaceableEpochVisual>;
+}
+
+export interface PlaceablePlacement {
+  /** `any`, or a weight per biome id. */
+  biomes: 'any' | Record<string, number>;
+  /** Epochs it appears in (art is required for these only). */
+  epochs: string[];
+  /** Relative weight among eligible items, 0..1. */
+  frequency: number;
+  /** Stage Studio bands it may scatter into (wild scene). */
+  bands: string[];
+  cluster: [number, number];
+  /** Minimum distance to another copy, in units. */
+  spacing: number;
+  maxPerStage: number;
+  near: string[];
+  avoid: string[];
+  town: { slots: string[] };
+  /** Only present while these scenario flags hold (same shape as Stage Creator `when`). */
+  when?: { flags: string[]; notFlags: string[] };
+}
+
+export interface PlaceableTrigger {
+  eventId?: string;
+  setsFlags?: string[];
+  note?: string;
+}
+
+export interface PlaceableInteraction {
+  /** Interaction kind id (placeable-catalogue.json → interactionKinds). */
+  kind: string;
+  params: Record<string, unknown>;
+  initialState?: string;
+  trigger?: PlaceableTrigger;
+}
+
+export interface PlaceableRequest {
+  id: string;
+  kind: 'art' | 'data' | 'unity' | 'batch';
+  status: 'open' | 'done';
+  createdAt: string;
+  missing: string[];
+  /** The prompt as sent (possibly edited). */
+  prompt?: string;
+  via?: 'copy' | 'download' | 'gemini';
+  closedAt?: string;
+  note?: string;
+}
+
+export interface PlaceableDefinition {
+  schemaVersion: number;
+  id: string;
+  name: string;
+  status: PlaceableStatus;
+  contexts: PlaceableContext[];
+  category: string;
+  tags: string[];
+  description: string;
+  source: { kind: 'procedural' | 'image' | 'json' | 'agent' | 'foliage' | 'prop' | string; importedFrom?: string; createdAt?: string; requestId?: string };
+  /** World units (1 u ≈ 1 m; Mortimer is 2.43 u). Width is the card width at mid height. */
+  size: { height: [number, number]; width: number };
+  visual: PlaceableVisual;
+  /** Stage Creator grid (bricks) — world context. */
+  footprint?: { w: number; d: number; blocksMovement: boolean };
+  /** Town layouts (bricks) — town context. */
+  sideView?: { w: number; h: number; mount: 'ground' | 'wall' | 'hang' | 'roof' | string };
+  placement: PlaceablePlacement;
+  interaction: PlaceableInteraction | null;
+  requests: PlaceableRequest[];
+  notes?: string;
+}
+
+export interface PlaceableParamSpec {
+  type: 'int' | 'number' | 'bool' | 'text' | 'string' | 'enum' | 'ref' | 'flag';
+  label?: string;
+  min?: number;
+  max?: number;
+  default?: unknown;
+  options?: string[];
+  /** ref: events | cards | items | keyTags | npcs | stages | epochs */
+  ref?: string;
+  /** Needed before the item can go to production. */
+  required?: boolean;
+  /** Only required when another param has a value, e.g. `{ "reach": "item" }`. */
+  requiredWhen?: Record<string, unknown>;
+  hint?: string;
+}
+
+export interface PlaceableInteractionKind {
+  id: string;
+  label: string;
+  icon?: string;
+  description: string;
+  params: Record<string, PlaceableParamSpec>;
+  /** States the interaction moves through (first = initial). */
+  states: string[];
+  /** True when each state must look different (sprite items need an image per state). */
+  visualStates: boolean;
+  /** Puppet animation slot (animation_set.json). */
+  animation?: string;
+  /** What the game already has for it: a hot-spot type, a puzzle prefab, a puppet prop. */
+  handoff?: { hotspot?: string; prefab?: string; puppetProp?: string; townSpot?: string };
+  /** A `trigger` (event / flags / note) is required. */
+  needsTrigger?: boolean;
+  oneShot?: boolean;
+}
+
+export interface PlaceableCatalogueFile {
+  schemaVersion: number;
+  /** 1 brick in world units (town layouts and Stage Creator grids). */
+  brickUnits: number;
+  contexts: Array<{ id: string; label: string; enabled: boolean; description?: string }>;
+  categories: Array<{ id: string; label: string; icon?: string }>;
+  interactionKinds: PlaceableInteractionKind[];
+  townSlots: Array<{ id: string; label: string; description: string }>;
+  mounts: Array<{ id: string; label: string; description: string }>;
+  nearTags: Array<{ id: string; label: string }>;
+  avoidTags: Array<{ id: string; label: string }>;
+  artStyle: { summary: string; rules: string[] };
+}
+
+/** Scatter settings per biome × scene (Stage Studio → Items → Dressing). */
+export interface DressingScene {
+  /** Chance that a placement slot gets an item, 0..1. */
+  density: number;
+  /** Distance between placement slots, in units (wild) or bricks (town). */
+  spacing: number;
+  /** Explicit weights; empty = every eligible item by its own placement rules. */
+  entries: Array<{ id: string; weight: number }>;
+}
+
+export interface DressingFile {
+  schemaVersion: number;
+  biomes: Record<string, { wild?: DressingScene; town?: DressingScene }>;
+}
+
+/** A placeable put into a town layout by hand (`towns/<id>.json → props`). */
+export interface TownLayoutProp {
+  id: string;
+  placeableId: string;
+  /** Bricks from the left edge (continuous; the column is floor(x)). */
+  x: number;
+  /** Standing height (a surface at that column). */
+  y: number;
+  /** back = against the facades, street = behind the walking lane, front = foreground. */
+  depth?: 'back' | 'street' | 'front';
+  /** Wall / hanging mounts: bricks above the surface. */
+  lift?: number;
+  flip?: boolean;
+  required?: boolean;
+  chance?: number;
+  state?: string;
+}
+
+// ---------------------------------------------------------------------------------------------
+// World objects (Stage Studio → World Objects maker; data/master/BaseCampaign/world-objects.json,
+// playground overlay data/playground/stage/world-objects.json). See
+// packages/stage-studio/WORLD_OBJECTS_PLAN.md.
+// ---------------------------------------------------------------------------------------------
+
+/** Scale: 1 Stage Creator brick = 1 world unit. */
+export type WorldObjectCategory =
+  | 'container'
+  | 'fence'
+  | 'light'
+  | 'marker'
+  | 'clutter'
+  | 'furniture'
+  | 'structure'
+  | 'mechanism'
+  | 'landmark';
+
+export type WorldObjectScope = 'generic' | 'monument' | 'town_monument' | 'epoch_landmark' | 'puzzle';
+
+/** Catalogue the link points into: Stage Creator's stage-definitions.json groups, prefabs.json, or epochs.json landmarks. */
+export type WorldObjectLinkCatalogue =
+  | 'objects'
+  | 'overlay'
+  | 'specialObjects'
+  | 'townBuildings'
+  | 'connectorTypes'
+  | 'hotspotTypes'
+  | 'prefabs'
+  | 'landmarks';
+
+export interface WorldObjectLink {
+  catalogue: WorldObjectLinkCatalogue;
+  key: string;
+  /** This object is the default visual for the key (one per key). */
+  default?: boolean;
+}
+
+export interface WorldObjectMonumentLink {
+  monumentId: string;
+  role: 'hero' | 'support';
+  scenarioIds?: string[];
+}
+
+/** Where a sprite came from (never contains an API key). */
+export interface WorldObjectArtProvenance {
+  origin: 'import' | 'ai' | 'bake';
+  file?: string;
+  model?: string;
+  prompt?: string;
+  promptVersion?: number;
+  referenceImage?: string;
+  createdAt?: string;
+}
+
+export interface WorldObjectProceduralSource {
+  type: 'procedural';
+  generator: string;
+  params?: Record<string, unknown>;
+  seed?: string;
+}
+
+export interface WorldObjectSpriteSource {
+  type: 'sprite';
+  /** Sprite path (without .png) under a sprite root, e.g. `WorldObjects/crate/base__default__1a2b3c4d`. */
+  sprite: string;
+  /** Per-state sprites (state id → sprite path); states without one use `sprite`. */
+  states?: Record<string, string>;
+  provenance?: WorldObjectArtProvenance;
+}
+
+export type WorldObjectSource = WorldObjectProceduralSource | WorldObjectSpriteSource;
+
+export interface WorldObjectPalette {
+  main?: string;
+  dark?: string;
+  light?: string;
+  accent?: string;
+  trim?: string;
+  glow?: string;
+}
+
+export interface WorldObjectEpochVariant {
+  /** `look` = base art + the epoch look (tint / overlay / rim); `swap` = its own art. */
+  mode: 'look' | 'swap';
+  label?: string;
+  source?: WorldObjectSource;
+  palette?: WorldObjectPalette;
+}
+
+export interface WorldObjectCondition {
+  flags?: string[];
+  notFlags?: string[];
+}
+
+export interface WorldObjectState {
+  id: string;
+  label?: string;
+  /** Stage `when` flags that select this state in the game. */
+  when?: WorldObjectCondition | null;
+  /** Generator param overrides (procedural art), e.g. `{ open: 1 }`. */
+  params?: Record<string, unknown>;
+  /** The object is not there in this state (e.g. the harbor ship while the berth is empty). */
+  hidden?: boolean;
+}
+
+export interface WorldObjectMotion {
+  /** Bends with the wind / cursor (0…1). */
+  sway?: number;
+  /** Flame flicker (0…1). */
+  flicker?: number;
+  /** Bobbing on water (0…1). */
+  bob?: number;
+}
+
+export interface WorldObjectEmission {
+  color: string;
+  /** 0…2. */
+  amount: number;
+}
+
+export interface WorldObjectDefinition {
+  id: string;
+  label: string;
+  category: WorldObjectCategory;
+  scope: WorldObjectScope;
+  status: 'draft' | 'production';
+  description?: string;
+  tags?: string[];
+  links: WorldObjectLink[];
+  monument?: WorldObjectMonumentLink | null;
+  /** Bricks (= world units): w across, d in depth, h tall. */
+  size: { w: number; d: number; h: number };
+  /** Biome ids the object suits (`*` = any). */
+  biomes?: string[];
+  /** Fallback form; procedural generators decide their own form. Sprites are always standees. */
+  form?: 'standee' | 'folded';
+  source: WorldObjectSource;
+  palette?: WorldObjectPalette;
+  epochs?: Record<string, WorldObjectEpochVariant>;
+  states?: WorldObjectState[];
+  motion?: WorldObjectMotion;
+  emission?: WorldObjectEmission | null;
+  /** Standee base point as a fraction of the image ([0.5, 1] = bottom centre). */
+  anchor?: [number, number];
+  /** Set on merged loads: which file the definition came from. */
+  origin?: DataOrigin;
+}
+
+export interface WorldObjectsFile {
+  schemaVersion: 1;
+  objects: WorldObjectDefinition[];
+}

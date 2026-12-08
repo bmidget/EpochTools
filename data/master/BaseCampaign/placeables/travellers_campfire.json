@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "travellers_campfire",
+  "name": "Traveller's Campfire",
+  "status": "draft",
+  "contexts": ["world"],
+  "category": "camp",
+  "tags": ["camp", "rest"],
+  "description": "Crossed logs in a ring of stones. Resting by the fire restores HP.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [0.9, 1.1], "width": 1.2 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 2],
+    "flex": 0.25,
+    "trunk": 0.3,
+    "flip": true,
+    "procedural": {
+      "archetype": "campfire",
+      "params": { "logs": 3, "flame": 0.8, "stones": true },
+      "palette": {},
+      "seed": "travellers_campfire"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.2,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["camp"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street"] }
+  },
+  "interaction": { "kind": "rest", "params": { "restoresHp": true, "scrubsCorruption": false } },
+  "requests": []
+}

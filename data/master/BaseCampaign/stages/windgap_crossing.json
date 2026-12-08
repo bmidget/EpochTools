@@ -146,6 +146,32 @@
       "height": 2,
       "facing": "east",
       "locked": false
+    },
+    {
+      "id": "west_ribbon_post",
+      "type": "special",
+      "key": "windgap_ribbon_post",
+      "label": "West ribbon post",
+      "x": 17,
+      "y": 13,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": true
+    },
+    {
+      "id": "east_ribbon_post",
+      "type": "special",
+      "key": "windgap_ribbon_post",
+      "label": "East ribbon post",
+      "x": 28,
+      "y": 13,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": true
     }
   ],
   "hotspots": [

@@ -522,7 +522,7 @@ export function buildHouse(piece: Loose): SetPart[] {
   const roofs = ['#c8553d', '#4f7cac', '#8a5a44', '#5b8c5a', '#a05195', '#d08a2e'];
   const wall = piece.color || walls[Math.floor(rng.next() * walls.length)];
   const roof = piece.accent || roofs[Math.floor(rng.next() * roofs.length)];
-  const R = Math.min(W * 0.48, H * 0.9);
+  const R = typeof piece.roofHeight === 'number' && piece.roofHeight > 0 ? piece.roofHeight : Math.min(W * 0.48, H * 0.9);
   const z0 = z - D / 2;
   const z1 = z + D / 2;
   const gable: P2[] = [[x - W / 2, 0], [x + W / 2, 0], [x + W / 2, H], [x, H + R], [x - W / 2, H]];
@@ -543,13 +543,17 @@ export function buildHouse(piece: Loose): SetPart[] {
   // front decals: door, windows, gable window
   const front = faces[0] as SetFace;
   const fo: V3 = [x, 0, z0];
-  const dw = Math.min(0.5, W * 0.22);
-  const dh = Math.min(H * 0.62, 0.95);
-  const door = planeRect(fo, front.n, 0, dh / 2, dw, dh);
-  const ws = Math.min(0.42, W * 0.17, H * 0.3);
+  const dw = typeof piece.doorWidth === 'number' ? piece.doorWidth : Math.min(0.5, W * 0.22);
+  const dh = typeof piece.doorHeight === 'number' ? Math.min(piece.doorHeight, H * 0.9) : Math.min(H * 0.62, 0.95);
+  const dx = typeof piece.doorOffset === 'number' ? -piece.doorOffset : 0;
+  const door = planeRect(fo, front.n, dx, dh / 2, dw, dh);
+  const ws = typeof piece.windowSize === 'number' ? Math.min(piece.windowSize, W * 0.22, H * 0.4) : Math.min(0.42, W * 0.17, H * 0.3);
   const decals: SetDecal[] = [{ pts: door, mat: 'door', lines: patternLines('planks', door, front.n, 'door') }];
   for (const side of [-1, 1]) {
-    const win = planeRect(fo, front.n, -side * W * 0.3, H * 0.58, ws, ws);
+    // keep windows off the door (town buildings have their door off-centre)
+    const wx = -side * W * 0.3;
+    if (Math.abs(wx - dx) < dw / 2 + ws / 2 + 0.05 && H * 0.58 - ws / 2 < dh) continue;
+    const win = planeRect(fo, front.n, wx, H * 0.58, ws, ws);
     const c: V3 = [(win[0]![0] + win[2]![0]) / 2, (win[0]![1] + win[2]![1]) / 2, z0];
     decals.push({ pts: win, mat: 'window', lines: [[[win[0]![0], c[1], z0], [win[1]![0], c[1], z0]], [[c[0], win[0]![1], z0], [c[0], win[2]![1], z0]]] });
   }
@@ -673,6 +677,95 @@ export function buildCastleWall(piece: Loose): SetPart[] {
   return parts;
 }
 
+/**
+ * A flat-topped slab (town ground steps, terraces): a straight box whose top is covered like a mini cliff
+ * (covering sheet + scalloped lip) or left as plain card (`covering: 'none'`). `material` picks the side print:
+ * 'earth' (strata), 'stone' (blocks) or 'wood' (planks).
+ */
+export function buildSlab(piece: Loose): SetPart[] {
+  const W = Math.max(0.05, Number(piece.width) || 1);
+  const D = Math.max(0.05, Number(piece.depth) || 1);
+  const H = Math.max(0.02, Number(piece.height) || 1);
+  const x = Number(piece.x) || 0;
+  const z = Number(piece.z) || 0;
+  const id = String(piece.id);
+  const seed = String(piece.seed || piece.id);
+  const covering = piece.covering || 'none';
+  const covered = covering !== 'none';
+  const material = piece.material || 'earth';
+  const side = material === 'wood' ? 'brick' : material === 'stone' ? 'stone' : 'cliff';
+  const top = covered ? 'cover' : material === 'wood' ? 'brickTop' : material === 'stone' ? 'stoneTop' : 'cliffTop';
+  const prof: P2[] = [[x - W / 2, 0], [x + W / 2, 0], [x + W / 2, H], [x - W / 2, H]];
+  const faces = extrudeProfile(prof, 'z', z - D / 2, z + D / 2, { front: side, side, top, color: piece.color, topColor: covered ? undefined : piece.color });
+  decorateFaces(faces, { cliff: 'strata', stone: 'stone', brick: material === 'wood' ? 'planks' : 'brick' }, seed);
+  if (covered) {
+    const rng = createRng('slablip|' + seed);
+    const lip = Math.min(0.22, H * 0.3);
+    const front = faces[0] as SetFace;
+    const z0 = z - D / 2;
+    const pts: V3[] = [[x - W / 2, H, z0], [x + W / 2, H, z0]];
+    const k = Math.max(2, Math.round(W / 0.35));
+    for (let i = k; i >= 0; i--) pts.push([x - W / 2 + (W * i) / k, H - lip * (i % 2 === 0 ? 1 : 0.55 + 0.2 * rng.next()), z0]);
+    front.decals = [{ pts, mat: 'cover' }];
+  }
+  return [{ id, pieceId: id, faces, ...faceBounds(faces) }];
+}
+
+/** A plain card box (posts, plinths, landmark stand-ins). */
+export function buildBox(piece: Loose): SetPart[] {
+  const W = Math.max(0.02, Number(piece.width) || 1);
+  const D = Math.max(0.02, Number(piece.depth) || 1);
+  const H = Math.max(0.02, Number(piece.height) || 1);
+  const x = Number(piece.x) || 0;
+  const z = Number(piece.z) || 0;
+  const id = String(piece.id);
+  const mat = piece.material === 'wood' ? 'brick' : 'stone';
+  const prof: P2[] = [[x - W / 2, 0], [x + W / 2, 0], [x + W / 2, H], [x - W / 2, H]];
+  const faces = extrudeProfile(prof, 'z', z - D / 2, z + D / 2, { front: mat, side: mat, top: mat + 'Top', color: piece.color || (mat === 'stone' ? '#C9C1B0' : '#A8743F') });
+  if (W > 0.3 && H > 0.3) decorateFaces(faces, { stone: 'stone', brick: 'planks' }, String(piece.seed || piece.id));
+  return [{ id, pieceId: id, faces, ...faceBounds(faces) }];
+}
+
+/** A wooden ladder: two rails and rungs (thin boxes), climbing `height` at x / z. */
+export function buildLadder(piece: Loose): SetPart[] {
+  const H = Math.max(0.2, Number(piece.height) || 1);
+  const x = Number(piece.x) || 0;
+  const z = Number(piece.z) || 0;
+  const W = Math.max(0.3, Number(piece.width) || 0.7);
+  const id = String(piece.id);
+  const color = piece.color || '#8A5A34';
+  const faces: SetFace[] = [];
+  for (const sx of [-1, 1]) {
+    const rx = x + (sx * W) / 2;
+    faces.push(...extrudeProfile([[rx - 0.05, 0], [rx + 0.05, 0], [rx + 0.05, H + 0.3], [rx - 0.05, H + 0.3]], 'z', z - 0.05, z + 0.05, { front: 'brick', side: 'brick', top: 'brickTop', color }));
+  }
+  const n = Math.max(2, Math.round(H / 0.4));
+  for (let i = 1; i <= n; i++) {
+    const y = (H * i) / (n + 0.3);
+    faces.push(...extrudeProfile([[x - W / 2, y - 0.035], [x + W / 2, y - 0.035], [x + W / 2, y + 0.035], [x - W / 2, y + 0.035]], 'z', z - 0.035, z + 0.035, { front: 'brick', side: 'brick', top: 'brickTop', color }));
+  }
+  return [{ id, pieceId: id, faces, ...faceBounds(faces) }];
+}
+
+/** Moves every point of the parts up by dy (set pieces standing on raised ground). */
+export function liftParts(parts: SetPart[], dy: number): SetPart[] {
+  if (!dy) return parts;
+  const up = (p: V3): V3 => [p[0], p[1] + dy, p[2]];
+  for (const part of parts) {
+    for (const f of part.faces) {
+      f.pts = f.pts.map(up);
+      if (f.lines) f.lines = f.lines.map((ln) => ln.map(up));
+      if (f.crease) f.crease = f.crease.map(up);
+      if (f.decals) for (const d of f.decals) {
+        d.pts = d.pts.map(up);
+        if (d.lines) d.lines = d.lines.map((ln) => ln.map(up));
+      }
+    }
+    part.y1 += dy;
+  }
+  return parts;
+}
+
 /** Builds every part of a set piece (villages / castles produce several parts). */
 export function buildSetPiece(piece: Loose): SetGeometry {
   if (!piece || typeof piece !== 'object') return { parts: [] };
@@ -685,12 +778,17 @@ export function buildSetPiece(piece: Loose): SetGeometry {
     for (const h of villageLayout(piece)) for (const p of buildHouse(h)) parts.push(Object.assign(p, { pieceId: String(piece.id) }));
   } else if (piece.type === 'castle') parts = buildCastle(piece);
   else if (piece.type === 'castleWall') parts = buildCastleWall(piece);
+  else if (piece.type === 'slab') parts = buildSlab(piece);
+  else if (piece.type === 'box') parts = buildBox(piece);
+  else if (piece.type === 'ladder') parts = buildLadder(piece);
+  if (typeof piece.y === 'number' && piece.y) liftParts(parts, piece.y);
   return { parts };
 }
 
 export const SET_PIECE_FUNCTIONS = [
   polygonArea, faceBasis, patternLines, extrudeProfile, pyramidFaces, crenelProfile, faceBounds, decorateFaces,
-  planeRect, buildCliff, buildMiniCliff, buildStairs, buildHouse, buildTower, buildWallSegment, buildCastle, buildCastleWall, buildSetPiece,
+  planeRect, buildCliff, buildMiniCliff, buildStairs, buildHouse, buildTower, buildWallSegment, buildCastle, buildCastleWall,
+  buildSlab, buildBox, buildLadder, liftParts, buildSetPiece,
 ] as const;
 
 export function setPiecesSource(): string {

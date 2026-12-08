@@ -14,6 +14,7 @@ export class HotReloadHub {
   private readonly bootId = String(Date.now());
   /** Absolute file path -> epoch ms until which change events for it are ignored. */
   private readonly muted = new Map<string, number>();
+  private readonly mutedTrees = new Map<string, number>();
 
   constructor(watchDirs: string[] = []) {
     for (const dir of watchDirs) {
@@ -40,9 +41,21 @@ export class HotReloadHub {
     this.muted.set(path.resolve(filePath), Date.now() + durationMs);
   }
 
+  /** Suppresses reload broadcasts for everything under a directory (multi-file saves: item + sprites). */
+  public muteTree(dirPath: string, durationMs = 2000): void {
+    this.mutedTrees.set(path.resolve(dirPath), Date.now() + durationMs);
+  }
+
   /** A muted file also mutes events for its parent directories (e.g. the folder a first save creates). */
   private isMuted(changedPath: string): boolean {
     const now = Date.now();
+    for (const [dir, until] of this.mutedTrees) {
+      if (now > until) {
+        this.mutedTrees.delete(dir);
+        continue;
+      }
+      if (changedPath === dir || changedPath.startsWith(dir + path.sep) || dir.startsWith(changedPath + path.sep)) return true;
+    }
     for (const [file, until] of this.muted) {
       if (now > until) {
         this.muted.delete(file);

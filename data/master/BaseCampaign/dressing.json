@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "biomes": {
+    "forest": {
+      "wild": { "density": 0.3, "spacing": 3.5, "entries": [] },
+      "town": { "density": 0.35, "spacing": 1.5, "entries": [] }
+    },
+    "desert": {
+      "wild": { "density": 0.28, "spacing": 3.5, "entries": [] },
+      "town": { "density": 0.32, "spacing": 1.5, "entries": [] }
+    },
+    "fire_mountain": {
+      "wild": { "density": 0.18, "spacing": 3.5, "entries": [] },
+      "town": { "density": 0.35, "spacing": 1.5, "entries": [] }
+    },
+    "tundra": {
+      "wild": { "density": 0.18, "spacing": 3.5, "entries": [] },
+      "town": { "density": 0.35, "spacing": 1.5, "entries": [] }
+    }
+  }
+}

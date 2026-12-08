@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EpochDeckbuilder — World Generator</title>
+  <meta name="description" content="World generator preview: world map from the rules, 2D towns, and What can I do now." />
+  <link rel="stylesheet" href="/ui/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>&#128506; World Generator</h1>
+      <span id="modeSwitch" class="seg mode-switch" title="Generate the world from the rules, or play it: what can I do now?">
+        <button type="button" class="seg-btn on" data-mode="generate">&#128736; Generate</button>
+        <button type="button" class="seg-btn" data-mode="play">&#9654; What can I do now</button>
+      </span>
+      <span id="hotReloadBadge" class="badge">Hot Reload: Connecting…</span>
+    </div>
+    <div class="topbar-controls">
+      <label>Seed
+        <input id="worldSeed" class="seed-input" value="LOOP_1" spellcheck="false" title="World seed (RunState.worldSeed)" />
+        <button id="reseedBtn" type="button" class="ghost icon" title="New random seed">&#127922;</button>
+      </label>
+      <button id="worldGenerateBtn" type="button">Generate</button>
+      <span id="worldStatus" class="status-line"></span>
+    </div>
+  </header>
+
+  <main class="wg-workspace" id="workspace">
+    <aside class="wg-left" id="worldLeft"></aside>
+    <section class="wg-center" id="worldCenter"></section>
+    <aside class="wg-panel" id="worldPanel"></aside>
+  </main>
+
+  <div id="sequencer" class="seq-overlay" aria-label="Sequencer"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/ui/engine.js"></script>
+  <script src="/ui/town2d.js"></script>
+  <script src="/ui/play.js"></script>
+  <script src="/ui/sequencer.js"></script>
+  <script src="/ui/world.js"></script>
+  <!--HOT_RELOAD-->
+</body>
+</html>

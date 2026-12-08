@@ -118,5 +118,23 @@
     { "id": "left_road", "side": "left", "y": 3, "required": true },
     { "id": "right_road", "side": "right", "y": 3, "required": true }
   ],
-  "canBeMirrored": true
+  "canBeMirrored": true,
+  "props": [
+    { "id": "lantern_rest_lamp", "placeableId": "iron_lamp_post", "x": 8.5, "y": 3, "depth": "back" },
+    { "id": "tipsy_cog_sign", "placeableId": "tavern_sign", "x": 14.75, "y": 3, "depth": "back", "lift": 2.25 },
+    { "id": "tipsy_cog_barrel", "placeableId": "oak_barrel", "x": 12.25, "y": 3, "depth": "back" },
+    { "id": "square_bench", "placeableId": "street_bench", "x": 30.5, "y": 1, "depth": "street" },
+    { "id": "square_notices", "placeableId": "town_notice_board", "x": 38.5, "y": 1, "depth": "back" },
+    { "id": "terrace_lamp", "placeableId": "iron_lamp_post", "x": 63.5, "y": 6, "depth": "street" },
+    {
+      "id": "terrace_crates",
+      "placeableId": "supply_crates",
+      "x": 55.5,
+      "y": 6,
+      "depth": "back",
+      "required": false,
+      "chance": 60
+    },
+    { "id": "market_bunting", "placeableId": "festival_bunting", "x": 21.5, "y": 3, "depth": "back", "lift": 3 }
+  ]
 }

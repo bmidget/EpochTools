@@ -1,0 +1,1974 @@
+{
+  "format": "epoch.world",
+  "formatVersion": 1,
+  "generator": {
+    "name": "EpochTools world-gen",
+    "version": 2
+  },
+  "seed": "LOOP_1",
+  "rulesHash": "b9memw",
+  "contentHash": "18d4owe",
+  "units": {
+    "length": "u",
+    "brickSize": 1.2,
+    "stageDepth": 12,
+    "rowSpacing": 6,
+    "axes": "x east, z north"
+  },
+  "bounds": {
+    "x0": -68.41,
+    "x1": 44.07,
+    "z0": 0,
+    "z1": 84
+  },
+  "biomes": [
+    {
+      "id": "desert",
+      "name": "Shattered Dunes",
+      "color": "#D4A373",
+      "spine": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "tundra",
+      "name": "Rime Expanse",
+      "color": "#81D4FA",
+      "spine": [
+        5,
+        9
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "Verdant Canopy",
+      "color": "#2E7D32",
+      "spine": [
+        10,
+        13
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "z0_0",
+      "role": "start",
+      "row": 0,
+      "band": null,
+      "clusterId": "row_0",
+      "biomeId": "desert",
+      "onSpine": true,
+      "spineIndex": 0,
+      "attachedTo": null,
+      "bounds": {
+        "x0": 0,
+        "x1": 19.29,
+        "z0": 0,
+        "z1": 12
+      },
+      "content": [
+        "start",
+        "town"
+      ]
+    },
+    {
+      "id": "z0_1",
+      "role": "route",
+      "row": 0,
+      "band": null,
+      "clusterId": "row_0",
+      "biomeId": "desert",
+      "onSpine": true,
+      "spineIndex": 1,
+      "attachedTo": null,
+      "bounds": {
+        "x0": 19.29,
+        "x1": 36.44,
+        "z0": 0,
+        "z1": 12
+      },
+      "content": [
+        "combat"
+      ]
+    },
+    {
+      "id": "z1_0",
+      "role": "route",
+      "row": 1,
+      "band": null,
+      "clusterId": "row_1",
+      "biomeId": "desert",
+      "onSpine": true,
+      "spineIndex": 2,
+      "attachedTo": null,
+      "bounds": {
+        "x0": 22.59,
+        "x1": 36.98,
+        "z0": 18,
+        "z1": 30
+      },
+      "content": []
+    },
+    {
+      "id": "z1_1",
+      "role": "route",
+      "row": 1,
+      "band": null,
+      "clusterId": "row_1",
+      "biomeId": "desert",
+      "onSpine": true,
+      "spineIndex": 3,
+      "attachedTo": null,
+      "bounds": {
+        "x0": 0.06,
+        "x1": 22.59,
+        "z0": 18,
+        "z1": 30
+      },
+      "content": []
+    },
+    {
+      "id": "z1_2",
+      "role": "route",
+      "row": 1,
+      "band": null,
+      "clusterId": "row_1",
+      "biomeId": "desert",
+      "onSpine": true,
+      "spineIndex": 4,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -25.03,
+        "x1": 0.06,
+        "z0": 18,
+        "z1": 30
+      },
+      "content": []
+    },
+    {
+      "id": "z1_3",
+      "role": "route",
+      "row": 1,
+      "band": null,
+      "clusterId": "row_1",
+      "biomeId": "tundra",
+      "onSpine": true,
+      "spineIndex": 5,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -39.37,
+        "x1": -25.03,
+        "z0": 18,
+        "z1": 30
+      },
+      "content": []
+    },
+    {
+      "id": "z2_0",
+      "role": "route",
+      "row": 2,
+      "band": null,
+      "clusterId": "row_2",
+      "biomeId": "tundra",
+      "onSpine": true,
+      "spineIndex": 6,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -40.25,
+        "x1": -23.76,
+        "z0": 36,
+        "z1": 48
+      },
+      "content": []
+    },
+    {
+      "id": "z2_1",
+      "role": "route",
+      "row": 2,
+      "band": null,
+      "clusterId": "row_2",
+      "biomeId": "tundra",
+      "onSpine": true,
+      "spineIndex": 7,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -23.76,
+        "x1": -1.78,
+        "z0": 36,
+        "z1": 48
+      },
+      "content": [
+        "town"
+      ]
+    },
+    {
+      "id": "z3_0",
+      "role": "route",
+      "row": 3,
+      "band": null,
+      "clusterId": "row_3",
+      "biomeId": "tundra",
+      "onSpine": true,
+      "spineIndex": 8,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -15.61,
+        "x1": -0.05,
+        "z0": 54,
+        "z1": 66
+      },
+      "content": []
+    },
+    {
+      "id": "z3_1",
+      "role": "route",
+      "row": 3,
+      "band": null,
+      "clusterId": "row_3",
+      "biomeId": "tundra",
+      "onSpine": true,
+      "spineIndex": 9,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -34.62,
+        "x1": -15.61,
+        "z0": 54,
+        "z1": 66
+      },
+      "content": [
+        "combat"
+      ]
+    },
+    {
+      "id": "z3_2",
+      "role": "route",
+      "row": 3,
+      "band": null,
+      "clusterId": "row_3",
+      "biomeId": "forest",
+      "onSpine": true,
+      "spineIndex": 10,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -49.26,
+        "x1": -34.62,
+        "z0": 54,
+        "z1": 66
+      },
+      "content": [
+        "key"
+      ]
+    },
+    {
+      "id": "z3_3",
+      "role": "route",
+      "row": 3,
+      "band": null,
+      "clusterId": "row_3",
+      "biomeId": "forest",
+      "onSpine": true,
+      "spineIndex": 11,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -65.84,
+        "x1": -49.26,
+        "z0": 54,
+        "z1": 66
+      },
+      "content": [
+        "town"
+      ]
+    },
+    {
+      "id": "z4_0",
+      "role": "route",
+      "row": 4,
+      "band": null,
+      "clusterId": "row_4",
+      "biomeId": "forest",
+      "onSpine": true,
+      "spineIndex": 12,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -68.41,
+        "x1": -44.8,
+        "z0": 72,
+        "z1": 84
+      },
+      "content": []
+    },
+    {
+      "id": "z4_1",
+      "role": "boss",
+      "row": 4,
+      "band": null,
+      "clusterId": "row_4",
+      "biomeId": "forest",
+      "onSpine": true,
+      "spineIndex": 13,
+      "attachedTo": null,
+      "bounds": {
+        "x0": -44.8,
+        "x1": -16.8,
+        "z0": 72,
+        "z1": 84
+      },
+      "content": [
+        "boss"
+      ]
+    },
+    {
+      "id": "pk0",
+      "role": "pocket",
+      "row": 1,
+      "band": 2,
+      "clusterId": "pocket_0",
+      "biomeId": "desert",
+      "onSpine": false,
+      "spineIndex": null,
+      "attachedTo": "z1_0",
+      "bounds": {
+        "x0": 22.28,
+        "x1": 44.07,
+        "z0": 36,
+        "z1": 48
+      },
+      "content": [
+        "key",
+        "treasure"
+      ]
+    },
+    {
+      "id": "pk1",
+      "role": "pocket",
+      "row": 1,
+      "band": 0,
+      "clusterId": "pocket_1",
+      "biomeId": "desert",
+      "onSpine": false,
+      "spineIndex": null,
+      "attachedTo": "z1_2",
+      "bounds": {
+        "x0": -26.39,
+        "x1": -10.44,
+        "z0": 0,
+        "z1": 12
+      },
+      "content": [
+        "key",
+        "treasure"
+      ]
+    }
+  ],
+  "spine": [
+    "z0_0",
+    "z0_1",
+    "z1_0",
+    "z1_1",
+    "z1_2",
+    "z1_3",
+    "z2_0",
+    "z2_1",
+    "z3_0",
+    "z3_1",
+    "z3_2",
+    "z3_3",
+    "z4_0",
+    "z4_1"
+  ],
+  "connections": [
+    {
+      "id": "e_z0_0_z0_1",
+      "type": "walk",
+      "from": "z0_0",
+      "to": "z0_1",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "e_z1_0_z1_1",
+      "type": "walk",
+      "from": "z1_0",
+      "to": "z1_1",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "e_z1_1_z1_2",
+      "type": "walk",
+      "from": "z1_1",
+      "to": "z1_2",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "e_z1_2_z1_3",
+      "type": "walk",
+      "from": "z1_2",
+      "to": "z1_3",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "p_z0_1_z1_0",
+      "type": "passage",
+      "from": "z0_1",
+      "to": "z1_0",
+      "x": 28.24,
+      "direction": "north",
+      "branch": false,
+      "portalId": "portal_0",
+      "lock": null
+    },
+    {
+      "id": "e_z2_0_z2_1",
+      "type": "walk",
+      "from": "z2_0",
+      "to": "z2_1",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "p_z1_3_z2_0",
+      "type": "passage",
+      "from": "z1_3",
+      "to": "z2_0",
+      "x": -31.8,
+      "direction": "north",
+      "branch": false,
+      "portalId": "portal_1",
+      "lock": null
+    },
+    {
+      "id": "e_z3_0_z3_1",
+      "type": "walk",
+      "from": "z3_0",
+      "to": "z3_1",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "e_z3_1_z3_2",
+      "type": "walk",
+      "from": "z3_1",
+      "to": "z3_2",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "e_z3_2_z3_3",
+      "type": "walk",
+      "from": "z3_2",
+      "to": "z3_3",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "p_z2_1_z3_0",
+      "type": "passage",
+      "from": "z2_1",
+      "to": "z3_0",
+      "x": -9.32,
+      "direction": "north",
+      "branch": false,
+      "portalId": "portal_2",
+      "lock": null
+    },
+    {
+      "id": "e_z4_0_z4_1",
+      "type": "walk",
+      "from": "z4_0",
+      "to": "z4_1",
+      "x": null,
+      "direction": null,
+      "branch": false,
+      "portalId": null,
+      "lock": null
+    },
+    {
+      "id": "p_z3_3_z4_0",
+      "type": "passage",
+      "from": "z3_3",
+      "to": "z4_0",
+      "x": -57.61,
+      "direction": "north",
+      "branch": false,
+      "portalId": "portal_3",
+      "lock": null
+    },
+    {
+      "id": "p_z1_0_pk0",
+      "type": "passage",
+      "from": "z1_0",
+      "to": "pk0",
+      "x": 29.52,
+      "direction": "north",
+      "branch": true,
+      "portalId": "portal_4",
+      "lock": null
+    },
+    {
+      "id": "p_z1_2_pk1",
+      "type": "passage",
+      "from": "z1_2",
+      "to": "pk1",
+      "x": -18.28,
+      "direction": "south",
+      "branch": true,
+      "portalId": "portal_5",
+      "lock": {
+        "keyTag": "hit_distant_switch",
+        "itemId": "ricochet_shield",
+        "placeableId": null
+      }
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal_0",
+      "connectionId": "p_z0_1_z1_0",
+      "fromCluster": "row_0",
+      "toCluster": "row_1",
+      "direction": "North",
+      "x": 28.24
+    },
+    {
+      "id": "portal_1",
+      "connectionId": "p_z1_3_z2_0",
+      "fromCluster": "row_1",
+      "toCluster": "row_2",
+      "direction": "North",
+      "x": -31.8
+    },
+    {
+      "id": "portal_2",
+      "connectionId": "p_z2_1_z3_0",
+      "fromCluster": "row_2",
+      "toCluster": "row_3",
+      "direction": "North",
+      "x": -9.32
+    },
+    {
+      "id": "portal_3",
+      "connectionId": "p_z3_3_z4_0",
+      "fromCluster": "row_3",
+      "toCluster": "row_4",
+      "direction": "North",
+      "x": -57.61
+    },
+    {
+      "id": "portal_4",
+      "connectionId": "p_z1_0_pk0",
+      "fromCluster": "row_1",
+      "toCluster": "pocket_0",
+      "direction": "North",
+      "x": 29.52
+    },
+    {
+      "id": "portal_5",
+      "connectionId": "p_z1_2_pk1",
+      "fromCluster": "row_1",
+      "toCluster": "pocket_1",
+      "direction": "South",
+      "x": -18.28
+    }
+  ],
+  "clusters": [
+    {
+      "id": "row_0",
+      "kind": "row",
+      "rooms": [
+        "z0_0",
+        "z0_1"
+      ],
+      "biomeId": "desert",
+      "bounds": {
+        "x0": 0,
+        "x1": 36.44,
+        "z0": 0,
+        "z1": 12
+      },
+      "start": true,
+      "boss": false,
+      "safe": false,
+      "stage": {
+        "type": "procedural",
+        "seed": "LOOP_1|cluster|row_0",
+        "depth": 12
+      }
+    },
+    {
+      "id": "row_1",
+      "kind": "row",
+      "rooms": [
+        "z1_0",
+        "z1_1",
+        "z1_2",
+        "z1_3"
+      ],
+      "biomeId": "desert",
+      "bounds": {
+        "x0": -39.37,
+        "x1": 36.98,
+        "z0": 18,
+        "z1": 30
+      },
+      "start": false,
+      "boss": false,
+      "safe": true,
+      "stage": {
+        "type": "authored",
+        "stageId": "sunlit_glade",
+        "isMonument": true,
+        "monumentId": "sunlit_glade",
+        "seed": "LOOP_1|cluster|row_1",
+        "mirror": true,
+        "size": {
+          "width": 34,
+          "depth": 22
+        },
+        "islandBounds": {
+          "width": 40.8,
+          "depth": 26.4
+        },
+        "entry": {
+          "id": "south_entry",
+          "side": "south"
+        },
+        "scenario": {
+          "id": "glade_weary_traveler",
+          "title": "Weary Traveler's Rumor",
+          "kind": "rumor",
+          "setsFlags": [
+            "sunlit_glade:heard_traveler_rumor"
+          ],
+          "requiredKeyTag": null,
+          "npcId": "wandering_chronicler"
+        }
+      }
+    },
+    {
+      "id": "row_2",
+      "kind": "row",
+      "rooms": [
+        "z2_0",
+        "z2_1"
+      ],
+      "biomeId": "tundra",
+      "bounds": {
+        "x0": -40.25,
+        "x1": -1.78,
+        "z0": 36,
+        "z1": 48
+      },
+      "start": false,
+      "boss": false,
+      "safe": false,
+      "stage": {
+        "type": "procedural",
+        "seed": "LOOP_1|cluster|row_2",
+        "depth": 12
+      }
+    },
+    {
+      "id": "row_3",
+      "kind": "row",
+      "rooms": [
+        "z3_0",
+        "z3_1",
+        "z3_2",
+        "z3_3"
+      ],
+      "biomeId": "tundra",
+      "bounds": {
+        "x0": -65.84,
+        "x1": -0.05,
+        "z0": 54,
+        "z1": 66
+      },
+      "start": false,
+      "boss": false,
+      "safe": false,
+      "stage": {
+        "type": "procedural",
+        "seed": "LOOP_1|cluster|row_3",
+        "depth": 12
+      }
+    },
+    {
+      "id": "row_4",
+      "kind": "row",
+      "rooms": [
+        "z4_0",
+        "z4_1"
+      ],
+      "biomeId": "forest",
+      "bounds": {
+        "x0": -68.41,
+        "x1": -16.8,
+        "z0": 72,
+        "z1": 84
+      },
+      "start": false,
+      "boss": true,
+      "safe": false,
+      "stage": {
+        "type": "procedural",
+        "seed": "LOOP_1|cluster|row_4",
+        "depth": 12
+      }
+    },
+    {
+      "id": "pocket_0",
+      "kind": "pocket",
+      "rooms": [
+        "pk0"
+      ],
+      "biomeId": "desert",
+      "bounds": {
+        "x0": 22.28,
+        "x1": 44.07,
+        "z0": 36,
+        "z1": 48
+      },
+      "start": false,
+      "boss": false,
+      "safe": true,
+      "stage": {
+        "type": "authored",
+        "stageId": "elder_bough",
+        "isMonument": true,
+        "monumentId": "elder_bough",
+        "seed": "LOOP_1|cluster|pocket_0",
+        "mirror": true,
+        "size": {
+          "width": 40,
+          "depth": 24
+        },
+        "islandBounds": {
+          "width": 48,
+          "depth": 28.8
+        },
+        "entry": {
+          "id": "south_entry",
+          "side": "south"
+        },
+        "scenario": {
+          "id": "elder_cataclysm_grumble",
+          "title": "Grumbling About the Cataclysm",
+          "kind": "rumor",
+          "setsFlags": [
+            "elder_bough:cataclysm_warning"
+          ],
+          "requiredKeyTag": null,
+          "npcId": "elder_bough_spirit"
+        }
+      }
+    },
+    {
+      "id": "pocket_1",
+      "kind": "pocket",
+      "rooms": [
+        "pk1"
+      ],
+      "biomeId": "desert",
+      "bounds": {
+        "x0": -26.39,
+        "x1": -10.44,
+        "z0": 0,
+        "z1": 12
+      },
+      "start": false,
+      "boss": false,
+      "safe": true,
+      "stage": {
+        "type": "authored",
+        "stageId": "windgap_crossing",
+        "isMonument": true,
+        "monumentId": "windgap_crossing",
+        "seed": "LOOP_1|cluster|pocket_1",
+        "mirror": true,
+        "size": {
+          "width": 44,
+          "depth": 22
+        },
+        "islandBounds": {
+          "width": 52.8,
+          "depth": 26.4
+        },
+        "entry": {
+          "id": "west_entry",
+          "side": "east"
+        },
+        "scenario": {
+          "id": "windgap_flushing_birds",
+          "title": "Flushing Paper Birds",
+          "kind": "ambient",
+          "setsFlags": [
+            "windgap_crossing:birds_flushed"
+          ],
+          "requiredKeyTag": null,
+          "npcId": null
+        }
+      }
+    }
+  ],
+  "towns": [
+    {
+      "id": "town_start",
+      "role": "start",
+      "state": "active",
+      "roomId": "z0_0",
+      "gateX": 8.65,
+      "townId": "town_oasis_camp",
+      "layoutId": "sun_dune_oasis",
+      "seed": "LOOP_1|town|start",
+      "mirrored": true,
+      "layout": {
+        "schemaVersion": 1,
+        "id": "sun_dune_oasis",
+        "name": "Sun-Dune Oasis",
+        "status": "draft",
+        "townId": "town_oasis_camp",
+        "biomeId": "desert",
+        "tags": [
+          "desert",
+          "oasis",
+          "market"
+        ],
+        "lore": [
+          {
+            "id": "oasis_fountain",
+            "text": "Trig built the Fountain of Yufe where the first caravan found water; it has not run dry in any epoch since."
+          },
+          {
+            "id": "oasis_terrace",
+            "text": "Traders say the best deals are made on the upper terrace, where the wind carries voices away from the basin."
+          }
+        ],
+        "size": {
+          "width": 72,
+          "height": 14
+        },
+        "groundTerrain": "sand",
+        "ground": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "platforms": [
+          {
+            "id": "market_terrace",
+            "x": 6,
+            "y": 6,
+            "w": 12,
+            "material": "wood"
+          }
+        ],
+        "stairs": [
+          {
+            "id": "terrace_stairs",
+            "x": 20,
+            "y": 3,
+            "run": 3,
+            "dir": "left"
+          }
+        ],
+        "ladders": [],
+        "buildings": [
+          {
+            "id": "lantern_rest",
+            "type": "inn",
+            "x": 64,
+            "y": 3,
+            "required": true,
+            "label": "The Lantern Rest",
+            "interiorStageId": "inn_lantern_rest",
+            "door": 3
+          },
+          {
+            "id": "tipsy_cog",
+            "type": "tavern",
+            "x": 55,
+            "y": 3,
+            "required": true,
+            "label": "The Tipsy Cog",
+            "interiorStageId": "tavern_tipsy_cog"
+          },
+          {
+            "id": "tinkers_workshop",
+            "type": "workshop",
+            "x": 11,
+            "y": 6,
+            "required": true,
+            "label": "Kaelen’s Workshop"
+          },
+          {
+            "id": "date_stall",
+            "type": "market_stall",
+            "x": 44,
+            "y": 1,
+            "required": false,
+            "chance": 70,
+            "label": "Date stall"
+          },
+          {
+            "id": "water_stall",
+            "type": "market_stall",
+            "x": 28,
+            "y": 1,
+            "required": false,
+            "chance": 60,
+            "label": "Water seller"
+          },
+          {
+            "id": "caravan_house",
+            "type": "house",
+            "x": 2,
+            "y": 3,
+            "required": false,
+            "chance": 50,
+            "label": "Caravan house",
+            "door": 2
+          }
+        ],
+        "landmarks": [
+          {
+            "id": "fountain_of_yufe",
+            "key": "trigs_fountain_of_yufe",
+            "x": 34,
+            "y": 1,
+            "required": true
+          }
+        ],
+        "spots": [
+          {
+            "id": "kaelen",
+            "kind": "npc",
+            "x": 10,
+            "y": 6,
+            "label": "Kaelen at the workshop",
+            "params": {
+              "npcId": "npc_dune_tinker",
+              "required": true,
+              "chance": 100,
+              "weight": 1
+            }
+          },
+          {
+            "id": "stall_vendor_a",
+            "kind": "npc",
+            "x": 43,
+            "y": 1,
+            "label": "Vendor — date stall",
+            "params": {
+              "required": false,
+              "chance": 80,
+              "group": "vendor",
+              "weight": 1
+            }
+          },
+          {
+            "id": "terrace_perch",
+            "kind": "perch",
+            "x": 6,
+            "y": 6,
+            "label": "Terrace rail (overhears the market)",
+            "params": {}
+          }
+        ],
+        "exits": [
+          {
+            "id": "left_road",
+            "side": "right",
+            "y": 3,
+            "required": true
+          },
+          {
+            "id": "right_road",
+            "side": "left",
+            "y": 3,
+            "required": true
+          }
+        ],
+        "canBeMirrored": true,
+        "props": [
+          {
+            "id": "lantern_rest_lamp",
+            "placeableId": "iron_lamp_post",
+            "x": 63.5,
+            "y": 3,
+            "depth": "back",
+            "flip": true
+          },
+          {
+            "id": "tipsy_cog_sign",
+            "placeableId": "tavern_sign",
+            "x": 57.25,
+            "y": 3,
+            "depth": "back",
+            "lift": 2.25,
+            "flip": true
+          },
+          {
+            "id": "tipsy_cog_barrel",
+            "placeableId": "oak_barrel",
+            "x": 59.75,
+            "y": 3,
+            "depth": "back",
+            "flip": true
+          },
+          {
+            "id": "square_bench",
+            "placeableId": "street_bench",
+            "x": 41.5,
+            "y": 1,
+            "depth": "street",
+            "flip": true
+          },
+          {
+            "id": "square_notices",
+            "placeableId": "town_notice_board",
+            "x": 33.5,
+            "y": 1,
+            "depth": "back",
+            "flip": true
+          },
+          {
+            "id": "terrace_lamp",
+            "placeableId": "iron_lamp_post",
+            "x": 8.5,
+            "y": 6,
+            "depth": "street",
+            "flip": true
+          },
+          {
+            "id": "market_bunting",
+            "placeableId": "festival_bunting",
+            "x": 50.5,
+            "y": 3,
+            "depth": "back",
+            "lift": 3,
+            "flip": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "town_mid",
+      "role": "mid",
+      "state": "active",
+      "roomId": "z2_1",
+      "gateX": -8.54,
+      "townId": "town_rime_outpost",
+      "layoutId": "rime_outpost",
+      "seed": "LOOP_1|town|mid",
+      "mirrored": true,
+      "layout": {
+        "schemaVersion": 1,
+        "id": "rime_outpost",
+        "name": "Rime Outpost",
+        "status": "draft",
+        "townId": "town_rime_outpost",
+        "biomeId": "tundra",
+        "tags": [
+          "tundra",
+          "outpost",
+          "castle"
+        ],
+        "lore": [
+          {
+            "id": "rime_bell",
+            "text": "The Frost Bell rings a day before every storm; nobody has ever seen who rings it."
+          },
+          {
+            "id": "rime_castle",
+            "text": "The outpost grew at the foot of Highcrest’s gate, where travellers wait to be let in."
+          }
+        ],
+        "size": {
+          "width": 72,
+          "height": 18
+        },
+        "groundTerrain": "snow",
+        "ground": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "platforms": [
+          {
+            "id": "rampart_walk",
+            "x": 0,
+            "y": 12,
+            "w": 8,
+            "material": "stone"
+          }
+        ],
+        "stairs": [],
+        "ladders": [
+          {
+            "id": "rampart_ladder",
+            "x": 6,
+            "y0": 3,
+            "y1": 12
+          }
+        ],
+        "buildings": [
+          {
+            "id": "rime_inn",
+            "type": "inn",
+            "x": 62,
+            "y": 3,
+            "required": true,
+            "label": "The Lantern Rest",
+            "interiorStageId": "inn_lantern_rest",
+            "door": 3
+          },
+          {
+            "id": "chronicle_house",
+            "type": "chapel",
+            "x": 35,
+            "y": 3,
+            "required": true,
+            "label": "Chronicle House"
+          },
+          {
+            "id": "highcrest_gate",
+            "type": "castle_gate",
+            "x": 8,
+            "y": 3,
+            "required": true,
+            "label": "Highcrest Castle gate",
+            "interiorStageId": "castle_highcrest",
+            "door": 4
+          },
+          {
+            "id": "bone_house_1",
+            "type": "house",
+            "x": 56,
+            "y": 3,
+            "required": false,
+            "chance": 50,
+            "label": "Bone-frame house",
+            "door": 2
+          },
+          {
+            "id": "fur_trader",
+            "type": "shop",
+            "x": 43,
+            "y": 3,
+            "required": false,
+            "chance": 70,
+            "label": "Fur trader"
+          }
+        ],
+        "landmarks": [
+          {
+            "id": "frost_bell",
+            "key": "frost_bell",
+            "x": 25,
+            "y": 3,
+            "required": true
+          }
+        ],
+        "spots": [
+          {
+            "id": "vespera",
+            "kind": "npc",
+            "x": 34,
+            "y": 3,
+            "label": "Vespera at the Chronicle House",
+            "params": {
+              "npcId": "npc_rime_seer",
+              "required": true,
+              "chance": 100,
+              "weight": 1
+            }
+          },
+          {
+            "id": "gate_herald",
+            "kind": "npc",
+            "x": 17,
+            "y": 3,
+            "label": "Herald at the castle gate",
+            "params": {
+              "required": true,
+              "chance": 100,
+              "weight": 1
+            }
+          },
+          {
+            "id": "rampart_perch",
+            "kind": "perch",
+            "x": 1,
+            "y": 12,
+            "label": "Rampart (overhears the gate)",
+            "params": {}
+          }
+        ],
+        "exits": [
+          {
+            "id": "left_road",
+            "side": "right",
+            "y": 3,
+            "required": true
+          },
+          {
+            "id": "right_road",
+            "side": "left",
+            "y": 3,
+            "required": true
+          }
+        ],
+        "canBeMirrored": true
+      }
+    },
+    {
+      "id": "town_late",
+      "role": "late",
+      "state": "ruined",
+      "roomId": "z3_3",
+      "gateX": -57.72,
+      "townId": "town_canopy_hearth",
+      "layoutId": "canopy_hearth",
+      "seed": "LOOP_1|town|late",
+      "mirrored": false,
+      "layout": {
+        "schemaVersion": 1,
+        "id": "canopy_hearth",
+        "name": "Canopy Hearth",
+        "status": "draft",
+        "townId": "town_canopy_hearth",
+        "biomeId": "forest",
+        "tags": [
+          "forest",
+          "tree_town",
+          "canopy"
+        ],
+        "lore": [
+          {
+            "id": "canopy_val",
+            "text": "The Statue of Val faces the canopy stairs, so that whoever climbs them is watched over."
+          },
+          {
+            "id": "canopy_walkways",
+            "text": "Canopy Hearth’s walkways are re-tied every spring; the knots are older than the town."
+          }
+        ],
+        "size": {
+          "width": 72,
+          "height": 18
+        },
+        "groundTerrain": "grass",
+        "ground": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "platforms": [
+          {
+            "id": "lower_canopy",
+            "x": 18,
+            "y": 7,
+            "w": 17,
+            "material": "wood"
+          },
+          {
+            "id": "upper_canopy",
+            "x": 35,
+            "y": 11,
+            "w": 14,
+            "material": "wood"
+          }
+        ],
+        "stairs": [
+          {
+            "id": "canopy_stairs",
+            "x": 31,
+            "y": 7,
+            "run": 4,
+            "dir": "right"
+          }
+        ],
+        "ladders": [
+          {
+            "id": "canopy_ladder",
+            "x": 18,
+            "y0": 2,
+            "y1": 7
+          }
+        ],
+        "buildings": [
+          {
+            "id": "root_archive",
+            "type": "chapel",
+            "x": 22,
+            "y": 7,
+            "required": true,
+            "label": "The Root Archive"
+          },
+          {
+            "id": "hearth_tavern",
+            "type": "tavern",
+            "x": 51,
+            "y": 2,
+            "required": true,
+            "label": "The Tipsy Cog",
+            "interiorStageId": "tavern_tipsy_cog"
+          },
+          {
+            "id": "tree_house_1",
+            "type": "house",
+            "x": 38,
+            "y": 11,
+            "required": false,
+            "chance": 60,
+            "label": "Tree-house"
+          },
+          {
+            "id": "herb_shop",
+            "type": "shop",
+            "x": 60,
+            "y": 2,
+            "required": false,
+            "chance": 70,
+            "label": "Herbalist"
+          },
+          {
+            "id": "lookout",
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "required": false,
+            "chance": 50,
+            "label": "Lookout"
+          },
+          {
+            "id": "stable",
+            "type": "stable",
+            "x": 65,
+            "y": 2,
+            "required": false,
+            "chance": 40,
+            "label": "Stag stable",
+            "w": 6
+          }
+        ],
+        "landmarks": [
+          {
+            "id": "statue_of_val",
+            "key": "statue_of_val",
+            "x": 8,
+            "y": 2,
+            "required": true
+          }
+        ],
+        "spots": [
+          {
+            "id": "sylva",
+            "kind": "npc",
+            "x": 28,
+            "y": 7,
+            "label": "Sylva at the archive",
+            "params": {
+              "npcId": "npc_grove_keeper",
+              "required": true,
+              "chance": 100,
+              "weight": 1
+            }
+          },
+          {
+            "id": "statue_keeper",
+            "kind": "npc",
+            "x": 12,
+            "y": 2,
+            "label": "Caretaker by the statue",
+            "params": {
+              "required": false,
+              "chance": 50,
+              "weight": 1
+            }
+          },
+          {
+            "id": "canopy_perch",
+            "kind": "perch",
+            "x": 48,
+            "y": 11,
+            "label": "Upper walkway end (overhears the tavern)",
+            "params": {}
+          }
+        ],
+        "exits": [
+          {
+            "id": "left_road",
+            "side": "left",
+            "y": 2,
+            "required": true
+          },
+          {
+            "id": "right_road",
+            "side": "right",
+            "y": 2,
+            "required": true
+          }
+        ],
+        "canBeMirrored": true
+      }
+    }
+  ],
+  "spawns": {
+    "player": {
+      "roomId": "z0_0",
+      "x": 9.65,
+      "z": 6
+    },
+    "boss": {
+      "roomId": "z4_1",
+      "x": -30.8,
+      "z": 78
+    },
+    "combat": [
+      {
+        "slot": 0,
+        "roomId": "z0_1",
+        "x": 27.87,
+        "z": 6
+      },
+      {
+        "slot": 1,
+        "roomId": "z3_1",
+        "x": -25.11,
+        "z": 60
+      }
+    ]
+  },
+  "npcs": [
+    {
+      "id": "npc_town_start_kaelen",
+      "npcId": "npc_dune_tinker",
+      "roomId": "z0_0",
+      "kind": "town",
+      "townId": "town_start",
+      "spotId": "kaelen",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_town_start_stall_vendor_a",
+      "npcId": null,
+      "roomId": "z0_0",
+      "kind": "town",
+      "townId": "town_start",
+      "spotId": "stall_vendor_a",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_town_mid_vespera",
+      "npcId": "npc_rime_seer",
+      "roomId": "z2_1",
+      "kind": "town",
+      "townId": "town_mid",
+      "spotId": "vespera",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_town_mid_gate_herald",
+      "npcId": null,
+      "roomId": "z2_1",
+      "kind": "town",
+      "townId": "town_mid",
+      "spotId": "gate_herald",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_town_late_sylva",
+      "npcId": "npc_grove_keeper",
+      "roomId": "z3_3",
+      "kind": "town",
+      "townId": "town_late",
+      "spotId": "sylva",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_town_late_statue_keeper",
+      "npcId": null,
+      "roomId": "z3_3",
+      "kind": "town",
+      "townId": "town_late",
+      "spotId": "statue_keeper",
+      "clusterId": null,
+      "stageId": null,
+      "anchorId": null,
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_row_1_weary_traveler",
+      "npcId": "npc_forge_smith",
+      "roomId": "z1_0",
+      "kind": "stage",
+      "townId": null,
+      "spotId": null,
+      "clusterId": "row_1",
+      "stageId": "sunlit_glade",
+      "anchorId": "weary_traveler",
+      "scenarioId": null,
+      "when": null,
+      "wanderer": true
+    },
+    {
+      "id": "npc_row_1_scenario",
+      "npcId": "wandering_chronicler",
+      "roomId": "z1_0",
+      "kind": "scenario",
+      "townId": null,
+      "spotId": null,
+      "clusterId": "row_1",
+      "stageId": "sunlit_glade",
+      "anchorId": null,
+      "scenarioId": "glade_weary_traveler",
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_pocket_0_elder_riddle_clearing",
+      "npcId": null,
+      "roomId": "pk0",
+      "kind": "stage",
+      "townId": null,
+      "spotId": null,
+      "clusterId": "pocket_0",
+      "stageId": "elder_bough",
+      "anchorId": "elder_riddle_clearing",
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_pocket_0_scenario",
+      "npcId": "elder_bough_spirit",
+      "roomId": "pk0",
+      "kind": "scenario",
+      "townId": null,
+      "spotId": null,
+      "clusterId": "pocket_0",
+      "stageId": "elder_bough",
+      "anchorId": null,
+      "scenarioId": "elder_cataclysm_grumble",
+      "when": null,
+      "wanderer": false
+    },
+    {
+      "id": "npc_pocket_1_bridge_stanchion",
+      "npcId": null,
+      "roomId": "pk1",
+      "kind": "stage",
+      "townId": null,
+      "spotId": null,
+      "clusterId": "pocket_1",
+      "stageId": "windgap_crossing",
+      "anchorId": "bridge_stanchion",
+      "scenarioId": null,
+      "when": null,
+      "wanderer": false
+    }
+  ],
+  "items": [
+    {
+      "itemId": "clockwork_spinner",
+      "keyTag": "wind_up_mechanism",
+      "roomId": "pk1"
+    },
+    {
+      "itemId": "wind_bellows",
+      "keyTag": "clear_sand",
+      "roomId": "pk0"
+    },
+    {
+      "itemId": "ricochet_shield",
+      "keyTag": "hit_distant_switch",
+      "roomId": "z3_2"
+    }
+  ],
+  "obstacles": [
+    {
+      "connectionId": "p_z1_2_pk1",
+      "roomId": "pk1",
+      "keyTag": "hit_distant_switch",
+      "itemId": "ricochet_shield",
+      "keyRoomId": "z3_2",
+      "placeableId": null
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "desert_boulder",
+      "biomeId": "desert",
+      "roomId": "z0_0",
+      "initialState": "intact_boulder"
+    }
+  ],
+  "progression": {
+    "ok": true,
+    "criticalPath": [
+      {
+        "kind": "reach",
+        "roomId": "z4_1",
+        "actionId": null,
+        "keyTag": null
+      }
+    ],
+    "completionPath": [
+      {
+        "kind": "pickup_key",
+        "roomId": "pk0",
+        "actionId": "item:wind_bellows",
+        "keyTag": "clear_sand"
+      },
+      {
+        "kind": "reach",
+        "roomId": "pk0",
+        "actionId": null,
+        "keyTag": null
+      },
+      {
+        "kind": "pickup_key",
+        "roomId": "z3_2",
+        "actionId": "item:ricochet_shield",
+        "keyTag": "hit_distant_switch"
+      },
+      {
+        "kind": "clear_obstacle",
+        "roomId": "z1_2",
+        "actionId": "obstacle:p_z1_2_pk1",
+        "keyTag": "hit_distant_switch"
+      },
+      {
+        "kind": "pickup_key",
+        "roomId": "pk1",
+        "actionId": "item:clockwork_spinner",
+        "keyTag": "wind_up_mechanism"
+      },
+      {
+        "kind": "reach",
+        "roomId": "pk1",
+        "actionId": null,
+        "keyTag": null
+      },
+      {
+        "kind": "reach",
+        "roomId": "z4_1",
+        "actionId": null,
+        "keyTag": null
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "area",
+      "ok": true
+    },
+    {
+      "id": "rows",
+      "ok": true
+    },
+    {
+      "id": "pockets",
+      "ok": true
+    },
+    {
+      "id": "boss",
+      "ok": true
+    },
+    {
+      "id": "widths",
+      "ok": true
+    },
+    {
+      "id": "gap",
+      "ok": true
+    },
+    {
+      "id": "margin",
+      "ok": true
+    },
+    {
+      "id": "towns",
+      "ok": true
+    },
+    {
+      "id": "monuments",
+      "ok": true
+    },
+    {
+      "id": "combat",
+      "ok": true
+    },
+    {
+      "id": "biomes",
+      "ok": true
+    },
+    {
+      "id": "progression",
+      "ok": true
+    }
+  ]
+}

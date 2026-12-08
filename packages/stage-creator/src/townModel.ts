@@ -420,6 +420,27 @@ export function validateTown(town: Loose, defs: Loose, refs?: Loose): Loose {
       if (rangesOverlap(a.x0, a.x1, b.x0, b.x1) && rangesOverlap(a.y0, a.y1, b.y0, b.y1)) err(b.path, b.label + ' overlaps ' + a.label);
     }
   }
+  // placeables placed in the town (Stage Studio → Items)
+  if (town.props !== undefined) {
+    if (!Array.isArray(town.props)) err('props', 'props must be a list');
+    else {
+      const placeables = ids('placeables');
+      const seenProps: Loose = {};
+      town.props.forEach((p: Loose, i: number) => {
+        const path = 'props[' + i + ']';
+        if (!p || !townSlug(p.id)) return err(path, 'props: id must be a slug');
+        if (seenProps[p.id]) return err(path, 'props: duplicate id "' + p.id + '"');
+        seenProps[p.id] = true;
+        if (typeof p.placeableId !== 'string' || !p.placeableId) return err(path, 'prop ' + p.id + ' needs a placeableId');
+        if (placeables && placeables.indexOf(p.placeableId) < 0) warn(path, 'prop ' + p.id + ' uses unknown placeable "' + p.placeableId + '"');
+        if (typeof p.x !== 'number' || !(p.x >= 0 && p.x < W) || !Number.isInteger(p.y)) return err(path, 'prop ' + p.id + ' needs x (0…' + W + ') and a whole-number y');
+        if (!hasSurface(surfaces, Math.floor(p.x), p.y)) err(path, 'prop ' + p.id + ' is not standing on a surface at column ' + Math.floor(p.x) + ' (height ' + p.y + ')');
+        if (p.depth !== undefined && ['back', 'street', 'front'].indexOf(p.depth) < 0) err(path, 'prop depth must be back, street or front');
+        if (p.lift !== undefined && (typeof p.lift !== 'number' || p.lift < 0 || p.lift > H)) err(path, 'prop lift must be 0…' + H + ' bricks');
+        if (p.chance !== undefined && (!Number.isInteger(p.chance) || p.chance < 0 || p.chance > 100)) err(path, 'prop chance must be 0–100');
+      });
+    }
+  }
   // spots
   const npcs = ids('npcs');
   town.spots.forEach((s: Loose, i: number) => {
@@ -499,6 +520,13 @@ export function mirrorTown(town: Loose, defs: Loose): Loose {
   for (const l of t.landmarks) l.x = W - l.x - landmarkBox(defs, l).w;
   for (const s of t.spots) s.x = W - 1 - s.x;
   for (const e of t.exits) e.side = e.side === 'left' ? 'right' : 'left';
+  if (Array.isArray(t.props)) for (const p of t.props) {
+    if (!p) continue;
+    p.x = W - p.x;
+    if (Math.abs(p.x - Math.round(p.x)) < 1e-9 && p.x >= W) p.x = W - 0.5;
+    if (p.flip) delete p.flip;
+    else p.flip = true;
+  }
   return t;
 }
 

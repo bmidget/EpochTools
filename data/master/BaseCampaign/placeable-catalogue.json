@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "brickUnits": 1.2,
+  "contexts": [
+    { "id": "world", "label": "In-world", "enabled": true, "description": "Overworld stages and monuments (Stage Creator areas)." },
+    { "id": "town", "label": "In-town", "enabled": true, "description": "2D side-view town layouts (streets, terraces, facades)." },
+    { "id": "building", "label": "In-building", "enabled": false, "description": "Interior stages (taverns, inns, castles). Planned." },
+    { "id": "cave", "label": "In-cave", "enabled": false, "description": "Cave stages. Planned." }
+  ],
+  "categories": [
+    { "id": "light", "label": "Light", "icon": "💡" },
+    { "id": "container", "label": "Container", "icon": "📦" },
+    { "id": "furniture", "label": "Furniture", "icon": "🪑" },
+    { "id": "fence", "label": "Fence & wall", "icon": "🚧" },
+    { "id": "sign", "label": "Sign", "icon": "🪧" },
+    { "id": "market", "label": "Market", "icon": "🛒" },
+    { "id": "vehicle", "label": "Vehicle", "icon": "🛞" },
+    { "id": "camp", "label": "Camp", "icon": "🏕" },
+    { "id": "marker", "label": "Marker & grave", "icon": "🪦" },
+    { "id": "decor", "label": "Decor", "icon": "🌼" },
+    { "id": "mechanism", "label": "Mechanism", "icon": "⚙" },
+    { "id": "obstacle", "label": "Obstacle", "icon": "🪨" },
+    { "id": "water", "label": "Water", "icon": "💧" }
+  ],
+  "interactionKinds": [
+    {
+      "id": "readable",
+      "label": "Readable",
+      "icon": "📜",
+      "description": "Signs, notice boards, gravestones: the player reads a short text (or a lore fact).",
+      "params": {
+        "text": { "type": "text", "label": "Text", "required": true, "hint": "What the player reads. Keep it short." },
+        "loreId": { "type": "string", "label": "Lore fact id", "hint": "Optional: a stage / town lore fact this reveals." }
+      },
+      "states": [],
+      "visualStates": false,
+      "animation": "look_around",
+      "handoff": { "townSpot": "perch" }
+    },
+    {
+      "id": "loot",
+      "label": "Loot container",
+      "icon": "🎁",
+      "description": "A chest, crate or cache the player opens once. The game picks the contents by tier.",
+      "params": {
+        "tier": { "type": "int", "label": "Tier", "min": 1, "max": 3, "default": 1, "required": true },
+        "rewardCardId": { "type": "ref", "ref": "cards", "label": "Fixed reward card", "hint": "Optional: always gives this card." }
+      },
+      "states": ["closed", "open"],
+      "visualStates": true,
+      "animation": "open_chest",
+      "handoff": { "hotspot": "loot", "prefab": "chest", "puppetProp": "treasure_chest" },
+      "oneShot": true
+    },
+    {
+      "id": "pickup",
+      "label": "Pick-up",
+      "icon": "✋",
+      "description": "Something lying around that the player takes (an item, a card, a key).",
+      "params": {
+        "itemId": { "type": "ref", "ref": "items", "label": "Item" },
+        "rewardCardId": { "type": "ref", "ref": "cards", "label": "Card" }
+      },
+      "states": ["present", "taken"],
+      "visualStates": false,
+      "animation": "pick_up",
+      "oneShot": true
+    },
+    {
+      "id": "rest",
+      "label": "Rest point",
+      "icon": "🔥",
+      "description": "Campfires, benches by a hearth: resting restores HP (and may scrub Corruption).",
+      "params": {
+        "restoresHp": { "type": "bool", "label": "Restores HP", "default": true },
+        "scrubsCorruption": { "type": "bool", "label": "Scrubs Corruption", "default": false }
+      },
+      "states": [],
+      "visualStates": false,
+      "animation": "idle",
+      "handoff": { "hotspot": "safe_rest" }
+    },
+    {
+      "id": "perch",
+      "label": "Eavesdrop perch",
+      "icon": "👂",
+      "description": "A bench, barrel or rail the player sits on to overhear a nearby conversation (town perches).",
+      "params": {
+        "overhears": { "type": "text", "label": "What can be overheard", "hint": "A note for the writers / the game (conversation id or summary)." }
+      },
+      "states": [],
+      "visualStates": false,
+      "animation": "idle",
+      "handoff": { "townSpot": "perch" }
+    },
+    {
+      "id": "switch",
+      "label": "Switch / lever",
+      "icon": "🎚",
+      "description": "A lever or wall switch. Pulling it (or hitting it with an item) sets flags / fires an event.",
+      "params": {
+        "reach": { "type": "enum", "label": "Operated by", "options": ["hand", "item"], "default": "hand" },
+        "requiredKeyTag": { "type": "ref", "ref": "keyTags", "label": "Item key tag", "requiredWhen": { "reach": "item" }, "hint": "e.g. hit_distant_switch (Ricochet Shield)." }
+      },
+      "states": ["up", "down"],
+      "visualStates": true,
+      "animation": "press_switch",
+      "handoff": { "prefab": "lever" },
+      "needsTrigger": true
+    },
+    {
+      "id": "trigger",
+      "label": "Use → trigger",
+      "icon": "⚡",
+      "description": "Using it fires its trigger: an event and / or flags (or game-defined behaviour in the note).",
+      "params": {},
+      "states": [],
+      "visualStates": false,
+      "animation": "press_switch",
+      "handoff": { "hotspot": "trigger_zone" },
+      "needsTrigger": true
+    },
+    {
+      "id": "obstacle",
+      "label": "Obstacle (item clears it)",
+      "icon": "🪨",
+      "description": "Sand, rubble, ice or brambles that block the way until an item with the key tag clears them.",
+      "params": {
+        "requiredKeyTag": { "type": "ref", "ref": "keyTags", "label": "Item key tag", "required": true, "hint": "e.g. clear_sand (Wind Bellows)." },
+        "blocks": { "type": "enum", "label": "Blocks", "options": ["path", "door", "stairs", "container"], "default": "path" }
+      },
+      "states": ["blocked", "cleared"],
+      "visualStates": true,
+      "animation": "pick_up",
+      "handoff": { "prefab": "blocked_path" }
+    },
+    {
+      "id": "pushable",
+      "label": "Pushable",
+      "icon": "➡",
+      "description": "Crates and boulders that slide one cell per push; in place they become a step.",
+      "params": {
+        "weight": { "type": "enum", "label": "Weight", "options": ["light", "heavy"], "default": "heavy", "hint": "heavy presses heavy pressure plates." }
+      },
+      "states": ["loose", "in_place"],
+      "visualStates": false,
+      "animation": "push",
+      "handoff": { "prefab": "crate" }
+    },
+    {
+      "id": "door",
+      "label": "Door / entrance",
+      "icon": "🚪",
+      "description": "A hatch, cave mouth or cellar door that leads into another stage.",
+      "params": {
+        "leadsTo": { "type": "ref", "ref": "stages", "label": "Leads to stage", "required": true },
+        "locked": { "type": "bool", "label": "Starts locked", "default": false },
+        "requiredKeyTag": { "type": "ref", "ref": "keyTags", "label": "Unlocks with key tag", "requiredWhen": { "locked": true } }
+      },
+      "states": ["closed", "open"],
+      "visualStates": true,
+      "animation": "open_door",
+      "handoff": { "prefab": "doorway", "puppetProp": "wooden_door" }
+    },
+    {
+      "id": "climb",
+      "label": "Climbable",
+      "icon": "🪜",
+      "description": "Ladders and vines the player climbs up and down.",
+      "params": {
+        "height": { "type": "int", "label": "Climb (bricks)", "min": 1, "max": 12, "default": 3, "required": true }
+      },
+      "states": [],
+      "visualStates": false,
+      "animation": "climb",
+      "handoff": { "prefab": "ladder" }
+    },
+    {
+      "id": "light",
+      "label": "Light",
+      "icon": "💡",
+      "description": "Lamps, torches and braziers. Lit by a flag (e.g. night) and / or toggled by the player.",
+      "params": {
+        "litWhenFlag": { "type": "flag", "label": "Lit while flag", "hint": "e.g. night — set by the game's day / night cycle." },
+        "toggle": { "type": "bool", "label": "Player can toggle", "default": false }
+      },
+      "states": ["lit", "unlit"],
+      "visualStates": true,
+      "animation": "press_switch"
+    },
+    {
+      "id": "shop",
+      "label": "Shop / vendor",
+      "icon": "🪙",
+      "description": "A counter or stall where an NPC trades. The trade itself is game-defined.",
+      "params": {
+        "npcId": { "type": "ref", "ref": "npcs", "label": "Vendor NPC" },
+        "note": { "type": "text", "label": "What it sells", "required": true }
+      },
+      "states": [],
+      "visualStates": false,
+      "animation": "talk",
+      "handoff": { "townSpot": "npc" }
+    },
+    {
+      "id": "transform",
+      "label": "Epoch transformation",
+      "icon": "⏳",
+      "description": "Acting on it with an item's key tag in one epoch changes what it is in a later epoch (landmarkTransformations).",
+      "params": {
+        "requiredKeyTag": { "type": "ref", "ref": "keyTags", "label": "Action key tag", "required": true },
+        "targetEpochId": { "type": "ref", "ref": "epochs", "label": "Changes in epoch", "required": true },
+        "toState": { "type": "string", "label": "Becomes", "required": true, "hint": "e.g. steam_geyser" }
+      },
+      "states": ["before", "after"],
+      "visualStates": true,
+      "animation": "pick_up"
+    }
+  ],
+  "townSlots": [
+    { "id": "street", "label": "Street", "description": "On the ground or a platform, in front of the facades, where no building stands." },
+    { "id": "beside_door", "label": "Beside a door", "description": "Next to a building's door (lamps, barrels, planters)." },
+    { "id": "facade", "label": "On a facade", "description": "Mounted on a building's front wall (hanging signs, lamps, banners)." },
+    { "id": "between_buildings", "label": "Between buildings", "description": "Gaps between neighbouring buildings (bunting, laundry lines, crates)." },
+    { "id": "terrace", "label": "Terrace", "description": "On platforms / terraces above the street." },
+    { "id": "foreground", "label": "Foreground", "description": "In front of the walking lane (fences, planters, low clutter)." }
+  ],
+  "mounts": [
+    { "id": "ground", "label": "Stands on the ground", "description": "Its base sits on a surface." },
+    { "id": "wall", "label": "Wall-mounted", "description": "Fixed to a facade, lifted above the surface." },
+    { "id": "hang", "label": "Hanging", "description": "Hangs between two anchors (bunting, lines) or from a bracket." },
+    { "id": "roof", "label": "On a roof", "description": "Sits on top of a building." }
+  ],
+  "nearTags": [
+    { "id": "path", "label": "Paths / roads" },
+    { "id": "door", "label": "Doors" },
+    { "id": "water", "label": "Water" },
+    { "id": "wall", "label": "Walls / cliffs" },
+    { "id": "building", "label": "Buildings" },
+    { "id": "entrance", "label": "Stage entrances" },
+    { "id": "camp", "label": "Camps / rest points" }
+  ],
+  "avoidTags": [
+    { "id": "water", "label": "Water" },
+    { "id": "entrance", "label": "Entrances" },
+    { "id": "action_zone", "label": "Combat action zones" },
+    { "id": "path", "label": "Paths / roads" },
+    { "id": "door", "label": "Doors" }
+  ],
+  "artStyle": {
+    "summary": "Paper Mario style papercraft: every item is a die-cut cardboard standee printed with flat paint.",
+    "rules": [
+      "Die-cut cardboard cutout look: one clean closed silhouette with a dark brown ink outline (about 1% of the image height).",
+      "Flat paint: 2–3 tones per material, simple ink detail lines, no gradients, no photo textures, no realistic lighting.",
+      "Front orthographic view, straight on, no perspective; the base of the object touches the bottom edge of the drawing.",
+      "Fully transparent background (PNG with alpha). If transparency is impossible, use pure flat white #FFFFFF and nothing else.",
+      "No cast shadow, no ground, no text labels, no frame, nothing else in the image.",
+      "Cute and chunky, slightly exaggerated proportions, readable at small sizes."
+    ]
+  }
+}

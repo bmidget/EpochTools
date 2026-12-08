@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "festival_bunting",
+  "name": "Festival Bunting",
+  "status": "draft",
+  "contexts": ["town"],
+  "category": "decor",
+  "tags": ["festival", "hang"],
+  "description": "A string of little painted flags hung between houses for market day.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [0.9, 1], "width": 3.6 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.5,
+    "trunk": 0,
+    "flip": true,
+    "procedural": { "archetype": "bunting", "params": { "flags": 9, "sag": 0.3 }, "palette": {}, "seed": "festival_bunting" }
+  },
+  "sideView": { "w": 3, "h": 1, "mount": "hang" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.5,
+    "bands": ["mid"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["building"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["between_buildings", "facade"] }
+  },
+  "interaction": null,
+  "requests": []
+}

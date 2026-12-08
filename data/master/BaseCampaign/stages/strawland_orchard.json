@@ -140,7 +140,8 @@
   "objects": [
     {
       "id": "weathered_farmhouse",
-      "type": "house",
+      "type": "special",
+      "key": "orchard_farmhouse",
       "label": "Weathered farmhouse",
       "x": 19,
       "y": 2,
@@ -161,6 +162,19 @@
       "d": 1,
       "height": 3,
       "facing": "west",
+      "locked": true
+    },
+    {
+      "id": "tilted_headstone",
+      "type": "special",
+      "key": "orchard_headstone",
+      "label": "Tilted headstone",
+      "x": 6,
+      "y": 4,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
       "locked": true
     }
   ],

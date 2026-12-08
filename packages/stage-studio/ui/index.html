@@ -3,12 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <title>EpochDeckbuilder — Stage &amp; Biome Foliage Workbench</title>
+  <meta name="description" content="Stage Studio: biome foliage, in-world and in-town items (placeables), and world objects on the papercraft stage." />
+  <script>
+    try { if (localStorage.getItem('stageStudio.mode') === 'objects') document.documentElement.classList.add('boot-objects'); } catch (e) { /* ignore */ }
+  </script>
   <link rel="stylesheet" href="/ui/app.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-title">
       <h1>Stage &amp; Biome Foliage Workbench</h1>
+      <span id="modeSwitch" class="seg mode-switch" role="tablist" aria-label="Workbench mode" title="Switch between foliage, items (placeables), and world objects">
+        <button id="modeFoliage" type="button" class="seg-btn mode-btn on" data-mode="foliage" role="tab">&#127807; Foliage</button>
+        <button id="modeItems" type="button" class="seg-btn mode-btn" data-mode="items" role="tab">&#128230; Items</button>
+        <button id="modeObjects" type="button" class="seg-btn mode-btn" data-mode="objects" role="tab">&#127963; World Objects</button>
+      </span>
       <span id="hotReloadBadge" class="badge">Hot Reload: Connecting…</span>
     </div>
     <div class="topbar-controls">
@@ -18,20 +27,78 @@
       <label>Epoch
         <select id="epochSelect"></select>
       </label>
-      <label>Seed
+      <label class="foliage-only">Seed
         <input id="seedInput" class="seed-input" value="SEED_1" spellcheck="false" />
         <button id="reseedBtn" type="button" class="ghost icon" title="New random seed">&#127922;</button>
       </label>
-      <span id="sourceChip" class="chip" title="Where the loaded foliage.json came from">—</span>
-      <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
-      <button id="revertBtn" type="button" class="ghost" disabled title="Discard unsaved edits">Revert</button>
-      <button id="saveBtn" type="button" disabled title="Save to data/playground/stage/foliage.json (Ctrl+S)">Save Foliage</button>
+      <span id="foliageControls" class="tb-group foliage-only">
+        <span id="sourceChip" class="chip" title="Where the loaded foliage.json came from">—</span>
+        <span id="dirtyChip" class="chip dirty" hidden>● Unsaved</span>
+        <button id="revertBtn" type="button" class="ghost" disabled title="Discard unsaved edits">Revert</button>
+        <button id="saveBtn" type="button" disabled title="Save to data/playground/stage/foliage.json (Ctrl+S)">Save Foliage</button>
+      </span>
+      <span id="objSourceChip" class="chip objects-only" title="Where world-objects.json came from">—</span>
+      <span id="objDirtyChip" class="chip dirty objects-only" hidden>● Unsaved</span>
+      <button id="objRevertBtn" type="button" class="ghost objects-only" disabled title="Discard unsaved world-object edits">Revert</button>
+      <button id="objSaveBtn" type="button" class="objects-only" disabled title="Save to data/playground/stage/world-objects.json (Ctrl+S)">Save Objects</button>
     </div>
   </header>
 
-  <main class="workspace">
+  <main class="workspace" id="workspace">
+    <aside class="items-library" id="itemsLibrary" hidden></aside>
+    <aside class="library objects-only" id="objLibrary" aria-label="World object library">
+      <div class="lib-head">
+        <input id="objSearch" class="text" type="search" placeholder="Search objects, keys, monuments…" spellcheck="false" />
+        <div class="lib-tabs seg" id="objLibTabs">
+          <button type="button" class="seg-btn on" data-view="library">Library</button>
+          <button type="button" class="seg-btn" data-view="coverage">Coverage</button>
+        </div>
+      </div>
+      <div id="objFilters" class="lib-filters"></div>
+      <div class="lib-new">
+        <button id="objNewBtn" type="button" class="ghost small" title="Create a world object">+ New object</button>
+        <button id="objBakeAllBtn" type="button" class="ghost small" title="Bake PNGs of every object shown (Unity export input)">Bake all</button>
+        <span id="objCount" class="muted"></span>
+      </div>
+      <div id="objNewMenu" class="new-menu" hidden></div>
+      <div id="objList" class="obj-list"></div>
+    </aside>
     <section class="stage-col">
-      <div class="preview-toolbar">
+      <div class="preview-toolbar scene-toolbar" id="sceneToolbar">
+        <span class="tb-label">Scene</span>
+        <span id="sceneSwitch" class="seg" title="Wild = the biome arena · Town = a side-view town layout (Stage Creator /towns)">
+          <button type="button" class="seg-btn on" data-scene="wild">Wild</button>
+          <button type="button" class="seg-btn" data-scene="town">Town</button>
+        </span>
+        <select id="townSelect" hidden title="Town layout (towns/&lt;id&gt;.json)"></select>
+        <span class="tb-sep"></span>
+        <label class="tb-check" title="Show items (placeables) on the stage"><input type="checkbox" id="itemsToggle" checked /> Items</label>
+        <label class="tb-check" title="Include draft items (production items always show)"><input type="checkbox" id="draftsToggle" checked /> Drafts</label>
+        <label class="tb-check" title="Outline drafts with a dashed amber box"><input type="checkbox" id="markDraftsToggle" checked /> Mark drafts</label>
+        <span id="townOptions" class="tb-group" hidden>
+          <span class="tb-sep"></span>
+          <label class="tb-check" title="Fill the town's slots from the items' placement rules and dressing.json (by seed)"><input type="checkbox" id="autoDressToggle" /> Auto-dress</label>
+          <label class="tb-check" title="Apply rollTown: optional buildings / props appear by chance (seed)"><input type="checkbox" id="rollTownToggle" /> Roll town</label>
+          <label class="tb-check" title="Building, monument and exit labels"><input type="checkbox" id="labelsToggle" checked /> Labels</label>
+          <label class="tb-label" title="Scroll along the street (or use the mouse wheel)">Street <input type="range" id="townScroll" min="0" max="100" step="0.25" value="0" /></label>
+          <label class="tb-label" title="Zoom (Ctrl + wheel)">Zoom <input type="range" id="townZoom" min="14" max="60" step="1" value="30" /></label>
+        </span>
+      </div>
+      <div class="preview-toolbar objects-only" id="objToolbar">
+        <span class="tb-label">Object</span>
+        <b id="objTbName" class="tb-name">—</b>
+        <span class="tb-sep"></span>
+        <label class="tb-label">State <select id="objStateSelect"></select></label>
+        <button id="objCompareBtn" type="button" class="ghost toggle" title="Show the three epochs side by side">&#8942;&#8942;&#8942; Compare epochs</button>
+        <button id="objNightBtn" type="button" class="ghost toggle" title="Night: lanterns, fires and glows light up">&#9790; Night</button>
+        <label class="tb-check" title="1-brick floor grid and the footprint"><input type="checkbox" id="objGridToggle" checked /> Grid</label>
+        <label class="tb-check" title="Mortimer beside the object for scale"><input type="checkbox" id="objScaleToggle" checked /> Scale</label>
+        <label class="tb-check" title="Show the biome foliage and set pieces around it"><input type="checkbox" id="objSceneToggle" /> Scene</label>
+        <label class="tb-check" title="Show it indoors: plank floor and a back wall (on by default for furniture)"><input type="checkbox" id="objInteriorToggle" /> Interior</label>
+        <span class="tb-sep"></span>
+        <button id="objPlaceBtn" type="button" class="ghost" title="Place this object in the foliage scene (click the floor; Shift-click for several)">+ Place in scene</button>
+      </div>
+      <div class="preview-toolbar foliage-only">
         <button id="windToggle" type="button" class="ghost toggle on" title="Pause / play the wind">&#9646;&#9646; Wind</button>
         <span class="tb-sep"></span>
         <span class="tb-label">Bands</span>
@@ -62,7 +129,10 @@
       </div>
     </section>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar objects-only" id="objSidebar" aria-label="World object editor"></aside>
+
+    <aside class="sidebar foliage-only" id="sidebar">
+      <div id="itemsPanel" class="items-panel" hidden></div>
       <details class="panel" open id="windPanel">
         <summary><h2>Wind &amp; Variation</h2></summary>
         <div id="windFields" class="fields"></div>
@@ -84,9 +154,15 @@
     </aside>
   </main>
 
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" hidden></div>
+
   <script src="/ui/engine.js"></script>
   <script src="/ui/preview.js"></script>
   <script src="/ui/app.js"></script>
+  <script src="/ui/ai.js"></script>
+  <script src="/ui/items.js"></script>
+  <script type="module" src="/ui/objects.js"></script>
   <!--HOT_RELOAD-->
 </body>
 </html>

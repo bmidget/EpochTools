@@ -281,6 +281,38 @@
       "footprint": { "w": 2, "d": 1 },
       "height": 2,
       "blocksMovement": true
+    },
+    {
+      "id": "campfire",
+      "label": "Campfire",
+      "color": "#E07A3A",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
+    },
+    {
+      "id": "signpost",
+      "label": "Signpost",
+      "color": "#A77B52",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 2,
+      "blocksMovement": true
+    },
+    {
+      "id": "lantern_post",
+      "label": "Lantern post",
+      "color": "#F2C94C",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true
+    },
+    {
+      "id": "gravestone",
+      "label": "Gravestone",
+      "color": "#9C9A94",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true
     }
   ],
   "specialObjects": [
@@ -359,6 +391,78 @@
       "blocksMovement": true,
       "sideView": { "w": 3, "h": 6 },
       "description": "Rime Outpost’s monument: a bell of frostglass that rings before storms (proposed)."
+    },
+    {
+      "key": "glade_dig_spot",
+      "label": "Sparkling Dig-spot",
+      "color": "#C9A24D",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 0.5,
+      "blocksMovement": false,
+      "description": "The Sunlit Glade’s shovel dig-spot: a mound that glints while a relic is buried (needs the clear_sand key tag; game-defined reward)."
+    },
+    {
+      "key": "thunderfall_falls",
+      "label": "The Great Falls",
+      "color": "#6FB8E0",
+      "footprint": { "w": 6, "d": 2 },
+      "height": 8,
+      "blocksMovement": true,
+      "description": "Thunderfall Basin’s giant waterfall: pleated ribbons of water down the living cliff into the pool (look follows the epoch skin)."
+    },
+    {
+      "key": "thunderfall_alcove",
+      "label": "Hidden Alcove",
+      "color": "#5E6470",
+      "footprint": { "w": 3, "d": 1 },
+      "height": 3,
+      "blocksMovement": true,
+      "description": "The dry alcove behind the falls where the hermit trades; hidden behind the water until revealed (game-defined)."
+    },
+    {
+      "key": "windgap_ribbon_post",
+      "label": "Ribbon Post",
+      "color": "#D9483B",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true,
+      "description": "Windgap Crossing’s prayer-ribbon posts at the rope bridge ends; the ribbons whip in the wind."
+    },
+    {
+      "key": "orchard_farmhouse",
+      "label": "Weathered Farmhouse",
+      "color": "#7B6570",
+      "footprint": { "w": 4, "d": 3 },
+      "height": 4,
+      "blocksMovement": true,
+      "description": "Strawland Orchard’s boarded farmhouse: shut by day; at night the candle burns and the door opens (orchard:night, game-defined interior)."
+    },
+    {
+      "key": "orchard_headstone",
+      "label": "Tilted Headstone",
+      "color": "#9C9A94",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 1,
+      "blocksMovement": true,
+      "description": "The tilted headstone in the orchard graveyard where the weeping ghost appears."
+    },
+    {
+      "key": "harbor_bell",
+      "label": "Harbor Bell",
+      "color": "#C9A24D",
+      "footprint": { "w": 1, "d": 1 },
+      "height": 3,
+      "blocksMovement": true,
+      "description": "The Harbor’s bell at the end of the pier: ringing it calls the ship in (sets harbor:ship_docked, game-defined)."
+    },
+    {
+      "key": "harbor_pier",
+      "label": "The Long Pier",
+      "color": "#A9744F",
+      "footprint": { "w": 2, "d": 6 },
+      "height": 1,
+      "blocksMovement": false,
+      "description": "Visual skin for the Harbor’s long pier (the boards it stands on stay walkable)."
     }
   ],
   "hotspotTypes": [

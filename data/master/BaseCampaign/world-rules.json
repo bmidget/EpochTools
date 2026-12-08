@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "layout": {
+    "rowCount": 5,
+    "rowZones": [2, 4, 2, 4, 2],
+    "stageDepth": 12,
+    "rowSpacing": 6,
+    "zoneMinWidth": 11,
+    "zoneMaxWidth": 26,
+    "bossZoneWidth": 28,
+    "edgeMargin": 5.5,
+    "stageGap": 10,
+    "pocketsMin": 2,
+    "pocketsMaxExclusive": 3,
+    "pocketAttempts": 12,
+    "deadEndChance": 0.35,
+    "targetArea": [3600, 4400],
+    "layoutAttempts": 24
+  },
+  "biomes": {
+    "activeCount": 0,
+    "order": "shuffle"
+  },
+  "anchors": {
+    "combatZones": [
+      { "id": "early", "from": 0.15, "to": 0.45 },
+      { "id": "late", "from": 0.55, "to": 0.9 }
+    ]
+  },
+  "towns": {
+    "gates": [
+      { "role": "start", "at": 0, "state": "active" },
+      { "role": "mid", "at": 0.5, "state": "active" },
+      { "role": "late", "at": 0.85, "state": "ruined" }
+    ],
+    "match": ["townId", "layoutId", "biomeId"],
+    "mirrorChance": 0.5,
+    "requireProduction": false,
+    "rollProps": true
+  },
+  "content": {
+    "treasureChance": 0.5,
+    "obstacleChance": 0.6
+  },
+  "authored": {
+    "kinds": ["area"],
+    "requireProduction": true,
+    "maxMonuments": 4,
+    "priority": ["pocket", "row"],
+    "avoidTownClusters": true,
+    "brickSize": 1.2,
+    "mirrorChance": 0.5,
+    "rollScenarios": true
+  },
+  "verification": {
+    "maxIterations": 16
+  }
+}

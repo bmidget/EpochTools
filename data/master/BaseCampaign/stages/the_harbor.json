@@ -223,6 +223,32 @@
       "height": 4,
       "facing": "south",
       "locked": false
+    },
+    {
+      "id": "long_pier",
+      "type": "special",
+      "key": "harbor_pier",
+      "label": "The long pier",
+      "x": 13,
+      "y": 18,
+      "w": 3,
+      "d": 4,
+      "height": 1,
+      "facing": "south",
+      "locked": true
+    },
+    {
+      "id": "harbor_bell",
+      "type": "special",
+      "key": "harbor_bell",
+      "label": "Harbor bell",
+      "x": 15,
+      "y": 22,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "facing": "west",
+      "locked": true
     }
   ],
   "hotspots": [

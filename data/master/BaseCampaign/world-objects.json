@@ -1,0 +1,4614 @@
+{
+  "schemaVersion": 1,
+  "objects": [
+    {
+      "id": "crate",
+      "label": "Crate",
+      "category": "container",
+      "scope": "generic",
+      "status": "draft",
+      "description": "A chunky plank crate with a braced frame — harbor cargo, camp supplies, a pushable puzzle block.",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "crate",
+          "default": true
+        },
+        {
+          "catalogue": "prefabs",
+          "key": "crate",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "crate",
+        "params": {
+          "style": "planks",
+          "material": "wood"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Wicker basket",
+          "source": {
+            "type": "procedural",
+            "generator": "crate",
+            "params": {
+              "style": "basket",
+              "material": "wicker"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Wooden crate"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Cargo pod",
+          "source": {
+            "type": "procedural",
+            "generator": "crate",
+            "params": {
+              "style": "cargo",
+              "material": "metal"
+            }
+          },
+          "palette": {
+            "accent": "#F2C94C"
+          }
+        }
+      }
+    },
+    {
+      "id": "barrel",
+      "label": "Barrel",
+      "category": "container",
+      "scope": "generic",
+      "status": "draft",
+      "description": "A hooped barrel.",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "barrel",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "barrel",
+        "params": {
+          "style": "barrel",
+          "material": "wood"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Clay urn",
+          "source": {
+            "type": "procedural",
+            "generator": "barrel",
+            "params": {
+              "style": "urn",
+              "material": "clay",
+              "bulge": 0.2
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Barrel"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Fuel drum",
+          "source": {
+            "type": "procedural",
+            "generator": "barrel",
+            "params": {
+              "style": "drum",
+              "material": "metal"
+            }
+          },
+          "palette": {
+            "main": "#5E7F9A",
+            "accent": "#F2C94C"
+          }
+        }
+      }
+    },
+    {
+      "id": "fence",
+      "label": "Fence",
+      "category": "fence",
+      "scope": "generic",
+      "status": "draft",
+      "description": "One brick of fence: posts and rails.",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "fence",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.3,
+        "h": 0.9
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "fence",
+        "params": {
+          "style": "rail",
+          "material": "wood",
+          "posts": 2,
+          "rails": 2
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Stick fence",
+          "source": {
+            "type": "procedural",
+            "generator": "fence",
+            "params": {
+              "style": "stick",
+              "material": "log",
+              "posts": 3
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Rail fence"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Laser rail",
+          "source": {
+            "type": "procedural",
+            "generator": "fence",
+            "params": {
+              "style": "laser",
+              "material": "metal",
+              "posts": 2,
+              "rails": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "treasure_chest",
+      "label": "Treasure chest",
+      "category": "container",
+      "scope": "generic",
+      "status": "draft",
+      "description": "A banded chest with a rounded lid; opens to show the loot.",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "chest",
+          "default": true
+        },
+        {
+          "catalogue": "prefabs",
+          "key": "chest",
+          "default": true
+        },
+        {
+          "catalogue": "hotspotTypes",
+          "key": "loot",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "chest",
+        "params": {
+          "style": "chest",
+          "material": "darkwood",
+          "bands": 2
+        }
+      },
+      "states": [
+        {
+          "id": "closed",
+          "label": "Closed"
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "params": {
+            "open": 1
+          }
+        }
+      ],
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Log coffer",
+          "source": {
+            "type": "procedural",
+            "generator": "chest",
+            "params": {
+              "style": "coffer",
+              "material": "log",
+              "bands": 2
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Treasure chest"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Lockbox",
+          "source": {
+            "type": "procedural",
+            "generator": "chest",
+            "params": {
+              "style": "lockbox",
+              "material": "metal",
+              "bands": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "campfire",
+      "label": "Campfire",
+      "category": "light",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Where travellers rest: logs, a ring of stones and a crackling flame (rest points).",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "campfire",
+          "default": true
+        },
+        {
+          "catalogue": "hotspotTypes",
+          "key": "safe_rest",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "campfire",
+        "params": {
+          "style": "campfire",
+          "material": "log"
+        }
+      },
+      "states": [
+        {
+          "id": "lit",
+          "label": "Lit"
+        },
+        {
+          "id": "out",
+          "label": "Out",
+          "params": {
+            "lit": 0
+          }
+        }
+      ],
+      "motion": {
+        "flicker": 1
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Fire pit",
+          "source": {
+            "type": "procedural",
+            "generator": "campfire",
+            "params": {
+              "style": "pit",
+              "material": "log"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Campfire & cookpot"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Heat beacon",
+          "source": {
+            "type": "procedural",
+            "generator": "campfire",
+            "params": {
+              "style": "beacon",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "signpost",
+      "label": "Signpost",
+      "category": "marker",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Points the way out of a stage (entrances that lead somewhere).",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "signpost",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "signpost",
+        "params": {
+          "style": "post",
+          "material": "wood",
+          "arrows": 2
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Ochre-arrow cairn",
+          "source": {
+            "type": "procedural",
+            "generator": "signpost",
+            "params": {
+              "style": "cairn",
+              "material": "stone"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Wooden signpost"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Holo-sign",
+          "source": {
+            "type": "procedural",
+            "generator": "signpost",
+            "params": {
+              "style": "holo",
+              "material": "metal",
+              "arrows": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "lantern_post",
+      "label": "Lantern post",
+      "category": "light",
+      "scope": "generic",
+      "status": "draft",
+      "description": "A post with a hanging lantern; lights up at night.",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "lantern_post",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "lantern",
+        "params": {
+          "style": "lantern",
+          "material": "iron"
+        }
+      },
+      "states": [
+        {
+          "id": "lit",
+          "label": "Lit"
+        },
+        {
+          "id": "unlit",
+          "label": "Unlit",
+          "params": {
+            "lit": 0
+          }
+        }
+      ],
+      "motion": {
+        "flicker": 0.3
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Torch",
+          "source": {
+            "type": "procedural",
+            "generator": "lantern",
+            "params": {
+              "style": "torch",
+              "material": "log"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Lantern post"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Glow-lamp",
+          "source": {
+            "type": "procedural",
+            "generator": "lantern",
+            "params": {
+              "style": "glowlamp",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "big_rock",
+      "label": "Big rock",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "big_rock",
+          "default": true
+        },
+        {
+          "catalogue": "prefabs",
+          "key": "boulder",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "boulder",
+          "material": "stone",
+          "taper": 0
+        }
+      }
+    },
+    {
+      "id": "fallen_log",
+      "label": "Fallen log",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "fallen_log",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "forest",
+        "tundra",
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "log",
+        "params": {
+          "style": "log",
+          "material": "log",
+          "branches": 2,
+          "moss": 0.3
+        }
+      }
+    },
+    {
+      "id": "ruin_wall",
+      "label": "Ruin wall",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "ruin_wall",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 4,
+        "d": 1,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "ruin",
+        "params": {
+          "style": "blocks",
+          "material": "stone"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Barrow stones",
+          "source": {
+            "type": "procedural",
+            "generator": "ruin",
+            "params": {
+              "style": "barrow",
+              "material": "mossystone",
+              "moss": 0.5
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Ruined wall"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Collapsed bulkhead",
+          "source": {
+            "type": "procedural",
+            "generator": "ruin",
+            "params": {
+              "style": "bulkhead",
+              "material": "metal",
+              "moss": 0
+            }
+          },
+          "palette": {
+            "accent": "#F2C94C"
+          }
+        }
+      }
+    },
+    {
+      "id": "tent",
+      "label": "Tent",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "tent",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tent",
+        "params": {
+          "style": "canvas",
+          "material": "canvas"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide lean-to",
+          "source": {
+            "type": "procedural",
+            "generator": "tent",
+            "params": {
+              "style": "leanto",
+              "material": "hide"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Canvas tent"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Pop-up shelter",
+          "source": {
+            "type": "procedural",
+            "generator": "tent",
+            "params": {
+              "style": "pod",
+              "material": "metal",
+              "open": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "well",
+      "label": "Well",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "well",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 2.2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "well",
+        "params": {
+          "style": "stone",
+          "material": "stone"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Stone ring",
+          "source": {
+            "type": "procedural",
+            "generator": "well",
+            "params": {
+              "style": "stone",
+              "material": "mossystone",
+              "roof": false,
+              "bucket": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Well & winch"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Pump head",
+          "source": {
+            "type": "procedural",
+            "generator": "well",
+            "params": {
+              "style": "pump",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stalagmite",
+      "label": "Stalagmites",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "stalagmite",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1.6
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "cluster",
+        "params": {
+          "style": "stalagmites",
+          "material": "stone",
+          "count": 3,
+          "glow": 0
+        }
+      }
+    },
+    {
+      "id": "crystals",
+      "label": "Crystals",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "crystals",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1.2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "cluster",
+        "params": {
+          "style": "crystals",
+          "material": "crystal",
+          "count": 5,
+          "glow": 0.6
+        }
+      },
+      "emission": {
+        "color": "#C9B6FF",
+        "amount": 0.6
+      }
+    },
+    {
+      "id": "glow_mushrooms",
+      "label": "Glow mushrooms",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "mushrooms",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "cluster",
+        "params": {
+          "style": "mushrooms",
+          "material": "crystal",
+          "count": 4,
+          "glow": 0.8
+        }
+      },
+      "palette": {
+        "main": "#5FB8A6",
+        "light": "#EAF4EC",
+        "glow": "#5FF0D0"
+      },
+      "emission": {
+        "color": "#5FF0D0",
+        "amount": 0.6
+      }
+    },
+    {
+      "id": "rubble",
+      "label": "Rubble",
+      "category": "clutter",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "rubble",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "cluster",
+        "params": {
+          "style": "rubble",
+          "material": "stone",
+          "count": 5,
+          "glow": 0
+        }
+      }
+    },
+    {
+      "id": "stool",
+      "label": "Stool",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "stool",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "kind": "stool",
+          "material": "wood"
+        }
+      }
+    },
+    {
+      "id": "candles",
+      "label": "Candles",
+      "category": "light",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "candles",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "lantern",
+        "params": {
+          "style": "candles",
+          "material": "iron"
+        }
+      },
+      "motion": {
+        "flicker": 0.6
+      }
+    },
+    {
+      "id": "gravestone",
+      "label": "Gravestone",
+      "category": "marker",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "gravestone",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "headstone",
+          "material": "stone",
+          "carve": "cross",
+          "moss": 0.2,
+          "taper": 0
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Barrow stone",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "menhir",
+              "material": "mossystone",
+              "carve": "spirals",
+              "moss": 0.5
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Headstone"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Memorial plate",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "slab",
+              "material": "metal",
+              "carve": "panel",
+              "glow": 0.3,
+              "taper": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bed",
+      "label": "Bed",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "bed",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 2,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "wood",
+          "kind": "bed"
+        }
+      }
+    },
+    {
+      "id": "pillar",
+      "label": "Pillar",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "pillar",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 6
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "stone",
+          "kind": "pillar"
+        }
+      }
+    },
+    {
+      "id": "table",
+      "label": "Table",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "table",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "wood",
+          "kind": "table",
+          "glow": 0
+        }
+      }
+    },
+    {
+      "id": "long_table",
+      "label": "Long table",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "long_table",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 4,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "wood",
+          "kind": "long_table",
+          "glow": 0.6
+        }
+      },
+      "motion": {
+        "flicker": 0.5
+      }
+    },
+    {
+      "id": "wardrobe",
+      "label": "Wardrobe",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "wardrobe",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "darkwood",
+          "kind": "wardrobe"
+        }
+      }
+    },
+    {
+      "id": "bookshelf",
+      "label": "Bookshelf",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "bookshelf",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "darkwood",
+          "kind": "bookshelf"
+        }
+      }
+    },
+    {
+      "id": "altar",
+      "label": "Altar",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "altar",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "stone",
+          "kind": "altar",
+          "accentMaterial": "paint_blue"
+        }
+      }
+    },
+    {
+      "id": "fireplace",
+      "label": "Fireplace",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "fireplace",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "stone",
+          "kind": "fireplace",
+          "glow": 0.9
+        }
+      },
+      "motion": {
+        "flicker": 0.5
+      }
+    },
+    {
+      "id": "throne",
+      "label": "Throne",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "throne",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "darkwood",
+          "kind": "throne",
+          "accentMaterial": "paint_red"
+        }
+      }
+    },
+    {
+      "id": "bar_counter",
+      "label": "Bar counter",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "bar_counter",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 4,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "darkwood",
+          "kind": "counter"
+        }
+      }
+    },
+    {
+      "id": "kitchen_range",
+      "label": "Kitchen range",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "kitchen_range",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "iron",
+          "kind": "kitchen_range",
+          "glow": 0.7
+        }
+      },
+      "motion": {
+        "flicker": 0.5
+      }
+    },
+    {
+      "id": "reception_desk",
+      "label": "Reception desk",
+      "category": "furniture",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "reception_desk",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "furniture",
+        "params": {
+          "material": "wood",
+          "kind": "desk",
+          "glow": 0.5
+        }
+      },
+      "motion": {
+        "flicker": 0.5
+      }
+    },
+    {
+      "id": "house",
+      "label": "House",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "house",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false
+        }
+      },
+      "palette": {
+        "accent": "#C8553D"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Longhouse",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Cottage"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab homestead",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "warehouse",
+      "label": "Warehouse",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "warehouse",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 4,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "darkwood",
+          "boarded": false,
+          "chimney": false
+        }
+      },
+      "palette": {
+        "main": "#A77B52",
+        "accent": "#6E4A2E"
+      }
+    },
+    {
+      "id": "hut",
+      "label": "Hut",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "hut",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "longhouse",
+          "material": "log",
+          "chimney": false
+        }
+      }
+    },
+    {
+      "id": "tower",
+      "label": "Tower",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "tower",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 8
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tower",
+        "params": {
+          "style": "tower",
+          "material": "stone"
+        }
+      },
+      "palette": {
+        "accent": "#4F7CAC"
+      }
+    },
+    {
+      "id": "lighthouse",
+      "label": "Lighthouse",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "lighthouse",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 10
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tower",
+        "params": {
+          "style": "lighthouse",
+          "material": "stone",
+          "stripes": 3,
+          "glow": 0.9
+        }
+      },
+      "palette": {
+        "accent": "#C8553D",
+        "light": "#F4EFE6"
+      },
+      "emission": {
+        "color": "#FFE9A0",
+        "amount": 1
+      }
+    },
+    {
+      "id": "dock_crane",
+      "label": "Dock crane",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "dock_crane",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tower",
+        "params": {
+          "style": "crane",
+          "material": "wood"
+        }
+      }
+    },
+    {
+      "id": "statue",
+      "label": "Statue",
+      "category": "landmark",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "objects",
+          "key": "statue",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "statue",
+        "params": {
+          "style": "hero",
+          "material": "stone"
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Carved idol",
+          "source": {
+            "type": "procedural",
+            "generator": "statue",
+            "params": {
+              "style": "idol",
+              "material": "sandstone"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Hero statue"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Android memorial",
+          "source": {
+            "type": "procedural",
+            "generator": "statue",
+            "params": {
+              "style": "android",
+              "material": "metal",
+              "glow": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "lever",
+      "label": "Lever",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "lever",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "lever",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "up",
+          "label": "Up"
+        },
+        {
+          "id": "down",
+          "label": "Down",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure_plate",
+      "label": "Pressure plate",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "pressure_plate",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "pressure_plate",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "up",
+          "label": "Up"
+        },
+        {
+          "id": "pressed",
+          "label": "Pressed",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall_switch",
+      "label": "Out-of-reach switch",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "wall_switch",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "wall_switch",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "off",
+          "label": "Off"
+        },
+        {
+          "id": "on",
+          "label": "On",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "gate",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 2.5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "gate",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "closed",
+          "label": "Closed"
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "doorway",
+      "label": "Doorway",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "doorway",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 1,
+        "h": 2.5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "doorway",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "closed",
+          "label": "Closed"
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "label": "Mirror",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "mirror",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1.6
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "mirror",
+          "material": "brass"
+        }
+      }
+    },
+    {
+      "id": "beam_emitter",
+      "label": "Beam emitter",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "beam_emitter",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1.2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "beam_emitter",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "off",
+          "label": "Off"
+        },
+        {
+          "id": "on",
+          "label": "On",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "light_crystal",
+      "label": "Light switch crystal",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "light_crystal",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 1.5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "light_crystal",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "off",
+          "label": "Off"
+        },
+        {
+          "id": "on",
+          "label": "On",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "label": "Clockwork lift",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "lift",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "lift",
+          "material": "wood"
+        }
+      },
+      "states": [
+        {
+          "id": "down",
+          "label": "Down"
+        },
+        {
+          "id": "up",
+          "label": "Up",
+          "params": {
+            "raise": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ladder",
+      "label": "Ladder",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "ladder",
+          "default": true
+        },
+        {
+          "catalogue": "connectorTypes",
+          "key": "ladder",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "ladder",
+          "material": "wood"
+        }
+      }
+    },
+    {
+      "id": "vine_curtain",
+      "label": "Vine curtain",
+      "category": "mechanism",
+      "scope": "puzzle",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "prefabs",
+          "key": "vines",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 0.3,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "cluster",
+        "params": {
+          "style": "reeds",
+          "material": "leaf",
+          "count": 8,
+          "glow": 0
+        }
+      },
+      "motion": {
+        "sway": 0.8
+      }
+    },
+    {
+      "id": "rope_bridge",
+      "label": "Rope bridge",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "connectorTypes",
+          "key": "rope_bridge",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 6,
+        "d": 1,
+        "h": 1.2
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bridge",
+        "params": {
+          "style": "timber",
+          "material": "planks",
+          "planks": 16,
+          "sag": 0.35
+        }
+      },
+      "motion": {
+        "sway": 0.3
+      }
+    },
+    {
+      "id": "plank_bridge",
+      "label": "Plank bridge",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "connectorTypes",
+          "key": "bridge",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 5,
+        "d": 1,
+        "h": 1
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bridge",
+        "params": {
+          "style": "timber",
+          "material": "planks",
+          "planks": 14,
+          "sag": 0.05
+        }
+      }
+    },
+    {
+      "id": "sunlit_runestone",
+      "label": "Erana’s Runestone",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The mossy runestone of the Sunlit Glade: resting beside it restores HP and scrubs Corruption.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "sunlit_runestone",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "sunlit_glade",
+        "role": "hero",
+        "scenarioIds": [
+          "glade_quiet_sanctuary"
+        ]
+      },
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 3
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "slab",
+          "material": "mossystone",
+          "carve": "runes",
+          "glow": 0.8,
+          "moss": 0.35,
+          "taper": 0.18
+        }
+      },
+      "palette": {
+        "glow": "#F2DC88"
+      },
+      "emission": {
+        "color": "#F2DC88",
+        "amount": 0.8
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Mossy megalith",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "menhir",
+              "material": "mossystone",
+              "carve": "spirals",
+              "glow": 0,
+              "moss": 0.8,
+              "taper": 0.35
+            }
+          },
+          "palette": {
+            "accent": "#E8D58A"
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Runestone shrine"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Overgrown relay",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "obelisk",
+              "material": "metal",
+              "carve": "panel",
+              "glow": 0.85,
+              "moss": 0,
+              "ivy": true,
+              "taper": 0.3
+            }
+          },
+          "palette": {
+            "glow": "#8CE8D8"
+          }
+        }
+      }
+    },
+    {
+      "id": "glade_dig_spot",
+      "label": "Sparkling dig-spot",
+      "category": "marker",
+      "scope": "monument",
+      "status": "draft",
+      "description": "A mound where a brass relic glints through the paper wildflowers.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "glade_dig_spot",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "sunlit_glade",
+        "role": "support",
+        "scenarioIds": [
+          "glade_sparkling_dig"
+        ]
+      },
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 0.5
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "digspot",
+        "params": {
+          "style": "brass",
+          "material": "earth"
+        }
+      },
+      "states": [
+        {
+          "id": "glinting",
+          "label": "Glinting"
+        },
+        {
+          "id": "hidden",
+          "label": "Buried, faint",
+          "params": {
+            "glint": 0.15
+          }
+        },
+        {
+          "id": "dug",
+          "label": "Dug up",
+          "params": {
+            "dug": 1
+          },
+          "when": {
+            "flags": [
+              "sunlit_glade:dug_relic"
+            ]
+          }
+        }
+      ],
+      "motion": {
+        "flicker": 0.8
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Buried flint",
+          "source": {
+            "type": "procedural",
+            "generator": "digspot",
+            "params": {
+              "style": "flint",
+              "material": "earth"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Brass glint"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Beacon ping",
+          "source": {
+            "type": "procedural",
+            "generator": "digspot",
+            "params": {
+              "style": "ping",
+              "material": "earth"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "elder_bough",
+      "label": "The Elder Bough",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The colossal talking tree: hinged cardboard brows, a clacking jaw and fluttering paper leaves.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "big_talking_tree",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "elder_bough",
+        "role": "hero",
+        "scenarioIds": [
+          "elder_wake_bellows",
+          "elder_riddle_utility",
+          "elder_cataclysm_grumble"
+        ]
+      },
+      "size": {
+        "w": 5,
+        "d": 5,
+        "h": 10
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bigtree",
+        "params": {
+          "style": "elder",
+          "material": "leaf"
+        }
+      },
+      "states": [
+        {
+          "id": "slumbering",
+          "label": "Slumbering"
+        },
+        {
+          "id": "awake",
+          "label": "Awake",
+          "params": {
+            "awake": 1
+          },
+          "when": {
+            "flags": [
+              "elder_bough:awakened"
+            ]
+          }
+        },
+        {
+          "id": "talking",
+          "label": "Talking",
+          "params": {
+            "awake": 1,
+            "talking": 1
+          }
+        }
+      ],
+      "motion": {
+        "sway": 0.3
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Totem great tree",
+          "source": {
+            "type": "procedural",
+            "generator": "bigtree",
+            "params": {
+              "style": "totem",
+              "material": "leaf"
+            }
+          },
+          "palette": {
+            "accent": "#D9B372"
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Talking elder tree"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Bio-spire archive",
+          "source": {
+            "type": "procedural",
+            "generator": "bigtree",
+            "params": {
+              "style": "biospire",
+              "material": "leaf",
+              "glow": 0.6
+            }
+          },
+          "palette": {
+            "main": "#4F9A86",
+            "glow": "#8FE3D0",
+            "trim": "#55606A"
+          }
+        }
+      }
+    },
+    {
+      "id": "thunderfall_falls",
+      "label": "The Great Falls",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The giant waterfall of Thunderfall Basin: pleated ribbons of water thundering into the pool.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "thunderfall_falls",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "thunderfall_basin",
+        "role": "hero",
+        "scenarioIds": [
+          "basin_night_fairies",
+          "basin_guardian_clash"
+        ]
+      },
+      "size": {
+        "w": 6,
+        "d": 2,
+        "h": 8
+      },
+      "biomes": [
+        "tundra"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "waterfall",
+        "params": {
+          "style": "enchanted",
+          "material": "stone",
+          "sheets": 28,
+          "erratic": 0.75,
+          "stopMotion": 12,
+          "mist": 0.7,
+          "glow": 0.5
+        }
+      },
+      "palette": {
+        "glow": "#FFF3B0"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Glacial cascade",
+          "source": {
+            "type": "procedural",
+            "generator": "waterfall",
+            "params": {
+              "style": "glacial",
+              "material": "ice",
+              "sheets": 22,
+              "erratic": 0.9,
+              "stopMotion": 10,
+              "mist": 0.8,
+              "glow": 0
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Enchanted falls"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Hydro spillway",
+          "source": {
+            "type": "procedural",
+            "generator": "waterfall",
+            "params": {
+              "style": "spillway",
+              "material": "metal",
+              "sheets": 34,
+              "erratic": 0.35,
+              "stopMotion": 15,
+              "speed": 1.4,
+              "mist": 0.4,
+              "glow": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "thunderfall_alcove",
+      "label": "Hidden alcove",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The dry smugglers’ alcove behind the falls where the hermit trades.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "thunderfall_alcove",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "thunderfall_basin",
+        "role": "support",
+        "scenarioIds": [
+          "basin_hidden_hermit"
+        ]
+      },
+      "size": {
+        "w": 3,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "tundra"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "alcove",
+        "params": {
+          "style": "smuggler",
+          "material": "stone",
+          "glow": 0.6
+        }
+      },
+      "states": [
+        {
+          "id": "hidden",
+          "label": "Behind the water",
+          "params": {
+            "revealed": 0
+          }
+        },
+        {
+          "id": "revealed",
+          "label": "Revealed",
+          "params": {
+            "revealed": 1
+          },
+          "when": {
+            "flags": [
+              "thunderfall_basin:discovered"
+            ]
+          }
+        }
+      ],
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Rock shelf",
+          "source": {
+            "type": "procedural",
+            "generator": "alcove",
+            "params": {
+              "style": "shelf",
+              "material": "ice"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Smugglers’ alcove"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Turbine intake",
+          "source": {
+            "type": "procedural",
+            "generator": "alcove",
+            "params": {
+              "style": "intake",
+              "material": "metal"
+            }
+          },
+          "palette": {
+            "accent": "#F2C94C"
+          }
+        }
+      }
+    },
+    {
+      "id": "windgap_rope_bridge",
+      "label": "Windgap rope bridge",
+      "category": "structure",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The swaying bridge over the misty gorge (skin for the rope_bridge connector at Windgap Crossing).",
+      "links": [
+        {
+          "catalogue": "connectorTypes",
+          "key": "rope_bridge",
+          "default": false
+        }
+      ],
+      "monument": {
+        "monumentId": "windgap_crossing",
+        "role": "hero",
+        "scenarioIds": [
+          "windgap_flushing_birds",
+          "windgap_lone_traveler"
+        ]
+      },
+      "size": {
+        "w": 11,
+        "d": 1,
+        "h": 1.4
+      },
+      "biomes": [
+        "desert"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bridge",
+        "params": {
+          "style": "timber",
+          "material": "planks",
+          "planks": 26,
+          "sag": 0.5
+        }
+      },
+      "motion": {
+        "sway": 0.5
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Sinew & cedar bridge",
+          "source": {
+            "type": "procedural",
+            "generator": "bridge",
+            "params": {
+              "style": "sinew",
+              "material": "log",
+              "planks": 22,
+              "sag": 0.6
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Timber rope bridge"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Cable catwalk",
+          "source": {
+            "type": "procedural",
+            "generator": "bridge",
+            "params": {
+              "style": "cable",
+              "material": "metal",
+              "planks": 20,
+              "sag": 0.3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "windgap_ribbon_post",
+      "label": "Ribbon post",
+      "category": "marker",
+      "scope": "monument",
+      "status": "draft",
+      "description": "Prayer ribbons tied to the bridge posts whip across the chasm.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "windgap_ribbon_post",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "windgap_crossing",
+        "role": "support",
+        "scenarioIds": [
+          "windgap_wind_ribbons"
+        ]
+      },
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "desert"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "ribbons",
+        "params": {
+          "style": "prayer",
+          "material": "wood",
+          "count": 5
+        }
+      },
+      "motion": {
+        "sway": 1
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Sinew stake",
+          "source": {
+            "type": "procedural",
+            "generator": "ribbons",
+            "params": {
+              "style": "sinew",
+              "material": "log",
+              "count": 3
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Prayer-ribbon post"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Cable stanchion",
+          "source": {
+            "type": "procedural",
+            "generator": "ribbons",
+            "params": {
+              "style": "cable",
+              "material": "metal",
+              "count": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "crooked_scarecrow",
+      "label": "Crooked scarecrow",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "A cardboard scarecrow leaning among the gnarled apple rows, trading riddles for fallen fruit.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "crooked_scarecrow",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "strawland_orchard",
+        "role": "hero",
+        "scenarioIds": [
+          "orchard_crooked_scarecrow"
+        ]
+      },
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "scarecrow",
+        "params": {
+          "style": "scarecrow",
+          "material": "cloth",
+          "lean": 0.2
+        }
+      },
+      "palette": {
+        "main": "#8E5B7A"
+      },
+      "states": [
+        {
+          "id": "day",
+          "label": "Day"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "params": {
+            "glow": 0.7
+          },
+          "when": {
+            "flags": [
+              "orchard:night"
+            ]
+          }
+        }
+      ],
+      "motion": {
+        "sway": 0.4
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Straw effigy",
+          "source": {
+            "type": "procedural",
+            "generator": "scarecrow",
+            "params": {
+              "style": "effigy",
+              "material": "straw",
+              "lean": 0.1
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Crooked scarecrow"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Scare-drone",
+          "source": {
+            "type": "procedural",
+            "generator": "scarecrow",
+            "params": {
+              "style": "drone",
+              "material": "metal",
+              "lean": 0.05
+            }
+          },
+          "palette": {
+            "glow": "#E0A86E"
+          }
+        }
+      }
+    },
+    {
+      "id": "orchard_farmhouse",
+      "label": "Weathered farmhouse",
+      "category": "structure",
+      "scope": "monument",
+      "status": "draft",
+      "description": "Boarded up by day; after sundown the candle burns and the door opens.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "orchard_farmhouse",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "strawland_orchard",
+        "role": "support",
+        "scenarioIds": [
+          "orchard_weeping_ghost"
+        ]
+      },
+      "size": {
+        "w": 4,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "farmhouse",
+          "material": "planks",
+          "wear": 0.6
+        }
+      },
+      "palette": {
+        "main": "#A8937E",
+        "accent": "#7B6570"
+      },
+      "states": [
+        {
+          "id": "day",
+          "label": "Day (boarded)"
+        },
+        {
+          "id": "night",
+          "label": "Night (candle lit, door open)",
+          "params": {
+            "night": 1
+          },
+          "when": {
+            "flags": [
+              "orchard:night"
+            ]
+          }
+        }
+      ],
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Collapsed longhouse",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "wear": 0.7
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Haunted farmhouse"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Dark homestead",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal",
+              "wear": 0.5
+            }
+          },
+          "palette": {
+            "glow": "#E0A86E"
+          }
+        }
+      }
+    },
+    {
+      "id": "orchard_headstone",
+      "label": "Tilted headstone",
+      "category": "marker",
+      "scope": "monument",
+      "status": "draft",
+      "description": "Where the weeping ghost hovers.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "orchard_headstone",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "strawland_orchard",
+        "role": "support",
+        "scenarioIds": [
+          "orchard_weeping_ghost"
+        ]
+      },
+      "size": {
+        "w": 1,
+        "d": 0.4,
+        "h": 1.2
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "headstone",
+          "material": "stone",
+          "carve": "cross",
+          "moss": 0.4,
+          "lean": 0.22,
+          "taper": 0
+        }
+      },
+      "palette": {
+        "glow": "#BFFFE0"
+      },
+      "states": [
+        {
+          "id": "day",
+          "label": "Day"
+        },
+        {
+          "id": "night",
+          "label": "Night (ghost-glow)",
+          "params": {
+            "glow": 0.7
+          },
+          "when": {
+            "flags": [
+              "orchard:night"
+            ]
+          }
+        }
+      ],
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Barrow stone",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "menhir",
+              "material": "mossystone",
+              "carve": "spirals",
+              "moss": 0.6,
+              "lean": 0.15
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Tilted headstone"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Memorial plate",
+          "source": {
+            "type": "procedural",
+            "generator": "stone",
+            "params": {
+              "shape": "slab",
+              "material": "metal",
+              "carve": "panel",
+              "lean": 0.1,
+              "taper": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "orchard_iron_fence",
+      "label": "Graveyard iron fence",
+      "category": "fence",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The crooked iron fence around the orchard graveyard.",
+      "links": [
+        {
+          "catalogue": "overlay",
+          "key": "fence",
+          "default": false
+        }
+      ],
+      "monument": {
+        "monumentId": "strawland_orchard",
+        "role": "support"
+      },
+      "size": {
+        "w": 1,
+        "d": 0.3,
+        "h": 1.1
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "fence",
+        "params": {
+          "style": "iron",
+          "material": "iron",
+          "wear": 0.6
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Bone stick fence",
+          "source": {
+            "type": "procedural",
+            "generator": "fence",
+            "params": {
+              "style": "stick",
+              "material": "bone",
+              "posts": 3
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Iron fence"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Dead laser rail",
+          "source": {
+            "type": "procedural",
+            "generator": "fence",
+            "params": {
+              "style": "laser",
+              "material": "metal"
+            }
+          },
+          "palette": {
+            "glow": "#E0A86E"
+          }
+        }
+      }
+    },
+    {
+      "id": "harbor_ship",
+      "label": "The Ship",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "The single ship that calls at the harbor when the tide and the bell allow.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "harbor_ship",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "the_harbor",
+        "role": "hero",
+        "scenarioIds": [
+          "harbor_ship_in_port",
+          "harbor_smuggler"
+        ]
+      },
+      "size": {
+        "w": 3,
+        "d": 6,
+        "h": 6
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "ship",
+        "params": {
+          "style": "galleon",
+          "material": "darkwood",
+          "masts": 2
+        }
+      },
+      "palette": {
+        "accent": "#E2C77E"
+      },
+      "states": [
+        {
+          "id": "docked",
+          "label": "Docked",
+          "when": {
+            "flags": [
+              "harbor:ship_docked"
+            ]
+          }
+        },
+        {
+          "id": "absent",
+          "label": "Berth empty",
+          "hidden": true,
+          "when": {
+            "notFlags": [
+              "harbor:ship_docked"
+            ]
+          }
+        }
+      ],
+      "motion": {
+        "bob": 0.6
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "The great canoe",
+          "source": {
+            "type": "procedural",
+            "generator": "ship",
+            "params": {
+              "style": "canoe",
+              "material": "log",
+              "masts": 1
+            }
+          },
+          "palette": {
+            "accent": "#D8C48E"
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Galleon"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Supply hover-skiff",
+          "source": {
+            "type": "procedural",
+            "generator": "ship",
+            "params": {
+              "style": "skiff",
+              "material": "metal"
+            }
+          },
+          "palette": {
+            "accent": "#9AE6E0",
+            "glow": "#9AE6E0"
+          }
+        }
+      }
+    },
+    {
+      "id": "harbor_bell",
+      "label": "Harbor bell",
+      "category": "landmark",
+      "scope": "monument",
+      "status": "draft",
+      "description": "Ring the bell at the end of the pier and the ship will come.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "harbor_bell",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "the_harbor",
+        "role": "support",
+        "scenarioIds": [
+          "harbor_empty_berth"
+        ]
+      },
+      "size": {
+        "w": 1,
+        "d": 1,
+        "h": 3
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bell",
+        "params": {
+          "style": "bell",
+          "material": "brass"
+        }
+      },
+      "palette": {
+        "accent": "#5E8FA8"
+      },
+      "states": [
+        {
+          "id": "idle",
+          "label": "Idle"
+        },
+        {
+          "id": "ringing",
+          "label": "Ringing",
+          "params": {
+            "ringing": 1
+          }
+        }
+      ],
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Conch post",
+          "source": {
+            "type": "procedural",
+            "generator": "bell",
+            "params": {
+              "style": "conch",
+              "material": "driftwood"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Harbor bell"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Beacon mast",
+          "source": {
+            "type": "procedural",
+            "generator": "bell",
+            "params": {
+              "style": "beacon",
+              "material": "metal",
+              "glow": 0.4
+            }
+          },
+          "palette": {
+            "glow": "#9AE6E0"
+          }
+        }
+      }
+    },
+    {
+      "id": "harbor_pier",
+      "label": "The long pier",
+      "category": "structure",
+      "scope": "monument",
+      "status": "draft",
+      "description": "Planks on posts running out to the berth.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "harbor_pier",
+          "default": true
+        }
+      ],
+      "monument": {
+        "monumentId": "the_harbor",
+        "role": "support",
+        "scenarioIds": [
+          "harbor_ship_in_port"
+        ]
+      },
+      "size": {
+        "w": 2,
+        "d": 6,
+        "h": 1
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "pier",
+        "params": {
+          "style": "jetty",
+          "material": "planks",
+          "posts": 5
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Driftwood jetty",
+          "source": {
+            "type": "procedural",
+            "generator": "pier",
+            "params": {
+              "style": "jetty",
+              "material": "driftwood",
+              "posts": 4
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "swap",
+          "label": "Stone quay",
+          "source": {
+            "type": "procedural",
+            "generator": "pier",
+            "params": {
+              "style": "quay",
+              "material": "stone"
+            }
+          }
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Rusting pier",
+          "source": {
+            "type": "procedural",
+            "generator": "pier",
+            "params": {
+              "style": "catwalk",
+              "material": "metal",
+              "posts": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "statue_of_val",
+      "label": "Statue of Val",
+      "category": "landmark",
+      "scope": "town_monument",
+      "status": "draft",
+      "description": "The statue of Val at the foot of the canopy (Canopy Hearth).",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "statue_of_val",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 5
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "statue",
+        "params": {
+          "style": "hero",
+          "material": "stone",
+          "moss": 0.2
+        }
+      },
+      "palette": {
+        "accent": "#C9A24D"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Carved idol of Val",
+          "source": {
+            "type": "procedural",
+            "generator": "statue",
+            "params": {
+              "style": "idol",
+              "material": "sandstone",
+              "moss": 0.3
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Statue of Val"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Val memorial android",
+          "source": {
+            "type": "procedural",
+            "generator": "statue",
+            "params": {
+              "style": "android",
+              "material": "metal",
+              "glow": 0.6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "trigs_fountain_of_yufe",
+      "label": "Trig’s Fountain of Yufe",
+      "category": "landmark",
+      "scope": "town_monument",
+      "status": "draft",
+      "description": "Built where the first caravan found water; it has not run dry in any epoch.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "trigs_fountain_of_yufe",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 3,
+        "h": 2.5
+      },
+      "biomes": [
+        "desert"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "fountain",
+        "params": {
+          "style": "stone",
+          "material": "sandstone",
+          "tiers": 2,
+          "glow": 0.3
+        }
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Oasis spring",
+          "source": {
+            "type": "procedural",
+            "generator": "fountain",
+            "params": {
+              "style": "spring",
+              "material": "sandstone"
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Fountain of Yufe"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Water reclaimer",
+          "source": {
+            "type": "procedural",
+            "generator": "fountain",
+            "params": {
+              "style": "tech",
+              "material": "metal",
+              "tiers": 2,
+              "glow": 0.8
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ember_anvil",
+      "label": "The Great Anvil",
+      "category": "landmark",
+      "scope": "town_monument",
+      "status": "draft",
+      "description": "Cinder Watch’s anvil, where the first smiths forged the town.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "ember_anvil",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 2
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "anvil",
+        "params": {
+          "style": "anvil",
+          "material": "iron",
+          "embers": 0.8
+        }
+      },
+      "motion": {
+        "flicker": 0.5
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Striking stone",
+          "source": {
+            "type": "procedural",
+            "generator": "anvil",
+            "params": {
+              "style": "stone",
+              "material": "basalt",
+              "embers": 0.6
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "The Great Anvil"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Forge press",
+          "source": {
+            "type": "procedural",
+            "generator": "anvil",
+            "params": {
+              "style": "press",
+              "material": "metal",
+              "embers": 0.7
+            }
+          },
+          "palette": {
+            "glow": "#FF9A3A"
+          }
+        }
+      }
+    },
+    {
+      "id": "frost_bell",
+      "label": "The Frost Bell",
+      "category": "landmark",
+      "scope": "town_monument",
+      "status": "draft",
+      "description": "Rime Outpost’s bell of frostglass that rings before storms.",
+      "links": [
+        {
+          "catalogue": "specialObjects",
+          "key": "frost_bell",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 6
+      },
+      "biomes": [
+        "tundra"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bell",
+        "params": {
+          "style": "frost",
+          "material": "frostglass",
+          "glow": 0.4
+        }
+      },
+      "states": [
+        {
+          "id": "still",
+          "label": "Still"
+        },
+        {
+          "id": "ringing",
+          "label": "Ringing (storm coming)",
+          "params": {
+            "ringing": 1,
+            "glow": 0.9
+          }
+        }
+      ]
+    },
+    {
+      "id": "desert_boulder",
+      "label": "Desert boulder",
+      "category": "landmark",
+      "scope": "epoch_landmark",
+      "status": "draft",
+      "description": "Clearing the boulder in the Stone Age exposes an aquifer: a steam geyser in Fantasy, a geothermal turbine in Sci-Fi.",
+      "links": [
+        {
+          "catalogue": "landmarks",
+          "key": "desert_boulder",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 2.5
+      },
+      "biomes": [
+        "desert"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "boulder",
+          "material": "sandstone",
+          "taper": 0
+        }
+      },
+      "states": [
+        {
+          "id": "intact_boulder",
+          "label": "Intact boulder"
+        },
+        {
+          "id": "steam_geyser",
+          "label": "Steam geyser",
+          "source": {
+            "type": "procedural",
+            "generator": "vent",
+            "params": {
+              "style": "geyser",
+              "material": "sandstone",
+              "strength": 0.9
+            }
+          }
+        },
+        {
+          "id": "geothermal_turbine",
+          "label": "Geothermal turbine",
+          "source": {
+            "type": "procedural",
+            "generator": "vent",
+            "params": {
+              "style": "turbine",
+              "material": "metal",
+              "strength": 0.8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ancient_hollow_tree",
+      "label": "Ancient hollow tree",
+      "category": "landmark",
+      "scope": "epoch_landmark",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "landmarks",
+          "key": "ancient_hollow_tree",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 3,
+        "h": 7
+      },
+      "biomes": [
+        "forest"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "bigtree",
+        "params": {
+          "style": "hollow",
+          "material": "leaf"
+        }
+      },
+      "motion": {
+        "sway": 0.3
+      }
+    },
+    {
+      "id": "magma_vent",
+      "label": "Magma vent",
+      "category": "landmark",
+      "scope": "epoch_landmark",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "landmarks",
+          "key": "magma_vent",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 2
+      },
+      "biomes": [
+        "fire_mountain"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "vent",
+        "params": {
+          "style": "magma",
+          "material": "basalt",
+          "strength": 0.8
+        }
+      },
+      "motion": {
+        "flicker": 0.6
+      }
+    },
+    {
+      "id": "glacial_monolith",
+      "label": "Glacial monolith",
+      "category": "landmark",
+      "scope": "epoch_landmark",
+      "status": "draft",
+      "links": [
+        {
+          "catalogue": "landmarks",
+          "key": "glacial_monolith",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 2,
+        "d": 2,
+        "h": 5
+      },
+      "biomes": [
+        "tundra"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "stone",
+        "params": {
+          "shape": "menhir",
+          "material": "ice",
+          "carve": "runes",
+          "glow": 0.5,
+          "taper": 0.4
+        }
+      },
+      "palette": {
+        "glow": "#BFF4FF"
+      },
+      "emission": {
+        "color": "#BFF4FF",
+        "amount": 0.5
+      }
+    },
+    {
+      "id": "town_tavern",
+      "label": "Tavern",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Tavern for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "tavern",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 7,
+        "d": 4,
+        "h": 5
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "floors": 2,
+          "windows": 3,
+          "doors": "double",
+          "sign": true
+        }
+      },
+      "palette": {
+        "main": "#E2C9A0",
+        "accent": "#8A5A44"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber tavern",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Tavern"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab tavern",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_inn",
+      "label": "Inn",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Inn for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "inn",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 6,
+        "d": 4,
+        "h": 6
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "floors": 2,
+          "windows": 3,
+          "sign": true
+        }
+      },
+      "palette": {
+        "main": "#EADCC0",
+        "accent": "#4F7CAC"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber inn",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Inn"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab inn",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_smithy",
+      "label": "Smithy",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Smithy for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "smithy",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 6,
+        "d": 4,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "stone",
+          "boarded": false,
+          "windows": 2,
+          "doors": "double",
+          "sign": true
+        }
+      },
+      "palette": {
+        "accent": "#55504A"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber smithy",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Smithy"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab smithy",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_shop",
+      "label": "Shop",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Shop for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "shop",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 5,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "windows": 2,
+          "awning": true,
+          "sign": true
+        }
+      },
+      "palette": {
+        "main": "#F0DDB8",
+        "accent": "#C8553D"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber shop",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Shop"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab shop",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_house",
+      "label": "Town house",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Town house for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "house",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 4,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "windows": 2
+        }
+      },
+      "palette": {
+        "main": "#DCE7D0",
+        "accent": "#5B8C5A"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber town house",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Town house"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab town house",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_chapel",
+      "label": "Chapel",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Chapel for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "chapel",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 5,
+        "d": 3,
+        "h": 7
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "stone",
+          "boarded": false,
+          "windows": 2,
+          "doors": "double",
+          "steeple": true,
+          "chimney": false
+        }
+      },
+      "palette": {
+        "main": "#E6DFD2",
+        "accent": "#5B6C8F"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber chapel",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Chapel"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab chapel",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_stable",
+      "label": "Stable",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Stable for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "stable",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 6,
+        "d": 4,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "windows": 1,
+          "doors": "barn",
+          "chimney": false
+        }
+      },
+      "palette": {
+        "main": "#B08D57",
+        "accent": "#8A5A44"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber stable",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Stable"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab stable",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_workshop",
+      "label": "Workshop",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Workshop for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "workshop",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 5,
+        "d": 3,
+        "h": 4
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "house",
+        "params": {
+          "style": "cottage",
+          "material": "planks",
+          "boarded": false,
+          "windows": 2,
+          "doors": "double",
+          "sign": true
+        }
+      },
+      "palette": {
+        "main": "#D6C2A0",
+        "accent": "#8F7A5C"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "swap",
+          "label": "Hide & timber workshop",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "longhouse",
+              "material": "log",
+              "chimney": false
+            }
+          }
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Workshop"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Prefab workshop",
+          "source": {
+            "type": "procedural",
+            "generator": "house",
+            "params": {
+              "style": "homestead",
+              "material": "metal"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "town_watchtower",
+      "label": "Watchtower",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "Watchtower for the 2D side-view town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "watchtower",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 3,
+        "h": 9
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tower",
+        "params": {
+          "style": "watchtower",
+          "material": "wood"
+        }
+      },
+      "palette": {
+        "accent": "#8A5A44"
+      },
+      "epochs": {
+        "stone_age": {
+          "mode": "look",
+          "label": "Lookout platform"
+        },
+        "fantasy": {
+          "mode": "look",
+          "label": "Watchtower"
+        },
+        "sci_fi": {
+          "mode": "swap",
+          "label": "Sensor mast",
+          "source": {
+            "type": "procedural",
+            "generator": "tower",
+            "params": {
+              "style": "lighthouse",
+              "material": "metal",
+              "stripes": 2
+            }
+          },
+          "palette": {
+            "light": "#C8D0D9",
+            "accent": "#3EF2FF"
+          }
+        }
+      }
+    },
+    {
+      "id": "town_market_stall",
+      "label": "Market stall",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "A counter under a striped awning, for the town layouts.",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "market_stall",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 3,
+        "d": 2,
+        "h": 3
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "tent",
+        "params": {
+          "style": "stall",
+          "material": "canvas"
+        }
+      },
+      "palette": {
+        "accent": "#D9A441"
+      }
+    },
+    {
+      "id": "town_castle_gate",
+      "label": "Castle gate",
+      "category": "structure",
+      "scope": "generic",
+      "status": "draft",
+      "description": "The castle gate of the town layouts (its door leads into the castle interior).",
+      "links": [
+        {
+          "catalogue": "townBuildings",
+          "key": "castle_gate",
+          "default": true
+        }
+      ],
+      "size": {
+        "w": 8,
+        "d": 2,
+        "h": 8
+      },
+      "biomes": [
+        "*"
+      ],
+      "source": {
+        "type": "procedural",
+        "generator": "mechanism",
+        "params": {
+          "kind": "gate",
+          "material": "stone"
+        }
+      },
+      "states": [
+        {
+          "id": "closed",
+          "label": "Closed"
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "params": {
+            "on": 1
+          }
+        }
+      ]
+    }
+  ]
+}

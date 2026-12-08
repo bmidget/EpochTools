@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "cache_chest",
+  "name": "Hidden Cache",
+  "status": "draft",
+  "contexts": ["world", "town"],
+  "category": "container",
+  "tags": ["loot"],
+  "description": "A banded chest tucked away off the path; it opens once per loop.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [0.85, 0.95], "width": 1.1 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": true,
+    "procedural": {
+      "archetype": "chest",
+      "params": { "bands": 2, "lock": true, "rounded": true, "wear": 0.2 },
+      "palette": {},
+      "seed": "cache_chest"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 1, "h": 1, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.15,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["wall", "camp"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["terrace", "between_buildings"] }
+  },
+  "interaction": { "kind": "loot", "params": { "tier": 1 } },
+  "requests": []
+}

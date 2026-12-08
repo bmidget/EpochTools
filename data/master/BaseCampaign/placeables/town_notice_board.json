@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "town_notice_board",
+  "name": "Town Notice Board",
+  "status": "draft",
+  "contexts": ["town", "world"],
+  "category": "sign",
+  "tags": ["street", "quests"],
+  "description": "A roofed board covered in notices: bounties, lost cats and warnings about the road.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [1.9, 2.1], "width": 1.4 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.03,
+    "trunk": 0.9,
+    "flip": false,
+    "procedural": {
+      "archetype": "notice_board",
+      "params": { "papers": 4, "roof": true, "wear": 0.2 },
+      "palette": {},
+      "seed": "town_notice_board"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 2, "h": 2, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.4,
+    "bands": ["mid"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["path", "door"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street", "beside_door"] }
+  },
+  "interaction": {
+    "kind": "readable",
+    "params": { "text": "WANTED: brave souls to clear the old mill intake. Reward: a hot meal and our thanks." }
+  },
+  "requests": []
+}

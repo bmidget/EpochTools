@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "spice_stall",
+  "name": "Spice Stall",
+  "status": "draft",
+  "contexts": ["town"],
+  "category": "market",
+  "tags": ["market", "vendor"],
+  "description": "A striped market stall heaped with dates, spices and waterskins.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [2.3, 2.6], "width": 2.6 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.05,
+    "trunk": 0.7,
+    "flip": true,
+    "procedural": {
+      "archetype": "market_stall",
+      "params": { "stripes": 7, "scallops": true, "goods": 0.7, "wear": 0.2 },
+      "palette": {},
+      "seed": "spice_stall"
+    }
+  },
+  "sideView": { "w": 3, "h": 2, "mount": "ground" },
+  "placement": {
+    "biomes": { "desert": 1, "forest": 0.5 },
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.6,
+    "bands": ["mid"],
+    "cluster": [1, 2],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["path"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street"] }
+  },
+  "interaction": { "kind": "shop", "params": { "note": "Dates, spices and waterskins" } },
+  "requests": []
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://epochtools/schemas/world-objects.schema.json",
+  "title": "Resources/WorldObjects/world-objects.json — world-object visuals for the game (written by npm run world-objects:export)",
+  "type": "object",
+  "required": ["schemaVersion", "generatedBy", "objects"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedBy": { "type": "string" },
+    "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+  },
+  "$defs": {
+    "vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "frame": {
+      "description": "Where the object stands in its picture. Place the sprite so that `pivot` (fractions of the image from the top-left) is at the object's position, scaled so the image height is `unitsPerImage` world units (1 brick = 1 unit). Effects (`fx`) are in that object space: x right, y up, z away from the camera (z only orders them). null = an older bake without framing: use `anchor` and `size.h`.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["pivot", "unitsPerImage"],
+          "properties": { "pivot": { "$ref": "#/$defs/vec2" }, "unitsPerImage": { "type": "number", "exclusiveMinimum": 0 } }
+        }
+      ]
+    },
+    "light": {
+      "type": "object",
+      "required": ["x", "y", "z", "color", "radius", "amount"],
+      "properties": {
+        "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "radius": { "type": "number", "description": "world units" },
+        "amount": { "type": "number", "description": "0…2" },
+        "flicker": { "type": "number", "description": "0…1, how much it flickers" }
+      }
+    },
+    "fx": {
+      "type": "object",
+      "required": ["type"],
+      "description": "An animated cardboard effect. Play it with a port of worldObjectFxFrame(fxList, t) (packages/stage-studio/src/worldObjects.ts; conformance vectors in docs/unity-importer/world-object-fx-conformance.json) or drive your own particles from the same parameters. Every entry is seeded (`seed`), so frames are deterministic.",
+      "properties": {
+        "type": { "enum": ["cascade", "splash", "pool", "mist", "river", "motes", "flames", "rig", "rings", "smoke", "sparks", "jets", "glints", "leaves", "ribbons"] },
+        "seed": { "type": "integer" },
+        "stepFps": { "type": "number", "description": "stop-motion frame rate (0 = smooth)" },
+        "still": { "type": "boolean", "description": "whether the still PNG prints this effect frozen (default: yes except smoke, sparks, glints, leaves)" },
+        "colors": { "type": "object", "additionalProperties": { "type": "string" } },
+        "mode": { "type": "string", "description": "rig: swing | spin | talk | blink | rise | bob; sparks: burst | embers" },
+        "parts": { "type": "array", "description": "rig: the cut-out parts it moves (poly or line, relative to the pivot x, y)" }
+      },
+      "additionalProperties": true
+    },
+    "epoch": {
+      "type": "object",
+      "required": ["mode", "label", "art", "frames", "liveArt", "liveFrames", "lights", "fx"],
+      "properties": {
+        "mode": { "enum": ["look", "swap"], "description": "look: the art is the base print, apply the epoch look (tints / HSV / overlay / rim). swap: the epoch's own art (tints / HSV / rim, no moss / snow / circuit overlay)." },
+        "label": { "type": "string" },
+        "art": { "type": "object", "description": "state id → Resources path of the still picture (everything printed), or null (nothing there in that state / not baked yet)", "additionalProperties": { "type": ["string", "null"] } },
+        "frames": { "type": "object", "description": "state id → framing of `art`", "additionalProperties": { "$ref": "#/$defs/frame" } },
+        "liveArt": { "type": "object", "description": "state id → the live base: the picture without what its effects draw themselves (only for states with fx). When you play `fx`, show this instead of `art`.", "additionalProperties": { "type": "string" } },
+        "liveFrames": { "type": "object", "description": "state id → framing of `liveArt`", "additionalProperties": { "$ref": "#/$defs/frame" } },
+        "lights": { "type": "object", "description": "state id → point lights (object space)", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/light" } } },
+        "fx": { "type": "object", "description": "state id → animated effects (object space), played over `liveArt`", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/fx" } } }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["id", "label", "category", "scope", "status", "links", "size", "biomes", "motion", "anchor", "states", "epochs"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
+        "label": { "type": "string" },
+        "category": { "type": "string" },
+        "scope": { "enum": ["generic", "monument", "town_monument", "epoch_landmark", "puzzle"] },
+        "status": { "enum": ["draft", "production"] },
+        "links": {
+          "type": "array",
+          "description": "catalogue keys this object draws; `default` = spawn this object for that key",
+          "items": {
+            "type": "object", "required": ["catalogue", "key"],
+            "properties": {
+              "catalogue": { "enum": ["objects", "overlay", "specialObjects", "connectorTypes", "prefabs", "landmarks", "townBuildings", "hotspotTypes"] },
+              "key": { "type": "string" },
+              "default": { "type": "boolean" }
+            }
+          }
+        },
+        "monument": {
+          "description": "the monument this object belongs to (null = generic)",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object", "required": ["monumentId", "role"],
+              "properties": { "monumentId": { "type": "string" }, "role": { "enum": ["hero", "support"] }, "scenarioIds": { "type": "array", "items": { "type": "string" } } }
+            }
+          ]
+        },
+        "size": { "type": "object", "required": ["w", "d", "h"], "properties": { "w": { "type": "number" }, "d": { "type": "number" }, "h": { "type": "number" } }, "description": "bricks (1 brick = 1 world unit)" },
+        "biomes": { "type": "array", "items": { "type": "string" } },
+        "motion": { "type": "object", "properties": { "sway": { "type": "number" }, "flicker": { "type": "number" }, "bob": { "type": "number" } } },
+        "emission": { "type": ["object", "null"] },
+        "anchor": { "$ref": "#/$defs/vec2", "description": "image art: the point (fractions of the image) that stands on the floor" },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "label", "when", "hidden"],
+            "properties": {
+              "id": { "type": "string" }, "label": { "type": "string" },
+              "when": {
+                "description": "stage flags that select this state: all `flags` set and no `notFlags` set. Check states in order; the first match wins; the first state is the default (no `when`).",
+                "oneOf": [
+                  { "type": "null" },
+                  { "type": "object", "properties": { "flags": { "type": "array", "items": { "type": "string" } }, "notFlags": { "type": "array", "items": { "type": "string" } } } }
+                ]
+              },
+              "hidden": { "type": "boolean" }
+            }
+          }
+        },
+        "epochs": {
+          "type": "object",
+          "required": ["stone_age", "fantasy", "sci_fi"],
+          "additionalProperties": { "$ref": "#/$defs/epoch" }
+        }
+      }
+    }
+  }
+}

@@ -132,7 +132,34 @@
       "......................................"
     ]
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "great_falls",
+      "type": "special",
+      "key": "thunderfall_falls",
+      "label": "The Great Falls",
+      "x": 14,
+      "y": 4,
+      "w": 6,
+      "d": 2,
+      "height": 8,
+      "facing": "south",
+      "locked": true
+    },
+    {
+      "id": "hidden_alcove",
+      "type": "special",
+      "key": "thunderfall_alcove",
+      "label": "Hidden alcove",
+      "x": 19,
+      "y": 6,
+      "w": 3,
+      "d": 1,
+      "height": 3,
+      "facing": "south",
+      "locked": true
+    }
+  ],
   "hotspots": [
     {
       "id": "no_roaming_enemies",

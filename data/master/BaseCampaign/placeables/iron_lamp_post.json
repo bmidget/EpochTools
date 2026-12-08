@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "iron_lamp_post",
+  "name": "Iron Lamp Post",
+  "status": "draft",
+  "contexts": ["town", "world"],
+  "category": "light",
+  "tags": ["street", "night"],
+  "description": "A wrought-iron street lamp. Its lantern is lit at night and keeps the street safe.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [2.5, 2.9], "width": 0.95 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.03,
+    "trunk": 0.95,
+    "flip": true,
+    "procedural": {
+      "archetype": "lamp_post",
+      "params": { "arms": 2, "lantern": 1, "ornate": true, "lean": 0, "wear": 0.2 },
+      "palette": {},
+      "seed": "iron_lamp_post"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 1, "h": 3, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.7,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["path", "door"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street", "beside_door", "terrace"] }
+  },
+  "interaction": { "kind": "light", "params": { "litWhenFlag": "night", "toggle": false } },
+  "requests": []
+}

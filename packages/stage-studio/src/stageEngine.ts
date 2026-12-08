@@ -94,6 +94,8 @@ export interface StageLayerInstance {
   onPiece?: string;
   /** Present on satellites: id of the instance they cluster around. */
   parentId?: string;
+  /** Present when a band scatters a world object here (`band.objects`): its id. */
+  objectId?: string;
 }
 
 /** A region on the action lane that is kept clear of foliage in the listed bands. */
@@ -125,6 +127,8 @@ export interface SetPieceFootprint {
   facing?: string;
   steps?: number;
   height?: number;
+  /** Elevation of the piece's base (pieces standing on raised ground, e.g. town terraces). */
+  base?: number;
 }
 
 export interface GenerateOptions {
@@ -326,7 +330,10 @@ export function generateLayerInstances(
 
   function makeInstance(p: Loose, entry: Loose, band: Loose): StageLayerInstance | null {
     const rng = p.rng;
-    const cut = cutoutsById[entry.id];
+    // world objects scattered by a band (`band.objects`) stand in for a cutout of kind 'object'
+    const isObject = String(entry.id).indexOf('wo:') === 0;
+    const objH = Number(entry.height) > 0 ? Number(entry.height) : 1;
+    const cut = isObject ? { id: entry.id, kind: 'object', height: [objH, objH], cards: [1, 1], flex: 0, trunk: 0 } : cutoutsById[entry.id];
     // Always consume the same number of rolls so a missing cutout does not shift later values.
     const rHeight = rng.next();
     const rScale = rng.signed();
@@ -405,6 +412,7 @@ export function generateLayerInstances(
     };
     if (surface) inst.onPiece = surface.pieceId;
     if (p.parentId) inst.parentId = p.parentId;
+    if (isObject) inst.objectId = String(entry.id).slice(3);
     return inst;
   }
 
@@ -412,10 +420,18 @@ export function generateLayerInstances(
     return Math.round(n * 1000) / 1000 + 0;
   }
 
+  // a band's pick list: its cutouts plus the world objects it scatters (as `wo:<id>`)
+  function bandEntries(band: Loose): Loose[] {
+    const list: Loose[] = Array.isArray(band.cutouts) ? band.cutouts.slice() : [];
+    if (Array.isArray(band.objects)) for (const o of band.objects) if (o && typeof o.id === 'string') list.push({ id: 'wo:' + o.id, weight: o.weight, height: o.height });
+    return list;
+  }
+
   const layers = stageLayerOrder();
   for (const layer of layers) {
     const band: Loose = biome[layer];
     if (!band || !Array.isArray(band.cutouts)) continue;
+    const entries = bandEntries(band);
     const prof = defaultBandProfile(layer);
     const spacing = Number(band.spacing) > 0 ? Number(band.spacing) : prof.spacing;
     const depth = Array.isArray(band.depth) && band.depth.length === 2 ? band.depth : prof.depth;
@@ -435,7 +451,7 @@ export function generateLayerInstances(
       const rPick = rng.next();
       const rSatCount = rng.next();
       if (!keep) continue;
-      const entry = weightedPick(band.cutouts, rPick);
+      const entry = weightedPick(entries, rPick);
       if (!entry) continue;
       const x = x0 + (slot + 0.5) * spacing + rX * 0.5 * spacing * vJitter;
       const z = d0 + (d1 - d0) * rZ;
@@ -449,7 +465,7 @@ export function generateLayerInstances(
         const sx = x + side * (0.25 + 0.55 * srng.next()) * spacing;
         const sz = z + srng.signed() * Math.max(0.2, Math.abs(d1 - d0) * 0.25);
         const sMul = 0.45 + 0.3 * srng.next();
-        const sEntry = weightedPick(band.cutouts, srng.next());
+        const sEntry = weightedPick(entries, srng.next());
         if (!sEntry) continue;
         const sat2 = makeInstance(roll(srng, layer, id + '-s' + k, slot, sx, sz, sMul, id), sEntry, band);
         if (sat2) out.push(sat2);
@@ -635,28 +651,38 @@ export function setPieceFootprints(piece: Loose): SetPieceFootprint[] {
   const z = Number(piece.z) || 0;
   const W = Math.max(0.05, Number(piece.width) || 0);
   const D = Math.max(0.05, Number(piece.depth) || 0);
+  const base = typeof piece.y === 'number' && isFinite(piece.y) ? piece.y : 0;
   const id = String(piece.id || piece.type || 'piece');
   const rect = (kind: 'top' | 'stairs' | 'block', w: number, d: number, cx: number, cz: number): SetPieceFootprint => ({ pieceId: id, kind, x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2 });
+  const flatTop = (h: number): SetPieceFootprint => {
+    const fp = rect('top', W, D, x, z);
+    fp.poly = [[fp.x0, fp.z0], [fp.x1, fp.z0], [fp.x1, fp.z1], [fp.x0, fp.z1]];
+    fp.height = base + h;
+    return fp;
+  };
   if (piece.type === 'cliff') {
     const outline = cliffOutline(piece);
-    const fp: SetPieceFootprint = { pieceId: id, kind: 'top', x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, poly: outline, height: Math.max(0.1, Number(piece.height) || 1) };
+    const fp: SetPieceFootprint = { pieceId: id, kind: 'top', x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, poly: outline, height: base + Math.max(0.1, Number(piece.height) || 1) };
     for (const p of outline) {
       fp.x0 = Math.min(fp.x0, p[0]); fp.x1 = Math.max(fp.x1, p[0]);
       fp.z0 = Math.min(fp.z0, p[1]); fp.z1 = Math.max(fp.z1, p[1]);
     }
     const stairs = attachedStairs(piece);
-    return stairs ? [fp].concat(setPieceFootprints(stairs)) : [fp];
+    return stairs ? [fp].concat(setPieceFootprints(Object.assign(stairs, { y: base }))) : [fp];
   }
   if (piece.type === 'tallCliff') {
-    const top: SetPieceFootprint = Object.assign(rect('top', W, D, x, z), { top: cliffTopProfile(piece) });
+    const top: SetPieceFootprint = Object.assign(rect('top', W, D, x, z), { top: cliffTopProfile(piece).map((p) => [p[0], p[1] + base] as [number, number]) });
     const stairs = attachedStairs(piece);
-    return stairs ? [top].concat(setPieceFootprints(stairs)) : [top];
+    return stairs ? [top].concat(setPieceFootprints(Object.assign(stairs, { y: base }))) : [top];
   }
   if (piece.type === 'stairs') {
     const along = piece.facing === 'left' || piece.facing === 'right';
     const fp = along ? rect('stairs', D, W, x, z) : rect('stairs', W, D, x, z);
-    return [Object.assign(fp, { facing: piece.facing || 'back', steps: Math.max(2, Math.round((Number(piece.height) || 1) / 0.28)), height: Number(piece.height) || 1 })];
+    return [Object.assign(fp, { facing: piece.facing || 'back', steps: Math.max(2, Math.round((Number(piece.height) || 1) / 0.28)), height: Number(piece.height) || 1, base })];
   }
+  if (piece.type === 'slab') return [flatTop(Math.max(0.02, Number(piece.height) || 1))];
+  if (piece.type === 'box') return [piece.walkable ? flatTop(Math.max(0.02, Number(piece.height) || 1)) : rect('block', W, D, x, z)];
+  if (piece.type === 'ladder') return [];
   if (piece.type === 'village') return villageLayout(piece).map((h) => rect('block', h.width, h.depth, h.x, h.z));
   if (piece.type === 'castleWall' && piece.towers) {
     const t = Math.max(0.9, D * 1.6);
@@ -693,7 +719,7 @@ export function surfaceAt(footprints: SetPieceFootprint[], x: number, z: number)
     } else if (f.kind === 'stairs') {
       const n = f.steps || 4;
       const run = f.facing === 'right' ? (x - f.x0) / (f.x1 - f.x0) : f.facing === 'left' ? (f.x1 - x) / (f.x1 - f.x0) : (z - f.z0) / (f.z1 - f.z0);
-      y = ((Math.min(n - 1, Math.floor(Math.max(0, run) * n)) + 1) * (f.height || 1)) / n;
+      y = (f.base || 0) + ((Math.min(n - 1, Math.floor(Math.max(0, run) * n)) + 1) * (f.height || 1)) / n;
     }
     if (!best || y > best.y) best = { y, kind: f.kind, pieceId: f.pieceId };
   }
@@ -1210,6 +1236,19 @@ export function validateFoliageConfig(config: FoliageConfig): FoliageValidationR
           if (typeof entry.weight === 'number' && isFinite(entry.weight) && entry.weight > 0) total += entry.weight;
         });
         if (band.cutouts.length > 0 && total <= 0) err(bp + '.cutouts', 'at least one cutout needs a weight above 0');
+        if (band.objects !== undefined) {
+          if (!Array.isArray(band.objects)) err(bp + '.objects', 'must be an array of { id, weight } (world objects)');
+          else band.objects.forEach((o: Loose, i: number) => {
+            const op = bp + '.objects[' + i + ']';
+            if (!isObj(o)) {
+              err(op, 'must be an object with id and weight');
+              return;
+            }
+            if (typeof o.id !== 'string' || !/^[a-z0-9][a-z0-9_]*$/.test(o.id)) err(op + '.id', 'must be a world-object id');
+            num(o, 'weight', op, 0, 1000);
+            num(o, 'height', op, 0.05, 40, { optional: true });
+          });
+        }
       }
       num(biome, 'overlayScale', p, 0, 4);
       if (biome.floor !== undefined) {

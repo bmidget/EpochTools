@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "old_lever",
+  "name": "Old Lever",
+  "status": "draft",
+  "contexts": ["world", "town"],
+  "category": "mechanism",
+  "tags": ["puzzle", "switch"],
+  "description": "A stiff floor lever. Pulling it opens something somewhere nearby.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [1, 1.1], "width": 0.8 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": true,
+    "procedural": { "archetype": "lever", "params": { "knob": 1, "base": "box" }, "palette": {}, "seed": "old_lever" }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 1, "h": 1, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.1,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["door", "wall"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street", "terrace"] }
+  },
+  "interaction": {
+    "kind": "switch",
+    "params": { "reach": "hand" },
+    "trigger": { "setsFlags": ["lever:pulled"], "note": "Opens the nearest gate." }
+  },
+  "requests": []
+}

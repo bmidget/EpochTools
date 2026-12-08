@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "oak_barrel",
+  "name": "Oak Barrel",
+  "status": "draft",
+  "contexts": ["world", "town"],
+  "category": "container",
+  "tags": ["storage"],
+  "description": "A sturdy oak barrel bound with iron hoops — rainwater, cider or salted fish.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [1, 1.15], "width": 0.85 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": true,
+    "procedural": {
+      "archetype": "barrel",
+      "params": { "count": 1, "hoops": 3, "bulge": 0.5, "wear": 0.2 },
+      "palette": {},
+      "seed": "oak_barrel"
+    }
+  },
+  "footprint": { "w": 1, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 1, "h": 1, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.7,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 3],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["building", "camp"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["beside_door", "street", "between_buildings"] }
+  },
+  "interaction": null,
+  "requests": []
+}

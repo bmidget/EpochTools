@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "street_bench",
+  "name": "Street Bench",
+  "status": "draft",
+  "contexts": ["town", "world"],
+  "category": "furniture",
+  "tags": ["street", "rest"],
+  "description": "A slatted wooden bench. Sitting here, the player can overhear the gossip of passers-by.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [0.95, 1.05], "width": 1.9 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": true,
+    "procedural": {
+      "archetype": "bench",
+      "params": { "backrest": true, "armrests": false, "slats": 3, "wear": 0.2 },
+      "palette": {},
+      "seed": "street_bench"
+    }
+  },
+  "footprint": { "w": 2, "d": 1, "blocksMovement": false },
+  "sideView": { "w": 2, "h": 1, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.5,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["path", "building"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["street", "beside_door", "terrace"] }
+  },
+  "interaction": { "kind": "perch", "params": { "overhears": "Townsfolk trading rumours about the current crisis." } },
+  "requests": []
+}

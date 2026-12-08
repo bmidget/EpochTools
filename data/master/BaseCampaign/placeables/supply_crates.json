@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "supply_crates",
+  "name": "Supply Crates",
+  "status": "draft",
+  "contexts": ["world", "town"],
+  "category": "container",
+  "tags": ["storage"],
+  "description": "Stacked plank crates of supplies left by a caravan.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [1.9, 2.05], "width": 2 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.04,
+    "trunk": 0.9,
+    "flip": true,
+    "procedural": {
+      "archetype": "crate",
+      "params": { "stack": 3, "planks": 3, "brace": "x", "wear": 0.2 },
+      "palette": {},
+      "seed": "supply_crates"
+    }
+  },
+  "footprint": { "w": 2, "d": 1, "blocksMovement": true },
+  "sideView": { "w": 2, "h": 2, "mount": "ground" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.7,
+    "bands": ["mid", "ground"],
+    "cluster": [1, 3],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["building", "camp"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["beside_door", "street", "between_buildings"] }
+  },
+  "interaction": null,
+  "requests": []
+}

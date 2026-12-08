@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "tavern_sign",
+  "name": "Tavern Sign",
+  "status": "draft",
+  "contexts": ["town"],
+  "category": "sign",
+  "tags": ["shop", "facade"],
+  "description": "A shield-shaped sign with a frothy mug, swinging from an iron bracket above the tavern door.",
+  "source": { "kind": "procedural", "createdAt": "2025-01-01T00:00:00.000Z" },
+  "size": { "height": [1.1, 1.2], "width": 1.3 },
+  "visual": {
+    "mode": "procedural",
+    "form": "standee",
+    "cards": [1, 1],
+    "flex": 0.25,
+    "trunk": 0.75,
+    "flip": false,
+    "procedural": {
+      "archetype": "hanging_sign",
+      "params": { "icon": "mug", "shape": "shield", "wear": 0.2 },
+      "palette": {},
+      "seed": "tavern_sign"
+    }
+  },
+  "sideView": { "w": 1, "h": 1, "mount": "wall" },
+  "placement": {
+    "biomes": "any",
+    "epochs": ["stone_age", "fantasy", "sci_fi"],
+    "frequency": 0.6,
+    "bands": ["mid"],
+    "cluster": [1, 1],
+    "spacing": 2,
+    "maxPerStage": 0,
+    "near": ["door"],
+    "avoid": ["action_zone", "entrance"],
+    "town": { "slots": ["facade"] }
+  },
+  "interaction": { "kind": "readable", "params": { "text": "The Tipsy Cog — cider, stew and the best gossip in town." } },
+  "requests": []
+}

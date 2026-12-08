@@ -18,6 +18,8 @@
   var UI_KEY = 'stageStudio.ui';
 
   function $(id) { return document.getElementById(id); }
+  /** World Objects mode (ui/objects.js) owns the status line, validation list and Ctrl+S while it is active. */
+  function objectsMode() { return document.body.classList.contains('mode-objects'); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -50,8 +52,27 @@
     onPieceSelected: function (index) { onPieceSelected(index); },
     onPieceMoved: function (index, x, z) { onPieceMoved(index, x, z); },
     onPieceDragEnd: function () { renderIssues(); },
-    onPlacingChanged: function (placing) { $('placeBtn').classList.toggle('on', !!placing); $('placeBtn').textContent = placing ? 'Placing… (Esc)' : '+ Place'; },
+    onPlacingChanged: function (placing) {
+      var sprite = !!placing && String(placing).indexOf('placeable:') !== 0;
+      $('placeBtn').classList.toggle('on', sprite); $('placeBtn').textContent = sprite ? 'Placing… (Esc)' : '+ Place';
+      items('onPlacingChanged', placing);
+    },
+    // Items mode (ui/items.js) — placeables and town layouts
+    onPlaceablePick: function (id, info) { items('onPlaceablePick', id, info); },
+    onTownPropSelected: function (id, placeableId) { items('onTownPropSelected', id, placeableId); },
+    onTownPropMoved: function (id, x, y) { items('onTownPropMoved', id, x, y); },
+    onTownPropDragEnd: function (id) { items('onTownPropDragEnd', id); },
+    onTownPropAdd: function (prop) { items('onTownPropAdd', prop); },
+    onTownPropDelete: function (id) { items('onTownPropDelete', id); },
+    onTownView: function (view) { items('onTownView', view); },
+    onTownPiecePick: function (id) { items('onTownPiecePick', id); },
   });
+
+  /** Forwards a preview event to the Items controller (ui/items.js) when it is loaded. */
+  function items(name) {
+    var ctl = window.StageItems;
+    if (ctl && typeof ctl[name] === 'function') ctl[name].apply(ctl, Array.prototype.slice.call(arguments, 1));
+  }
 
   function saveUi() {
     try { localStorage.setItem(UI_KEY, JSON.stringify(A.ui)); } catch (err) { /* ignore */ }
@@ -488,6 +509,7 @@
     });
     addRow.appendChild(sel); addRow.appendChild(addBtn);
     box.appendChild(addRow);
+    box.appendChild(bandObjects(base, band));
     if (layer === 'front') {
       var rm = el('button', 'ghost danger small', 'Remove front band');
       rm.type = 'button';
@@ -496,6 +518,65 @@
     }
     updateShares();
     scheduleThumbs();
+  }
+
+  /**
+   * World objects this band scatters among its cutouts (`band.objects`, picked by weight like
+   * cutouts): barrels by the path, fences, stalagmites… They come from Stage Studio → World Objects.
+   */
+  function bandObjects(base, band) {
+    var wrap = el('div', 'group band-objects');
+    wrap.dataset.path = base + '.objects';
+    wrap.appendChild(el('div', 'group-title', 'World objects scattered in this band'));
+    var defs = preview.debugState().woDefs || {};
+    (band.objects || []).forEach(function (o, i) {
+      var path = base + '.objects[' + i + ']';
+      var row = el('div', 'ct-row-wrap');
+      row.dataset.path = path;
+      var r = el('div', 'add-row');
+      var name = el('span', 'ct-id', (defs[o.id] ? defs[o.id].label : o.id) + ' ');
+      name.title = o.id;
+      r.appendChild(name);
+      var w = el('input', 'num'); w.type = 'number'; w.step = 0.1; w.min = 0; w.value = String(o.weight);
+      w.title = 'Weight (shares the band with its cutouts)';
+      w.addEventListener('input', function () { var v = Number(w.value); o.weight = isFinite(v) ? v : w.value; afterEdit(path + '.weight'); renderIssues(); });
+      r.appendChild(el('span', 'w-label', 'weight'));
+      r.appendChild(w);
+      var rm = el('button', 'ct-remove', '×'); rm.type = 'button'; rm.title = 'Stop scattering ' + o.id;
+      rm.addEventListener('click', function () {
+        band.objects.splice(i, 1);
+        if (!band.objects.length) delete band.objects;
+        afterEdit(base + '.objects'); renderBand(); renderIssues();
+      });
+      r.appendChild(rm);
+      row.appendChild(r);
+      row.appendChild(el('div', 'field-msg'));
+      wrap.appendChild(row);
+    });
+    var add = el('div', 'add-row');
+    var sel = el('select');
+    sel.id = 'addBandObjectSelect';
+    sel.add(new Option('Scatter a world object…', ''));
+    var inBand = {};
+    (band.objects || []).forEach(function (o) { inBand[o.id] = true; });
+    Object.keys(defs).map(function (id) { return defs[id]; })
+      .filter(function (d) { return !inBand[d.id] && ['clutter', 'container', 'fence', 'light', 'marker', 'structure'].indexOf(d.category) >= 0; })
+      .sort(function (a, b) { return String(a.label).localeCompare(String(b.label)); })
+      .forEach(function (d) { sel.add(new Option(d.label, d.id)); });
+    var btn = el('button', 'ghost small', '+ Scatter');
+    btn.type = 'button';
+    btn.id = 'addBandObjectBtn';
+    btn.addEventListener('click', function () {
+      if (!sel.value) return;
+      var d = defs[sel.value];
+      band.objects = band.objects || [];
+      band.objects.push({ id: sel.value, weight: 0.3, height: d && d.size ? d.size.h : 1 });
+      afterEdit(base + '.objects'); renderBand(); renderIssues();
+    });
+    add.appendChild(sel); add.appendChild(btn);
+    wrap.appendChild(add);
+    wrap.appendChild(el('div', 'field-msg'));
+    return wrap;
   }
 
   function cutoutRow(base, band, entry, i, cutoutIndex) {
@@ -843,6 +924,7 @@
       var n = issues.filter(function (i) { return i.severity === 'error' && pair[1].test(i.path); }).length;
       $(pair[0]).classList.toggle('has-error', n > 0);
     });
+    if (objectsMode()) return;
     // list
     var list = $('validationList');
     list.innerHTML = '';
@@ -930,9 +1012,12 @@
 
   var lastStats = 0;
   function onFrame(stats) {
+    if (objectsMode()) return;
     var now = performance.now();
     if (now - lastStats < 400) return;
     lastStats = now;
+    var itemLine = window.StageItems && window.StageItems.statusLine ? window.StageItems.statusLine(stats) : null;
+    if (itemLine) { $('statusLine').textContent = itemLine; return; }
     var per = stats.perLayer;
     $('statusLine').textContent = A.ui.biome + ' · ' + A.ui.epoch + ' · seed ' + A.ui.seed + ' — ' + stats.total + ' cutouts (' +
       LAYERS.map(function (l) { return LAYER_LABEL[l].toLowerCase() + ' ' + per[l]; }).join(' · ') + ') · ' + stats.fps + ' fps · ' + stats.frameMs + ' ms/frame';
@@ -999,13 +1084,15 @@
   function findCatalog(defId) {
     if (!A.catalog) return null;
     var s = (A.catalog.sprites || []).find(function (x) { return x.id === defId; });
-    return s || null;
+    // world objects (wo:<id>) are registered with the preview by ui/objects.js
+    return s || preview.debugState().catalog[defId] || null;
   }
 
   // ------------------------------------------------------------------ view / load / save
 
   function applyView() {
     preview.setView({ biome: A.ui.biome, epoch: A.ui.epoch, seed: A.ui.seed });
+    items('onView', { biome: A.ui.biome, epoch: A.ui.epoch, seed: A.ui.seed });
     renderEpoch();
     renderLayers();
     renderStageSet();
@@ -1059,7 +1146,7 @@
     var chip = $('sourceChip');
     chip.textContent = A.source === 'playground' ? 'playground' : 'master';
     chip.title = A.source === 'playground' ? 'Loaded data/playground/stage/foliage.json merged over master' : 'Loaded master foliage.json (no playground edits yet) — Save writes a playground copy';
-    chip.className = 'chip ' + (A.source === 'playground' ? 'pg' : 'master');
+    chip.className = 'chip foliage-only ' + (A.source === 'playground' ? 'pg' : 'master');
   }
 
   async function save() {
@@ -1147,15 +1234,20 @@
     });
     $('biomeSelect').addEventListener('change', function () { A.ui.biome = $('biomeSelect').value; saveUi(); applyView(); });
     $('epochSelect').addEventListener('change', function () { A.ui.epoch = $('epochSelect').value; saveUi(); applyView(); scheduleThumbs(); });
-    $('seedInput').addEventListener('input', function () { A.ui.seed = $('seedInput').value || 'SEED_1'; saveUi(); preview.setView({ seed: A.ui.seed }); });
+    $('seedInput').addEventListener('input', function () { A.ui.seed = $('seedInput').value || 'SEED_1'; saveUi(); preview.setView({ seed: A.ui.seed }); items('onView', { biome: A.ui.biome, epoch: A.ui.epoch, seed: A.ui.seed }); });
     $('reseedBtn').addEventListener('click', function () {
       A.ui.seed = 'SEED_' + Math.random().toString(36).slice(2, 7).toUpperCase();
-      $('seedInput').value = A.ui.seed; saveUi(); preview.setView({ seed: A.ui.seed });
+      $('seedInput').value = A.ui.seed; saveUi(); preview.setView({ seed: A.ui.seed }); items('onView', { biome: A.ui.biome, epoch: A.ui.epoch, seed: A.ui.seed });
     });
     $('saveBtn').addEventListener('click', save);
     $('revertBtn').addEventListener('click', revert);
     window.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(); }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+        if (typeof objectsMode === 'function' && objectsMode()) return;
+        e.preventDefault();
+        if (window.StageItems && window.StageItems.mode && window.StageItems.mode() === 'items') window.StageItems.save();
+        else save();
+      }
     });
   }
 
@@ -1236,8 +1328,25 @@
     .catch(function () { /* ignore */ });
 
   initToolbar();
-  loadFoliage().then(loadCatalog);
+  var readyPromise = loadFoliage().then(loadCatalog);
 
-  // test / debugging hook
-  window.__stageStudio = { state: A, preview: preview, reveal: reveal, save: save, revert: revert };
+  /** Switches the biome from outside (the Items controller follows a town layout's biome). */
+  function setBiome(biome) {
+    if (!biome || A.biomes.indexOf(biome) < 0 || biome === A.ui.biome) return;
+    A.ui.biome = biome;
+    $('biomeSelect').value = biome;
+    saveUi();
+    applyView();
+  }
+
+  // test / debugging hook (also the Items & Objects controllers' handle on the page)
+  window.__stageStudio = {
+    state: A, preview: preview, reveal: reveal, save: save, revert: revert,
+    renderIssues: typeof renderIssues === 'function' ? renderIssues : undefined,
+    status: status, setBiome: setBiome,
+    applyView: typeof applyView === 'function' ? applyView : undefined,
+    renderPropsBar: typeof renderPropsBar === 'function' ? renderPropsBar : undefined,
+    saveUi: typeof saveUi === 'function' ? saveUi : undefined,
+    ready: readyPromise,
+  };
 })();

@@ -137,6 +137,19 @@
       "height": 3,
       "facing": "south",
       "locked": true
+    },
+    {
+      "id": "sparkling_dig_spot",
+      "type": "special",
+      "key": "glade_dig_spot",
+      "label": "Sparkling dig-spot",
+      "x": 13,
+      "y": 9,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "facing": "south",
+      "locked": true
     }
   ],
   "hotspots": [
