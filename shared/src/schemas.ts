@@ -2070,6 +2070,8 @@ export interface StageHotspot {
   trigger?: StageTrigger;
 }
 
+export type StageObstacleTag = 'rope_bridge' | 'glide_dropoff' | 'deep_water_snorkel';
+
 export interface StageEntrance {
   id: string;
   side: StageSide | 'interior';
@@ -2084,6 +2086,12 @@ export interface StageEntrance {
   locked: boolean;
   /** both (default), entry (players arrive here) or exit (players leave here). */
   role?: 'both' | 'entry' | 'exit';
+  /** external (connects to overworld generator, default) or internal (links to another sub-stage in this Monument). */
+  kind?: 'external' | 'internal';
+  /** When kind === 'internal', the target sub-stage id inside the same Monument/Area. */
+  targetSubStageId?: string;
+  /** When kind === 'internal', the matching entrance id on the target sub-stage. */
+  targetEntranceId?: string;
   /** Where this way leads: another stage (a cave below a castle …) or a building door in a town layout. */
   leadsTo?: { stageId?: string; townId?: string; buildingId?: string } | null;
 }
@@ -2095,6 +2103,10 @@ export interface StageConnector {
   to: StageCell;
   /** Parallel lanes (stairs 3 wide …), extending +x for north/south runs and +y for east/west runs. */
   width?: number;
+  /** Optional physical cardstock obstacle tag (rope_bridge, glide_dropoff, deep_water_snorkel). */
+  obstacleTag?: StageObstacleTag;
+  /** Optional card cost to construct/traverse (e.g. 5 for rope_bridge, 1 for glide_dropoff). */
+  cardCost?: number;
   locked: boolean;
 }
 
@@ -2149,6 +2161,108 @@ export interface StagePrefabsFile {
   prefabs: StagePrefab[];
 }
 
+export type StageCameraTrackMode = 'none' | 'playerProgress' | 'entrySweep';
+export type StageCameraCueType = 'canyon_descent' | 'bridge_drop' | 'cliff_glide' | 'doorway_zoom' | 'custom';
+export type StageAreaRole = 'monument' | 'named_place' | 'wilderness' | 'crossing';
+
+export interface StageCameraWaypoint {
+  /** 2D stage grid X coordinate (0..size.width). */
+  x: number;
+  /** 2D stage grid Y/Z coordinate (0..size.depth, north = 0). */
+  z: number;
+  /** Vertical offset above the ground/floor at this waypoint (world units). */
+  yOffset: number;
+  /** Camera downward pitch in degrees. */
+  pitch: number;
+  /** Camera distance / zoom factor (world units). */
+  zoom: number;
+  /** Distance from player to final waypoint to trigger seamless blend-out handoff. */
+  handoffRadius: number;
+}
+
+export interface StageCameraTrack {
+  mode: StageCameraTrackMode;
+  blendOutSeconds: number;
+  /** Return straight to the fixed-Z stage camera once the dramatic beat finishes (default true). */
+  returnToStageCamera?: boolean;
+  /** Optional dramatic cue preset label. */
+  cueType?: StageCameraCueType;
+  /** Optional 2D trigger zone rectangle that fires this camera beat. */
+  triggerRect?: StageRect;
+  /** Optional corridor start/end in 2D grid coords (defaults to first/last waypoint). */
+  progressStart?: { x: number; z: number };
+  progressEnd?: { x: number; z: number };
+  waypoints: StageCameraWaypoint[];
+}
+
+export interface StageAreaMeta {
+  role?: StageAreaRole;
+  biomeLock?: boolean;
+  mood?: string;
+  ambientAudio?: string;
+  minorRules?: string;
+}
+
+export interface StageSubStage {
+  subStageId: string;
+  label: string;
+  backdropType?: string;
+  customBackdropRef?: string;
+  size: { width: number; depth: number };
+  legend: StageDefinition['legend'];
+  layers: StageDefinition['layers'];
+  objects: StageObject[];
+  hotspots: StageHotspot[];
+  entrances: StageEntrance[];
+  connectors: StageConnector[];
+  cameraTrack?: StageCameraTrack;
+}
+
+export interface StageMiniMapPoi {
+  id: string;
+  label: string;
+  kind: 'special' | 'npc' | 'landmark' | 'exit';
+  /** Normalized 0..1 position inside the room. */
+  normX: number;
+  normZ: number;
+}
+
+export interface StageMiniMapRoom {
+  subStageId: string;
+  label: string;
+  /** Logical 2D mini-map cell coordinates (North = -gridY, South = +gridY, East = +gridX, West = -gridX). */
+  gridX: number;
+  gridY: number;
+  width: number;
+  depth: number;
+  isEntry: boolean;
+  icon: string;
+  pois: StageMiniMapPoi[];
+  exits: Array<{ entranceId: string; side: string }>;
+}
+
+export interface StageMiniMapEdge {
+  fromSubStageId: string;
+  toSubStageId: string;
+  fromSide: string;
+  toSide: string;
+}
+
+export interface StageMiniMap {
+  rooms: StageMiniMapRoom[];
+  edges: StageMiniMapEdge[];
+}
+
+export interface StageInternalLink {
+  fromSubStageId: string;
+  fromEntranceId: string;
+  fromSide: StageSide;
+  toSubStageId: string;
+  toEntranceId: string;
+  toSide: StageSide;
+  aligned: boolean;
+}
+
 export interface StageDefinition {
   schemaVersion: number;
   id: string;
@@ -2163,11 +2277,23 @@ export interface StageDefinition {
   monument?: StageMonumentData;
   /** The monument id this stage last published (maintained by the server; a different monumentId renames it). */
   publishedMonumentId?: string | null;
+  /** Shared multi-stage Monument/Area metadata (role, biomeLock, mood, ambientAudio, minorRules). */
+  areaMeta?: StageAreaMeta;
   biomeId: string;
   tags: string[];
   lore: StageLoreFact[];
   size: { width: number; depth: number };
   traversal?: Partial<StageTraversalConfig>;
+  /** Optional authored camera track / dramatic beat before handing off to StageCameraRail. */
+  cameraTrack?: StageCameraTrack;
+  /** Optional multi-stage linked sub-stages inside one Monument/Area JSON file. */
+  subStages?: StageSubStage[];
+  /** Derived/authored internal links between subStages[]. */
+  internalLinks?: StageInternalLink[];
+  /** Derived/authored external overworld entrances across subStages[]. */
+  externalEntrances?: Array<{ subStageId: string; entranceId: string; side: string; start?: number; width?: number; required?: boolean }>;
+  /** Mini-map layout (rooms, grid positions, POIs, and edges) for monuments and multi-stage areas. */
+  miniMap?: StageMiniMap;
   legend: { base: Record<string, string | null>; overlay: Record<string, string | null> };
   layers: {
     /** `depth` strings of `width` chars; `_` = void (outside the stage). */

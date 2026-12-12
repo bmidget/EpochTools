@@ -294,5 +294,323 @@
   },
   "publishedMonumentId": "elder_bough",
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "approach",
+      "subStageId": "approach",
+      "name": "Elder Bough — Root Approach",
+      "label": "Root Approach",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "backdropType": "rolling_hills",
+      "size": { "width": 40, "depth": 12 },
+      "legend": {
+        "base": { "_": null, "g": "grass", "p": "path" },
+        "overlay": { ".": null, "P": "pine", "T": "tree", "F": "flowers", "B": "bush", "A": "tall_grass" }
+      },
+      "layers": {
+        "base": [
+          "ggggggggggggggggggpppggggggggggggggggggg",
+          "ggggggggggggggggggpppggggggggggggggggggg",
+          "ggggggggggggggggggpppggggggggggggggggggg",
+          "ggggggggggggggggggpppggggggggggggggggggg",
+          "_gggggggggggggggggpppgggggggggggggggggg_",
+          "__ggggggggggggggggpppggggggggggggggggg__",
+          "__ggggggggggggggggpppggggggggggggggggg__",
+          "__ggggggggggggggggpppggggggggggggggggg__",
+          "_____gggggggggggggpppggggggggggggggg____",
+          "_______gggggggggggpppgggggggggggg_______",
+          "_________gggggggggpppgggggggggg_________",
+          "_____________gggggpppgggggg_gg__________"
+        ],
+        "overlay": [
+          "...P..........B......A...F..........PT..",
+          ".TT.B.A.....F..F.................F..P..T",
+          "PPPT..F.B.......BB..................P.TP",
+          "PPPPT..............................T..TP",
+          ".TPT.T..........A........B..AFF..B......",
+          "..TP........FBF.FF.......F.......TP.P...",
+          "..TTPPP.....B.FA......A....A............",
+          "..TTPT....A..........B.........PP.TTP...",
+          ".....P..T.PTA..A.............TP..TTP....",
+          ".......PPP...............P..............",
+          ".........P...........P....PT.P..........",
+          ".............P.PP....TT...P.TP.........."
+        ],
+        "height": [
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+          [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+          [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+          [0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+          [0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "locks": [
+          ".................######.................",
+          "..................###...................",
+          "..................###...................",
+          "..................###...................",
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................"
+        ]
+      },
+      "objects": [],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 40, "h": 12 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 40, "h": 12 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "south_entry",
+          "side": "south",
+          "start": 18,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_sanctum",
+          "side": "north",
+          "start": 19,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "sanctum",
+          "targetEntranceId": "to_approach"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "crown_steps",
+          "type": "stairs",
+          "from": { "x": 18, "y": 3 },
+          "to": { "x": 18, "y": 0 },
+          "width": 3,
+          "locked": true
+        }
+      ]
+    },
+    {
+      "id": "sanctum",
+      "subStageId": "sanctum",
+      "name": "Elder Bough — Canopy Sanctum",
+      "label": "Canopy Sanctum",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "backdropType": "rolling_hills",
+      "size": { "width": 40, "depth": 12 },
+      "legend": {
+        "base": { "_": null, "g": "grass", "p": "path" },
+        "overlay": { ".": null, "P": "pine", "T": "tree", "F": "flowers", "B": "bush", "A": "tall_grass" }
+      },
+      "layers": {
+        "base": [
+          "_________gggggggggggggggggggggg_________",
+          "________gggggggggggggggggggggggg________",
+          "_______ggggggggggggggggggggggggg________",
+          "______gggggggggggggggggggggggggggg______",
+          "___gggggggggggggggggggggggggggggggggg___",
+          "_ggggggggggggggggggggggggggggggggggggg__",
+          "_gggggggggggggggggggggggggggggggggggggg_",
+          "_gggggggggggggggggggggggggggggggggggggg_",
+          "_gggggggggggggggggggggggggggggggggggggg_",
+          "gggggggggggggggggppppppggggggggggggggggg",
+          "pppppppppppppppppppppppggggggggggggggggg",
+          "pppppppppppppppppppppggggggggggggggggggg"
+        ],
+        "overlay": [
+          "..........P......PP..TTTP..P............",
+          "........P.PTP..T....P.P.T...PT..........",
+          ".......PP.TTPT............P..P.T........",
+          "......PP........F..F.......F.P..........",
+          "...P............F......F.....B..TTPPP...",
+          ".T.PT.....B......................PPPPP..",
+          "...T.TP..........................PPPPPP.",
+          ".T.....F...................A......TPPPP.",
+          "..T.T.B..A.F........................PP..",
+          "T..P...BFA.....................AB......P",
+          ".......................F........B.F..P..",
+          "............................B....B....T."
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0],
+          [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+          [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+          [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+          [0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        ],
+        "locks": [
+          "........................................",
+          "........................................",
+          "........................................",
+          "........................................",
+          ".................######.................",
+          "...............##########...............",
+          "..............############..............",
+          ".............##############.............",
+          ".............##############.............",
+          ".............##############.............",
+          "..............############..............",
+          "...............##########..............."
+        ]
+      },
+      "objects": [
+        {
+          "id": "elder_bough_tree",
+          "type": "special",
+          "key": "big_talking_tree",
+          "label": "The Elder Bough",
+          "x": 18,
+          "y": 4,
+          "w": 5,
+          "d": 5,
+          "height": 10,
+          "facing": "south",
+          "locked": true
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 40, "h": 12 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "elder_riddle_clearing",
+          "type": "npc_anchor",
+          "label": "Before the Elder Bough",
+          "rects": [{ "x": 17, "y": 9, "w": 6, "h": 2 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 40, "h": 12 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "west_entry",
+          "side": "west",
+          "start": 9,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_approach",
+          "side": "south",
+          "start": 19,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "approach",
+          "targetEntranceId": "to_sanctum"
+        }
+      ],
+      "connectors": []
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "approach",
+      "fromEntranceId": "to_sanctum",
+      "fromSide": "north",
+      "toSubStageId": "sanctum",
+      "toEntranceId": "to_approach",
+      "toSide": "south",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    {
+      "subStageId": "approach",
+      "entranceId": "south_entry",
+      "side": "south",
+      "start": 18,
+      "width": 3,
+      "required": true
+    },
+    { "subStageId": "sanctum", "entranceId": "west_entry", "side": "west", "start": 9, "width": 3, "required": false }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "approach",
+        "label": "Root Approach",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 40,
+        "depth": 12,
+        "isEntry": true,
+        "icon": "entry",
+        "pois": [],
+        "exits": [{ "entranceId": "south_entry", "side": "south" }]
+      },
+      {
+        "subStageId": "sanctum",
+        "label": "Canopy Sanctum",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 40,
+        "depth": 12,
+        "isEntry": false,
+        "icon": "landmark",
+        "pois": [{ "id": "elder_bough_tree", "label": "The Elder Bough", "kind": "special", "normX": 0.51, "normZ": 0.54 }],
+        "exits": [{ "entranceId": "west_entry", "side": "west" }]
+      }
+    ],
+    "edges": [{ "fromSubStageId": "approach", "toSubStageId": "sanctum", "fromSide": "north", "toSide": "south" }]
+  }
 }

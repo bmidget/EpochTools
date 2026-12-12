@@ -345,5 +345,364 @@
   },
   "publishedMonumentId": "windgap_crossing",
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "canyon_rim",
+      "subStageId": "canyon_rim",
+      "name": "Windgap — Canyon Rim",
+      "label": "Canyon Rim",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "desert",
+      "backdropType": "living_cliff",
+      "size": { "width": 44, "depth": 11 },
+      "legend": {
+        "base": { "_": null, "s": "stone", "a": "sand", "p": "path", "w": "water" },
+        "overlay": { ".": null, "F": "fence", "R": "rock", "B": "bush", "T": "tall_grass" }
+      },
+      "layers": {
+        "base": [
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssaaaaaaaassssssssaaawwwwaaassssssssssssssss",
+          "ssaaaaaaaassssssssaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaassssssssaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaasppsssssaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaasppsssssaaawwwwaaassaaaaaaaaaaaaaa"
+        ],
+        "overlay": [
+          ".........R...........................T..TB..",
+          "..........BR..............R.....B..B........",
+          "..........................R.................",
+          ".........R...B.....T........................",
+          ".....R......R...T..............B.......B....",
+          "................R.....................T.....",
+          "..B.......R....................R..T......R..",
+          ".............R.TB...........................",
+          "T...........................................",
+          "....B....................R......B.R...T.....",
+          ".................B.......R...........R..T..."
+        ],
+        "height": [
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        ],
+        "locks": [
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................",
+          "...........##...............................",
+          "...........##..............................."
+        ]
+      },
+      "objects": [
+        {
+          "id": "highland_camp_tent",
+          "type": "tent",
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 44, "h": 11 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 44, "h": 11 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "west_entry",
+          "side": "west",
+          "start": 8,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "east_entry",
+          "side": "east",
+          "start": 8,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_bridge_span",
+          "side": "south",
+          "start": 18,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "bridge_span",
+          "targetEntranceId": "to_canyon_rim"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "east_bank_ladder",
+          "type": "ladder",
+          "from": { "x": 27, "y": 5 },
+          "to": { "x": 28, "y": 5 },
+          "width": 1,
+          "locked": false
+        }
+      ]
+    },
+    {
+      "id": "bridge_span",
+      "subStageId": "bridge_span",
+      "name": "Windgap — Bridge Span",
+      "label": "Bridge Span",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "desert",
+      "backdropType": "living_cliff",
+      "size": { "width": 44, "depth": 11 },
+      "legend": {
+        "base": { "_": null, "s": "stone", "a": "sand", "p": "path", "w": "water" },
+        "overlay": { ".": null, "F": "fence", "R": "rock", "B": "bush", "T": "tall_grass" }
+      },
+      "layers": {
+        "base": [
+          "ssaaaaaaaasppsssssaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaappppppppaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaappppppppaaawwwwaaassaaaaaaaaaaaaaa",
+          "ssaaaaaaaappppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssppppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssppppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssppppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssppppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssppppppppaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss",
+          "ssssssssssssssssssaaawwwwaaassssssssssssssss"
+        ],
+        "overlay": [
+          "...B..........................T.............",
+          "...TT...................................T...",
+          "....B.R..............................T......",
+          "...TT............F..........F.....T.......B.",
+          "....R.T..........................R....T.....",
+          "....R............F..........F...........B..B",
+          ".........B..........................T.......",
+          "T...........................................",
+          ".R.R....R.......................T...........",
+          "...B.............R..................B.......",
+          "T....R..B......T...R......R................."
+        ],
+        "height": [
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 4, 4, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        ],
+        "locks": [
+          "...........##...............................",
+          "...........##...............................",
+          "...........##..###############..............",
+          "...............###############..............",
+          "...............###############..............",
+          "...............###############..............",
+          "...............###############..............",
+          "............................................",
+          "............................................",
+          "............................................",
+          "............................................"
+        ]
+      },
+      "objects": [
+        {
+          "id": "highland_camp_tent_2",
+          "type": "tent",
+          "x": 6,
+          "y": 5,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "east",
+          "locked": false
+        },
+        {
+          "id": "west_ribbon_post",
+          "type": "special",
+          "key": "windgap_ribbon_post",
+          "label": "West ribbon post",
+          "x": 17,
+          "y": 2,
+          "w": 1,
+          "d": 1,
+          "height": 3,
+          "facing": "south",
+          "locked": true
+        },
+        {
+          "id": "east_ribbon_post",
+          "type": "special",
+          "key": "windgap_ribbon_post",
+          "label": "East ribbon post",
+          "x": 28,
+          "y": 2,
+          "w": 1,
+          "d": 1,
+          "height": 3,
+          "facing": "south",
+          "locked": true
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 44, "h": 11 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "bridge_stanchion",
+          "type": "npc_anchor",
+          "label": "West bridge stanchion",
+          "rects": [{ "x": 15, "y": 3, "w": 2, "h": 3 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 44, "h": 11 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "to_canyon_rim",
+          "side": "north",
+          "start": 18,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "canyon_rim",
+          "targetEntranceId": "to_bridge_span"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "windgap_rope_bridge",
+          "type": "rope_bridge",
+          "from": { "x": 17, "y": 4 },
+          "to": { "x": 28, "y": 4 },
+          "width": 1,
+          "locked": true
+        },
+        {
+          "id": "bank_ladder",
+          "type": "ladder",
+          "from": { "x": 18, "y": 7 },
+          "to": { "x": 17, "y": 7 },
+          "width": 1,
+          "locked": false
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "canyon_rim",
+      "fromEntranceId": "to_bridge_span",
+      "fromSide": "south",
+      "toSubStageId": "bridge_span",
+      "toEntranceId": "to_canyon_rim",
+      "toSide": "north",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    { "subStageId": "canyon_rim", "entranceId": "west_entry", "side": "west", "start": 8, "width": 3, "required": true },
+    { "subStageId": "canyon_rim", "entranceId": "east_entry", "side": "east", "start": 8, "width": 3, "required": true }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "canyon_rim",
+        "label": "Canyon Rim",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 44,
+        "depth": 11,
+        "isEntry": true,
+        "icon": "landmark",
+        "pois": [],
+        "exits": [{ "entranceId": "west_entry", "side": "west" }, { "entranceId": "east_entry", "side": "east" }]
+      },
+      {
+        "subStageId": "bridge_span",
+        "label": "Bridge Span",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 44,
+        "depth": 11,
+        "isEntry": false,
+        "icon": "bridge",
+        "pois": [
+          { "id": "west_ribbon_post", "label": "West ribbon post", "kind": "special", "normX": 0.4, "normZ": 0.23 },
+          { "id": "east_ribbon_post", "label": "East ribbon post", "kind": "special", "normX": 0.65, "normZ": 0.23 }
+        ],
+        "exits": []
+      }
+    ],
+    "edges": [{ "fromSubStageId": "canyon_rim", "toSubStageId": "bridge_span", "fromSide": "south", "toSide": "north" }]
+  }
 }

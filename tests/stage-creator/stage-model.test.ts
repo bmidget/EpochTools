@@ -1096,3 +1096,99 @@ describe('Stage model — kinds, links, tunnels and the cave generator', () => {
     assert.equal(r.report.loot, r.report.chambers.filter((c: any) => c.kind === 'chamber').pop().id);
   });
 });
+
+describe('Stage model — Stage-Camera framing, Multi-Stage Monuments & Auto-Snap', () => {
+  it('enforces Stage-Camera shallow depth & wider-than-deep guardrails and exposes presets', () => {
+    const presets = M.stageCameraPresets();
+    assert.ok(presets.length >= 4);
+    for (const p of presets) {
+      assert.ok(p.width > p.depth && p.depth >= 10 && p.depth <= 14, p.id);
+    }
+
+    const safe = flat(28, 12);
+    safe.entrances.push({ id: 'north_gate', side: 'north', start: 12, width: 3, tags: [], required: true, locked: false });
+    const frSafe = M.stageCameraFraming(safe);
+    assert.equal(frSafe.safeRatio, true);
+    assert.deepEqual(frSafe.warnings, []);
+    assert.equal(frSafe.northBackdropGaps.length, 1);
+    assert.equal(frSafe.northBackdropGaps[0].start, 12);
+
+    const tooDeep = flat(16, 18);
+    const frDeep = M.stageCameraFraming(tooDeep);
+    assert.equal(frDeep.safeRatio, false);
+    assert.equal(frDeep.warnings.length, 2);
+  });
+
+  it('composes multi-stage linked monuments, detects misaligned links, 1-click snaps, and exports cleanly', () => {
+    const s = flat(24, 12);
+    s.id = 'orchard_monument';
+    s.name = 'Orchard Rows';
+    s.status = 'production';
+    s.isMonument = true;
+    s.areaMeta = { role: 'monument', biomeLock: true, mood: 'dusk', ambientAudio: 'wind_orchard' };
+    s.entrances = [
+      { id: 'west_entry', side: 'west', start: 5, width: 2, tags: [], required: true, locked: false, kind: 'external' },
+      { id: 'east_to_graveyard', side: 'east', start: 4, width: 3, tags: [], required: true, locked: false, kind: 'internal', targetSubStageId: 'graveyard', targetEntranceId: 'west_from_orchard' },
+    ];
+    // Raise east exit cells to level 2
+    M.paintCells(s, 'height', M.rectCells(23, 4, 23, 6), 2);
+    s.cameraTrack = {
+      mode: 'playerProgress',
+      blendOutSeconds: 0.6,
+      returnToStageCamera: true,
+      cueType: 'canyon_descent',
+      triggerRect: { x: 2, y: 2, w: 6, h: 6 },
+      waypoints: [{ x: 4, z: 4, yOffset: 4, pitch: 18, zoom: 18, handoffRadius: 3.5 }],
+    };
+
+    M.ensureSubStages(s);
+    const sub2 = M.createSubStage(s, defs, { subStageId: 'graveyard', label: 'Graveyard', width: 24, depth: 12 });
+    // Intentionally misaligned west entrance (wrong start, width, and level 0 instead of 2)
+    sub2.entrances.push({
+      id: 'west_from_orchard',
+      side: 'west',
+      start: 7,
+      width: 2,
+      tags: [],
+      required: true,
+      locked: false,
+      kind: 'internal',
+      targetSubStageId: 'main',
+      targetEntranceId: 'east_to_graveyard',
+    });
+
+    const ghostsBefore = M.linkedEntranceGhosts(s, 'graveyard');
+    assert.equal(ghostsBefore.length, 1);
+    assert.equal(ghostsBefore[0].aligned, false);
+    assert.ok(ghostsBefore[0].issues.length >= 2);
+
+    const issuesBefore = M.validateMultiStageLinks(s);
+    assert.ok(issuesBefore.some((i) => /misaligned link/.test(i.message)));
+    assert.ok(issuesBefore.some((i) => /elevation mismatch/.test(i.message)));
+
+    // 1-Click Snap to Match Linked Stage
+    const snap = M.snapEntranceToMatch(s, 'graveyard', 'west_from_orchard');
+    assert.equal(snap.ok, true);
+
+    const ghostsAfter = M.linkedEntranceGhosts(s, 'graveyard');
+    assert.equal(ghostsAfter[0].aligned, true);
+    assert.equal(M.validateMultiStageLinks(s).length, 0);
+
+    // Round-trip normalize + export
+    const roundTripped = M.normalizeStage(JSON.parse(M.formatStageJson(s)));
+    assert.equal(roundTripped.subStages.length, 2);
+    assert.equal(roundTripped.cameraTrack.returnToStageCamera, true);
+    assert.equal(roundTripped.cameraTrack.cueType, 'canyon_descent');
+
+    const exp = M.buildStageExport([roundTripped], defs);
+    assert.equal(exp.stages.length, 1);
+    assert.equal(exp.stages[0].internalLinks.length, 1);
+    assert.ok(exp.stages[0].internalLinks.every((l: any) => l.aligned));
+    assert.equal(exp.stages[0].externalEntrances.length, 1);
+    assert.ok(exp.stages[0].miniMap);
+    assert.equal(exp.stages[0].miniMap.rooms.length, 2);
+    assert.equal(exp.stages[0].miniMap.edges.length, 1);
+    assert.equal(exp.stages[0].miniMap.rooms[0].isEntry, true);
+    assert.equal(exp.stages[0].miniMap.rooms[1].gridX, 1);
+  });
+});

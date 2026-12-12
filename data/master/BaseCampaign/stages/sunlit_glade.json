@@ -319,5 +319,375 @@
   },
   "publishedMonumentId": "sunlit_glade",
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "south_trail",
+      "subStageId": "south_trail",
+      "name": "Sunlit Glade — Forest Trail",
+      "label": "Forest Trail",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "backdropType": "enclosure",
+      "size": { "width": 34, "depth": 11 },
+      "legend": {
+        "base": { "_": null, "g": "grass", "p": "path", "w": "water" },
+        "overlay": { ".": null, "P": "pine", "T": "tree", "B": "bush", "A": "tall_grass", "F": "flowers" }
+      },
+      "layers": {
+        "base": [
+          "gggggggggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg",
+          "ggggggggggggggggppgggggggggggggggg"
+        ],
+        "overlay": [
+          "...T.F.....A.........F.F.F...AP...",
+          ".TP..F...F..F........F.....F..TP..",
+          "PPT.....AAA..........F...F..BB..TT",
+          "TTB......A.FF.....F.F..F....T..TPT",
+          "PTP.....F...FFF.....F..AF...TTBTPP",
+          "PPPPBP.T.FF....F.....FAA.BTB.PTPTP",
+          "PPTPPPTA..BAA.............TPBTPPPT",
+          "PTPPPP.P...T...B...B.AT..PPTTPPPPP",
+          "TTPTTTBTP.TTTB.....TPTPPPTPPTTPTTT",
+          "PPPTP....BP.......TPPPPTPPPTPPPPPT",
+          "PPPPT.TT.PPTTTT...PPTTTTTPTPPPPPPP"
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "locks": [
+          ".............########.............",
+          ".............########.............",
+          ".............########.............",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          ".................................."
+        ]
+      },
+      "objects": [],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 34, "h": 11 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "haven_rest",
+          "type": "safe_rest",
+          "label": "Sunbeams by the runestone",
+          "rects": [{ "x": 14, "y": 0, "w": 6, "h": 2 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "weary_traveler",
+          "type": "npc_anchor",
+          "label": "Hooded wanderer’s seat",
+          "rects": [{ "x": 19, "y": 0, "w": 2, "h": 1 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 34, "h": 11 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "south_entry",
+          "side": "south",
+          "start": 15,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_glade_heart",
+          "side": "north",
+          "start": 16,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "glade_heart",
+          "targetEntranceId": "to_south_trail"
+        }
+      ],
+      "connectors": []
+    },
+    {
+      "id": "glade_heart",
+      "subStageId": "glade_heart",
+      "name": "Sunlit Glade — Clearing",
+      "label": "Clearing",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "backdropType": "enclosure",
+      "size": { "width": 34, "depth": 11 },
+      "legend": {
+        "base": { "_": null, "g": "grass", "p": "path", "w": "water" },
+        "overlay": { ".": null, "P": "pine", "T": "tree", "B": "bush", "A": "tall_grass", "F": "flowers" }
+      },
+      "layers": {
+        "base": [
+          "gggggggggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "ggggggggggggggggggggggwwgggggggggg",
+          "gggggggggggggggggggggwwwwggggggggg",
+          "gggggggggggggggggggggwwwwggggggggg",
+          "ggggggggggggggggggggggwwgggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggggggggg",
+          "ppppppppppggggggggggggggpppppppppp"
+        ],
+        "overlay": [
+          "PPTPPTTPPTTPPPPPBBBB.PB.PPTPTTPTPT",
+          "PTPPPTTTBPBTTT..A.APP..T..BTPPTPPT",
+          "PTPPPPPB.PA.B......B.ATT..TTPPPPTT",
+          "TPPPPPTT...AAA..F.....B.B.PPPPPTTP",
+          "PPPPPTA.B.........FFF....BBPPTTPTP",
+          "PPPPTB......FFFFFFF.F....B..TTPPTP",
+          "PTPP....FF.F..A.F.FFF.....AB.TPTPT",
+          "TTT..BF..F.AF.............AB.A.TTP",
+          "TBT..A....F..........FFF.F....P..B",
+          "..........A..........F......A.P...",
+          "......................FF.........."
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "locks": [
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          "..................................",
+          ".............########.............",
+          ".............########.............",
+          ".............########............."
+        ]
+      },
+      "objects": [
+        {
+          "id": "eranas_runestone",
+          "type": "special",
+          "key": "sunlit_runestone",
+          "label": "Erana’s Runestone",
+          "x": 16,
+          "y": 9,
+          "w": 2,
+          "d": 2,
+          "height": 3,
+          "facing": "south",
+          "locked": true
+        },
+        {
+          "id": "sparkling_dig_spot",
+          "type": "special",
+          "key": "glade_dig_spot",
+          "label": "Sparkling dig-spot",
+          "x": 13,
+          "y": 9,
+          "w": 1,
+          "d": 1,
+          "height": 1,
+          "facing": "south",
+          "locked": true
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 34, "h": 11 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "haven_rest",
+          "type": "safe_rest",
+          "label": "Sunbeams by the runestone",
+          "rects": [{ "x": 14, "y": 8, "w": 6, "h": 3 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "sparkling_dig",
+          "type": "trigger_zone",
+          "label": "Sparkling dig-spot",
+          "rects": [{ "x": 13, "y": 9, "w": 1, "h": 2 }],
+          "params": {},
+          "locked": true,
+          "trigger": {
+            "setsFlags": ["sunlit_glade:dug_relic"],
+            "note": "Shovel dig-spot: needs the clear_sand key tag; the reward comes from the rolled scenario."
+          }
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 34, "h": 11 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "west_entry",
+          "side": "west",
+          "start": 8,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "east_entry",
+          "side": "east",
+          "start": 8,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_south_trail",
+          "side": "south",
+          "start": 16,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "south_trail",
+          "targetEntranceId": "to_glade_heart"
+        }
+      ],
+      "connectors": []
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "south_trail",
+      "fromEntranceId": "to_glade_heart",
+      "fromSide": "north",
+      "toSubStageId": "glade_heart",
+      "toEntranceId": "to_south_trail",
+      "toSide": "south",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    {
+      "subStageId": "south_trail",
+      "entranceId": "south_entry",
+      "side": "south",
+      "start": 15,
+      "width": 3,
+      "required": true
+    },
+    {
+      "subStageId": "glade_heart",
+      "entranceId": "west_entry",
+      "side": "west",
+      "start": 8,
+      "width": 3,
+      "required": false
+    },
+    {
+      "subStageId": "glade_heart",
+      "entranceId": "east_entry",
+      "side": "east",
+      "start": 8,
+      "width": 3,
+      "required": false
+    }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "south_trail",
+        "label": "Forest Trail",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 34,
+        "depth": 11,
+        "isEntry": true,
+        "icon": "entry",
+        "pois": [],
+        "exits": [{ "entranceId": "south_entry", "side": "south" }]
+      },
+      {
+        "subStageId": "glade_heart",
+        "label": "Clearing",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 34,
+        "depth": 11,
+        "isEntry": false,
+        "icon": "landmark",
+        "pois": [
+          { "id": "eranas_runestone", "label": "Erana’s Runestone", "kind": "special", "normX": 0.5, "normZ": 0.91 },
+          { "id": "sparkling_dig_spot", "label": "Sparkling dig-spot", "kind": "special", "normX": 0.4, "normZ": 0.86 }
+        ],
+        "exits": [{ "entranceId": "west_entry", "side": "west" }, { "entranceId": "east_entry", "side": "east" }]
+      }
+    ],
+    "edges": [{ "fromSubStageId": "south_trail", "toSubStageId": "glade_heart", "fromSide": "north", "toSide": "south" }]
+  }
 }

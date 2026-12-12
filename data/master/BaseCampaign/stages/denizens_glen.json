@@ -276,5 +276,420 @@
     }
   },
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "north_hollow",
+      "subStageId": "north_hollow",
+      "name": "Denizens Glen — North Hollow",
+      "label": "North Hollow",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "size": { "width": 36, "depth": 12 },
+      "legend": { "base": { "_": null, "g": "grass", "w": "water", "p": "path", "d": "dirt" }, "overlay": { ".": null } },
+      "layers": {
+        "base": [
+          "ggggggggggggggppgwwggggggggggggggggg",
+          "ggggggggggggggppgwwggggggggggggggggg",
+          "gggggggggggggggppgwwgggggggggggggggg",
+          "gggggggggggggggppgwwgggggggggggggggg",
+          "ggggggggggggggggppgwwggggggggggggggg",
+          "ggggggggggggggggppgwwggggggggggggggg",
+          "ggggggggggggggggppgwwggggggggggggggg",
+          "gggggggggggggggppgwwgggggggggggggggg",
+          "gggggggggggggggppgwwgggggggggggggggg",
+          "gggggggggggggggppgwwggpppppppppppppp",
+          "ggggggggggggggppgwwggggggggggggggggg",
+          "ggggggggggggggppgwwggggggggggggggggg"
+        ],
+        "overlay": [
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "...................................."
+        ],
+        "height": [
+          [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3]
+        ],
+        "locks": [
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "...................................."
+        ]
+      },
+      "objects": [
+        {
+          "id": "denizen_hut_2",
+          "type": "hut",
+          "label": "Denizen hut",
+          "x": 26,
+          "y": 4,
+          "w": 2,
+          "d": 2,
+          "height": 3,
+          "facing": "west",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "glen_woods",
+          "type": "foliage",
+          "label": "Deep woods",
+          "rects": [{ "x": 0, "y": 0, "w": 9, "h": 12 }, { "x": 27, "y": 0, "w": 9, "h": 12 }],
+          "params": { "density": "large", "mix": "trees" },
+          "locked": false
+        },
+        {
+          "id": "glen_slopes",
+          "type": "foliage",
+          "label": "Slope undergrowth",
+          "rects": [{ "x": 9, "y": 0, "w": 4, "h": 12 }, { "x": 22, "y": 0, "w": 5, "h": 12 }],
+          "params": { "density": "medium", "mix": "undergrowth" },
+          "locked": false
+        },
+        {
+          "id": "stream_meadow",
+          "type": "foliage",
+          "label": "Stream meadow",
+          "rects": [{ "x": 13, "y": 0, "w": 9, "h": 12 }],
+          "params": { "density": "small", "mix": "meadow" },
+          "locked": false
+        },
+        {
+          "id": "hut_yards",
+          "type": "foliage",
+          "label": "Hut yards (no foliage)",
+          "rects": [{ "x": 3, "y": 11, "w": 4, "h": 1 }, { "x": 25, "y": 3, "w": 4, "h": 4 }],
+          "params": { "density": "none", "mix": "any" },
+          "locked": false
+        },
+        {
+          "id": "footbridge_clear",
+          "type": "keep_clear",
+          "label": "Footbridge",
+          "rects": [{ "x": 14, "y": 11, "w": 6, "h": 1 }],
+          "params": {},
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "north_path",
+          "side": "north",
+          "start": 14,
+          "width": 2,
+          "tags": ["overworld", "forest_path"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "east_trail",
+          "side": "east",
+          "start": 8,
+          "width": 3,
+          "tags": ["overworld", "forest_path"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_south_glade",
+          "side": "south",
+          "start": 19,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "south_glade",
+          "targetEntranceId": "to_north_hollow"
+        }
+      ],
+      "connectors": []
+    },
+    {
+      "id": "south_glade",
+      "subStageId": "south_glade",
+      "name": "Denizens Glen — South Glade",
+      "label": "South Glade",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "forest",
+      "size": { "width": 36, "depth": 12 },
+      "legend": { "base": { "_": null, "g": "grass", "w": "water", "p": "path", "d": "dirt" }, "overlay": { ".": null } },
+      "layers": {
+        "base": [
+          "gggggggggggggpppwwpppggggggggggggggg",
+          "gggggggggggggpggwwgppggggggggggggggg",
+          "ggggggggggggpggwwgppgggggggggggggggg",
+          "ggggggggggggpggwwgppgggggggggggggggg",
+          "gggggdddddggpggwwgppgggggggggggggggg",
+          "gggggddddpppppggwwgppggggggggggggggg",
+          "gggggdddddggggggwwgppggggggggggggggg",
+          "gggggdddddggggggwwgppggggggggggggggg",
+          "gggggggggggggggggwwgppgggggggggggggg",
+          "gggggggggggggggggwwgppgggggggggggggg",
+          "ggggggggggggggggggwwgppggggggggggggg",
+          "ggggggggggggggggggwwgppggggggggggggg"
+        ],
+        "overlay": [
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "...................................."
+        ],
+        "height": [
+          [3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+          [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+        ],
+        "locks": [
+          "...............####.................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "....................................",
+          "...................................."
+        ]
+      },
+      "objects": [
+        {
+          "id": "moot_stone",
+          "type": "statue",
+          "label": "Moot stone",
+          "x": 7,
+          "y": 5,
+          "w": 1,
+          "d": 1,
+          "height": 2,
+          "facing": "east",
+          "locked": true
+        },
+        {
+          "id": "denizen_hut",
+          "type": "hut",
+          "label": "Denizen hut",
+          "x": 4,
+          "y": 0,
+          "w": 2,
+          "d": 2,
+          "height": 3,
+          "facing": "south",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "glen_woods",
+          "type": "foliage",
+          "label": "Deep woods",
+          "rects": [{ "x": 0, "y": 0, "w": 9, "h": 12 }, { "x": 27, "y": 0, "w": 9, "h": 12 }],
+          "params": { "density": "large", "mix": "trees" },
+          "locked": false
+        },
+        {
+          "id": "glen_slopes",
+          "type": "foliage",
+          "label": "Slope undergrowth",
+          "rects": [{ "x": 9, "y": 0, "w": 4, "h": 12 }, { "x": 22, "y": 0, "w": 5, "h": 12 }],
+          "params": { "density": "medium", "mix": "undergrowth" },
+          "locked": false
+        },
+        {
+          "id": "stream_meadow",
+          "type": "foliage",
+          "label": "Stream meadow",
+          "rects": [{ "x": 13, "y": 0, "w": 9, "h": 12 }],
+          "params": { "density": "small", "mix": "meadow" },
+          "locked": false
+        },
+        {
+          "id": "moot_clearing",
+          "type": "foliage",
+          "label": "Moot clearing (no foliage)",
+          "rects": [{ "x": 3, "y": 2, "w": 9, "h": 8 }],
+          "params": { "density": "none", "mix": "any" },
+          "locked": false
+        },
+        {
+          "id": "hut_yards",
+          "type": "foliage",
+          "label": "Hut yards (no foliage)",
+          "rects": [{ "x": 3, "y": 0, "w": 4, "h": 3 }],
+          "params": { "density": "none", "mix": "any" },
+          "locked": false
+        },
+        {
+          "id": "moot",
+          "type": "npc_anchor",
+          "label": "The moot (denizens gather)",
+          "rects": [{ "x": 6, "y": 4, "w": 3, "h": 3 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "footbridge_clear",
+          "type": "keep_clear",
+          "label": "Footbridge",
+          "rects": [{ "x": 14, "y": 0, "w": 6, "h": 2 }],
+          "params": {},
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "south_path",
+          "side": "south",
+          "start": 21,
+          "width": 2,
+          "tags": ["overworld", "forest_path"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_north_hollow",
+          "side": "north",
+          "start": 19,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "north_hollow",
+          "targetEntranceId": "to_south_glade"
+        }
+      ],
+      "connectors": [
+        {
+          "id": "glen_footbridge",
+          "type": "bridge",
+          "from": { "x": 15, "y": 0 },
+          "to": { "x": 18, "y": 0 },
+          "width": 1,
+          "locked": true
+        }
+      ]
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "north_hollow",
+      "fromEntranceId": "to_south_glade",
+      "fromSide": "south",
+      "toSubStageId": "south_glade",
+      "toEntranceId": "to_north_hollow",
+      "toSide": "north",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    {
+      "subStageId": "north_hollow",
+      "entranceId": "north_path",
+      "side": "north",
+      "start": 14,
+      "width": 2,
+      "required": false
+    },
+    {
+      "subStageId": "north_hollow",
+      "entranceId": "east_trail",
+      "side": "east",
+      "start": 8,
+      "width": 3,
+      "required": true
+    },
+    {
+      "subStageId": "south_glade",
+      "entranceId": "south_path",
+      "side": "south",
+      "start": 21,
+      "width": 2,
+      "required": false
+    }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "north_hollow",
+        "label": "North Hollow",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 36,
+        "depth": 12,
+        "isEntry": true,
+        "icon": "entry",
+        "pois": [],
+        "exits": [{ "entranceId": "north_path", "side": "north" }, { "entranceId": "east_trail", "side": "east" }]
+      },
+      {
+        "subStageId": "south_glade",
+        "label": "South Glade",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 36,
+        "depth": 12,
+        "isEntry": false,
+        "icon": "room",
+        "pois": [],
+        "exits": [{ "entranceId": "south_path", "side": "south" }]
+      }
+    ],
+    "edges": [{ "fromSubStageId": "north_hollow", "toSubStageId": "south_glade", "fromSide": "south", "toSide": "north" }]
+  }
 }

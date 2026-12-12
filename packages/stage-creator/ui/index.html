@@ -19,6 +19,7 @@
         <input id="nameInput" class="name-input" placeholder="Stage name" spellcheck="false" />
         <button id="idChip" type="button" class="chip mono" title="Stage id = file name. Click to rename.">—</button>
         <span id="sizeChip" class="chip" title="Width × depth in bricks">—</span>
+        <span id="camWarnChip" class="chip warn" hidden title="Stage-Camera depth/aspect warning">⚠ Cam Depth</span>
         <span id="monumentChip" class="chip monument" hidden title="This stage defines a monument">★ Monument</span>
       </div>
       <div class="topbar-controls">
@@ -53,6 +54,7 @@
         <span class="tb-sep"></span>
         <div class="seg" id="showSeg" title="What the views show"></div>
       </div>
+      <div class="toolbar-row substage-bar" id="subStageBar" hidden></div>
     </nav>
 
     <main class="workspace">

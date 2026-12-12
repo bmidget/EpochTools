@@ -576,7 +576,8 @@
         var ay = (1 - (n.pivotY == null ? 0.5 : n.pivotY)) * img.naturalHeight;
         g.drawImage(img, n.x - ax, -n.y - ay);
       });
-      return { canvas: c, heightScale: c.height / (rig.height || 600) };
+      var trimmed = trimImage(c);
+      return { canvas: trimmed, heightScale: trimmed.height / (rig.height || 600) };
     });
   }
 
@@ -2462,7 +2463,7 @@
         var y = typeof p.y === 'number' ? p.y : surf && surf.kind !== 'block' ? surf.y : 0;
         list.push({
           kind: 'prop', prop: p, z: surf && surf.kind !== 'block' ? onPieceKey(surf.pieceId, p.z) : p.z, x: p.x, y: y, w: h * pt.tex.aspect, h: h,
-          o: { x: p.x, y: y, z: p.z, h: h, cards: [{ yaw: 0, tex: pt.tex }], flipped: !!p.flipped, skew: 0, bx: 0, bz: 0, trunk: 1, twist: 0, foot: true, rigid: true, hinge: 1 },
+          o: { x: p.x, y: y, z: p.z, h: h, cards: [{ yaw: 0, tex: pt.tex }], flipped: !!p.flipped, skew: 0, bx: 0, bz: 0, trunk: 1, twist: 0, foot: !p.cast, rigid: true, hinge: 1 },
         });
       });
       list.sort(function (a, b) { return b.z - a.z || Math.abs(b.x - S.cam.x) - Math.abs(a.x - S.cam.x); });

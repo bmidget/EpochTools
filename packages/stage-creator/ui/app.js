@@ -23,6 +23,7 @@
     { id: 'entrances', label: 'Entrances', key: '6', tools: ['edge', 'interior'] },
     { id: 'connectors', label: 'Connectors', key: '7', tools: ['draw'] },
     { id: 'locks', label: 'Locks', key: '8', tools: ['brush', 'rect', 'fill'] },
+    { id: 'camera', label: '🎥 Camera', key: '9', tools: ['camWay'] },
   ];
   var TOOLS = {
     arrow: { label: '↖ Arrow', key: 'V', tip: 'Click a spot to see everything there; drag to move the top item' },
@@ -37,6 +38,7 @@
     interior: { label: 'Interior', key: 'N', tip: 'Click a cell to add a cave mouth / door / portal' },
     draw: { label: 'Draw', key: 'D', tip: 'Drag from one landing to the other' },
     tunnel: { label: '⛏ Tunnel', key: 'T', tip: 'Drag from one point to another to carve a winding tunnel (brush size = width) that slopes between their heights' },
+    camWay: { label: 'Waypoint', key: 'C', tip: 'Click to drop a camera waypoint; drag existing waypoints to reposition' },
   };
   var SHOW = [
     { id: 'grid', label: 'Grid' },
@@ -46,6 +48,8 @@
     { id: 'numbers', label: 'Levels', tip: 'Height numbers on the map' },
     { id: 'heightColors', label: 'Relief', tip: 'Colour the map by height' },
     { id: 'foliage', label: 'Foliage', tip: 'Preview the random foliage the world builder may scatter in the foliage zones (faint, never saved)' },
+    { id: 'cameraFrame', label: 'Cam Frame', tip: 'Show fixed-Z Stage-Camera pan rail, north backdrop plane, south stage lip & north backdrop gaps' },
+    { id: 'cameraTrack', label: 'Camera', tip: 'Show authored camera track waypoints and view-cone gizmos' },
   ];
   var UI_KEY = 'stageCreator.ui';
   var BACKUP_PREFIX = 'stageCreator.backup.';
@@ -54,11 +58,11 @@
     defs: null, grid: null, refs: null, list: [], filter: 'all', search: '',
     stage: null, savedJson: null, undo: [], redo: [], pending: null,
     mode: 'select',
-    toolByMode: { select: 'arrow', base: 'brush', overlay: 'brush', height: 'brush', objects: 'place', hotspots: 'rect', entrances: 'edge', connectors: 'draw', locks: 'brush' },
+    toolByMode: { select: 'arrow', base: 'brush', overlay: 'brush', height: 'brush', objects: 'place', hotspots: 'rect', entrances: 'edge', connectors: 'draw', locks: 'brush', camera: 'camWay' },
     brush: 1,
     pal: { foliageDensity: 'medium', foliageMix: 'any', base: 'grass', overlay: 'tree', heightOp: 'raise', heightValue: 1, objectType: 'house', hotspotType: 'no_enemies', connectorType: 'stairs', autoFill: true, lock: true, entranceRequired: false },
-    show: { grid: true, hotspots: true, locks: true, reach: true, numbers: false, heightColors: false, foliage: false },
-    split: 0.5, lastStage: null,
+    show: { grid: true, hotspots: true, locks: true, reach: true, numbers: false, heightColors: false, foliage: false, cameraFrame: true, cameraTrack: true },
+    split: 0.5, lastStage: null, activeSubStageId: null,
     sel: null, hover: null, drag: null, stroke: null, flash: null, preview: null, overlay: {},
     validation: null, reach: null, saving: false,
     variant: null, variantSeed: 'preview_1',
@@ -298,6 +302,9 @@
   }
   function commit() {
     if (!A.pending) return;
+    if (A.stage && A.activeSubStageId && Array.isArray(A.stage.subStages) && SM.syncRootToSubStage) {
+      SM.syncRootToSubStage(A.stage, A.activeSubStageId);
+    }
     var now = JSON.stringify(A.stage);
     if (now !== A.pending) {
       A.undo.push(A.pending);
@@ -781,6 +788,63 @@
       });
       p.appendChild(ls);
       p.appendChild(h('span', { class: 'hint', text: 'Locked cells are never varied by the generator · Shift inverts' }));
+    } else if (m === 'camera' && A.stage) {
+      var ct = A.stage.cameraTrack || { mode: 'none', blendOutSeconds: 0.6, waypoints: [] };
+      p.appendChild(h('label', { class: 'tb-label' }, ['Mode', selectEl([
+        { value: 'none', label: 'None' },
+        { value: 'playerProgress', label: 'Player Progress' },
+        { value: 'entrySweep', label: 'Entry Sweep' },
+      ], ct.mode || 'none', function (v) {
+        edit(function () {
+          if (!A.stage.cameraTrack) A.stage.cameraTrack = { mode: v, blendOutSeconds: 0.6, waypoints: [] };
+          else A.stage.cameraTrack.mode = v;
+        });
+        renderPalette();
+      })]));
+      p.appendChild(h('label', { class: 'tb-label' }, ['Cue', selectEl([
+        { value: 'canyon_descent', label: 'Canyon Descent' },
+        { value: 'bridge_drop', label: 'Bridge Drop' },
+        { value: 'cliff_glide', label: 'Cliff Glide' },
+        { value: 'doorway_zoom', label: 'Doorway Zoom' },
+        { value: 'custom', label: 'Custom' },
+      ], ct.cueType || 'canyon_descent', function (v) {
+        edit(function () {
+          if (!A.stage.cameraTrack) A.stage.cameraTrack = { mode: 'playerProgress', blendOutSeconds: 0.6, returnToStageCamera: true, cueType: v, waypoints: [] };
+          else A.stage.cameraTrack.cueType = v;
+        });
+      })]));
+      p.appendChild(checkbox('Return to Stage Cam', ct.returnToStageCamera !== false, function (v) {
+        edit(function () {
+          if (!A.stage.cameraTrack) A.stage.cameraTrack = { mode: 'playerProgress', blendOutSeconds: 0.6, returnToStageCamera: v, waypoints: [] };
+          else A.stage.cameraTrack.returnToStageCamera = v;
+        });
+      }, 'Swing straight back to the fixed-Z stage camera when this dramatic beat finishes'));
+      p.appendChild(h('label', { class: 'tb-label' }, ['Blend Out (s)', numInput(ct.blendOutSeconds != null ? ct.blendOutSeconds : 0.6, function (v) {
+        edit(function () {
+          if (!A.stage.cameraTrack) A.stage.cameraTrack = { mode: 'playerProgress', blendOutSeconds: v || 0.6, waypoints: [] };
+          else A.stage.cameraTrack.blendOutSeconds = Math.max(0.05, v || 0.6);
+        });
+      }, { min: 0.1, max: 5, step: 0.1 })]));
+      var selIdx = A.sel && A.sel.kind === 'camWp' ? A.sel.idx : -1;
+      var selWp = ct.waypoints && selIdx >= 0 ? ct.waypoints[selIdx] : null;
+      if (selWp) {
+        p.appendChild(h('label', { class: 'tb-label' }, ['yOff', numInput(selWp.yOffset, function (v) { edit(function () { selWp.yOffset = v; }); }, { min: -5, max: 25, step: 0.5 })]));
+        p.appendChild(h('label', { class: 'tb-label' }, ['Pitch', numInput(selWp.pitch, function (v) { edit(function () { selWp.pitch = v; }); }, { min: -35, max: 60, step: 1 })]));
+        p.appendChild(h('label', { class: 'tb-label' }, ['Zoom', numInput(selWp.zoom, function (v) { edit(function () { selWp.zoom = v; }); }, { min: 6, max: 45, step: 0.5 })]));
+        p.appendChild(h('label', { class: 'tb-label' }, ['Handoff R', numInput(selWp.handoffRadius, function (v) { edit(function () { selWp.handoffRadius = Math.max(0.5, v); }); }, { min: 0.5, max: 20, step: 0.5 })]));
+        p.appendChild(h('button', { type: 'button', class: 'ghost small', onclick: function () {
+          edit(function () { A.stage.cameraTrack.waypoints.splice(selIdx, 1); A.sel = null; });
+          renderPalette();
+        } }, ['Delete Waypoint']));
+      } else {
+        p.appendChild(h('span', { class: 'hint', text: 'Click map to drop waypoints · drag to move · click waypoint to tune pitch/zoom/handoffRadius' }));
+      }
+      if (ct.waypoints && ct.waypoints.length) {
+        p.appendChild(h('button', { type: 'button', class: 'ghost small', onclick: function () {
+          edit(function () { delete A.stage.cameraTrack; A.sel = null; });
+          renderPalette();
+        } }, ['Clear Track']));
+      }
     }
     if (CATALOGUE_TAB[m] && m !== 'height' && m !== 'entrances' && m !== 'locks') {
       p.appendChild(h('button', { type: 'button', class: 'ghost small', title: 'Edit these in the catalogue', onclick: function () { openCatalogue(CATALOGUE_TAB[m]); } }, ['⚙ Catalogue']));
@@ -974,6 +1038,7 @@
     if (m === 'hotspots') return hotspotsDown(cell, ev);
     if (m === 'entrances') return entrancesDown(cell, ev, view);
     if (m === 'connectors') return connectorsDown(cell, ev);
+    if (m === 'camera') return cameraDown(cell, ev);
   }
 
   function onMove(cell, ev, view) {
@@ -1146,6 +1211,16 @@
       d.to = snapStraight(d.from, cell, A.pal.connectorType);
       connPreview();
     }
+    if (d.kind === 'camWp') {
+      var ct = A.stage.cameraTrack;
+      if (!ct || !ct.waypoints || !ct.waypoints[d.idx]) return;
+      var nx = clamp(cell.x + 0.5, 0, A.stage.size.width);
+      var nz = clamp(cell.y + 0.5, 0, A.stage.size.depth);
+      if (!d.moved) { begin(); d.moved = true; }
+      ct.waypoints[d.idx].x = Math.round(nx * 10) / 10;
+      ct.waypoints[d.idx].z = Math.round(nz * 10) / 10;
+      requestRender(false);
+    }
   }
 
   function dragEnd(cell, ev) {
@@ -1194,6 +1269,11 @@
     if (d.kind === 'moveObj') {
       if (d.moved) commit();
       requestRender(false);
+      return;
+    }
+    if (d.kind === 'camWp') {
+      if (d.moved) commit();
+      renderPalette();
       return;
     }
     if (d.kind === 'entrance') return finishEntrance(d);
@@ -1379,6 +1459,31 @@
     }
     return to;
   }
+  function cameraDown(cell, ev) {
+    if (!cell || !A.stage) return;
+    var ct = A.stage.cameraTrack;
+    var wps = ct && ct.waypoints ? ct.waypoints : [];
+    var wx = cell.x + 0.5;
+    var wz = cell.y + 0.5;
+    for (var i = 0; i < wps.length; i++) {
+      if (Math.hypot(wps[i].x - wx, wps[i].z - wz) <= 1.2) {
+        A.sel = { kind: 'camWp', idx: i };
+        A.drag = { kind: 'camWp', idx: i, moved: false };
+        renderPalette();
+        requestRender(false);
+        return;
+      }
+    }
+    edit(function () {
+      if (!A.stage.cameraTrack) A.stage.cameraTrack = { mode: 'playerProgress', blendOutSeconds: 0.6, waypoints: [] };
+      if (A.stage.cameraTrack.mode === 'none') A.stage.cameraTrack.mode = 'playerProgress';
+      A.stage.cameraTrack.waypoints.push({ x: wx, z: wz, yOffset: 4, pitch: 18, zoom: 18, handoffRadius: 3.5 });
+      A.sel = { kind: 'camWp', idx: A.stage.cameraTrack.waypoints.length - 1 };
+    });
+    renderPalette();
+    requestRender(false);
+  }
+
   function connectorsDown(cell) {
     if (!cell || !cell.inside) return;
     var existing = connectorAt(cell.x, cell.y);
@@ -1641,6 +1746,14 @@
     if (document.activeElement !== ni) ni.value = s.name || '';
     $('idChip').textContent = s.id;
     $('sizeChip').textContent = s.size.width + ' × ' + s.size.depth;
+    var camChip = $('camWarnChip');
+    if (camChip && SM.stageCameraFraming) {
+      var fr = SM.stageCameraFraming(s);
+      camChip.hidden = fr.safeRatio || s.kind === 'cave' || s.kind === 'interior';
+      camChip.textContent = fr.depth > fr.maxSafeDepth ? '⚠ Depth ' + fr.depth + ' > ' + fr.maxSafeDepth : '⚠ W ≤ D';
+      camChip.title = fr.warnings.join(' · ');
+    }
+    renderSubStageBar();
     $('monumentChip').hidden = !s.isMonument;
     var ms = monumentSync(s);
     $('monumentChip').textContent = '★ Monument' + (ms ? (ms.state === 'in_sync' ? ' ✓' : ms.state === 'new' ? ' ＋' : ' ●') : '');
@@ -1661,6 +1774,77 @@
       s.size.width * grid.brickPx + '×' + s.size.depth * grid.brickPx + 'px · tallest ' + maxLvl + ' (' + stories(maxLvl) + ' st)';
     $('scaleInfo').title = '1 brick = ' + grid.brickPx + ' px in game (bricks are cubes) · 1 brick = 1 jump · ' + grid.bricksPerStory +
       ' bricks = 1 story · max ' + grid.maxHeight + ' bricks (' + grid.maxStories + ' stories)';
+  }
+
+  function renderSubStageBar() {
+    var bar = $('subStageBar');
+    if (!bar || !A.stage) return;
+    var s = A.stage;
+    var subs = Array.isArray(s.subStages) ? s.subStages : [];
+    bar.innerHTML = '';
+    if (!subs.length) {
+      bar.hidden = false;
+      bar.appendChild(h('span', { class: 'muted', text: 'Single-screen stage' }));
+      bar.appendChild(h('button', { type: 'button', class: 'ghost small', title: 'Add a linked sub-stage screen to compose a Multi-Stage Monument/Area', onclick: function () {
+        edit(function () {
+          SM.ensureSubStages(s);
+          var added = SM.createSubStage(s, A.defs, { label: 'Screen 2' });
+          A.activeSubStageId = added.subStageId;
+          SM.loadSubStageIntoRoot(s, added.subStageId);
+        });
+        mapView.fit();
+        brickView.fit();
+        status('Added linked sub-stage "' + A.activeSubStageId + '"', 'ok');
+      } }, ['+ Multi-Stage Screen']));
+      return;
+    }
+    bar.hidden = false;
+    if (!A.activeSubStageId || !subs.some(function (x) { return x.subStageId === A.activeSubStageId; })) {
+      A.activeSubStageId = subs[0].subStageId;
+    }
+    bar.appendChild(h('span', { class: 'muted', text: 'Screens (' + subs.length + '):' }));
+    subs.forEach(function (ss) {
+      var links = (ss.entrances || []).filter(function (e) { return e && e.kind === 'internal' && e.targetSubStageId; })
+        .map(function (e) { return (e.side || '?')[0].toUpperCase() + '→' + e.targetSubStageId; });
+      var pill = h('button', {
+        type: 'button',
+        class: 'substage-pill' + (ss.subStageId === A.activeSubStageId ? ' on' : ''),
+        title: 'Click to edit screen · double-click to rename',
+        onclick: function () {
+          if (ss.subStageId === A.activeSubStageId) return;
+          if (A.activeSubStageId) SM.syncRootToSubStage(s, A.activeSubStageId);
+          A.activeSubStageId = ss.subStageId;
+          SM.loadSubStageIntoRoot(s, ss.subStageId);
+          A.sel = null;
+          mapView.fit();
+          brickView.fit();
+          recompute();
+          renderPanels();
+          requestRender(true);
+        },
+        ondblclick: function () {
+          var next = window.prompt('Sub-stage label:', ss.label || ss.subStageId);
+          if (next && next.trim()) edit(function () { ss.label = next.trim(); });
+        },
+      }, [
+        ss.label || ss.subStageId,
+        links.length ? h('span', { class: 'sub-link', text: ' [' + links.join(', ') + ']' }) : null,
+      ]);
+      bar.appendChild(pill);
+    });
+    bar.appendChild(h('button', { type: 'button', class: 'ghost small', onclick: function () {
+      var name = window.prompt('New sub-stage label (e.g. Graveyard, Farmhouse):', 'Screen ' + (subs.length + 1));
+      if (!name || !name.trim()) return;
+      edit(function () {
+        if (A.activeSubStageId) SM.syncRootToSubStage(s, A.activeSubStageId);
+        var added = SM.createSubStage(s, A.defs, { label: name.trim(), subStageId: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_') });
+        A.activeSubStageId = added.subStageId;
+        SM.loadSubStageIntoRoot(s, added.subStageId);
+      });
+      mapView.fit();
+      brickView.fit();
+      status('Added sub-stage "' + name.trim() + '"', 'ok');
+    } }, ['+ Add Screen']));
   }
 
   function idField(el, listName) {
@@ -1939,6 +2123,41 @@
           'width', numInput(e.width, mut(function (v) { e.width = clamp(v, 1, len - e.start); }), { min: 1, max: len }),
         ])));
       }
+      body.appendChild(row('Kind', selectEl([
+        { value: 'external', label: 'External (Overworld)' },
+        { value: 'internal', label: 'Internal (Linked Sub-Stage)' },
+      ], e.kind === 'internal' ? 'internal' : 'external', mut(function (v) {
+        if (v === 'internal') e.kind = 'internal';
+        else { delete e.kind; delete e.targetSubStageId; delete e.targetEntranceId; }
+      }))));
+      if (e.kind === 'internal' && Array.isArray(s.subStages) && s.subStages.length > 1) {
+        var otherSubs = s.subStages.filter(function (ss) { return ss.subStageId !== A.activeSubStageId; });
+        body.appendChild(row('Target screen', selectEl(
+          [{ value: '', label: '— pick sub-stage —' }].concat(otherSubs.map(function (ss) { return { value: ss.subStageId, label: (ss.label || ss.subStageId) + ' (' + ss.subStageId + ')' }; })),
+          e.targetSubStageId || '',
+          mut(function (v) { e.targetSubStageId = v || undefined; delete e.targetEntranceId; })
+        )));
+        var tgtSub = otherSubs.filter(function (ss) { return ss.subStageId === e.targetSubStageId; })[0];
+        if (tgtSub) {
+          body.appendChild(row('Target exit', selectEl(
+            [{ value: '', label: '— pick entrance —' }].concat((tgtSub.entrances || []).map(function (te) { return { value: te.id, label: te.id + ' (' + te.side + ')' }; })),
+            e.targetEntranceId || '',
+            mut(function (v) { e.targetEntranceId = v || undefined; })
+          )));
+        }
+        body.appendChild(h('div', { class: 'btn-row' }, [
+          h('button', { type: 'button', class: 'small', onclick: function () {
+            if (A.activeSubStageId) SM.syncRootToSubStage(A.stage, A.activeSubStageId);
+            var res = SM.snapEntranceToMatch(A.stage, A.activeSubStageId, e.id);
+            if (res.ok) {
+              edit(function () { SM.loadSubStageIntoRoot(A.stage, A.activeSubStageId); });
+              status(res.message, 'ok');
+            } else {
+              status(res.message, 'warn');
+            }
+          } }, ['⚡ Snap to Match Linked Stage']),
+        ]));
+      }
       body.appendChild(row('Tags', textInput((e.tags || []).join(', '), mut(function (v) { e.tags = v.split(',').map(function (t) { return t.trim(); }).filter(Boolean); }), { placeholder: 'overworld, road…' })));
       var lt = e.leadsTo || {};
       var targets = [{ value: '', label: '— the overworld / map —' }]
@@ -1978,6 +2197,22 @@
       $('selTitle').textContent = 'Connector · ' + (cd ? cd.label : e.type) + ' · ' + e.id;
       body.appendChild(row('Id', idField(e, 'connectors')));
       body.appendChild(row('Type', selectEl(A.defs.connectorTypes.map(function (t) { return { value: t.id, label: t.label }; }), e.type, mut(function (v) { e.type = v; }))));
+      body.appendChild(row('Obstacle tag', selectEl([
+        { value: '', label: '— none —' },
+        { value: 'rope_bridge', label: 'Rope Bridge (Cardstock)' },
+        { value: 'glide_dropoff', label: 'Glide Dropoff (One-Way)' },
+        { value: 'deep_water_snorkel', label: 'Deep Water Snorkel' },
+      ], e.obstacleTag || '', mut(function (v) {
+        if (!v) delete e.obstacleTag;
+        else {
+          e.obstacleTag = v;
+          if (e.cardCost === undefined) e.cardCost = v === 'rope_bridge' ? 5 : v === 'glide_dropoff' ? 1 : 2;
+        }
+      }))));
+      body.appendChild(row('Card cost', numInput(e.cardCost != null ? e.cardCost : '', mut(function (v) {
+        if (v === null || v === '') delete e.cardCost;
+        else e.cardCost = Math.max(0, Math.round(v));
+      }), { min: 0, max: 20, allowEmpty: true, placeholder: '0' })));
       if (cd) body.appendChild(h('div', { class: 'note', text: connectorTip(cd) }));
       ['from', 'to'].forEach(function (end) {
         body.appendChild(row(end === 'from' ? 'From' : 'To', h('span', { class: 'row' }, [
@@ -2012,6 +2247,48 @@
     var biomes = (A.refs.biomes || []).map(function (x) { return { value: x.id, label: x.name || x.id }; });
     b.appendChild(row('Biome', selectEl([{ value: '', label: '— none —' }].concat(biomes), s.biomeId, mut(function (v) { s.biomeId = v; }))));
     b.appendChild(row('Size', h('span', { class: 'mono', text: s.size.width + ' × ' + s.size.depth + ' bricks' }), [h('button', { type: 'button', class: 'ghost small', onclick: openResizeDialog }, ['Resize…'])]));
+    if (SM.stageCameraPresets) {
+      var presets = SM.stageCameraPresets();
+      var pRow = h('div', { class: 'btn-row' }, presets.map(function (pr) {
+        return h('button', {
+          type: 'button',
+          class: 'ghost small',
+          title: 'Resize to fixed-Z Stage-Camera safe preset ' + pr.width + '×' + pr.depth,
+          onclick: function () {
+            edit(function () {
+              var resized = SM.resizeStage(s, pr.width, pr.depth, 'sw', 'grass').stage;
+              Object.assign(s, resized);
+            });
+            mapView.fit();
+            brickView.fit();
+            status('Applied Stage-Camera preset ' + pr.label, 'ok');
+          },
+        }, [pr.width + '×' + pr.depth]);
+      }));
+      b.appendChild(row('Cam presets', pRow));
+    }
+    var am = s.areaMeta || {};
+    var setAm = function (k) {
+      return mut(function (v) {
+        var next = Object.assign({}, s.areaMeta || {});
+        if (v === '' || v === null || v === undefined || v === false) delete next[k];
+        else next[k] = v;
+        if (Object.keys(next).length) s.areaMeta = next;
+        else delete s.areaMeta;
+      });
+    };
+    b.appendChild(row('Area role', selectEl([
+      { value: '', label: '— default —' },
+      { value: 'monument', label: 'Monument' },
+      { value: 'named_place', label: 'Named Place' },
+      { value: 'wilderness', label: 'Wilderness' },
+      { value: 'crossing', label: 'Crossing' },
+    ], am.role || '', setAm('role'))));
+    b.appendChild(checkbox('Lock biome (area wrapper)', !!am.biomeLock, setAm('biomeLock'), 'Keep this biome locked across all linked sub-stages'));
+    b.appendChild(row('Mood / Audio', h('span', { class: 'row' }, [
+      textInput(am.mood || '', setAm('mood'), { placeholder: 'mood / lighting…' }),
+      textInput(am.ambientAudio || '', setAm('ambientAudio'), { placeholder: 'ambient audio…' }),
+    ])));
     b.appendChild(h('div', { class: 'divider' }));
     b.appendChild(checkbox('★ This stage is a monument', s.isMonument, function (v) {
       edit(function () {
@@ -2078,6 +2355,61 @@
       '● Saving as Production ready updates monuments.json: ' + sync.diff.join(', ');
     $('monumentSub').textContent = sync ? (sync.state === 'in_sync' ? '✓ in sync' : sync.state === 'new' ? 'new' : sync.diff.length + ' change(s) to publish') : '';
     b.appendChild(h('div', { class: 'note sync-' + (sync ? sync.state : 'none'), text: syncText + (sync && sync.state !== 'in_sync' && s.status !== 'production' ? ' (currently a draft)' : '') }));
+
+    // Monument Mini-Map preview & editor
+    if (SM.buildStageMiniMap) {
+      var mm = s.miniMap && Array.isArray(s.miniMap.rooms) && s.miniMap.rooms.length ? s.miniMap : SM.buildStageMiniMap(s);
+      var maxGX = 0, maxGY = 0;
+      mm.rooms.forEach(function (rm) { if (rm.gridX > maxGX) maxGX = rm.gridX; if (rm.gridY > maxGY) maxGY = rm.gridY; });
+      var mmGrid = h('div', {
+        class: 'monument-minimap',
+        style: 'grid-template-columns: repeat(' + (maxGX + 1) + ', minmax(88px, 1fr));',
+      });
+      mm.rooms.forEach(function (rm) {
+        var isCur = rm.subStageId === A.activeSubStageId || (!A.activeSubStageId && rm.isEntry);
+        var cell = h('button', {
+          type: 'button',
+          class: 'mm-room' + (isCur ? ' on' : '') + (rm.isEntry ? ' entry' : ''),
+          style: 'grid-column:' + (rm.gridX + 1) + ';grid-row:' + (rm.gridY + 1) + ';',
+          title: rm.label + ' (' + rm.width + '×' + rm.depth + ') · ' + (rm.pois ? rm.pois.length : 0) + ' POI(s) · click to edit screen',
+          onclick: function () {
+            if (!Array.isArray(s.subStages) || !s.subStages.length || rm.subStageId === A.activeSubStageId) return;
+            if (A.activeSubStageId) SM.syncRootToSubStage(s, A.activeSubStageId);
+            A.activeSubStageId = rm.subStageId;
+            SM.loadSubStageIntoRoot(s, rm.subStageId);
+            A.sel = null;
+            mapView.fit();
+            brickView.fit();
+            recompute();
+            renderPanels();
+            requestRender(true);
+          },
+        }, [
+          h('span', { class: 'mm-title', text: (rm.isEntry ? '⚑ ' : '') + rm.label }),
+          h('span', { class: 'mm-meta', text: rm.width + '×' + rm.depth + (rm.pois && rm.pois.length ? ' · ★' + rm.pois.length : '') + (rm.exits && rm.exits.length ? ' · ' + rm.exits.map(function (x) { return x.side[0].toUpperCase(); }).join('') : '') }),
+        ]);
+        mmGrid.appendChild(cell);
+      });
+      b.appendChild(h('div', { class: 'mm-wrap' }, [
+        h('div', { class: 'mm-head' }, [
+          h('strong', { text: 'Mini-Map (' + mm.rooms.length + ' room' + (mm.rooms.length === 1 ? '' : 's') + ', ' + mm.edges.length + ' link' + (mm.edges.length === 1 ? '' : 's') + ')' }),
+          h('button', {
+            type: 'button',
+            class: 'ghost small',
+            title: 'Recompute mini-map rooms, grid layout, POIs, and edges from sub-stages',
+            onclick: function () {
+              edit(function () {
+                if (A.activeSubStageId) SM.syncRootToSubStage(s, A.activeSubStageId);
+                delete s.miniMap;
+                s.miniMap = SM.buildStageMiniMap(s);
+              });
+              status('Rebuilt monument mini-map (' + s.miniMap.rooms.length + ' rooms)', 'ok');
+            },
+          }, ['↻ Rebuild']),
+        ]),
+        mmGrid,
+      ]));
+    }
 
     if (s.publishedMonumentId && s.monumentId && s.publishedMonumentId !== s.monumentId) {
       var rn = h('div', { class: 'note warn', text: 'Published as "' + s.publishedMonumentId + '". Saving as Production ready renames it to "' + s.monumentId + '" in monuments.json and in every campaign file that refers to it (checking…)' });
@@ -2834,6 +3166,8 @@
     A.region = null;
     hideStack();
     A.stage = r.json.stage;
+    A.activeSubStageId = Array.isArray(A.stage.subStages) && A.stage.subStages.length ? A.stage.subStages[0].subStageId : null;
+    if (A.activeSubStageId && SM.loadSubStageIntoRoot) SM.loadSubStageIntoRoot(A.stage, A.activeSubStageId);
     renderToolbar();
     A.savedJson = JSON.stringify(A.stage);
     A.undo = [];

@@ -487,5 +487,733 @@
     }
   },
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "central_road",
+      "subStageId": "central_road",
+      "name": "Midland Plain — Central Road",
+      "label": "Central Road",
+      "kind": "area",
+      "status": "draft",
+      "biomeId": "forest",
+      "size": { "width": 56, "depth": 12 },
+      "legend": { "base": { "_": null, "g": "grass", "d": "dirt", "p": "path" }, "overlay": { ".": null, "R": "rock" } },
+      "layers": {
+        "base": [
+          "gddggggggggggggggggggggggggppdgggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggppdgggggggggggggggggdgggggggg",
+          "dggggggggggggggggggggggggggppggggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggppgggggggggggdggggggggggggggg",
+          "ggggdggdggggdggggggggdgggggppggggggggdgggggggggdgdgggggg",
+          "pppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+          "pppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+          "gdgggggggggggggggggggggggggppggdggggggggggddgdgggggggggg",
+          "ggggdggdggggggggggggggggggdppggggggggggdggggggdgggggggdg",
+          "gddggggdgggggggggggggggggggppgggggggdgggggggggggggggdggg",
+          "gdggggdggggggggggggggggggggppgggggggdddddddddddggggggdgg",
+          "gggggggggdgggggggggggggggggppgggggggdddddddddddggggggggg"
+        ],
+        "overlay": [
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          ".....................................R..R..............."
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+        ],
+        "locks": [
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................"
+        ]
+      },
+      "objects": [
+        {
+          "id": "mountain_boulder_4",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 47,
+          "y": 0,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "old_summit_wall",
+          "type": "ruin_wall",
+          "label": "Old summit wall",
+          "x": 38,
+          "y": 2,
+          "w": 4,
+          "d": 1,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "merchant_tent",
+          "type": "tent",
+          "label": "Merchant’s tent",
+          "x": 9,
+          "y": 2,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "merchant_tent_2",
+          "type": "tent",
+          "label": "Merchant’s tent",
+          "x": 45,
+          "y": 7,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "north",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "merchant_west_camp",
+          "type": "npc_anchor",
+          "label": "Merchant — west camp",
+          "rects": [{ "x": 11, "y": 3, "w": 2, "h": 1 }],
+          "params": { "required": true, "chance": 100, "group": "travelling_merchant", "weight": 3 },
+          "locked": false
+        },
+        {
+          "id": "merchant_east_camp",
+          "type": "npc_anchor",
+          "label": "Merchant — east camp",
+          "rects": [{ "x": 43, "y": 7, "w": 2, "h": 1 }],
+          "params": { "required": true, "chance": 100, "group": "travelling_merchant", "weight": 1 },
+          "locked": false
+        },
+        {
+          "id": "pilgrim",
+          "type": "npc_anchor",
+          "label": "Pilgrim at the summit wall",
+          "rects": [{ "x": 38, "y": 3, "w": 3, "h": 1 }],
+          "params": { "npcId": "npc_rime_seer", "required": false, "chance": 30, "weight": 1 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_4",
+          "type": "enemy_spawn",
+          "label": "Pack 4",
+          "rects": [{ "x": 4, "y": 10, "w": 9, "h": 2 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_6",
+          "type": "enemy_spawn",
+          "label": "Pack 6",
+          "rects": [{ "x": 31, "y": 9, "w": 5, "h": 3 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 1 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_8",
+          "type": "enemy_spawn",
+          "label": "Pack 8",
+          "rects": [{ "x": 30, "y": 0, "w": 6, "h": 1 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "plain_meadow",
+          "type": "foliage",
+          "label": "Open meadow",
+          "rects": [{ "x": 0, "y": 0, "w": 56, "h": 12 }],
+          "params": { "density": "small", "mix": "meadow" },
+          "locked": false
+        },
+        {
+          "id": "burial_field",
+          "type": "foliage",
+          "label": "Burial field (no foliage)",
+          "rects": [{ "x": 35, "y": 9, "w": 13, "h": 3 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "west_road",
+          "side": "west",
+          "start": 5,
+          "width": 2,
+          "tags": ["overworld", "road"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "east_road",
+          "side": "east",
+          "start": 5,
+          "width": 2,
+          "tags": ["overworld", "road"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_north_meadow",
+          "side": "north",
+          "start": 27,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "north_meadow",
+          "targetEntranceId": "to_central_road"
+        },
+        {
+          "id": "to_south_field",
+          "side": "south",
+          "start": 27,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "south_field",
+          "targetEntranceId": "to_central_road"
+        }
+      ],
+      "connectors": []
+    },
+    {
+      "id": "north_meadow",
+      "subStageId": "north_meadow",
+      "name": "Midland Plain — North Meadow",
+      "label": "North Meadow",
+      "kind": "area",
+      "status": "draft",
+      "biomeId": "forest",
+      "size": { "width": 56, "depth": 12 },
+      "legend": { "base": { "_": null, "g": "grass", "d": "dirt", "p": "path" }, "overlay": { ".": null, "R": "rock" } },
+      "layers": {
+        "base": [
+          "gggggggggggggggggggggggggggppggggdgggggggggggggggdgggggg",
+          "gggggggggggggdggdggggggggggppgggggggggggggggggggggggggdg",
+          "gggggggggggggddggggggggggggppggggggggggdggggggggdggggggg",
+          "ggggdgggggggggggggggdggggdgppdggggggggggggggdggggggggggg",
+          "gggggggddggggggggggggggggggppgggdggggggggggggggggggggggg",
+          "gggggggggggggdgggggggggggggppggggggdgggggggggggggggggggg",
+          "ggggggdggggggggggggggggggggppgggggggggggggggggdggggggggg",
+          "ggdggggggggggggdgdgdggggggdppggdggggggggggggggggdggggggg",
+          "ggggggggggggggggggggggggggdppgggggggggggggggggggggdggggd",
+          "gggggggggggggggggggggggggggppggdggggggggggggdggggggggdgg",
+          "ggggggddggggggggdggggggggggppgdggggggggggggggggggggggggg",
+          "gggggggggggggggggggggggggggppggggggggggggggggggggggggggg"
+        ],
+        "overlay": [
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................"
+        ],
+        "height": [
+          [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+          [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+          [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+          [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+          [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+          [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+          [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+          [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+          [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+          [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+          [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "locks": [
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................"
+        ]
+      },
+      "objects": [
+        {
+          "id": "mountain_boulder",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 8,
+          "y": 6,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "mountain_boulder_2",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 19,
+          "y": 9,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "mountain_boulder_3",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 40,
+          "y": 5,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "enemy_pack_1",
+          "type": "enemy_spawn",
+          "label": "Pack 1",
+          "rects": [{ "x": 2, "y": 2, "w": 10, "h": 6 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_2",
+          "type": "enemy_spawn",
+          "label": "Pack 2",
+          "rects": [{ "x": 20, "y": 2, "w": 8, "h": 5 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 1 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_3",
+          "type": "enemy_spawn",
+          "label": "Pack 3",
+          "rects": [{ "x": 40, "y": 7, "w": 10, "h": 5 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 3 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_8",
+          "type": "enemy_spawn",
+          "label": "Pack 8",
+          "rects": [{ "x": 30, "y": 8, "w": 6, "h": 4 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "plain_meadow",
+          "type": "foliage",
+          "label": "Open meadow",
+          "rects": [{ "x": 0, "y": 0, "w": 56, "h": 12 }],
+          "params": { "density": "small", "mix": "meadow" },
+          "locked": false
+        },
+        {
+          "id": "north_east_copse",
+          "type": "foliage",
+          "label": "Copse",
+          "rects": [{ "x": 46, "y": 0, "w": 10, "h": 8 }],
+          "params": { "density": "medium", "mix": "trees" },
+          "locked": false
+        }
+      ],
+      "entrances": [
+        {
+          "id": "north_track",
+          "side": "north",
+          "start": 27,
+          "width": 2,
+          "tags": ["overworld", "track"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_central_road",
+          "side": "south",
+          "start": 27,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "central_road",
+          "targetEntranceId": "to_north_meadow"
+        }
+      ],
+      "connectors": []
+    },
+    {
+      "id": "south_field",
+      "subStageId": "south_field",
+      "name": "Midland Plain — South Field",
+      "label": "South Field",
+      "kind": "area",
+      "status": "draft",
+      "biomeId": "forest",
+      "size": { "width": 56, "depth": 12 },
+      "legend": { "base": { "_": null, "g": "grass", "d": "dirt", "p": "path" }, "overlay": { ".": null, "R": "rock" } },
+      "layers": {
+        "base": [
+          "ggggggggggdgggdggggggggggggppgggggggdddddddddddggggggggg",
+          "gggggggggggggggggggdgggggdgppdgggggddddddddddddggggggggg",
+          "gggggggggggggggggggggggggggppgggggggdddddddddddgdggggggg",
+          "gggggggggggggggggdggggdggggppgggggggdddddddddddggdggdggg",
+          "dggggggggggggggggggggggggggppgggggggdddddddddddggggggdgg",
+          "gggggggggggggggggggggggggggppgggggggdddddddddddggggggggg",
+          "ggggggdggggggggggdgggggggggppgdgggggdddddddddddggggggggg",
+          "gggggggggggggggggggggggggdgppdggggggdgggggggggggdggggggg",
+          "dggggggdgggggggggggggggggggppggggggggggdgggggggggggggggg",
+          "gggggggggggggggggggggggggggppggggggggggggggggggggggggggg",
+          "gggdgggggggdgggggggggggggggppggggggggggggggdgggggggggggg",
+          "gggdgggggggggggggggggggggggppggggggggggggggggggggggggggg"
+        ],
+        "overlay": [
+          "...........................................R............",
+          "........................................................",
+          "......................................R......R..........",
+          ".........................................R..............",
+          "........................................................",
+          ".....................................R......R...........",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................"
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+        ],
+        "locks": [
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................",
+          "........................................................"
+        ]
+      },
+      "objects": [
+        {
+          "id": "mountain_boulder_5",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 12,
+          "y": 2,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "mountain_boulder_6",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 33,
+          "y": 4,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        },
+        {
+          "id": "mountain_boulder_7",
+          "type": "big_rock",
+          "label": "Mountain boulder",
+          "x": 50,
+          "y": 6,
+          "w": 2,
+          "d": 2,
+          "height": 2,
+          "facing": "south",
+          "locked": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "buried_cache",
+          "type": "trigger_zone",
+          "label": "Buried cache",
+          "rects": [{ "x": 39, "y": 1, "w": 2, "h": 1 }],
+          "params": {},
+          "locked": false,
+          "trigger": {
+            "setsFlags": ["midland_plain:dug_cache"],
+            "note": "Something buried: dig it up (reward chosen by the game)."
+          }
+        },
+        {
+          "id": "buried_cache_2",
+          "type": "trigger_zone",
+          "label": "Buried cache",
+          "rects": [{ "x": 43, "y": 4, "w": 1, "h": 1 }],
+          "params": {},
+          "locked": false,
+          "trigger": {
+            "setsFlags": ["midland_plain:dug_cache_2"],
+            "note": "Something buried: dig it up (reward chosen by the game)."
+          }
+        },
+        {
+          "id": "grave_digger",
+          "type": "npc_anchor",
+          "label": "Grave-digger at the cairns",
+          "rects": [{ "x": 41, "y": 0, "w": 2, "h": 1 }],
+          "params": { "required": false, "chance": 60, "weight": 1 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_4",
+          "type": "enemy_spawn",
+          "label": "Pack 4",
+          "rects": [{ "x": 4, "y": 0, "w": 9, "h": 4 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_5",
+          "type": "enemy_spawn",
+          "label": "Pack 5",
+          "rects": [{ "x": 16, "y": 4, "w": 9, "h": 6 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 2 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_6",
+          "type": "enemy_spawn",
+          "label": "Pack 6",
+          "rects": [{ "x": 31, "y": 0, "w": 5, "h": 2 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 1 },
+          "locked": false
+        },
+        {
+          "id": "enemy_pack_7",
+          "type": "enemy_spawn",
+          "label": "Pack 7",
+          "rects": [{ "x": 48, "y": 0, "w": 7, "h": 6 }],
+          "params": { "factionId": "obsidian_mammoth_clan", "maxCount": 3 },
+          "locked": false
+        },
+        {
+          "id": "plain_meadow",
+          "type": "foliage",
+          "label": "Open meadow",
+          "rects": [{ "x": 0, "y": 0, "w": 56, "h": 12 }],
+          "params": { "density": "small", "mix": "meadow" },
+          "locked": false
+        },
+        {
+          "id": "burial_field",
+          "type": "foliage",
+          "label": "Burial field (no foliage)",
+          "rects": [{ "x": 35, "y": 0, "w": 13, "h": 8 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "south_track",
+          "side": "south",
+          "start": 27,
+          "width": 2,
+          "tags": ["overworld", "track"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_central_road",
+          "side": "north",
+          "start": 27,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "central_road",
+          "targetEntranceId": "to_south_field"
+        }
+      ],
+      "connectors": []
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "central_road",
+      "fromEntranceId": "to_north_meadow",
+      "fromSide": "north",
+      "toSubStageId": "north_meadow",
+      "toEntranceId": "to_central_road",
+      "toSide": "south",
+      "aligned": true
+    },
+    {
+      "fromSubStageId": "central_road",
+      "fromEntranceId": "to_south_field",
+      "fromSide": "south",
+      "toSubStageId": "south_field",
+      "toEntranceId": "to_central_road",
+      "toSide": "north",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    {
+      "subStageId": "central_road",
+      "entranceId": "west_road",
+      "side": "west",
+      "start": 5,
+      "width": 2,
+      "required": true
+    },
+    {
+      "subStageId": "central_road",
+      "entranceId": "east_road",
+      "side": "east",
+      "start": 5,
+      "width": 2,
+      "required": true
+    },
+    {
+      "subStageId": "north_meadow",
+      "entranceId": "north_track",
+      "side": "north",
+      "start": 27,
+      "width": 2,
+      "required": false
+    },
+    {
+      "subStageId": "south_field",
+      "entranceId": "south_track",
+      "side": "south",
+      "start": 27,
+      "width": 2,
+      "required": false
+    }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "central_road",
+        "label": "Central Road",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 56,
+        "depth": 12,
+        "isEntry": true,
+        "icon": "entry",
+        "pois": [],
+        "exits": [{ "entranceId": "west_road", "side": "west" }, { "entranceId": "east_road", "side": "east" }]
+      },
+      {
+        "subStageId": "north_meadow",
+        "label": "North Meadow",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 56,
+        "depth": 12,
+        "isEntry": false,
+        "icon": "room",
+        "pois": [],
+        "exits": [{ "entranceId": "north_track", "side": "north" }]
+      },
+      {
+        "subStageId": "south_field",
+        "label": "South Field",
+        "gridX": 0,
+        "gridY": 2,
+        "width": 56,
+        "depth": 12,
+        "isEntry": false,
+        "icon": "room",
+        "pois": [],
+        "exits": [{ "entranceId": "south_track", "side": "south" }]
+      }
+    ],
+    "edges": [
+      { "fromSubStageId": "central_road", "toSubStageId": "north_meadow", "fromSide": "north", "toSide": "south" },
+      { "fromSubStageId": "central_road", "toSubStageId": "south_field", "fromSide": "south", "toSide": "north" }
+    ]
+  }
 }

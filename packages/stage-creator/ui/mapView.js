@@ -413,6 +413,155 @@
         }
       }
 
+      // Stage-Camera Framing Overlay (pan rail, north backdrop plane, south stage lip, north backdrop gaps)
+      if (A.show.cameraFrame && SM.stageCameraFraming) {
+        var fr = SM.stageCameraFraming(s);
+        ctx.save();
+        // Excess depth warning band if depth > maxSafeDepth
+        if (Dp > fr.maxSafeDepth) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+          ctx.fillRect(px(0), py(fr.maxSafeDepth), W * c, (Dp - fr.maxSafeDepth) * c);
+        }
+        // Northern backdrop plane (ZMax / y=0)
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px(0), py(0) + 1);
+        ctx.lineTo(px(W), py(0) + 1);
+        ctx.stroke();
+        // North Backdrop Gap sightline clearance zones
+        (fr.northBackdropGaps || []).forEach(function (gap) {
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+          ctx.fillRect(px(gap.start), py(0), gap.width * c, gap.clearDepth * c);
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.75)';
+          ctx.lineWidth = 1.25;
+          ctx.strokeRect(px(gap.start) + 0.5, py(0) + 0.5, gap.width * c - 1, gap.clearDepth * c - 1);
+        });
+        // Safe southern foreground / stage lip edge
+        var southY = py(fr.southForegroundZ);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px(0), southY);
+        ctx.lineTo(px(W), southY);
+        ctx.stroke();
+        // Fixed-Z horizontal camera pan rail (MinX..MaxX)
+        var midY = py(Math.min(Dp, fr.maxSafeDepth) * 0.5);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = fr.safeRatio ? 'rgba(56, 189, 248, 0.9)' : 'rgba(248, 113, 113, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(px(fr.panMinX), midY);
+        ctx.lineTo(px(fr.panMaxX), midY);
+        ctx.moveTo(px(fr.panMinX), midY - 7);
+        ctx.lineTo(px(fr.panMinX), midY + 7);
+        ctx.moveTo(px(fr.panMaxX), midY - 7);
+        ctx.lineTo(px(fr.panMaxX), midY + 7);
+        ctx.stroke();
+        if (c >= 8) {
+          D.label(ctx, 'STAGE CAM PAN (' + fr.width + '×' + fr.depth + ')', (px(fr.panMinX) + px(fr.panMaxX)) / 2, midY - 10, {
+            size: 10, color: fr.safeRatio ? '#7dd3fc' : '#fca5a5', weight: '700',
+          });
+        }
+        ctx.restore();
+      }
+
+      // Multi-stage ghost entrance alignment indicators
+      if (A.activeSubStageId && s.subStages && s.subStages.length && SM.linkedEntranceGhosts) {
+        var ghosts = SM.linkedEntranceGhosts(s, A.activeSubStageId);
+        if (ghosts.length) {
+          ctx.save();
+          ghosts.forEach(function (gh) {
+            var gx0, gy0, gw, ghpx;
+            if (gh.side === 'north' || gh.side === 'south') {
+              gx0 = px(gh.start);
+              gy0 = gh.side === 'north' ? py(0) : py(Dp - 1);
+              gw = gh.width * c;
+              ghpx = c;
+            } else {
+              gx0 = gh.side === 'west' ? px(0) : px(W - 1);
+              gy0 = py(gh.start);
+              gw = c;
+              ghpx = gh.width * c;
+            }
+            ctx.fillStyle = gh.aligned ? 'rgba(52, 211, 153, 0.22)' : 'rgba(251, 146, 60, 0.28)';
+            ctx.strokeStyle = gh.aligned ? '#34d399' : '#fb923c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.fillRect(gx0, gy0, gw, ghpx);
+            ctx.strokeRect(gx0 + 1, gy0 + 1, gw - 2, ghpx - 2);
+            ctx.setLineDash([]);
+            if (c >= 8) {
+              D.label(ctx, '↔ ' + gh.sourceLabel + ' L' + gh.level, gx0 + gw / 2, gy0 + ghpx / 2, {
+                size: 9, color: gh.aligned ? '#a7f3d0' : '#fed7aa', weight: '700',
+              });
+            }
+          });
+          ctx.restore();
+        }
+      }
+
+      // Camera Track overlay (path, view-cone gizmos, handoff ring, trigger rect)
+      if ((A.show.cameraTrack || A.mode === 'camera') && s.cameraTrack && Array.isArray(s.cameraTrack.waypoints) && s.cameraTrack.waypoints.length) {
+        if (s.cameraTrack.triggerRect) {
+          var tr = s.cameraTrack.triggerRect;
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 3]);
+          ctx.fillRect(px(tr.x), py(tr.y), tr.w * c, tr.h * c);
+          ctx.strokeRect(px(tr.x) + 0.5, py(tr.y) + 0.5, tr.w * c - 1, tr.h * c - 1);
+          ctx.restore();
+        }
+        var wps = s.cameraTrack.waypoints;
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        wps.forEach(function (wp, idx) {
+          var gx = px(wp.x), gy = py(wp.z);
+          if (idx === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        wps.forEach(function (wp, idx) {
+          var gx = px(wp.x), gy = py(wp.z);
+          var prev = wps[Math.max(0, idx - 1)];
+          var next = wps[Math.min(wps.length - 1, idx + 1)];
+          var dx = next.x - prev.x, dz = next.z - prev.z;
+          // View-cone gizmo pointing along descent/up-canyon direction (or north by default)
+          var ang = (Math.hypot(dx, dz) > 0.05) ? Math.atan2(-dz, -dx) : -Math.PI / 2;
+          var coneLen = Math.max(18, Math.min(48, (wp.zoom || 18) * 1.4));
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.arc(gx, gy, coneLen, ang - 0.35, ang + 0.35);
+          ctx.closePath();
+          ctx.fill();
+          if (idx === wps.length - 1 && wp.handoffRadius > 0) {
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(gx, gy, wp.handoffRadius * c, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          var isSel = A.sel && A.sel.kind === 'camWp' && A.sel.idx === idx;
+          ctx.fillStyle = isSel ? '#fbbf24' : '#38bdf8';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(gx, gy, Math.max(6, Math.min(11, c * 0.35)), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          D.label(ctx, String(idx + 1), gx, gy, { size: 10, color: '#0f172a', weight: '800' });
+        });
+        ctx.restore();
+      }
+
       // Border
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1;

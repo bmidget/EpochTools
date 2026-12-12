@@ -324,5 +324,363 @@
   },
   "publishedMonumentId": "thunderfall_basin",
   "canBeMirrored": true,
-  "kind": "area"
+  "kind": "area",
+  "subStages": [
+    {
+      "id": "basin_floor",
+      "subStageId": "basin_floor",
+      "name": "Thunderfall — Basin Floor",
+      "label": "Basin Floor",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "tundra",
+      "backdropType": "living_cliff",
+      "size": { "width": 38, "depth": 12 },
+      "legend": {
+        "base": { "_": null, "s": "snow", "a": "stone", "w": "water", "d": "dirt", "b": "deep_water" },
+        "overlay": { ".": null, "R": "rock", "P": "pine", "T": "tall_grass", "B": "bush" }
+      },
+      "layers": {
+        "base": [
+          "sssssaasaawwwbbbbbbbbbwwwaasssaaaaaaaa",
+          "sssssaassawwwbbbbbbbbbwwwassssaaaaaaaa",
+          "sssssssssaawwwbbbbbbbwwwaassssaaaaaaaa",
+          "ssssssssssaawwwwwwwwwwwaasssssaaaaaaaa",
+          "ssssssssssssaaawwwwwaaasssssssssssssss",
+          "ssssssssssssssssaaasssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss",
+          "ssssssssssssssssssssssssssssssssssssss"
+        ],
+        "overlay": [
+          "......................................",
+          "B.P.T........................T........",
+          "B...B.......................P........R",
+          "................................RPP...",
+          "..B..........R............T..T..TP....",
+          "T.................R..........P..P.....",
+          "..........................P.....T..PT.",
+          "..........................B..........T",
+          "........T......TB.....B.P............B",
+          ".....P...P.....BB.....................",
+          "..............T.P...P.........P...P...",
+          ".....P.P......PT....BP...P..........T."
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ],
+        "locks": [
+          ".....##...............................",
+          ".....##...............................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................",
+          "......................................"
+        ]
+      },
+      "objects": [],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 38, "h": 12 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "guardian_shore",
+          "type": "keep_clear",
+          "label": "Guardian’s pool shore",
+          "rects": [{ "x": 10, "y": 4, "w": 16, "h": 3 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 38, "h": 12 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "south_entry",
+          "side": "south",
+          "start": 17,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": true,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_falls_ledge",
+          "side": "north",
+          "start": 25,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "falls_ledge",
+          "targetEntranceId": "to_basin_floor"
+        }
+      ],
+      "connectors": []
+    },
+    {
+      "id": "falls_ledge",
+      "subStageId": "falls_ledge",
+      "name": "Thunderfall — Falls Ledge",
+      "label": "Falls Ledge",
+      "kind": "area",
+      "status": "production",
+      "biomeId": "tundra",
+      "backdropType": "living_cliff",
+      "size": { "width": 38, "depth": 12 },
+      "legend": {
+        "base": { "_": null, "s": "snow", "a": "stone", "w": "water", "d": "dirt", "b": "deep_water" },
+        "overlay": { ".": null, "R": "rock", "P": "pine", "T": "tall_grass", "B": "bush" }
+      },
+      "layers": {
+        "base": [
+          "______________________________________",
+          "______________________________________",
+          "aassssssssaaaaaawwwwaaaaaaaaaaassssssa",
+          "aassssssssaaaaaawwwwaaaaaaaaaaassssssa",
+          "aaaaaaaaaaaaaaaawwwwaaaaaaaaaaassssssa",
+          "aaaaaaaaaaaaaaaawwwwaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaddddddddaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaddddddddaaaaaaaaaaaaaaaa",
+          "sssssaassssaaawwwwwwwwssssssssaaaaaaaa",
+          "sssssaasssaawwwwwwwwwwwaasssssaaaaaaaa",
+          "sssssaassaawwwbbbbbbbwwwaassssaaaaaaaa",
+          "sssssaassawwwbbbbbbbbbwwwassssaaaaaaaa"
+        ],
+        "overlay": [
+          "......................................",
+          "......................................",
+          "...R......R.............R.............",
+          "..R...P...P.............P...........PP",
+          "..................................R...",
+          "................................P..P..",
+          "................................PR....",
+          ".................................P....",
+          "..P...................................",
+          "...T................................R.",
+          "...........................B.....P....",
+          "...P.........................B..R....."
+        ],
+        "height": [
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
+          [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4]
+        ],
+        "locks": [
+          "......................................",
+          "......................................",
+          "...........############...............",
+          "...........############...............",
+          "...........############...............",
+          "...........############...............",
+          "...........############...............",
+          ".....##....############...............",
+          ".....##....############...............",
+          ".....##...............................",
+          ".....##...............................",
+          ".....##..............................."
+        ]
+      },
+      "objects": [
+        {
+          "id": "great_falls",
+          "type": "special",
+          "key": "thunderfall_falls",
+          "label": "The Great Falls",
+          "x": 14,
+          "y": 4,
+          "w": 6,
+          "d": 2,
+          "height": 8,
+          "facing": "south",
+          "locked": true
+        },
+        {
+          "id": "hidden_alcove",
+          "type": "special",
+          "key": "thunderfall_alcove",
+          "label": "Hidden alcove",
+          "x": 19,
+          "y": 6,
+          "w": 3,
+          "d": 1,
+          "height": 3,
+          "facing": "south",
+          "locked": true
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "no_roaming_enemies",
+          "type": "no_enemies",
+          "label": "Whole monument",
+          "rects": [{ "x": 0, "y": 0, "w": 38, "h": 12 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "hermit_alcove",
+          "type": "npc_anchor",
+          "label": "Hermit’s alcove",
+          "rects": [{ "x": 14, "y": 6, "w": 8, "h": 2 }],
+          "params": {},
+          "locked": true
+        },
+        {
+          "id": "no_random_foliage",
+          "type": "foliage",
+          "label": "Hand-placed foliage only",
+          "rects": [{ "x": 0, "y": 0, "w": 38, "h": 12 }],
+          "params": { "density": "none" },
+          "locked": true
+        }
+      ],
+      "entrances": [
+        {
+          "id": "west_entry",
+          "side": "west",
+          "start": 9,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "east_entry",
+          "side": "east",
+          "start": 9,
+          "width": 3,
+          "tags": ["overworld"],
+          "required": false,
+          "locked": false,
+          "kind": "external"
+        },
+        {
+          "id": "to_basin_floor",
+          "side": "south",
+          "start": 25,
+          "width": 3,
+          "tags": ["internal_link"],
+          "required": true,
+          "locked": true,
+          "kind": "internal",
+          "targetSubStageId": "basin_floor",
+          "targetEntranceId": "to_falls_ledge"
+        }
+      ],
+      "connectors": []
+    }
+  ],
+  "internalLinks": [
+    {
+      "fromSubStageId": "basin_floor",
+      "fromEntranceId": "to_falls_ledge",
+      "fromSide": "north",
+      "toSubStageId": "falls_ledge",
+      "toEntranceId": "to_basin_floor",
+      "toSide": "south",
+      "aligned": true
+    }
+  ],
+  "externalEntrances": [
+    {
+      "subStageId": "basin_floor",
+      "entranceId": "south_entry",
+      "side": "south",
+      "start": 17,
+      "width": 3,
+      "required": true
+    },
+    {
+      "subStageId": "falls_ledge",
+      "entranceId": "west_entry",
+      "side": "west",
+      "start": 9,
+      "width": 3,
+      "required": false
+    },
+    {
+      "subStageId": "falls_ledge",
+      "entranceId": "east_entry",
+      "side": "east",
+      "start": 9,
+      "width": 3,
+      "required": false
+    }
+  ],
+  "miniMap": {
+    "rooms": [
+      {
+        "subStageId": "basin_floor",
+        "label": "Basin Floor",
+        "gridX": 0,
+        "gridY": 1,
+        "width": 38,
+        "depth": 12,
+        "isEntry": true,
+        "icon": "entry",
+        "pois": [],
+        "exits": [{ "entranceId": "south_entry", "side": "south" }]
+      },
+      {
+        "subStageId": "falls_ledge",
+        "label": "Falls Ledge",
+        "gridX": 0,
+        "gridY": 0,
+        "width": 38,
+        "depth": 12,
+        "isEntry": false,
+        "icon": "landmark",
+        "pois": [
+          { "id": "great_falls", "label": "The Great Falls", "kind": "special", "normX": 0.45, "normZ": 0.42 },
+          { "id": "hidden_alcove", "label": "Hidden alcove", "kind": "special", "normX": 0.54, "normZ": 0.54 }
+        ],
+        "exits": [{ "entranceId": "west_entry", "side": "west" }, { "entranceId": "east_entry", "side": "east" }]
+      }
+    ],
+    "edges": [{ "fromSubStageId": "basin_floor", "toSubStageId": "falls_ledge", "fromSide": "north", "toSide": "south" }]
+  }
 }

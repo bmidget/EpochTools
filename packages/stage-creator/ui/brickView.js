@@ -654,6 +654,28 @@
       if (o.selection) outlineTops(ctx, A, info, g, o.selection, '#ffffff', 2, 'rgba(255,255,255,0.18)');
       if (o.preview) outlineTops(ctx, A, info, g, o.preview.cells, o.preview.ok === false ? '#f87171' : '#34d399', 2, o.preview.ok === false ? 'rgba(248,113,113,0.3)' : 'rgba(52,211,153,0.3)');
       if (o.hover) outlineTops(ctx, A, info, g, o.hover, '#ffffff', 1.5, 'rgba(255,255,255,0.15)');
+      if (A.show && A.show.cameraFrame && SM.stageCameraFraming) {
+        var fr = SM.stageCameraFraming(A.stage);
+        var W = A.stage.size.width;
+        var Dp = A.stage.size.depth;
+        var midY = Math.min(Dp, fr.maxSafeDepth) * 0.5;
+        var pMin = P(g, fr.panMinX, midY, 0.2);
+        var pMax = P(g, fr.panMaxX, midY, 0.2);
+        var n0 = P(g, 0, 0, 0.2), n1 = P(g, W, 0, 0.2);
+        var s0 = P(g, 0, fr.southForegroundZ, 0.2), s1 = P(g, W, fr.southForegroundZ, 0.2);
+        ctx.save();
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.8)';
+        ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.lineTo(n1[0], n1[1]); ctx.stroke();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+        ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = fr.safeRatio ? 'rgba(56, 189, 248, 0.9)' : 'rgba(248, 113, 113, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(pMin[0], pMin[1]); ctx.lineTo(pMax[0], pMax[1]); ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // ------------------------------------------------------------------ rotation animation

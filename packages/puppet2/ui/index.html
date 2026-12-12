@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Puppet 2 — Hero & Gear Studio</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/ui/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">P2</span>
+      <h1>Puppet 2</h1>
+      <span id="charChip" class="small muted"></span>
+    </div>
+    <nav class="step-nav" id="stepNav">
+      <button type="button" data-step="characters" class="on">👥 Characters</button>
+      <button type="button" data-step="prompt">1. Prompt &amp; Source</button>
+      <button type="button" data-step="background">2. Clear Background</button>
+      <button type="button" data-step="islands">3. Assign Islands</button>
+      <button type="button" data-step="rig">4. Cut, Joints &amp; Position</button>
+      <button type="button" data-step="animate">5. Animate &amp; Save</button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" id="newCharBtn" class="btn primary small">+ New Character</button>
+      <button type="button" id="statusBtn" class="btn ghost small" hidden>Draft</button>
+      <a id="downloadSrcBtn" class="btn ghost small" hidden>⬇ Source PNG</a>
+      <button type="button" id="keyBtn" class="btn ghost small">🔑 Gemini Key</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left-col" id="leftCol"></aside>
+    <section class="panel center-col">
+      <div class="toolbar" id="toolbar"></div>
+      <div class="stage" id="stage">
+        <canvas id="canvas"></canvas>
+        <div class="stage-empty" id="stageEmpty">Generate or upload a Hero / Gear sprite sheet in Step 1 to begin.</div>
+      </div>
+    </section>
+    <aside class="panel right-col" id="rightCol"></aside>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="/ui/app.js"></script>
+</body>
+</html>

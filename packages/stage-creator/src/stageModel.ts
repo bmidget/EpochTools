@@ -444,6 +444,79 @@ export function normalizeStage(stage: Loose): Loose {
       e.required = !!e.required;
     }
   }
+  if (s.cameraTrack && typeof s.cameraTrack === 'object') {
+    const ct = s.cameraTrack;
+    const mode = ct.mode === 'playerProgress' || ct.mode === 'entrySweep' ? ct.mode : 'none';
+    const wps = Array.isArray(ct.waypoints)
+      ? ct.waypoints
+          .filter((wp: Loose) => wp && typeof wp === 'object' && isFinite(wp.x) && isFinite(wp.z))
+          .map((wp: Loose) => ({
+            x: Math.round(Number(wp.x) * 100) / 100,
+            z: Math.round(Number(wp.z) * 100) / 100,
+            yOffset: isFinite(wp.yOffset) ? Number(wp.yOffset) : 4,
+            pitch: isFinite(wp.pitch) ? Number(wp.pitch) : 18,
+            zoom: isFinite(wp.zoom) ? Number(wp.zoom) : 18,
+            handoffRadius: isFinite(wp.handoffRadius) ? Math.max(0.5, Number(wp.handoffRadius)) : 3.5,
+          }))
+      : [];
+    s.cameraTrack = {
+      mode,
+      blendOutSeconds: isFinite(ct.blendOutSeconds) ? Math.max(0.05, Number(ct.blendOutSeconds)) : 0.6,
+      ...(ct.returnToStageCamera !== undefined ? { returnToStageCamera: !!ct.returnToStageCamera } : {}),
+      ...(typeof ct.cueType === 'string' && ct.cueType ? { cueType: ct.cueType } : {}),
+      ...(ct.triggerRect && typeof ct.triggerRect === 'object' && isFinite(ct.triggerRect.x) && isFinite(ct.triggerRect.y)
+        ? { triggerRect: { x: Math.round(ct.triggerRect.x), y: Math.round(ct.triggerRect.y), w: Math.max(1, Math.round(ct.triggerRect.w || 1)), h: Math.max(1, Math.round(ct.triggerRect.h || 1)) } }
+        : {}),
+      ...(ct.progressStart && isFinite(ct.progressStart.x) && isFinite(ct.progressStart.z)
+        ? { progressStart: { x: Number(ct.progressStart.x), z: Number(ct.progressStart.z) } }
+        : {}),
+      ...(ct.progressEnd && isFinite(ct.progressEnd.x) && isFinite(ct.progressEnd.z)
+        ? { progressEnd: { x: Number(ct.progressEnd.x), z: Number(ct.progressEnd.z) } }
+        : {}),
+      waypoints: wps,
+    };
+  }
+  if (Array.isArray(s.subStages)) {
+    s.subStages = s.subStages.filter((ss: Loose) => ss && typeof ss === 'object').map((ss: Loose, idx: number) => {
+      const sid = typeof ss.subStageId === 'string' && ss.subStageId.trim()
+        ? ss.subStageId.trim()
+        : typeof ss.id === 'string' && ss.id.trim()
+          ? ss.id.trim()
+          : 'sub_' + (idx + 1);
+      const lbl = typeof ss.label === 'string' && ss.label.trim()
+        ? ss.label.trim()
+        : typeof ss.name === 'string' && ss.name.trim()
+          ? ss.name.trim()
+          : 'Sub-Stage ' + (idx + 1);
+      return {
+        id: sid,
+        subStageId: sid,
+        name: typeof ss.name === 'string' && ss.name.trim() ? ss.name.trim() : lbl,
+        label: lbl,
+        kind: typeof ss.kind === 'string' && ss.kind ? ss.kind : (s.kind || 'area'),
+        status: typeof ss.status === 'string' && ss.status ? ss.status : (s.status || 'draft'),
+        biomeId: typeof ss.biomeId === 'string' && ss.biomeId ? ss.biomeId : (s.biomeId || ''),
+        ...(typeof ss.backdropType === 'string' && ss.backdropType ? { backdropType: ss.backdropType } : {}),
+        ...(typeof ss.customBackdropRef === 'string' && ss.customBackdropRef ? { customBackdropRef: ss.customBackdropRef } : {}),
+        size: ss.size && typeof ss.size === 'object' ? { width: Math.max(4, Math.round(ss.size.width || 24)), depth: Math.max(4, Math.round(ss.size.depth || 12)) } : { width: 24, depth: 12 },
+        legend: ss.legend && typeof ss.legend === 'object' ? ss.legend : { base: { _: null }, overlay: { '.': null } },
+        layers: ss.layers && typeof ss.layers === 'object' ? ss.layers : { base: [], overlay: [], height: [], locks: [] },
+        objects: Array.isArray(ss.objects) ? ss.objects : [],
+        hotspots: Array.isArray(ss.hotspots) ? ss.hotspots : [],
+        entrances: Array.isArray(ss.entrances) ? ss.entrances : [],
+        connectors: Array.isArray(ss.connectors) ? ss.connectors : [],
+        ...(ss.cameraTrack ? { cameraTrack: ss.cameraTrack } : {}),
+      };
+    });
+    if (s.subStages.length > 0 && (Array.isArray(s.internalLinks) || Array.isArray(s.externalEntrances))) {
+      const linkSummary = summarizeMultiStageExport(s);
+      s.internalLinks = linkSummary.internalLinks;
+      s.externalEntrances = linkSummary.externalEntrances;
+    }
+  }
+  if (s.miniMap && typeof s.miniMap === 'object') {
+    s.miniMap = buildStageMiniMap(s);
+  }
   return s;
 }
 
@@ -1518,6 +1591,20 @@ export function validateStage(stage: Loose, defs: Loose, refs?: Loose): StageVal
       if (diff.length) info('monument', 'saving as production ready updates monuments.json: ' + diff.join(', '));
     }
   }
+  // ---- multi-stage internal links & alignment validation
+  if (Array.isArray(stage.subStages) && stage.subStages.length > 0) {
+    for (const mi of validateMultiStageLinks(stage)) {
+      add(mi.severity, mi.path, mi.message);
+    }
+  } else {
+    for (let i = 0; i < stage.entrances.length; i++) {
+      const e = stage.entrances[i];
+      if (e && e.kind === 'internal') {
+        err('entrances[' + i + ']', 'internal entrance "' + e.id + '" requires multi-stage subStages[]');
+      }
+    }
+  }
+
   return finish();
 }
 
@@ -1741,6 +1828,14 @@ export function buildStageExport(stages: Loose[], defs: Loose): Loose {
     if (!s || s.status !== 'production') continue;
     const copy = cloneStage(s);
     copy.derived = deriveRegions(s, defs);
+    if (Array.isArray(s.subStages) && s.subStages.length > 0) {
+      const linkSummary = summarizeMultiStageExport(s);
+      copy.internalLinks = linkSummary.internalLinks;
+      copy.externalEntrances = linkSummary.externalEntrances;
+    }
+    if (s.isMonument || (Array.isArray(s.subStages) && s.subStages.length > 0) || s.miniMap) {
+      copy.miniMap = buildStageMiniMap(s);
+    }
     for (const o of Array.isArray(s.objects) ? s.objects : []) {
       if (o && o.type === 'special' && o.key) (keys[o.key] || (keys[o.key] = [])).push(s.id);
     }
@@ -3018,6 +3113,11 @@ export function mirrorStage(stage: Loose): Loose {
       c.to = { x: c.to.x - (width - 1), y: c.to.y };
     }
   }
+  if (s.cameraTrack && Array.isArray(s.cameraTrack.waypoints)) {
+    for (const wp of s.cameraTrack.waypoints) wp.x = W - wp.x;
+    if (s.cameraTrack.progressStart) s.cameraTrack.progressStart.x = W - s.cameraTrack.progressStart.x;
+    if (s.cameraTrack.progressEnd) s.cameraTrack.progressEnd.x = W - s.cameraTrack.progressEnd.x;
+  }
   return s;
 }
 
@@ -3455,6 +3555,454 @@ export function formatStageJson(value: Loose): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Stage-Camera framing guardrails & Multi-Stage Monument composer
+// ---------------------------------------------------------------------------------------------
+
+export function stageCameraPresets(): Array<{ id: string; label: string; width: number; depth: number }> {
+  return [
+    { id: 'pocket', label: 'Pocket Place (18 × 12)', width: 18, depth: 12 },
+    { id: 'standard', label: 'Standard Stage (28 × 12)', width: 28, depth: 12 },
+    { id: 'wide_diorama', label: 'Wide Diorama (44 × 12)', width: 44, depth: 12 },
+    { id: 'grand_crossing', label: 'Grand Crossing (56 × 14)', width: 56, depth: 14 },
+  ];
+}
+
+export function stageCameraFraming(stage: Loose): Loose {
+  const w = stage && stage.size ? Number(stage.size.width) || 0 : 0;
+  const d = stage && stage.size ? Number(stage.size.depth) || 0 : 0;
+  const minSafeDepth = 10;
+  const maxSafeDepth = 14;
+  const insetX = Math.min(w * 0.5, 8);
+  const panMinX = insetX;
+  const panMaxX = Math.max(insetX, w - insetX);
+  const warnings: string[] = [];
+  if (d > maxSafeDepth) warnings.push('Depth ' + d + ' exceeds stage-camera safe max (' + maxSafeDepth + ' bricks) — may trigger south scroll / pop-in');
+  if (w <= d) warnings.push('Stage must be wider than deep (' + w + ' × ' + d + ') for fixed-Z stage camera');
+  const northBackdropGaps: Array<{ id: string; start: number; width: number; clearDepth: number }> = [];
+  for (const e of Array.isArray(stage && stage.entrances) ? stage.entrances : []) {
+    if (e && e.side === 'north') {
+      northBackdropGaps.push({ id: e.id || 'north', start: Number(e.start) || 0, width: Math.max(1, Number(e.width) || 2), clearDepth: Math.min(d, 3) });
+    }
+  }
+  return {
+    width: w,
+    depth: d,
+    minSafeDepth,
+    maxSafeDepth,
+    safeRatio: w > d && d <= maxSafeDepth,
+    panMinX,
+    panMaxX,
+    southForegroundZ: Math.max(0, d - 1.5),
+    northBackdropZ: 0,
+    northBackdropGaps,
+    warnings,
+  };
+}
+
+export function oppositeSide(side: string): string {
+  if (side === 'east') return 'west';
+  if (side === 'west') return 'east';
+  if (side === 'north') return 'south';
+  if (side === 'south') return 'north';
+  return side;
+}
+
+export function entranceElevation(stageLike: Loose, e: Loose): number {
+  if (!stageLike || !e || e.side === 'interior') return 0;
+  const cells = entranceCells(stageLike, e);
+  if (!cells.length) return 0;
+  let sum = 0;
+  for (const c of cells) sum += cellHeight(stageLike, c[0] as number, c[1] as number);
+  return Math.round(sum / cells.length);
+}
+
+export function ensureSubStages(stage: Loose): Loose[] {
+  if (!stage) return [];
+  if (Array.isArray(stage.subStages) && stage.subStages.length > 0) return stage.subStages;
+  stage.subStages = [
+    {
+      subStageId: 'main',
+      label: stage.name || 'Main Screen',
+      backdropType: stage.monument && stage.monument.backdropType ? stage.monument.backdropType : undefined,
+      size: { width: stage.size.width, depth: stage.size.depth },
+      legend: JSON.parse(JSON.stringify(stage.legend)),
+      layers: JSON.parse(JSON.stringify(stage.layers)),
+      objects: JSON.parse(JSON.stringify(stage.objects || [])),
+      hotspots: JSON.parse(JSON.stringify(stage.hotspots || [])),
+      entrances: JSON.parse(JSON.stringify(stage.entrances || [])),
+      connectors: JSON.parse(JSON.stringify(stage.connectors || [])),
+      ...(stage.cameraTrack ? { cameraTrack: JSON.parse(JSON.stringify(stage.cameraTrack)) } : {}),
+    },
+  ];
+  return stage.subStages;
+}
+
+export function createSubStage(stage: Loose, defs: Loose, opts: Loose = {}): Loose {
+  const list = ensureSubStages(stage);
+  const idx = list.length + 1;
+  const subStageId = typeof opts.subStageId === 'string' && opts.subStageId.trim() ? opts.subStageId.trim() : 'screen_' + idx;
+  const label = typeof opts.label === 'string' && opts.label.trim() ? opts.label.trim() : 'Screen ' + idx;
+  const width = Number(opts.width) || Math.max(18, Math.min(32, stage.size.width || 24));
+  const depth = Number(opts.depth) || Math.min(14, Math.max(10, stage.size.depth || 12));
+  const blank = createStage({ id: subStageId, name: label, width, depth, biomeId: stage.biomeId, fill: opts.fill || 'grass' }, defs);
+  const sub = {
+    subStageId,
+    label,
+    ...(opts.backdropType ? { backdropType: opts.backdropType } : {}),
+    size: blank.size,
+    legend: blank.legend,
+    layers: blank.layers,
+    objects: [],
+    hotspots: [],
+    entrances: [],
+    connectors: [],
+  };
+  list.push(sub);
+  return sub;
+}
+
+export function syncRootToSubStage(stage: Loose, subStageId: string): boolean {
+  if (!stage || !Array.isArray(stage.subStages)) return false;
+  const sub = stage.subStages.find((s: Loose) => s && s.subStageId === subStageId);
+  if (!sub) return false;
+  sub.size = { width: stage.size.width, depth: stage.size.depth };
+  sub.legend = JSON.parse(JSON.stringify(stage.legend));
+  sub.layers = JSON.parse(JSON.stringify(stage.layers));
+  sub.objects = JSON.parse(JSON.stringify(stage.objects || []));
+  sub.hotspots = JSON.parse(JSON.stringify(stage.hotspots || []));
+  sub.entrances = JSON.parse(JSON.stringify(stage.entrances || []));
+  sub.connectors = JSON.parse(JSON.stringify(stage.connectors || []));
+  if (stage.cameraTrack) sub.cameraTrack = JSON.parse(JSON.stringify(stage.cameraTrack));
+  else delete sub.cameraTrack;
+  return true;
+}
+
+export function loadSubStageIntoRoot(stage: Loose, subStageId: string): boolean {
+  if (!stage || !Array.isArray(stage.subStages)) return false;
+  const sub = stage.subStages.find((s: Loose) => s && s.subStageId === subStageId);
+  if (!sub) return false;
+  stage.size = { width: sub.size.width, depth: sub.size.depth };
+  stage.legend = JSON.parse(JSON.stringify(sub.legend));
+  stage.layers = JSON.parse(JSON.stringify(sub.layers));
+  stage.objects = JSON.parse(JSON.stringify(sub.objects || []));
+  stage.hotspots = JSON.parse(JSON.stringify(sub.hotspots || []));
+  stage.entrances = JSON.parse(JSON.stringify(sub.entrances || []));
+  stage.connectors = JSON.parse(JSON.stringify(sub.connectors || []));
+  if (sub.cameraTrack) stage.cameraTrack = JSON.parse(JSON.stringify(sub.cameraTrack));
+  else delete stage.cameraTrack;
+  return true;
+}
+
+export function linkedEntranceGhosts(stage: Loose, activeSubStageId: string): Loose[] {
+  if (!stage || !Array.isArray(stage.subStages) || !activeSubStageId) return [];
+  const activeSub = stage.subStages.find((s: Loose) => s && s.subStageId === activeSubStageId);
+  if (!activeSub) return [];
+  const out: Loose[] = [];
+  for (const src of stage.subStages) {
+    if (!src || src.subStageId === activeSubStageId) continue;
+    for (const e of Array.isArray(src.entrances) ? src.entrances : []) {
+      if (!e || e.kind !== 'internal' || e.targetSubStageId !== activeSubStageId || e.side === 'interior') continue;
+      const expectedSide = oppositeSide(e.side);
+      const level = entranceElevation(src, e);
+      const target = (activeSub.entrances || []).find((te: Loose) => te && te.id === e.targetEntranceId);
+      const issues: string[] = [];
+      if (!target) {
+        issues.push('missing matching entrance "' + (e.targetEntranceId || '?') + '" on ' + expectedSide + ' edge');
+      } else {
+        if (target.side !== expectedSide) issues.push('side mismatch (expected ' + expectedSide + ', got ' + target.side + ')');
+        if (Number(target.start) !== Number(e.start)) issues.push('position mismatch (expected start ' + e.start + ', got ' + target.start + ')');
+        if (Number(target.width) !== Number(e.width)) issues.push('width mismatch (expected ' + e.width + ', got ' + target.width + ')');
+        const tLevel = entranceElevation(activeSub, target);
+        if (tLevel !== level) issues.push('elevation mismatch (expected level ' + level + ', got ' + tLevel + ')');
+      }
+      out.push({
+        sourceSubStageId: src.subStageId,
+        sourceLabel: src.label || src.subStageId,
+        sourceEntranceId: e.id,
+        side: expectedSide,
+        start: Number(e.start) || 0,
+        width: Math.max(1, Number(e.width) || 2),
+        level,
+        targetEntranceId: e.targetEntranceId || '',
+        aligned: issues.length === 0,
+        issues,
+      });
+    }
+  }
+  return out;
+}
+
+export function snapEntranceToMatch(stage: Loose, subStageId: string, entranceId: string): { ok: boolean; message: string } {
+  if (!stage || !Array.isArray(stage.subStages)) return { ok: false, message: 'Stage has no sub-stages' };
+  const sub = stage.subStages.find((s: Loose) => s && s.subStageId === subStageId);
+  if (!sub) return { ok: false, message: 'Sub-stage not found' };
+  const target = (sub.entrances || []).find((e: Loose) => e && e.id === entranceId);
+  if (!target) return { ok: false, message: 'Entrance not found' };
+
+  // Find source internal entrance pointing to this entrance, OR target's own outgoing link
+  let peerSub: Loose = null;
+  let peerEnt: Loose = null;
+  if (target.kind === 'internal' && target.targetSubStageId && target.targetEntranceId) {
+    peerSub = stage.subStages.find((s: Loose) => s && s.subStageId === target.targetSubStageId);
+    peerEnt = peerSub ? (peerSub.entrances || []).find((e: Loose) => e && e.id === target.targetEntranceId) : null;
+  }
+  if (!peerEnt) {
+    for (const src of stage.subStages) {
+      if (!src || src.subStageId === subStageId) continue;
+      const found = (src.entrances || []).find((e: Loose) => e && e.kind === 'internal' && e.targetSubStageId === subStageId && e.targetEntranceId === entranceId);
+      if (found) { peerSub = src; peerEnt = found; break; }
+    }
+  }
+  if (!peerSub || !peerEnt || peerEnt.side === 'interior') return { ok: false, message: 'No linked peer entrance found' };
+
+  const expectedSide = oppositeSide(peerEnt.side);
+  const maxSpan = expectedSide === 'north' || expectedSide === 'south' ? sub.size.width : sub.size.depth;
+  const w = Math.max(1, Math.min(maxSpan, Number(peerEnt.width) || 2));
+  const start = Math.max(0, Math.min(maxSpan - w, Number(peerEnt.start) || 0));
+  const level = entranceElevation(peerSub, peerEnt);
+
+  target.side = expectedSide;
+  target.start = start;
+  target.width = w;
+  target.kind = 'internal';
+  target.targetSubStageId = peerSub.subStageId;
+  target.targetEntranceId = peerEnt.id;
+
+  // Align Lego brick elevation along the connected edge cells
+  for (const c of entranceCells(sub, target)) {
+    const cx = c[0] as number;
+    const cy = c[1] as number;
+    if (inBounds(sub, cx, cy) && !isVoid(sub, cx, cy)) {
+      sub.layers.height[cy][cx] = level;
+    }
+  }
+  return { ok: true, message: 'Snapped ' + entranceId + ' to ' + peerSub.subStageId + '.' + peerEnt.id + ' (' + expectedSide + ' start ' + start + ', width ' + w + ', level ' + level + ')' };
+}
+
+export function validateMultiStageLinks(stage: Loose): StageIssue[] {
+  const issues: StageIssue[] = [];
+  if (!stage || !Array.isArray(stage.subStages) || !stage.subStages.length) return issues;
+  const byId: Loose = {};
+  for (const ss of stage.subStages) if (ss && ss.subStageId) byId[ss.subStageId] = ss;
+  let externalCount = 0;
+
+  for (let si = 0; si < stage.subStages.length; si++) {
+    const ss = stage.subStages[si];
+    const sp = 'subStages[' + si + '](' + ss.subStageId + ')';
+    for (let ei = 0; ei < (ss.entrances || []).length; ei++) {
+      const e = ss.entrances[ei];
+      if (!e) continue;
+      if (e.kind !== 'internal') { externalCount++; continue; }
+      const ep = sp + '.entrances[' + ei + ']';
+      const targetSub = byId[e.targetSubStageId];
+      if (!targetSub) {
+        issues.push({ path: ep, severity: 'error', message: 'internal link target sub-stage "' + (e.targetSubStageId || '') + '" does not exist' });
+        continue;
+      }
+      const targetEnt = (targetSub.entrances || []).find((te: Loose) => te && te.id === e.targetEntranceId);
+      if (!targetEnt) {
+        issues.push({ path: ep, severity: 'error', message: 'internal link target entrance "' + (e.targetEntranceId || '') + '" missing in "' + e.targetSubStageId + '"' });
+        continue;
+      }
+      const expSide = oppositeSide(e.side);
+      if (targetEnt.side !== expSide) {
+        issues.push({ path: ep, severity: 'error', message: 'entrance "' + e.id + '" (' + e.side + ') links to "' + targetEnt.id + '" on ' + targetEnt.side + ' (expected ' + expSide + ')' });
+      }
+      if (Number(targetEnt.start) !== Number(e.start) || Number(targetEnt.width) !== Number(e.width)) {
+        issues.push({ path: ep, severity: 'warning', message: 'misaligned link "' + ss.subStageId + '.' + e.id + '" ↔ "' + targetSub.subStageId + '.' + targetEnt.id + '" (start/width mismatch)' });
+      }
+      const srcLvl = entranceElevation(ss, e);
+      const dstLvl = entranceElevation(targetSub, targetEnt);
+      if (srcLvl !== dstLvl) {
+        issues.push({ path: ep, severity: 'warning', message: 'elevation mismatch "' + ss.subStageId + '.' + e.id + '" (L' + srcLvl + ') ↔ "' + targetSub.subStageId + '.' + targetEnt.id + '" (L' + dstLvl + ')' });
+      }
+    }
+  }
+  if (externalCount === 0) {
+    issues.push({ path: 'subStages', severity: 'error', message: 'multi-stage area needs at least one external entrance connecting to the overworld' });
+  }
+  return issues;
+}
+
+export function summarizeMultiStageExport(stage: Loose): { internalLinks: Loose[]; externalEntrances: Loose[] } {
+  const internalLinks: Loose[] = [];
+  const externalEntrances: Loose[] = [];
+  if (!stage || !Array.isArray(stage.subStages)) return { internalLinks, externalEntrances };
+  const byId: Loose = {};
+  for (const ss of stage.subStages) if (ss && (ss.subStageId || ss.id)) byId[ss.subStageId || ss.id] = ss;
+  const seenPairs = new Set<string>();
+  for (const ss of stage.subStages) {
+    const ssId = ss.subStageId || ss.id;
+    for (const e of Array.isArray(ss.entrances) ? ss.entrances : []) {
+      if (!e) continue;
+      if (e.kind === 'internal') {
+        const targetId = e.targetSubStageId || '';
+        const targetEntId = e.targetEntranceId || '';
+        const aKey = ssId + ':' + e.id;
+        const bKey = targetId + ':' + targetEntId;
+        const pairKey = aKey < bKey ? aKey + '|' + bKey : bKey + '|' + aKey;
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+        const targetSub = byId[targetId];
+        const targetEnt = targetSub ? (targetSub.entrances || []).find((te: Loose) => te && te.id === targetEntId) : null;
+        const aligned = !!(
+          targetEnt &&
+          targetEnt.side === oppositeSide(e.side) &&
+          Number(targetEnt.start) === Number(e.start) &&
+          Number(targetEnt.width) === Number(e.width) &&
+          entranceElevation(ss, e) === entranceElevation(targetSub, targetEnt)
+        );
+        internalLinks.push({
+          fromSubStageId: ssId,
+          fromEntranceId: e.id,
+          fromSide: e.side,
+          toSubStageId: targetId,
+          toEntranceId: targetEntId,
+          toSide: targetEnt ? targetEnt.side : oppositeSide(e.side),
+          aligned,
+        });
+      } else {
+        externalEntrances.push({
+          subStageId: ssId,
+          entranceId: e.id,
+          side: e.side,
+          start: e.start,
+          width: e.width,
+          required: !!e.required,
+        });
+      }
+    }
+  }
+  return { internalLinks, externalEntrances };
+}
+
+export function buildStageMiniMap(stage: Loose): { rooms: Loose[]; edges: Loose[] } {
+  const subs: Loose[] = Array.isArray(stage && stage.subStages) && stage.subStages.length > 0
+    ? stage.subStages
+    : [{
+        id: (stage && stage.id) || 'main',
+        subStageId: (stage && stage.id) || 'main',
+        label: (stage && stage.name) || 'Main',
+        size: (stage && stage.size) || { width: 24, depth: 12 },
+        objects: (stage && stage.objects) || [],
+        hotspots: (stage && stage.hotspots) || [],
+        entrances: (stage && stage.entrances) || [],
+      }];
+
+  const existingRooms: Loose = {};
+  if (stage && stage.miniMap && Array.isArray(stage.miniMap.rooms)) {
+    for (const r of stage.miniMap.rooms) if (r && r.subStageId) existingRooms[r.subStageId] = r;
+  }
+
+  const linkSummary = Array.isArray(stage && stage.subStages) && stage.subStages.length > 0
+    ? summarizeMultiStageExport(stage)
+    : { internalLinks: [], externalEntrances: [] };
+  const edges = linkSummary.internalLinks.map((l: Loose) => ({
+    fromSubStageId: l.fromSubStageId,
+    toSubStageId: l.toSubStageId,
+    fromSide: l.fromSide,
+    toSide: l.toSide,
+  }));
+
+  // BFS layout starting at subStages[0] -> (0, 0)
+  const delta = (side: string): [number, number] =>
+    side === 'north' ? [0, -1] : side === 'south' ? [0, 1] : side === 'east' ? [1, 0] : side === 'west' ? [-1, 0] : [1, 0];
+  const coords: Record<string, [number, number]> = {};
+  const firstId = subs[0].subStageId || subs[0].id || 'main';
+  coords[firstId] = [0, 0];
+  const queue: string[] = [firstId];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    const [cx, cy] = coords[cur];
+    for (const ed of edges) {
+      if (ed.fromSubStageId === cur && coords[ed.toSubStageId] === undefined) {
+        const [dx, dy] = delta(ed.fromSide);
+        coords[ed.toSubStageId] = [cx + dx, cy + dy];
+        queue.push(ed.toSubStageId);
+      } else if (ed.toSubStageId === cur && coords[ed.fromSubStageId] === undefined) {
+        const [dx, dy] = delta(ed.toSide);
+        coords[ed.fromSubStageId] = [cx + dx, cy + dy];
+        queue.push(ed.fromSubStageId);
+      }
+    }
+  }
+  let nextUnplacedX = 0;
+  for (const ss of subs) {
+    const id = ss.subStageId || ss.id || 'main';
+    if (coords[id] === undefined) {
+      coords[id] = [nextUnplacedX++, 1];
+    }
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const id of Object.keys(coords)) {
+    if (coords[id][0] < minX) minX = coords[id][0];
+    if (coords[id][1] < minY) minY = coords[id][1];
+  }
+
+  const pickIcon = (ss: Loose, isEntry: boolean, hasSpecial: boolean): string => {
+    const s = ((ss.subStageId || ss.id || '') + ' ' + (ss.label || '')).toLowerCase();
+    if (s.includes('sanctum') || s.includes('heart') || s.includes('falls') || s.includes('rim')) return 'landmark';
+    if (s.includes('bridge')) return 'bridge';
+    if (s.includes('harbor') || s.includes('pier') || s.includes('quay')) return 'harbor';
+    if (s.includes('orchard')) return 'orchard';
+    if (hasSpecial) return 'landmark';
+    return isEntry ? 'entry' : 'room';
+  };
+
+  const rooms = subs.map((ss: Loose, idx: number) => {
+    const id = ss.subStageId || ss.id || 'sub_' + (idx + 1);
+    const W = Math.max(1, Number(ss.size && ss.size.width) || 24);
+    const D = Math.max(1, Number(ss.size && ss.size.depth) || 12);
+    const pois: Loose[] = [];
+    for (const o of Array.isArray(ss.objects) ? ss.objects : []) {
+      if (o && o.type === 'special') {
+        pois.push({
+          id: o.id || o.key || 'special',
+          label: o.label || o.key || 'Landmark',
+          kind: 'special',
+          normX: Math.round(((Number(o.x) + (Number(o.w) || 1) * 0.5) / W) * 100) / 100,
+          normZ: Math.round(((Number(o.y) + (Number(o.d) || 1) * 0.5) / D) * 100) / 100,
+        });
+      }
+    }
+    for (const hs of Array.isArray(ss.hotspots) ? ss.hotspots : []) {
+      if (hs && hs.type === 'npc' && Array.isArray(hs.rects) && hs.rects[0]) {
+        const r = hs.rects[0];
+        pois.push({
+          id: hs.id || 'npc',
+          label: hs.label || (hs.params && hs.params.npcId) || 'NPC',
+          kind: 'npc',
+          normX: Math.round(((Number(r.x) + (Number(r.w) || 1) * 0.5) / W) * 100) / 100,
+          normZ: Math.round(((Number(r.y) + (Number(r.h) || 1) * 0.5) / D) * 100) / 100,
+        });
+      }
+    }
+    const exits = (Array.isArray(ss.entrances) ? ss.entrances : [])
+      .filter((e: Loose) => e && e.kind !== 'internal')
+      .map((e: Loose) => ({ entranceId: e.id, side: e.side }));
+    const prev = existingRooms[id];
+    const gx = prev && Number.isFinite(prev.gridX) ? Number(prev.gridX) : coords[id][0] - minX;
+    const gy = prev && Number.isFinite(prev.gridY) ? Number(prev.gridY) : coords[id][1] - minY;
+    const icon = prev && typeof prev.icon === 'string' && prev.icon ? prev.icon : pickIcon(ss, idx === 0, pois.some((p) => p.kind === 'special'));
+    return {
+      subStageId: id,
+      label: ss.label || ss.name || id,
+      gridX: gx,
+      gridY: gy,
+      width: W,
+      depth: D,
+      isEntry: idx === 0,
+      icon,
+      pois,
+      exits,
+    };
+  });
+
+  return { rooms, edges };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Browser shipping
 // ---------------------------------------------------------------------------------------------
 
@@ -3473,6 +4021,7 @@ export const STAGE_MODEL_FUNCTIONS = [
   entranceRoles, entranceRole, conditionProblems, stageFlags,
   stackAt, stackElement, moveStackItem, resizeHandles, itemBox, resizeStackItem, coverWholeStage, idStem, extractRegion, rotateClip, pasteClip, clearRegion, validatePrefab,
   monumentArchetypes, monumentBackdrops, scenarioKinds, monumentDefaults, monumentFromRecord, monumentDerived, monumentRecord, monumentDiff,
+  stageCameraPresets, stageCameraFraming, oppositeSide, entranceElevation, ensureSubStages, createSubStage, syncRootToSubStage, loadSubStageIntoRoot, linkedEntranceGhosts, snapEntranceToMatch, validateMultiStageLinks, summarizeMultiStageExport, buildStageMiniMap,
 ] as const;
 
 /** Browser source for STAGE_MODEL_FUNCTIONS (types are already stripped at runtime). */
