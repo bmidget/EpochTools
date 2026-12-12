@@ -242,9 +242,19 @@ describe('Puppet 2 — Rig Export & HTTP Server API', () => {
       assert.equal(prevRes.status, 200);
       const prev = await prevRes.json();
       assert.ok(prev.hairGarment.views.front.pieces.some((p: { band: string }) => p.band === 'behind'), 'hair split has behind-body piece');
-      const fNodes = new Map<string, { x: number; y: number }>(
-        (prev.puppet.rig.views.front.nodes as Array<{ id: string; x: number; y: number }>).map((n) => [n.id, n])
+      const fNodes = new Map<string, { id: string; parent: string; x: number; y: number; order?: number; length?: number; axis?: number; jointOverlap?: number; side?: string }>(
+        (prev.puppet.rig.views.front.nodes as Array<{ id: string; parent: string; x: number; y: number; order?: number; length?: number; axis?: number; jointOverlap?: number; side?: string }>).map((n) => [n.id, n])
       );
+      assert.equal(fNodes.get('body')?.parent, '', 'body root node present');
+      assert.equal(fNodes.get('torso')?.parent, 'body', 'torso parented to body root');
+      assert.equal(fNodes.get('leg_l')?.parent, 'body', 'leg_l parented to body root');
+      assert.equal(fNodes.get('leg_r')?.parent, 'body', 'leg_r parented to body root');
+      assert.ok((fNodes.get('arm_l')?.order ?? 0) > (fNodes.get('torso')?.order ?? 0), 'char right arm (arm_l) renders in front of torso by default');
+      assert.ok((fNodes.get('leg_l')?.order ?? 0) > (fNodes.get('torso')?.order ?? 0), 'char right leg (leg_l) renders in front of torso by default');
+      assert.ok((fNodes.get('arm_r')?.order ?? 0) < (fNodes.get('torso')?.order ?? 0), 'char left arm (arm_r) renders behind torso by default');
+      assert.ok((fNodes.get('leg_r')?.order ?? 0) < (fNodes.get('torso')?.order ?? 0), 'char left leg (leg_r) renders behind torso by default');
+      assert.ok((fNodes.get('leg_l')?.length ?? 0) > 20 && fNodes.get('leg_l')?.axis !== undefined, 'leg_l has bone length & axis');
+      assert.ok((fNodes.get('arm_l')?.jointOverlap ?? 0) >= 8, 'arm_l has jointOverlap');
       assert.ok(fNodes.get('head')!.y > fNodes.get('neck')!.y, 'head sits above neck in world rig coords');
       assert.ok(fNodes.get('neck')!.y > fNodes.get('arm_l')!.y, 'neck sits above arm_l in world rig coords');
       assert.ok(fNodes.get('arm_l')!.y > fNodes.get('torso')!.y, 'arm_l sits above torso hip pivot in world rig coords');

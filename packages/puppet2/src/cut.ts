@@ -194,20 +194,284 @@ export interface CutPiece {
 /**
  * Cuts a headless Hero body image into 5 socket parts ONLY:
  *   `torso`, `arm_l`, `arm_r`, `leg_l`, `leg_r`.
- * Arms and legs remain un-cut continuous sprites so `skin.ts` bends them smoothly at elbows/knees.
- * A small overlap margin (`overlapPx`) keeps sockets sealed when limbs rotate.
+ * Uses bounded socket-segment barriers (extended only until transparent air) + connected-component
+ * flood fill so limbs NEVER jump across empty space to steal chest/breast, hip, or opposite-leg slivers.
+ * A small overlap margin (`overlapPx`) along each socket seam keeps joints sealed when limbs rotate.
  */
 export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 4): Record<BodySocketPartId, CutPiece> {
   const { width: w, height: h } = bodyImg;
   const cx = w * 0.5;
-  // Determine which side of each socket line points outward (away from torso center)
   const torsoCenter = { x: cx, y: h * 0.28 };
-  const signOut = (line: CutLine, ref: Point2) => (signedDist(line, ref.x, ref.y) <= 0 ? 1 : -1);
-  const sArmL = signOut(cuts.shoulder_l, torsoCenter);
-  const sArmR = signOut(cuts.shoulder_r, torsoCenter);
-  const sHipL = signOut(cuts.hip_l, torsoCenter);
-  const sHipR = signOut(cuts.hip_r, torsoCenter);
-  const sCrotchL = signOut(cuts.crotch, { x: w * 0.75, y: h * 0.75 });
+  // Guarantee outward normal direction anatomically:
+  // arm_l -> left (-x), arm_r -> right (+x), leg_l/leg_r -> down (+y), crotch -> left (-x)
+  const signDir = (line: CutLine, wantX: number, wantY: number) => {
+    const dx = line.b.x - line.a.x;
+    const dy = line.b.y - line.a.y;
+    // Normal of signedDist is (dy, -dx)
+    return dy * wantX + -dx * wantY >= 0 ? 1 : -1;
+  };
+  const sArmL = signDir(cuts.shoulder_l, -1, 0);
+  const sArmR = signDir(cuts.shoulder_r, 1, 0);
+  const sHipL = signDir(cuts.hip_l, 0, 1);
+  const sHipR = signDir(cuts.hip_r, 0, 1);
+  const sCrotchL = signDir(cuts.crotch, -1, 0);
+
+  const isOpaque = (x: number, y: number): boolean =>
+    x >= 0 && x < w && y >= 0 && y < h && bodyImg.data[(y * w + x) * 4 + 3]! >= 16;
+
+  // Barrier IDs: 1=shoulder_l, 2=shoulder_r, 3=hip_l, 4=hip_r, 5=crotch
+  const barrier = new Uint8Array(w * h);
+
+  const stampSeg = (ax: number, ay: number, bx: number, by: number, id: number) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const steps = Math.max(1, Math.ceil(len * 2));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const px = ax + dx * t;
+      const py = ay + dy * t;
+      for (let off = -1.5; off <= 1.5; off += 0.5) {
+        const ix = Math.round(px + nx * off);
+        const iy = Math.round(py + ny * off);
+        if (ix >= 0 && ix < w && iy >= 0 && iy < h) barrier[iy * w + ix] = id;
+      }
+    }
+  };
+
+  // Identify exterior air (transparent pixels connected to the image boundary) so bridges
+  // never stop at a 1px interior pinhole and always seal cleanly to the outside silhouette.
+  const extAir = new Uint8Array(w * h);
+  const airQ = new Int32Array(w * h);
+  let aqH = 0;
+  let aqT = 0;
+  const pushAir = (x: number, y: number) => {
+    const idx = y * w + x;
+    if (extAir[idx] || bodyImg.data[idx * 4 + 3]! >= 16) return;
+    extAir[idx] = 1;
+    airQ[aqT++] = idx;
+  };
+  for (let x = 0; x < w; x++) { pushAir(x, 0); pushAir(x, h - 1); }
+  for (let y = 0; y < h; y++) { pushAir(0, y); pushAir(w - 1, y); }
+  while (aqH < aqT) {
+    const cur = airQ[aqH++]!;
+    const cx0 = cur % w;
+    const cy0 = (cur - cx0) / w;
+    if (cx0 > 0) pushAir(cx0 - 1, cy0);
+    if (cx0 + 1 < w) pushAir(cx0 + 1, cy0);
+    if (cy0 > 0) pushAir(cx0, cy0 - 1);
+    if (cy0 + 1 < h) pushAir(cx0, cy0 + 1);
+  }
+  const isExtAir = (x: number, y: number): boolean =>
+    x < 0 || x >= w || y < 0 || y >= h || extAir[y * w + x] === 1;
+
+  /** True when (x,y) is exterior air nestled in a notch (opaque pixels on BOTH left and right, like an armpit or crotch). */
+  const isNotchAir = (x: number, y: number): boolean => {
+    if (!isExtAir(x, y) || y < 0 || y >= h) return false;
+    let hasLeft = false;
+    let hasRight = false;
+    for (let dx = 1; dx <= 64 && x - dx >= 0; dx++) {
+      if (isOpaque(x - dx, y)) { hasLeft = true; break; }
+    }
+    if (!hasLeft) return false;
+    for (let dx = 1; dx <= 64 && x + dx < w; dx++) {
+      if (isOpaque(x + dx, y)) { hasRight = true; break; }
+    }
+    return hasRight;
+  };
+
+  /** Connects an endpoint to the nearest exterior air pixel (optionally requiring a notch like an armpit/crotch). */
+  const bridgeToAir = (pt: Point2, id: number, yDir: -1 | 0 | 1 = 0, maxRadius = 60, requireNotch = false) => {
+    const sx = Math.round(pt.x);
+    const sy = Math.round(pt.y);
+    if (!requireNotch && isExtAir(sx, sy)) return;
+    if (requireNotch && isNotchAir(sx, sy)) return;
+    let bestX = sx;
+    let bestY = sy;
+    let bestD2 = Infinity;
+    for (let r = 1; r <= maxRadius; r++) {
+      if (r * r >= bestD2) break;
+      for (let dy = -r; dy <= r; dy++) {
+        if (yDir < 0 && dy > 0) continue;
+        if (yDir > 0 && dy < 0) continue;
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const nx = sx + dx;
+          const ny = sy + dy;
+          if (requireNotch ? isNotchAir(nx, ny) : isExtAir(nx, ny)) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestD2) { bestD2 = d2; bestX = nx; bestY = ny; }
+          }
+        }
+      }
+    }
+    if (bestD2 < Infinity) stampSeg(sx, sy, bestX, bestY, id);
+    else if (requireNotch) bridgeToAir(pt, id, yDir, maxRadius, false);
+  };
+
+  const shLTop = cuts.shoulder_l.a.y <= cuts.shoulder_l.b.y ? cuts.shoulder_l.a : cuts.shoulder_l.b;
+  const shLBot = cuts.shoulder_l.a.y <= cuts.shoulder_l.b.y ? cuts.shoulder_l.b : cuts.shoulder_l.a;
+  const shRTop = cuts.shoulder_r.a.y <= cuts.shoulder_r.b.y ? cuts.shoulder_r.a : cuts.shoulder_r.b;
+  const shRBot = cuts.shoulder_r.a.y <= cuts.shoulder_r.b.y ? cuts.shoulder_r.b : cuts.shoulder_r.a;
+  const hipLOuter = cuts.hip_l.a.x <= cuts.hip_l.b.x ? cuts.hip_l.a : cuts.hip_l.b;
+  const hipLInner = cuts.hip_l.a.x <= cuts.hip_l.b.x ? cuts.hip_l.b : cuts.hip_l.a;
+  const hipROuter = cuts.hip_r.a.x >= cuts.hip_r.b.x ? cuts.hip_r.a : cuts.hip_r.b;
+  const hipRInner = cuts.hip_r.a.x >= cuts.hip_r.b.x ? cuts.hip_r.b : cuts.hip_r.a;
+  const crotchTop = cuts.crotch.a.y <= cuts.crotch.b.y ? cuts.crotch.a : cuts.crotch.b;
+  const crotchBot = cuts.crotch.a.y <= cuts.crotch.b.y ? cuts.crotch.b : cuts.crotch.a;
+
+  // Stamp all 5 socket segments and bridge outer endpoints to directional exterior air (armpit/crotch notches!)
+  stampSeg(cuts.shoulder_l.a.x, cuts.shoulder_l.a.y, cuts.shoulder_l.b.x, cuts.shoulder_l.b.y, 1);
+  bridgeToAir(shLTop, 1, -1, 48, false);
+  bridgeToAir(shLBot, 1, 1, 90, true);
+
+  stampSeg(cuts.shoulder_r.a.x, cuts.shoulder_r.a.y, cuts.shoulder_r.b.x, cuts.shoulder_r.b.y, 2);
+  bridgeToAir(shRTop, 2, -1, 48, false);
+  bridgeToAir(shRBot, 2, 1, 90, true);
+
+  stampSeg(cuts.hip_l.a.x, cuts.hip_l.a.y, cuts.hip_l.b.x, cuts.hip_l.b.y, 3);
+  bridgeToAir(hipLOuter, 3, 0, 48, false);
+  stampSeg(hipLInner.x, hipLInner.y, crotchTop.x, crotchTop.y, 3);
+
+  stampSeg(cuts.hip_r.a.x, cuts.hip_r.a.y, cuts.hip_r.b.x, cuts.hip_r.b.y, 4);
+  bridgeToAir(hipROuter, 4, 0, 48, false);
+  stampSeg(hipRInner.x, hipRInner.y, crotchTop.x, crotchTop.y, 4);
+
+  stampSeg(cuts.crotch.a.x, cuts.crotch.a.y, cuts.crotch.b.x, cuts.crotch.b.y, 5);
+  bridgeToAir(crotchBot, 5, 1, 90, true);
+
+  // Connected-component labeling of all non-barrier opaque pixels
+  const comp = new Int32Array(w * h);
+  const compSize: number[] = [0];
+  const compSumX: number[] = [0];
+  const compSumY: number[] = [0];
+  const queue = new Int32Array(w * h);
+  let nextComp = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      if (comp[idx] !== 0 || barrier[idx] !== 0 || bodyImg.data[idx * 4 + 3]! < 16) continue;
+      nextComp++;
+      let head = 0;
+      let tail = 0;
+      comp[idx] = nextComp;
+      queue[tail++] = idx;
+      let count = 0;
+      let sx = 0;
+      let sy = 0;
+      while (head < tail) {
+        const cur = queue[head++]!;
+        const cx0 = cur % w;
+        const cy0 = (cur - cx0) / w;
+        count++;
+        sx += cx0;
+        sy += cy0;
+        if (cx0 > 0) {
+          const n = cur - 1;
+          if (comp[n] === 0 && barrier[n] === 0 && bodyImg.data[n * 4 + 3]! >= 16) { comp[n] = nextComp; queue[tail++] = n; }
+        }
+        if (cx0 + 1 < w) {
+          const n = cur + 1;
+          if (comp[n] === 0 && barrier[n] === 0 && bodyImg.data[n * 4 + 3]! >= 16) { comp[n] = nextComp; queue[tail++] = n; }
+        }
+        if (cy0 > 0) {
+          const n = cur - w;
+          if (comp[n] === 0 && barrier[n] === 0 && bodyImg.data[n * 4 + 3]! >= 16) { comp[n] = nextComp; queue[tail++] = n; }
+        }
+        if (cy0 + 1 < h) {
+          const n = cur + w;
+          if (comp[n] === 0 && barrier[n] === 0 && bodyImg.data[n * 4 + 3]! >= 16) { comp[n] = nextComp; queue[tail++] = n; }
+        }
+      }
+      compSize.push(count);
+      compSumX.push(sx);
+      compSumY.push(sy);
+    }
+  }
+
+  // Helper: find the component on the outward side of a socket cut line
+  const findOutwardComp = (line: CutLine, sOut: number, extraFilter?: (x: number, y: number) => boolean): number => {
+    const dx = line.b.x - line.a.x;
+    const dy = line.b.y - line.a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    // Unit normal pointing in the direction where signedDist(line, x, y) * sOut > 0
+    const nx = (dy / len) * sOut;
+    const ny = (-dx / len) * sOut;
+    const mid = lineMid(line);
+    const votes = new Map<number, number>();
+    for (const frac of [0.25, 0.5, 0.75]) {
+      const bx = line.a.x + dx * frac;
+      const by = line.a.y + dy * frac;
+      for (let dist = 3; dist <= 28; dist += 2) {
+        const ix = Math.round(bx + nx * dist);
+        const iy = Math.round(by + ny * dist);
+        if (ix < 0 || ix >= w || iy < 0 || iy >= h) continue;
+        if (extraFilter && !extraFilter(ix, iy)) continue;
+        const c = comp[iy * w + ix]!;
+        if (c > 0) {
+          votes.set(c, (votes.get(c) || 0) + compSize[c]!);
+          break;
+        }
+      }
+    }
+    let best = 0;
+    let bestScore = -1;
+    for (const [c, sc] of votes) {
+      if (sc > bestScore) { bestScore = sc; best = c; }
+    }
+    if (best > 0) return best;
+    // Fallback: sample near mid
+    for (let dist = 3; dist <= 40; dist += 2) {
+      const ix = Math.round(mid.x + nx * dist);
+      const iy = Math.round(mid.y + ny * dist);
+      if (ix >= 0 && ix < w && iy >= 0 && iy < h && comp[iy * w + ix]! > 0) return comp[iy * w + ix]!;
+    }
+    return 0;
+  };
+
+  // Find torso component (nearest to torsoCenter)
+  let torsoComp = 0;
+  let bestTorsoDist = Infinity;
+  for (let c = 1; c <= nextComp; c++) {
+    if (compSize[c]! < 20) continue;
+    const mx = compSumX[c]! / compSize[c]!;
+    const my = compSumY[c]! / compSize[c]!;
+    const d = Math.hypot(mx - torsoCenter.x, my - torsoCenter.y);
+    if (d < bestTorsoDist) { bestTorsoDist = d; torsoComp = c; }
+  }
+
+  const armLComp = findOutwardComp(cuts.shoulder_l, sArmL);
+  const armRComp = findOutwardComp(cuts.shoulder_r, sArmR);
+  const legLComp = findOutwardComp(cuts.hip_l, sHipL, (x, y) => signedDist(cuts.crotch, x, y) * sCrotchL >= 0);
+  const legRComp = findOutwardComp(cuts.hip_r, sHipR, (x, y) => signedDist(cuts.crotch, x, y) * sCrotchL <= 0);
+
+  const compToPart = new Map<number, BodySocketPartId>();
+  if (torsoComp > 0) compToPart.set(torsoComp, 'torso');
+  if (armLComp > 0 && armLComp !== torsoComp) compToPart.set(armLComp, 'arm_l');
+  if (armRComp > 0 && armRComp !== torsoComp) compToPart.set(armRComp, 'arm_r');
+  if (legLComp > 0 && legLComp !== torsoComp) compToPart.set(legLComp, 'leg_l');
+  if (legRComp > 0 && legRComp !== torsoComp) compToPart.set(legRComp, 'leg_r');
+
+  // Assign any small secondary/disconnected components (e.g. an isolated hair/finger/outline speck) to the closest primary part
+  const partCentroids: Array<{ id: BodySocketPartId; x: number; y: number }> = [];
+  for (const [c, pid] of compToPart) {
+    partCentroids.push({ id: pid, x: compSumX[c]! / compSize[c]!, y: compSumY[c]! / compSize[c]! });
+  }
+  for (let c = 1; c <= nextComp; c++) {
+    if (compToPart.has(c)) continue;
+    const mx = compSumX[c]! / compSize[c]!;
+    const my = compSumY[c]! / compSize[c]!;
+    let bestPart: BodySocketPartId = 'torso';
+    let bestD = Infinity;
+    for (const pc of partCentroids) {
+      const d = Math.hypot(mx - pc.x, my - pc.y);
+      if (d < bestD) { bestD = d; bestPart = pc.id; }
+    }
+    compToPart.set(c, bestPart);
+  }
 
   const bufs: Record<BodySocketPartId, RgbaImage> = {
     torso: createImage(w, h),
@@ -224,65 +488,59 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
     dst.data[i + 3] = bodyImg.data[i + 3]!;
   };
 
-  const shLMaxY = Math.max(cuts.shoulder_l.a.y, cuts.shoulder_l.b.y);
-  const shRMaxY = Math.max(cuts.shoulder_r.a.y, cuts.shoulder_r.b.y);
-  const armpitL = cuts.shoulder_l.b.y >= cuts.shoulder_l.a.y ? cuts.shoulder_l.b : cuts.shoulder_l.a;
-  const armpitR = cuts.shoulder_r.b.y >= cuts.shoulder_r.a.y ? cuts.shoulder_r.b : cuts.shoulder_r.a;
-  const hipLOuter = cuts.hip_l.a.x <= cuts.hip_l.b.x ? cuts.hip_l.a : cuts.hip_l.b;
-  const hipROuter = cuts.hip_r.a.x >= cuts.hip_r.b.x ? cuts.hip_r.a : cuts.hip_r.b;
-  const hipLMinY = Math.min(cuts.hip_l.a.y, cuts.hip_l.b.y);
-  const hipRMinY = Math.min(cuts.hip_r.a.y, cuts.hip_r.b.y);
-  const crotchMaxY = Math.max(cuts.crotch.a.y, cuts.crotch.b.y);
-  const crotchBottomX = cuts.crotch.b.y >= cuts.crotch.a.y ? cuts.crotch.b.x : cuts.crotch.a.x;
-
-  // Separating ray from armpit -> outer hip (clamped so it never slants inward below the hip)
-  // cleanly separates arms/hands from torso and legs without a hardcoded Y cutoff.
-  const sepLX = (y: number): number => {
-    if (y <= armpitL.y) return armpitL.x;
-    const dy = Math.max(1, hipLOuter.y - armpitL.y);
-    if (y <= hipLOuter.y) return armpitL.x + ((hipLOuter.x - armpitL.x) * (y - armpitL.y)) / dy;
-    const slope = Math.min(0, hipLOuter.x - armpitL.x) / dy;
-    return hipLOuter.x + slope * (y - hipLOuter.y);
-  };
-  const sepRX = (y: number): number => {
-    if (y <= armpitR.y) return armpitR.x;
-    const dy = Math.max(1, hipROuter.y - armpitR.y);
-    if (y <= hipROuter.y) return armpitR.x + ((hipROuter.x - armpitR.x) * (y - armpitR.y)) / dy;
-    const slope = Math.max(0, hipROuter.x - armpitR.x) / dy;
-    return hipROuter.x + slope * (y - hipROuter.y);
-  };
-
+  // Copy every connected-component pixel into its owning part
   for (let y = 0; y < h; y++) {
-    const sxL = sepLX(y);
-    const sxR = sepRX(y);
     for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
+      const idx = y * w + x;
+      const i = idx * 4;
       if (bodyImg.data[i + 3]! < 16) continue;
-      // Shoulder cuts use the socket line above the armpit and the armpit->hip ray below it,
-      // so diagonal shoulder lines never slice through the chest/waist and arms never steal thigh pixels.
-      const dArmL = y <= shLMaxY ? signedDist(cuts.shoulder_l, x, y) * sArmL : sxL - x;
-      const dArmR = y <= shRMaxY ? signedDist(cuts.shoulder_r, x, y) * sArmR : x - sxR;
-      const dHipL = signedDist(cuts.hip_l, x, y) * sHipL;
-      const dHipR = signedDist(cuts.hip_r, x, y) * sHipR;
-      // Crotch split uses the crotch line above its bottom endpoint and vertical crotchBottomX below it.
-      const dCrotch = y <= crotchMaxY ? signedDist(cuts.crotch, x, y) * sCrotchL : crotchBottomX - x; // > 0 = left leg side
+      const c = comp[idx]!;
+      if (c > 0) {
+        const part = compToPart.get(c) || 'torso';
+        copyPx(bufs[part], i);
+      } else {
+        // Barrier pixel: copy to both parts meeting at that socket seam
+        const bId = barrier[idx]!;
+        if (bId === 1) { copyPx(bufs.torso, i); copyPx(bufs.arm_l, i); }
+        else if (bId === 2) { copyPx(bufs.torso, i); copyPx(bufs.arm_r, i); }
+        else if (bId === 3) { copyPx(bufs.torso, i); copyPx(bufs.leg_l, i); }
+        else if (bId === 4) { copyPx(bufs.torso, i); copyPx(bufs.leg_r, i); }
+        else if (bId === 5) {
+          const isLeft = signedDist(cuts.crotch, x, y) * sCrotchL >= 0;
+          copyPx(isLeft ? bufs.leg_l : bufs.leg_r, i);
+        }
+      }
+    }
+  }
 
-      const isArmL = dArmL > -overlapPx && x < cx - 2;
-      const isArmR = dArmR > -overlapPx && x > cx + 2;
-      const isLegL = y >= hipLMinY - overlapPx && dHipL > -overlapPx && dCrotch >= -2 && x >= sxL - overlapPx;
-      const isLegR = y >= hipRMinY - overlapPx && dHipR > -overlapPx && dCrotch <= 2 && x <= sxR + overlapPx;
-
-      if (isArmL) copyPx(bufs.arm_l, i);
-      if (isArmR) copyPx(bufs.arm_r, i);
-      if (isLegL) copyPx(bufs.leg_l, i);
-      if (isLegR) copyPx(bufs.leg_r, i);
-      // Torso gets pixels not strictly outside any socket (with slight overlap inside sockets)
-      const strictlyOutside =
-        (dArmL > overlapPx && x < cx - 2) ||
-        (dArmR > overlapPx && x > cx + 2) ||
-        (y >= hipLMinY - overlapPx && dHipL > overlapPx && dCrotch >= 0 && x >= sxL) ||
-        (y >= hipRMinY - overlapPx && dHipR > overlapPx && dCrotch < 0 && x <= sxR);
-      if (!strictlyOutside) copyPx(bufs.torso, i);
+  // Add localized socket overlap (`overlapPx`) ONLY around the actual socket barrier pixels
+  // so rotating shoulders/hips stay sealed without stealing distant chest/hip pixels.
+  if (overlapPx > 0) {
+    const r = Math.ceil(overlapPx);
+    const r2 = overlapPx * overlapPx;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const bId = barrier[y * w + x]!;
+        if (bId < 1 || bId > 4) continue;
+        const limbPart: BodySocketPartId = bId === 1 ? 'arm_l' : bId === 2 ? 'arm_r' : bId === 3 ? 'leg_l' : 'leg_r';
+        const y0 = Math.max(0, y - r);
+        const y1 = Math.min(h - 1, y + r);
+        const x0 = Math.max(0, x - r);
+        const x1 = Math.min(w - 1, x + r);
+        for (let ny = y0; ny <= y1; ny++) {
+          const dy = ny - y;
+          for (let nx = x0; nx <= x1; nx++) {
+            const dx = nx - x;
+            if (dx * dx + dy * dy > r2) continue;
+            const nIdx = ny * w + nx;
+            const ni = nIdx * 4;
+            if (bodyImg.data[ni + 3]! < 16) continue;
+            const owner = compToPart.get(comp[nIdx]!);
+            if (owner === 'torso') copyPx(bufs[limbPart], ni);
+            else if (owner === limbPart) copyPx(bufs.torso, ni);
+          }
+        }
+      }
     }
   }
 

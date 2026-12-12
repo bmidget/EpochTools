@@ -15,13 +15,14 @@ import {
   cutGearBySockets,
   extractIsland,
 } from './cut.ts';
-import type {
-  GearSlot,
-  HairZoneStroke,
-  HeroIslandSlot,
-  PartTransform,
-  Puppet2Project,
-  ViewName,
+import {
+  type GearSlot,
+  type HairZoneStroke,
+  type HeroIslandSlot,
+  type PartTransform,
+  type Puppet2Project,
+  type ViewName,
+  defaultLimbLayering,
 } from './model.ts';
 
 /** Resizes an RGBA image by `s` (clamped >= 1x1). */
@@ -145,15 +146,19 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
     ];
 
     const nodes: PuppetRigNodeData[] = [];
+    const ll = { ...defaultLimbLayering(view), ...(vs.limbLayer || {}) };
     const orders: Record<BodySocketPartId, number> = {
-      leg_l: 1.2,
-      leg_r: 1.25,
-      arm_l: 2.2,
-      arm_r: 2.25,
+      leg_l: ll.leg_l === 'front' ? 4.1 : 1.2,
+      leg_r: ll.leg_r === 'front' ? 4.15 : 1.25,
+      arm_l: ll.arm_l === 'front' ? 4.6 : 2.2,
+      arm_r: ll.arm_r === 'front' ? 4.65 : 2.25,
       torso: 4,
     };
 
     const torsoRigPos = toRig(cut.torso.pivot);
+    // Hard skeleton root (`body`): torso, leg_l, and leg_r all ride on `body` so gait bob,
+    // foot planting (`bodyDy`), and body lean never detach torso from hips/legs.
+    nodes.push({ id: 'body', role: 'body', parent: '', x: torsoRigPos[0], y: torsoRigPos[1] });
 
     for (const id of ['leg_l', 'leg_r', 'arm_l', 'arm_r', 'torso'] as BodySocketPartId[]) {
       const piece = cut[id];
@@ -164,7 +169,7 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
       const px = (piece.pivot.x - piece.origin.x) / Math.max(1, piece.sprite.width);
       const py = 1 - (piece.pivot.y - piece.origin.y) / Math.max(1, piece.sprite.height);
       const rigPos = toRig(piece.pivot);
-      const parent = id === 'arm_l' || id === 'arm_r' ? 'torso' : '';
+      const parent = id === 'arm_l' || id === 'arm_r' ? 'torso' : 'body';
 
       const isArm = id === 'arm_l' || id === 'arm_r';
       const isLeg = id === 'leg_l' || id === 'leg_r';
@@ -172,24 +177,40 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
 
       // Internal bend dots for un-cut limbs (converted to scaled sprite-local rig px)
       let joints: Array<{ id: string; role: string; x: number; y: number }> | undefined;
+      let length: number | undefined;
+      let axis: number | undefined;
       if (isArm) {
         const eb = side === 'l' ? vs.bends.elbow_l : vs.bends.elbow_r;
         const wr = side === 'l' ? vs.bends.wrist_l : vs.bends.wrist_r;
         joints = [
-          { id: `elbow_${side}`, role: 'elbow', x: Math.round((eb.x - piece.origin.x) * scale), y: Math.round((eb.y - piece.origin.y) * scale) },
-          { id: `wrist_${side}`, role: 'wrist', x: Math.round((wr.x - piece.origin.x) * scale), y: Math.round((wr.y - piece.origin.y) * scale) },
+          { id: `elbow_${side}`, role: `forearm_${side}`, x: Math.round((eb.x - piece.origin.x) * scale), y: Math.round((eb.y - piece.origin.y) * scale) },
+          { id: `wrist_${side}`, role: `wrist_${side}`, x: Math.round((wr.x - piece.origin.x) * scale), y: Math.round((wr.y - piece.origin.y) * scale) },
         ];
+        const dx = wr.x - piece.pivot.x;
+        const dy = wr.y - piece.pivot.y;
+        length = Math.round(Math.hypot(dx, dy) * scale * 10) / 10;
+        axis = Math.round(((Math.atan2(-dy, dx) * 180) / Math.PI) * 100) / 100;
       } else if (isLeg) {
         const kn = side === 'l' ? vs.bends.knee_l : vs.bends.knee_r;
         const an = side === 'l' ? vs.bends.ankle_l : vs.bends.ankle_r;
         joints = [
-          { id: `knee_${side}`, role: 'knee', x: Math.round((kn.x - piece.origin.x) * scale), y: Math.round((kn.y - piece.origin.y) * scale) },
-          { id: `ankle_${side}`, role: 'ankle', x: Math.round((an.x - piece.origin.x) * scale), y: Math.round((an.y - piece.origin.y) * scale) },
+          { id: `knee_${side}`, role: `shin_${side}`, x: Math.round((kn.x - piece.origin.x) * scale), y: Math.round((kn.y - piece.origin.y) * scale) },
+          { id: `ankle_${side}`, role: `foot_${side}`, x: Math.round((an.x - piece.origin.x) * scale), y: Math.round((an.y - piece.origin.y) * scale) },
         ];
+        const dx = an.x - piece.pivot.x;
+        const dy = an.y - piece.pivot.y;
+        length = Math.round(Math.hypot(dx, dy) * scale * 10) / 10;
+        axis = Math.round(((Math.atan2(-dy, dx) * 180) / Math.PI) * 100) / 100;
+      } else {
+        axis = 90;
+        length = Math.round(scaledSprite.height * 0.75 * 10) / 10;
       }
 
       nodes.push({
         id,
+        role: id,
+        kind: isArm ? 'arm' : isLeg ? 'leg' : 'torso',
+        ...(isArm || isLeg ? { side } : {}),
         sprite: spriteName,
         parent,
         x: rigPos[0],
@@ -201,7 +222,10 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
           id === 'torso'
             ? { type: 'body' }
             : { type: 'limb', chain: isArm ? 'arm' : 'leg', side, segment: 0, gain: 1, mirror: false },
-        ...(joints ? { joints } : {}),
+        ...(length !== undefined ? { length, axis } : {}),
+        bendStart: 8,
+        bend: isArm || isLeg ? 0.25 : 0,
+        ...(joints ? { joints, jointOverlap: Math.max(8, Math.round(10 * scale)) } : {}),
         width: Math.round(scaledSprite.width * 0.6),
       });
     }
@@ -246,6 +270,8 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
         const headRigPos = toRig({ x: t.x, y: t.y });
         nodes.push({
           id: 'head',
+          role: 'head',
+          kind: 'head',
           sprite: spriteName,
           parent: hasNeck ? 'neck' : 'torso',
           x: headRigPos[0],
@@ -253,6 +279,8 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
           pivotX: t.pivotX,
           pivotY: t.pivotY,
           order: 5,
+          axis: 90,
+          length: Math.round(scaledHead.height * 0.8 * 10) / 10,
           motion: { type: 'head' },
           width: scaledHead.width,
         });
@@ -338,6 +366,7 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
       height: refRigHeight,
       pixelsPerUnit: 318,
       skin: 1,
+      motion: { facing: 1 },
       spriteRoot: `Imported/${project.id}/rig`,
       views: rigViews,
     },

@@ -796,9 +796,17 @@ function renderRigStep(left, right, tb) {
   ]));
 }
 
+const PROCEDURAL_PRESETS = {
+  idle: { duration: 4, events: [{ t: 0, type: 'setState', state: 'Idle' }] },
+  walk: { gait: 'natural', duration: 4, events: [{ t: 0, type: 'setState', state: 'Walk' }] },
+  run: { gait: 'run', duration: 4, events: [{ t: 0, type: 'setState', state: 'Walk' }] },
+  jump: { duration: 2.2, events: [{ t: 0, type: 'setState', state: 'Jump' }, { t: 1.2, type: 'setState', state: 'Idle' }] },
+};
+
 async function ensurePreviewRig(force = false) {
   if (!S.session || S.session.project.mode !== 'hero') return;
-  const key = `${S.session.id}:${S.view}:${S.animClip}:${JSON.stringify(S.session.project.features || {})}:${JSON.stringify(S.session.project.outfit || {})}`;
+  const vs = S.session.project.views[S.view];
+  const key = `${S.session.id}:${S.view}:${S.animClip}:${JSON.stringify(vs?.limbLayer || {})}:${JSON.stringify(S.session.project.features || {})}:${JSON.stringify(S.session.project.outfit || {})}`;
   if (!force && S.previewRig?.key === key) return;
   try {
     const data = await api(`/api/sessions/${S.session.id}/preview-rig`);
@@ -806,7 +814,9 @@ async function ensurePreviewRig(force = false) {
     const wardrobe = [...S.assets.wardrobe, ...(data.hairGarment ? [data.hairGarment] : [])];
     const garments = resolveOutfit(puppet, wardrobe).garments;
     const clipObj = (S.assets.clips || []).find((c) => c.id === S.animClip);
-    const source = clipObj ? { kind: 'clip', clip: clipObj } : { kind: 'preset', preset: S.animClip };
+    const source = clipObj
+      ? { kind: 'clip', clip: clipObj }
+      : { kind: 'preset', preset: PROCEDURAL_PRESETS[S.animClip] || PROCEDURAL_PRESETS.walk };
     const player = new Player(puppet, source, { view: S.view });
     S.previewRig = { puppet, hairGarment: data.hairGarment, garments, player, physics: {}, key };
     await whenLoaded([...preloadPuppet(puppet, ''), ...preloadExtras(garments, puppet.features, S.assets.faceSets)]);
@@ -887,6 +897,53 @@ function renderAnimateStep(left, right, tb) {
       el('div', {}, [el('label', { text: 'Inches' }), inIn]),
     ]),
     saveBtn,
+  ]));
+
+  // Editable Limb Layering (Front of Torso vs Behind Torso)
+  const vsAnim = proj.views[S.view];
+  const defLayer = S.view === 'back'
+    ? { arm_l: 'behind', arm_r: 'front', leg_l: 'behind', leg_r: 'front' }
+    : { arm_l: 'front', arm_r: 'behind', leg_l: 'front', leg_r: 'behind' };
+  const curLayer = { ...defLayer, ...(vsAnim.limbLayer || {}) };
+  const limbRows = [
+    ['arm_l', 'Char Right Arm (viewer left)'],
+    ['leg_l', 'Char Right Leg (viewer left)'],
+    ['arm_r', 'Char Left Arm (viewer right)'],
+    ['leg_r', 'Char Left Leg (viewer right)'],
+  ].map(([k, lbl]) => {
+    const val = curLayer[k];
+    return el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;margin-top:4px;' }, [
+      el('span', { class: 'small', text: lbl }),
+      el('div', { class: 'seg' }, [
+        el('button', {
+          type: 'button',
+          class: val === 'front' ? 'on' : '',
+          text: 'Front',
+          onclick: async () => {
+            vsAnim.limbLayer = { ...curLayer, [k]: 'front' };
+            await patchProject({ views: proj.views });
+            S.previewRig = null;
+            render();
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: val === 'behind' ? 'on' : '',
+          text: 'Behind',
+          onclick: async () => {
+            vsAnim.limbLayer = { ...curLayer, [k]: 'behind' };
+            await patchProject({ views: proj.views });
+            S.previewRig = null;
+            render();
+          },
+        }),
+      ]),
+    ]);
+  });
+  left.append(el('div', { class: 'card' }, [
+    el('h3', { text: `Limb Layering (${S.view})` }),
+    el('span', { class: 'small muted', text: 'Set each limb in front of or behind the torso.' }),
+    ...limbRows,
   ]));
 
   // Emotion & Face Engine pickers (Eyes, Brows, Nose, Mouth)
@@ -1048,7 +1105,9 @@ function drawCanvas() {
   // Step 5 (Animate): real Puppet Maker renderer + Player + soft joints + emotion face engine
   if (S.step === 'animate' && S.previewRig?.puppet && S.previewRig?.player) {
     const { puppet, garments, player, physics } = S.previewRig;
-    const out = S.animPlaying ? player.step(S._lastDt || 0) : { frame: restFrameFor(puppet, { back: S.view === 'back' }) };
+    const dt = S._lastDt || 0;
+    S._lastDt = 0;
+    const out = S.animPlaying ? player.step(dt) : { frame: restFrameFor(puppet, { back: S.view === 'back' }) };
     if (out.frame) out.frame.expression = S.animEmotion || 'idle';
     const rigH = puppet.rig?.height || 550;
     renderPuppetFrame(ctx, out.frame, {

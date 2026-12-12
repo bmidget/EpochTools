@@ -107,9 +107,20 @@ export interface HairZoneStroke {
   radius?: number;
 }
 
+export type LimbLayerDepth = 'front' | 'behind';
+
+export interface LimbLayering {
+  arm_l: LimbLayerDepth;
+  arm_r: LimbLayerDepth;
+  leg_l: LimbLayerDepth;
+  leg_r: LimbLayerDepth;
+}
+
 export interface ViewRigState {
   cuts: SocketCuts;
   bends: BendDots;
+  /** Controls whether each limb renders in front of or behind the torso (editable per view). */
+  limbLayer?: LimbLayering;
   parts: {
     neck: PartTransform;
     head: PartTransform;
@@ -213,11 +224,20 @@ export function defaultBendDots(w: number, h: number): BendDots {
   };
 }
 
-export function defaultViewState(w = 300, h = 500): ViewRigState {
+export function defaultLimbLayering(view: ViewName = 'front'): LimbLayering {
+  // 3/4 right-facing Hero (facing down & slightly to her left):
+  // character's right arm/leg (viewer-left: arm_l, leg_l) sit in front of torso in front view.
+  return view === 'back'
+    ? { arm_l: 'behind', arm_r: 'front', leg_l: 'behind', leg_r: 'front' }
+    : { arm_l: 'front', arm_r: 'behind', leg_l: 'front', leg_r: 'behind' };
+}
+
+export function defaultViewState(w = 300, h = 500, view: ViewName = 'front'): ViewRigState {
   const cx = Math.round(w * 0.5);
   return {
     cuts: defaultSocketCuts(w, h),
     bends: defaultBendDots(w, h),
+    limbLayer: defaultLimbLayering(view),
     parts: {
       neck: { x: cx, y: Math.round(h * 0.04), scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.12 },
       head: { x: cx, y: Math.round(-h * 0.04), scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.1 },
@@ -240,8 +260,8 @@ export function createDefaultProject(id = 'hero_new', name = 'New Hero', mode: P
     bg: { mode: 'auto', tolerance: 28, whiteFringe: 2 },
     assignments: {},
     views: {
-      front: defaultViewState(),
-      back: defaultViewState(),
+      front: defaultViewState(300, 500, 'front'),
+      back: defaultViewState(300, 500, 'back'),
     },
     outfit: {},
   };
