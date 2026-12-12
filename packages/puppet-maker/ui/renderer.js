@@ -4,7 +4,7 @@
 // and tests describe (docs/puppets/).
 import { composeViewNodes, sortForDraw, movedDepthOf } from '../src/engine/layers.ts';
 import { layoutFeatureFace, featureFaceSprites } from '../src/engine/face.ts';
-import { skinJointsFor, jointTwist, alongJoint, deformPoint } from '../src/engine/skin.ts';
+import { skinJointsFor, jointTwist, alongJoint, deformPoint, deformInternalLimbPoint } from '../src/engine/skin.ts';
 import { solveReach, blendTarget } from '../src/engine/reach.ts';
 import { heldViewOf, gripAxisOf, itemSpriteRotation } from '../src/engine/held.ts';
 import { resolveLimbDepths } from '../src/engine/clips.ts';
@@ -788,6 +788,74 @@ export function drawBentLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, i
 }
 
 /**
+ * Continuous 2D skinned mesh for single-sprite limbs with internal joints (elbow/wrist, knee/ankle).
+ * Deforms a shared-vertex UV triangle grid around each joint using cubic smoothstep weights so
+ * dark pen outlines bend smoothly with zero hard clip breaks.
+ */
+export function drawSkinnedLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, img, limbPose, softness = 1) {
+  const rawJoints = node.joints || [];
+  if (rawJoints.length === 0 || !limbPose || !img || !img.complete || !(img.naturalWidth > 0)) {
+    drawRigNode(ctx, cx, groundY, scaleFactor, { ...node, x: worldTf.x, y: worldTf.y }, img, worldTf.rotDeg, 0, 0);
+    return;
+  }
+  const W = img.naturalWidth;
+  const H = img.naturalHeight;
+  const px = (node.pivotX ?? 0.5) * W;
+  const py = (1 - (node.pivotY ?? 0.5)) * H;
+
+  const j0 = rawJoints[0];
+  const j1 = rawJoints[1];
+  const j0B = { x: j0.x - px, y: j0.y - py };
+  const j1B = j1 ? { x: j1.x - px, y: j1.y - py } : null;
+
+  const dx = j1B ? j1B.x - j0B.x : j0B.x;
+  const dy = j1B ? j1B.y - j0B.y : j0B.y;
+  const segLen = Math.hypot(dx, dy) || 1;
+  const dir = { x: dx / segLen, y: dy / segLen };
+
+  const baseW = Math.max(24, node.width || Math.min(W, H) * 0.45);
+  const r0 = Math.max(10, Math.min(segLen * 0.44, baseW * 0.45 * softness));
+  const skinJoints = [{ at: j0B, dir, angle: limbPose.midRotDeg || 0, radius: r0 }];
+  if (j1B) {
+    const r1 = Math.max(8, Math.min(segLen * 0.42, baseW * 0.32 * softness));
+    skinJoints.push({ at: j1B, dir, angle: limbPose.endRotDeg || 0, radius: r1 });
+  }
+
+  ctx.save();
+  ctx.translate(cx + worldTf.x * scaleFactor, groundY - worldTf.y * scaleFactor);
+  ctx.rotate((worldTf.rotDeg * Math.PI) / 180);
+  ctx.scale(scaleFactor, scaleFactor);
+  if ((worldTf.sx ?? 1) !== 1 || (worldTf.sy ?? 1) !== 1) ctx.scale(worldTf.sx ?? 1, worldTf.sy ?? 1);
+
+  const cols = Math.max(4, Math.min(10, Math.ceil(W / 24)));
+  const rows = Math.max(10, Math.min(28, Math.ceil(H / 16)));
+  const e = 0.65 / Math.max(0.05, scaleFactor);
+
+  const grid = [];
+  for (let r = 0; r <= rows; r++) {
+    const ty = (H * r) / rows;
+    const row = [];
+    for (let c = 0; c <= cols; c++) {
+      const tx = (W * c) / cols;
+      const b = { x: tx - px, y: ty - py };
+      row.push({ tx: { x: tx, y: ty }, d: deformInternalLimbPoint(b, skinJoints) });
+    }
+    grid.push(row);
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const p00 = grid[r][c];
+      const p01 = grid[r][c + 1];
+      const p11 = grid[r + 1][c + 1];
+      const p10 = grid[r + 1][c];
+      drawTexTriangle(ctx, img, [p00.tx, p01.tx, p11.tx], [p00.d, p01.d, p11.d], e);
+      drawTexTriangle(ctx, img, [p00.tx, p11.tx, p10.tx], [p00.d, p11.d, p10.d], e);
+    }
+  }
+  ctx.restore();
+}
+
+/**
  * Bends the arms of a frame so each reaching hand's grip node lands on its target (rig px, y up),
  * blended by the target's weight. Returns a new frame (the input is not modified). Arms need an
  * upper-arm and a forearm segment plus a `hand_*` grip node; others keep their authored angles.
@@ -1059,7 +1127,11 @@ export function renderPuppetFrame(ctx, frame, opts) {
       }
       const skin = softness > 0 && !drawNode.stiff && !(drawNode.joints && drawNode.joints.length) ? skinJointsFor(drawNode, nodes, worldMap, { softness }) : [];
       if (limbPose && drawNode.joints && drawNode.joints.length > 0) {
-        drawBentLimbNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, limbPose);
+        if (softness > 0 && !drawNode.stiff) {
+          drawSkinnedLimbNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, limbPose, softness);
+        } else {
+          drawBentLimbNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, limbPose);
+        }
       } else if (skin.length && skin.some((j) => Math.abs(j.angle) > 0.05)) {
         drawSkinnedNode(ctx, cx, groundY, scaleFactor, drawNode, wtf, partImg, skin);
       } else {

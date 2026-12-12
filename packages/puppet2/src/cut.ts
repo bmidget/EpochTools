@@ -552,6 +552,83 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
     leg_r: lineMid(cuts.hip_r),
   };
 
+  // Rounded ball-and-socket caps centered on each shoulder/hip pivot so extreme rotations
+  // (Jump, Run, Attack) stay smoothly rounded and never expose triangular wedge gaps.
+  const paintSocketCap = (limbId: BodySocketPartId, line: CutLine, sOut: number) => {
+    const piv = pivots[limbId];
+    const cutLen = Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y);
+    const rad = Math.min(26, Math.max(10, Math.round(cutLen * 0.42)));
+    const rad2 = rad * rad;
+    // Sample interior fill color near the pivot (skipping dark outline pixels)
+    let rSum = 0;
+    let gSum = 0;
+    let bSum = 0;
+    let nCol = 0;
+    const sampleR = Math.max(6, Math.round(rad * 0.5));
+    for (let dy = -sampleR; dy <= sampleR; dy += 2) {
+      for (let dx = -sampleR; dx <= sampleR; dx += 2) {
+        const sx = Math.round(piv.x + dx);
+        const sy = Math.round(piv.y + dy);
+        if (!isOpaque(sx, sy)) continue;
+        const si = (sy * w + sx) * 4;
+        const lum = bodyImg.data[si]! * 0.3 + bodyImg.data[si + 1]! * 0.59 + bodyImg.data[si + 2]! * 0.11;
+        if (lum < 55) continue; // ignore dark ink outlines
+        rSum += bodyImg.data[si]!;
+        gSum += bodyImg.data[si + 1]!;
+        bSum += bodyImg.data[si + 2]!;
+        nCol++;
+      }
+    }
+    if (nCol === 0) return;
+    const cr = Math.round(rSum / nCol);
+    const cg = Math.round(gSum / nCol);
+    const cb = Math.round(bSum / nCol);
+
+    const limbBuf = bufs[limbId];
+    const torsoBuf = bufs.torso;
+    const y0 = Math.max(0, Math.floor(piv.y - rad));
+    const y1 = Math.min(h - 1, Math.ceil(piv.y + rad));
+    const x0 = Math.max(0, Math.floor(piv.x - rad));
+    const x1 = Math.min(w - 1, Math.ceil(piv.x + rad));
+
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - piv.y;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - piv.x;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > rad2) continue;
+        const idx = y * w + x;
+        const i = idx * 4;
+        const sd = signedDist(line, x, y) * sOut;
+        // Limb gets a rounded ball cap on its inward (torso) side (only inside original silhouette)
+        if (sd <= 2 && limbBuf.data[i + 3]! < 16 && bodyImg.data[i + 3]! >= 16) {
+          limbBuf.data[i] = bodyImg.data[i]!;
+          limbBuf.data[i + 1] = bodyImg.data[i + 1]!;
+          limbBuf.data[i + 2] = bodyImg.data[i + 2]!;
+          limbBuf.data[i + 3] = bodyImg.data[i + 3]!;
+        } else if (sd <= 0 && limbBuf.data[i + 3]! < 16 && d2 <= (rad * 0.82) * (rad * 0.82)) {
+          // Soft rounded fill just inside the ball radius if silhouette narrowed near the socket
+          limbBuf.data[i] = cr;
+          limbBuf.data[i + 1] = cg;
+          limbBuf.data[i + 2] = cb;
+          limbBuf.data[i + 3] = 255;
+        }
+        // Torso gets a matching rounded under-cap extending slightly into the limb socket
+        if (sd >= -2 && torsoBuf.data[i + 3]! < 16 && bodyImg.data[i + 3]! >= 16 && d2 <= (rad * 0.85) * (rad * 0.85)) {
+          torsoBuf.data[i] = bodyImg.data[i]!;
+          torsoBuf.data[i + 1] = bodyImg.data[i + 1]!;
+          torsoBuf.data[i + 2] = bodyImg.data[i + 2]!;
+          torsoBuf.data[i + 3] = bodyImg.data[i + 3]!;
+        }
+      }
+    }
+  };
+
+  paintSocketCap('arm_l', cuts.shoulder_l, sArmL);
+  paintSocketCap('arm_r', cuts.shoulder_r, sArmR);
+  paintSocketCap('leg_l', cuts.hip_l, sHipL);
+  paintSocketCap('leg_r', cuts.hip_r, sHipR);
+
   const result = {} as Record<BodySocketPartId, CutPiece>;
   for (const id of ['torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'] as BodySocketPartId[]) {
     const cropped = cropTight(bufs[id]);

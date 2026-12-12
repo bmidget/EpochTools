@@ -225,7 +225,7 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
         ...(length !== undefined ? { length, axis } : {}),
         bendStart: 8,
         bend: isArm || isLeg ? 0.25 : 0,
-        ...(joints ? { joints, jointOverlap: Math.max(8, Math.round(10 * scale)) } : {}),
+        ...(joints ? { joints, jointOverlap: Math.max(16, Math.round(22 * scale)) } : {}),
         width: Math.round(scaledSprite.width * 0.6),
       });
     }

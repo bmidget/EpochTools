@@ -10,6 +10,14 @@ import {
   parseImageResponse,
 } from '/pm-engine/gemini.ts';
 import { resolveOutfit } from '/src/engine/layers.ts';
+import {
+  FACE_EXPRESSIONS,
+  FACE_FEATURES,
+  PAIRED_FEATURES,
+  DEFAULT_PLACEMENT,
+  PLACEMENT_LIMITS,
+  withDefaults,
+} from '/src/engine/face.ts';
 import { renderPuppetFrame, preloadPuppet, preloadExtras, whenLoaded } from '/pm-ui/renderer.js';
 import { Player, restFrameFor } from '/pm-ui/playback.js';
 
@@ -64,7 +72,8 @@ const S = {
   notes: '',
   styleRef: null, // { mimeType, data, name }
   genBusy: false,
-  genResult: null, // { mimeType, data }
+  genResult: null,
+  imageModel: DEFAULT_IMAGE_MODELS[0], // { mimeType, data }
 
   session: null, // { id, width, height, islands, project }
   sourceImg: null,
@@ -91,6 +100,8 @@ const S = {
   animClip: 'walk',
   animEmotion: 'idle',
   animPlaying: true,
+  faceFeature: 'eyes',
+  linkBrows: true,
   animT: 0,
   previewRig: null, // { puppet, hairGarment, player, physics, garments, key }
   cam: { k: 1, ox: 0, oy: 0 },
@@ -463,12 +474,28 @@ function renderPromptStep(left, right, tb) {
       toast('Prompt copied to clipboard!', 'ok');
     },
   });
+  const modelSel = el('select', { style: 'width:auto;' });
+  for (const m of DEFAULT_IMAGE_MODELS) {
+    const label = m === 'gemini-nano-banana-3'
+      ? 'Nano Banana 3 (Latest)'
+      : m === 'gemini-nano-banana-2.1'
+        ? 'Nano Banana 2.1'
+        : m === 'gemini-3-pro-image'
+          ? 'Nano Banana Pro (Gemini 3 Pro Image)'
+          : m === 'gemini-3.1-flash-image'
+            ? 'Nano Banana 2 (3.1 Flash Image)'
+            : m;
+    modelSel.append(el('option', { value: m, text: label }));
+  }
+  modelSel.value = S.imageModel || DEFAULT_IMAGE_MODELS[0];
+  modelSel.onchange = () => { S.imageModel = modelSel.value; };
+
   const runBtn = el('button', {
     class: 'ghost',
     text: S.genBusy ? 'Generating…' : '✨ Run with Gemini',
     disabled: !getKey() || S.genBusy,
     onclick: async () => {
-      const model = DEFAULT_IMAGE_MODELS[0];
+      const model = S.imageModel || DEFAULT_IMAGE_MODELS[0];
       if (!confirm(`Send prompt to Gemini (${model})?`)) return;
       S.genBusy = true;
       render();
@@ -492,7 +519,7 @@ function renderPromptStep(left, right, tb) {
     },
   });
 
-  const rightBtns = [copyBtn, runBtn];
+  const rightBtns = [copyBtn, modelSel, runBtn];
   if (S.genResult) {
     rightBtns.push(
       el('button', {
@@ -845,7 +872,7 @@ function renderAnimateStep(left, right, tb) {
   clipSel.onchange = () => { S.animClip = clipSel.value; S.previewRig = null; render(); };
 
   const emoSel = el('select', { style: 'width:auto;' });
-  for (const em of ['idle', 'happy', 'angry', 'sad', 'surprised', 'hurt', 'dizzy', 'talk', 'blink']) {
+  for (const em of FACE_EXPRESSIONS) {
     emoSel.append(el('option', { value: em, text: `Mood: ${em}` }));
   }
   emoSel.value = S.animEmotion;
@@ -946,30 +973,116 @@ function renderAnimateStep(left, right, tb) {
     ...limbRows,
   ]));
 
-  // Emotion & Face Engine pickers (Eyes, Brows, Nose, Mouth)
-  const DEFAULT_FACE_PLACE = {
-    eyes: { x: 0.52, y: 0.52, size: 0.2, width: 1, spacing: 0.3 },
-    brows: { x: 0.52, y: 0.4, size: 0.2, width: 1, spacing: 0.3 },
-    nose: { x: 0.54, y: 0.6, size: 0.09, width: 1 },
-    mouth: { x: 0.52, y: 0.72, size: 0.24, width: 1 },
+  // Full Puppet 1 Expression & Face Engine (Feature tabs, set pickers, placement sliders, link brows, expression preview)
+  const activeFeat = S.faceFeature || 'eyes';
+  const featTabs = el('div', { class: 'seg', style: 'margin-bottom:6px;' }, FACE_FEATURES.map((f) =>
+    el('button', {
+      type: 'button',
+      class: activeFeat === f ? 'on' : '',
+      text: f[0].toUpperCase() + f.slice(1),
+      onclick: () => { S.faceFeature = f; render(); },
+    })
+  ));
+
+  const setSel = el('select', {});
+  setSel.append(el('option', { value: '', text: `— None (${activeFeat}) —` }));
+  for (const fs of (S.assets.faceSets || []).filter((x) => x.feature === activeFeat)) {
+    setSel.append(el('option', { value: fs.id, text: fs.name || fs.id }));
+  }
+  const curFeat = proj.features?.[activeFeat] || null;
+  setSel.value = curFeat?.set || '';
+  setSel.onchange = () => {
+    const next = { ...(proj.features || {}) };
+    if (setSel.value) next[activeFeat] = { ...DEFAULT_PLACEMENT[activeFeat], ...(next[activeFeat] || {}), set: setSel.value };
+    else delete next[activeFeat];
+    S.previewRig = null;
+    patchProject({ features: next });
   };
-  const faceRows = ['eyes', 'brows', 'nose', 'mouth'].map((feat) => {
-    const sel = el('select', {});
-    sel.append(el('option', { value: '', text: `— None (${feat}) —` }));
-    for (const fs of (S.assets.faceSets || []).filter((x) => x.feature === feat)) {
-      sel.append(el('option', { value: fs.id, text: fs.name || fs.id }));
+
+  const applyPlacement = (patch, persist) => {
+    const next = { ...(proj.features || {}) };
+    const prev = withDefaults(activeFeat, next[activeFeat] || {});
+    const updated = { ...prev, ...patch, set: next[activeFeat]?.set };
+    next[activeFeat] = updated;
+    if (activeFeat === 'eyes' && S.linkBrows && next.brows?.set) {
+      const dx = (updated.x ?? prev.x) - (prev.x ?? 0);
+      const dy = (updated.y ?? prev.y) - (prev.y ?? 0);
+      if (dx || dy) {
+        const bp = withDefaults('brows', next.brows);
+        next.brows = { ...bp, x: +(bp.x + dx).toFixed(4), y: +(bp.y + dy).toFixed(4), set: next.brows.set };
+      }
     }
-    sel.value = proj.features?.[feat]?.set || '';
-    sel.onchange = () => {
-      const next = { ...(proj.features || {}) };
-      if (sel.value) next[feat] = { ...DEFAULT_FACE_PLACE[feat], ...(next[feat] || {}), set: sel.value };
-      else delete next[feat];
-      S.previewRig = null;
-      patchProject({ features: next });
+    proj.features = next;
+    if (S.previewRig?.puppet) S.previewRig.puppet.features = next;
+    drawCanvas();
+    if (persist) patchProject({ features: next });
+  };
+
+  const faceChildren = [
+    el('h3', { text: 'Expression & Face Engine' }),
+    featTabs,
+    el('label', { text: `${activeFeat} set` }),
+    setSel,
+  ];
+
+  if (curFeat?.set) {
+    const pl = withDefaults(activeFeat, curFeat);
+    const L = PLACEMENT_LIMITS;
+    const mkSlider = (label, key, min, max, step, fmt) => {
+      const valSpan = el('span', { class: 'small muted', text: fmt(pl[key] ?? 0) });
+      const inp = el('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(pl[key] ?? 0) });
+      inp.oninput = () => {
+        const v = Number(inp.value);
+        valSpan.textContent = fmt(v);
+        applyPlacement({ [key]: v }, false);
+      };
+      inp.onchange = () => applyPlacement({ [key]: Number(inp.value) }, true);
+      return el('div', { style: 'margin-top:4px;' }, [
+        el('div', { class: 'row', style: 'justify-content:space-between;' }, [el('label', { text: label }), valSpan]),
+        inp,
+      ]);
     };
-    return el('div', {}, [el('label', { text: feat }), sel]);
-  });
-  right.append(el('div', { class: 'card' }, [el('h3', { text: 'Face & Emotion Engine' }), ...faceRows]));
+
+    faceChildren.push(
+      mkSlider('Left ↔ Right', 'x', L.x[0], L.x[1], 0.005, (v) => Math.round(v * 100) + '%'),
+      mkSlider('Up ↕ Down', 'y', L.y[0], L.y[1], 0.005, (v) => Math.round(v * 100) + '%'),
+      mkSlider('Size', 'size', L.size[0], L.size[1], 0.01, (v) => v.toFixed(2) + '×'),
+      mkSlider(activeFeat === 'eyes' ? 'Width (each eye)' : 'Width', 'width', L.width[0], L.width[1], 0.01, (v) => v.toFixed(2) + '×'),
+      ...(PAIRED_FEATURES.includes(activeFeat)
+        ? [mkSlider(activeFeat === 'eyes' ? 'Eye spacing' : 'Brow spacing', 'spacing', L.spacing[0], L.spacing[1], 0.005, (v) => Math.round(v * 100) + '%')]
+        : []),
+      mkSlider('Tilt', 'rotation', L.rotation[0], L.rotation[1], 1, (v) => v + '°'),
+      ...(activeFeat === 'eyes' && proj.features?.brows?.set
+        ? [el('label', { class: 'row', style: 'gap:6px;margin-top:6px;align-items:center;' }, [
+            el('input', { type: 'checkbox', checked: S.linkBrows, onchange: (e) => { S.linkBrows = e.target.checked; } }),
+            el('span', { class: 'small', text: 'Brows follow the eyes' }),
+          ])]
+        : []),
+      el('div', { class: 'row', style: 'margin-top:6px;' }, [
+        el('button', {
+          type: 'button',
+          class: 'ghost small',
+          text: '↺ Reset placement',
+          onclick: () => { applyPlacement({ ...DEFAULT_PLACEMENT[activeFeat] }, true); render(); },
+        }),
+      ])
+    );
+  }
+
+  // Quick expression buttons
+  faceChildren.push(
+    el('label', { text: 'Test Expression', style: 'margin-top:8px;' }),
+    el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;' }, FACE_EXPRESSIONS.map((em) =>
+      el('button', {
+        type: 'button',
+        class: S.animEmotion === em ? 'primary small' : 'ghost small',
+        text: em,
+        onclick: () => { S.animEmotion = em; render(); drawCanvas(); },
+      })
+    ))
+  );
+
+  right.append(el('div', { class: 'card' }, faceChildren));
 
   // Equip wardrobe gear preview
   const slots = ['pants', 'shoes', 'shirt', 'jacket', 'gloves', 'hat'];

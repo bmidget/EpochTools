@@ -97,6 +97,33 @@ export function deformPoint(p: { x: number; y: number }, joints: SkinJoint[]): {
   return q;
 }
 
+export interface InternalLimbJoint {
+  at: { x: number; y: number };
+  dir: { x: number; y: number };
+  angle: number;
+  radius: number;
+}
+
+/**
+ * Smoothly deforms a bone-space point on a single-sprite jointed limb (e.g. shoulder->elbow->wrist
+ * or hip->knee->ankle) from distal joint to proximal joint so dark ink outlines curve continuously
+ * with zero hard clip breaks.
+ */
+export function deformInternalLimbPoint(
+  p: { x: number; y: number },
+  joints: InternalLimbJoint[]
+): { x: number; y: number } {
+  let q = p;
+  for (let i = joints.length - 1; i >= 0; i--) {
+    const j = joints[i]!;
+    if (!j.angle) continue;
+    const s = (p.x - j.at.x) * j.dir.x + (p.y - j.at.y) * j.dir.y;
+    const w = smoothstep(-j.radius, j.radius, s);
+    if (w > 0) q = rotateAbout(q, j.at, w * j.angle);
+  }
+  return q;
+}
+
 export interface SkinOptions {
   /** Global multiplier of every joint's softness (rig.skin); 0 / false = rigid. */
   softness?: number;

@@ -14,7 +14,7 @@
 export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 /** Image-capable models tried by default (newest first); the verified key's model list wins. */
-export const DEFAULT_IMAGE_MODELS = ['gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
+export const DEFAULT_IMAGE_MODELS = ['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
 
 /** Multimodal text/vision models for JSON rig/joint/mask analysis. */
 export const DEFAULT_TEXT_MODELS = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-2.5-flash'];
@@ -23,7 +23,7 @@ export type ThinkingLevel = 'low' | 'medium' | 'high' | 'off';
 
 function thinkingConfigFor(model: string, level: ThinkingLevel | undefined): Record<string, unknown> | undefined {
   if (!level || level === 'off') return undefined;
-  if (!/gemini-[34]/i.test(model)) return undefined;
+  if (!/gemini-[34]|nano-banana/i.test(model)) return undefined;
   return { thinkingLevel: level.toUpperCase() };
 }
 
@@ -176,7 +176,7 @@ export function parseJsonResponse<T = Record<string, unknown>>(json: unknown): P
 /** Image-generation models from a models list response (newest-looking first). */
 export function imageModelsFrom(json: unknown): string[] {
   const models = ((json as { models?: Array<{ name?: string; supportedGenerationMethods?: string[] }> })?.models ?? [])
-    .filter((m) => m.name && /image/i.test(m.name) && (m.supportedGenerationMethods ?? ['generateContent']).includes('generateContent'))
+    .filter((m) => m.name && /image|nano-banana/i.test(m.name) && (m.supportedGenerationMethods ?? ['generateContent']).includes('generateContent'))
     .map((m) => m.name!.replace(/^models\//, ''));
   return models.sort((a, b) => b.localeCompare(a));
 }
@@ -188,7 +188,7 @@ export function textModelsFrom(json: unknown): string[] {
       (m) =>
         m.name &&
         /gemini/i.test(m.name) &&
-        !/image|embedding|tts|aqa|robotics|computer-use|deep-research/i.test(m.name) &&
+        !/image|nano-banana|embedding|tts|aqa|robotics|computer-use|deep-research/i.test(m.name) &&
         (m.supportedGenerationMethods ?? []).includes('generateContent')
     )
     .map((m) => m.name!.replace(/^models\//, ''));
