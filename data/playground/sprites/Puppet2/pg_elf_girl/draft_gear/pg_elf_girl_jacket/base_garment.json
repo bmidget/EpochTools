@@ -1,0 +1,62 @@
+{
+  "id": "pg_elf_girl_jacket",
+  "origin": "playground",
+  "name": "Jacket",
+  "slot": "jacket",
+  "stiff": false,
+  "bodyType": "standard",
+  "spriteRoot": "__p2_draft__/pg_elf_girl/pg_elf_girl_jacket",
+  "views": {
+    "front": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "front_torso",
+          "pivotX": 0.446,
+          "pivotY": 0.133,
+          "band": "body"
+        },
+        {
+          "bone": "arm_l",
+          "sprite": "front_arm_l",
+          "pivotX": 0.743,
+          "pivotY": 0.783,
+          "band": "body"
+        },
+        {
+          "bone": "arm_r",
+          "sprite": "front_arm_r",
+          "pivotX": 0.543,
+          "pivotY": 0.782,
+          "band": "body"
+        }
+      ]
+    },
+    "back": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "back_torso",
+          "pivotX": 0.515,
+          "pivotY": 0.137,
+          "band": "body"
+        },
+        {
+          "bone": "arm_l",
+          "sprite": "back_arm_l",
+          "pivotX": 0.749,
+          "pivotY": 0.746,
+          "band": "body"
+        },
+        {
+          "bone": "arm_r",
+          "sprite": "back_arm_r",
+          "pivotX": 0.244,
+          "pivotY": 0.763,
+          "band": "body"
+        }
+      ]
+    }
+  },
+  "sourceHeightInches": 68
+}

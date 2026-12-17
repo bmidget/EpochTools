@@ -1,3 +1,356 @@
 {
-  "garments": []
+  "garments": [
+    {
+      "id": "pg_elf_girl_boots",
+      "name": "Boots",
+      "slot": "shoes",
+      "stiff": true,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_boots",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "foot_l",
+              "sprite": "front_foot_l",
+              "pivotX": 0.5,
+              "pivotY": 0.1,
+              "band": "body"
+            },
+            {
+              "bone": "foot_r",
+              "sprite": "front_foot_r",
+              "pivotX": 0.5,
+              "pivotY": 0.1,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "foot_l",
+              "sprite": "back_foot_l",
+              "pivotX": 0.5,
+              "pivotY": 0.1,
+              "band": "body"
+            },
+            {
+              "bone": "foot_r",
+              "sprite": "back_foot_r",
+              "pivotX": 0.5,
+              "pivotY": 0.1,
+              "band": "body"
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    },
+    {
+      "id": "pg_elf_girl_cloak",
+      "name": "Cloak",
+      "slot": "jacket",
+      "style": "cloak",
+      "stiff": false,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_cloak",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso",
+              "pivotX": 0.5,
+              "pivotY": 0.9,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso",
+              "pivotX": 0.5,
+              "pivotY": 0.9,
+              "band": "behind",
+              "motion": {
+                "type": "spring",
+                "stiffness": 45,
+                "damping": 6,
+                "gravity": 0.9,
+                "inertia": 0.07,
+                "maxAngle": 28,
+                "sway": 1.5
+              }
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    },
+    {
+      "id": "pg_elf_girl_gloves",
+      "name": "Gloves",
+      "slot": "gloves",
+      "stiff": true,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_gloves",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "palm_l",
+              "sprite": "front_palm_l",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            },
+            {
+              "bone": "palm_r",
+              "sprite": "front_palm_r",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "palm_l",
+              "sprite": "back_palm_l",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            },
+            {
+              "bone": "palm_r",
+              "sprite": "back_palm_r",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    },
+    {
+      "id": "pg_elf_girl_hair",
+      "name": "Hair",
+      "slot": "hair",
+      "bodyType": "standard",
+      "sourceHeightInches": 68,
+      "spriteRoot": "Wardrobe/pg_elf_girl_hair",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "head",
+              "sprite": "front_hair",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "head",
+              "sprite": "back_hair",
+              "pivotX": 0.5,
+              "pivotY": 0.5,
+              "band": "body"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pg_elf_girl_jacket",
+      "name": "Jacket",
+      "slot": "jacket",
+      "stiff": false,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_jacket",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso",
+              "pivotX": 0.446,
+              "pivotY": 0.133,
+              "band": "body"
+            },
+            {
+              "bone": "arm_l",
+              "sprite": "front_arm_l",
+              "pivotX": 0.743,
+              "pivotY": 0.783,
+              "band": "body"
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "front_arm_r",
+              "pivotX": 0.543,
+              "pivotY": 0.782,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso",
+              "pivotX": 0.515,
+              "pivotY": 0.137,
+              "band": "body"
+            },
+            {
+              "bone": "arm_l",
+              "sprite": "back_arm_l",
+              "pivotX": 0.749,
+              "pivotY": 0.746,
+              "band": "body"
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "back_arm_r",
+              "pivotX": 0.244,
+              "pivotY": 0.763,
+              "band": "body"
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    },
+    {
+      "id": "pg_elf_girl_pants",
+      "name": "Pants",
+      "slot": "pants",
+      "stiff": false,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_pants",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso",
+              "pivotX": 0.61,
+              "pivotY": 0.116,
+              "band": "body"
+            },
+            {
+              "bone": "leg_l",
+              "sprite": "front_leg_l",
+              "pivotX": 0.751,
+              "pivotY": 0.879,
+              "band": "body"
+            },
+            {
+              "bone": "leg_r",
+              "sprite": "front_leg_r",
+              "pivotX": 0.23,
+              "pivotY": 0.521,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso",
+              "pivotX": 0.495,
+              "pivotY": 0.117,
+              "band": "body"
+            },
+            {
+              "bone": "leg_l",
+              "sprite": "back_leg_l",
+              "pivotX": 0.77,
+              "pivotY": 0.522,
+              "band": "body"
+            },
+            {
+              "bone": "leg_r",
+              "sprite": "back_leg_r",
+              "pivotX": 0.22,
+              "pivotY": 0.516,
+              "band": "body"
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    },
+    {
+      "id": "pg_elf_girl_shirt",
+      "name": "Shirt",
+      "slot": "shirt",
+      "stiff": false,
+      "bodyType": "standard",
+      "spriteRoot": "Wardrobe/pg_elf_girl_shirt",
+      "views": {
+        "front": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "front_torso",
+              "pivotX": 0.522,
+              "pivotY": 0.165,
+              "band": "body"
+            },
+            {
+              "bone": "arm_l",
+              "sprite": "front_arm_l",
+              "pivotX": 0.277,
+              "pivotY": 0.712,
+              "band": "body"
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "front_arm_r",
+              "pivotX": 0.482,
+              "pivotY": 0.601,
+              "band": "body"
+            }
+          ]
+        },
+        "back": {
+          "pieces": [
+            {
+              "bone": "torso",
+              "sprite": "back_torso",
+              "pivotX": 0.414,
+              "pivotY": 0.158,
+              "band": "body"
+            },
+            {
+              "bone": "arm_l",
+              "sprite": "back_arm_l",
+              "pivotX": 0.679,
+              "pivotY": 0.528,
+              "band": "body"
+            },
+            {
+              "bone": "arm_r",
+              "sprite": "back_arm_r",
+              "pivotX": 0.227,
+              "pivotY": 0.528,
+              "band": "body"
+            }
+          ]
+        }
+      },
+      "sourceHeightInches": 68
+    }
+  ]
 }

@@ -1,0 +1,273 @@
+{
+  "id": "pg_elf_girl_boots",
+  "name": "Boots",
+  "status": "draft",
+  "mode": "gear",
+  "gearSlot": "boots",
+  "bodyType": "standard",
+  "height": {
+    "feet": 5,
+    "inches": 8
+  },
+  "whiteFringe": 2,
+  "bg": {
+    "mode": "alpha",
+    "tolerance": 24,
+    "whiteFringe": 0
+  },
+  "assignments": {
+    "1": "boots_lf",
+    "2": "boots_rf",
+    "3": "boots_lb",
+    "4": "boots_rb"
+  },
+  "views": {
+    "front": {
+      "cuts": {
+        "shoulder_l": {
+          "a": {
+            "x": 102.00000000000001,
+            "y": 20
+          },
+          "b": {
+            "x": 90,
+            "y": 120
+          }
+        },
+        "shoulder_r": {
+          "a": {
+            "x": 198,
+            "y": 20
+          },
+          "b": {
+            "x": 210,
+            "y": 120
+          }
+        },
+        "hip_l": {
+          "a": {
+            "x": 78,
+            "y": 220
+          },
+          "b": {
+            "x": 150,
+            "y": 260
+          }
+        },
+        "hip_r": {
+          "a": {
+            "x": 222,
+            "y": 220
+          },
+          "b": {
+            "x": 150,
+            "y": 260
+          }
+        },
+        "crotch": {
+          "a": {
+            "x": 150,
+            "y": 250
+          },
+          "b": {
+            "x": 150,
+            "y": 490
+          }
+        }
+      },
+      "bends": {
+        "elbow_l": {
+          "x": 63,
+          "y": 135
+        },
+        "wrist_l": {
+          "x": 39,
+          "y": 220
+        },
+        "elbow_r": {
+          "x": 237,
+          "y": 135
+        },
+        "wrist_r": {
+          "x": 261,
+          "y": 220
+        },
+        "knee_l": {
+          "x": 117,
+          "y": 360
+        },
+        "ankle_l": {
+          "x": 114,
+          "y": 455
+        },
+        "knee_r": {
+          "x": 183,
+          "y": 360
+        },
+        "ankle_r": {
+          "x": 186,
+          "y": 455
+        }
+      },
+      "limbLayer": {
+        "arm_l": "front",
+        "arm_r": "behind",
+        "leg_l": "front",
+        "leg_r": "behind"
+      },
+      "parts": {
+        "neck": {
+          "x": 150,
+          "y": 20,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.12
+        },
+        "head": {
+          "x": 150,
+          "y": -20,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.1
+        },
+        "hair": {
+          "x": 150,
+          "y": -70,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.5,
+          "band": "face"
+        }
+      },
+      "gearOffsets": {},
+      "headCrownTrim": 0.1
+    },
+    "back": {
+      "cuts": {
+        "shoulder_l": {
+          "a": {
+            "x": 102.00000000000001,
+            "y": 20
+          },
+          "b": {
+            "x": 90,
+            "y": 120
+          }
+        },
+        "shoulder_r": {
+          "a": {
+            "x": 198,
+            "y": 20
+          },
+          "b": {
+            "x": 210,
+            "y": 120
+          }
+        },
+        "hip_l": {
+          "a": {
+            "x": 78,
+            "y": 220
+          },
+          "b": {
+            "x": 150,
+            "y": 260
+          }
+        },
+        "hip_r": {
+          "a": {
+            "x": 222,
+            "y": 220
+          },
+          "b": {
+            "x": 150,
+            "y": 260
+          }
+        },
+        "crotch": {
+          "a": {
+            "x": 150,
+            "y": 250
+          },
+          "b": {
+            "x": 150,
+            "y": 490
+          }
+        }
+      },
+      "bends": {
+        "elbow_l": {
+          "x": 63,
+          "y": 135
+        },
+        "wrist_l": {
+          "x": 39,
+          "y": 220
+        },
+        "elbow_r": {
+          "x": 237,
+          "y": 135
+        },
+        "wrist_r": {
+          "x": 261,
+          "y": 220
+        },
+        "knee_l": {
+          "x": 117,
+          "y": 360
+        },
+        "ankle_l": {
+          "x": 114,
+          "y": 455
+        },
+        "knee_r": {
+          "x": 183,
+          "y": 360
+        },
+        "ankle_r": {
+          "x": 186,
+          "y": 455
+        }
+      },
+      "limbLayer": {
+        "arm_l": "behind",
+        "arm_r": "front",
+        "leg_l": "behind",
+        "leg_r": "front"
+      },
+      "parts": {
+        "neck": {
+          "x": 150,
+          "y": 20,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.12
+        },
+        "head": {
+          "x": 150,
+          "y": -20,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.1
+        },
+        "hair": {
+          "x": 150,
+          "y": -70,
+          "scale": 1,
+          "rot": 0,
+          "pivotX": 0.5,
+          "pivotY": 0.5,
+          "band": "face"
+        }
+      },
+      "gearOffsets": {},
+      "headCrownTrim": 0.1
+    }
+  },
+  "outfit": {}
+}

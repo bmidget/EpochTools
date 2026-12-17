@@ -1,0 +1,44 @@
+{
+  "id": "pg_elf_girl_cloak",
+  "origin": "playground",
+  "name": "Cloak",
+  "slot": "jacket",
+  "style": "cloak",
+  "stiff": false,
+  "bodyType": "standard",
+  "spriteRoot": "__p2_draft__/pg_elf_girl/pg_elf_girl_cloak",
+  "views": {
+    "front": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "front_torso",
+          "pivotX": 0.5,
+          "pivotY": 0.9,
+          "band": "body"
+        }
+      ]
+    },
+    "back": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "back_torso",
+          "pivotX": 0.5,
+          "pivotY": 0.9,
+          "band": "behind",
+          "motion": {
+            "type": "spring",
+            "stiffness": 45,
+            "damping": 6,
+            "gravity": 0.9,
+            "inertia": 0.07,
+            "maxAngle": 28,
+            "sway": 1.5
+          }
+        }
+      ]
+    }
+  },
+  "sourceHeightInches": 68
+}

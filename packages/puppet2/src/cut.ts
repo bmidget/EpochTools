@@ -210,11 +210,33 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
     // Normal of signedDist is (dy, -dx)
     return dy * wantX + -dx * wantY >= 0 ? 1 : -1;
   };
+  const usePelvisTrace = Array.isArray(cuts.pelvisTrace) && cuts.pelvisTrace.length >= 3;
+  const tracePts: Point2[] = usePelvisTrace
+    ? (cuts.pelvisTrace![0]!.x <= cuts.pelvisTrace![cuts.pelvisTrace!.length - 1]!.x
+        ? cuts.pelvisTrace!
+        : [...cuts.pelvisTrace!].reverse())
+    : [];
+  let apexIdx = Math.floor(tracePts.length / 2);
+  if (usePelvisTrace) {
+    let maxY = -Infinity;
+    for (let i = 1; i < tracePts.length - 1; i++) {
+      if (tracePts[i]!.y > maxY) {
+        maxY = tracePts[i]!.y;
+        apexIdx = i;
+      }
+    }
+  }
+  const effHipL: CutLine = usePelvisTrace ? { a: tracePts[0]!, b: tracePts[apexIdx]! } : cuts.hip_l;
+  const effHipR: CutLine = usePelvisTrace ? { a: tracePts[tracePts.length - 1]!, b: tracePts[apexIdx]! } : cuts.hip_r;
+  const effCrotch: CutLine = usePelvisTrace
+    ? { a: tracePts[apexIdx]!, b: { x: tracePts[apexIdx]!.x, y: Math.max(h - 2, tracePts[apexIdx]!.y + 20) } }
+    : cuts.crotch;
+
   const sArmL = signDir(cuts.shoulder_l, -1, 0);
   const sArmR = signDir(cuts.shoulder_r, 1, 0);
-  const sHipL = signDir(cuts.hip_l, 0, 1);
-  const sHipR = signDir(cuts.hip_r, 0, 1);
-  const sCrotchL = signDir(cuts.crotch, -1, 0);
+  const sHipL = signDir(effHipL, 0, 1);
+  const sHipR = signDir(effHipR, 0, 1);
+  const sCrotchL = signDir(effCrotch, -1, 0);
 
   const isOpaque = (x: number, y: number): boolean =>
     x >= 0 && x < w && y >= 0 && y < h && bodyImg.data[(y * w + x) * 4 + 3]! >= 16;
@@ -331,16 +353,30 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
   bridgeToAir(shRTop, 2, -1, 48, false);
   bridgeToAir(shRBot, 2, 1, 90, true);
 
-  stampSeg(cuts.hip_l.a.x, cuts.hip_l.a.y, cuts.hip_l.b.x, cuts.hip_l.b.y, 3);
-  bridgeToAir(hipLOuter, 3, 0, 48, false);
-  stampSeg(hipLInner.x, hipLInner.y, crotchTop.x, crotchTop.y, 3);
+  if (usePelvisTrace) {
+    // Stamp continuous curved pelvis/crotch trace from Left Outer Hip -> Crotch Apex -> Right Outer Hip
+    for (let i = 0; i < tracePts.length - 1; i++) {
+      const a = tracePts[i]!;
+      const b = tracePts[i + 1]!;
+      stampSeg(a.x, a.y, b.x, b.y, i < apexIdx ? 3 : 4);
+    }
+    bridgeToAir(tracePts[0]!, 3, 0, 48, false);
+    bridgeToAir(tracePts[tracePts.length - 1]!, 4, 0, 48, false);
+    const apex = tracePts[apexIdx]!;
+    stampSeg(apex.x, apex.y, apex.x, Math.max(h - 1, apex.y + 4), 5);
+    bridgeToAir(apex, 5, 1, 90, true);
+  } else {
+    stampSeg(cuts.hip_l.a.x, cuts.hip_l.a.y, cuts.hip_l.b.x, cuts.hip_l.b.y, 3);
+    bridgeToAir(hipLOuter, 3, 0, 48, false);
+    stampSeg(hipLInner.x, hipLInner.y, crotchTop.x, crotchTop.y, 3);
 
-  stampSeg(cuts.hip_r.a.x, cuts.hip_r.a.y, cuts.hip_r.b.x, cuts.hip_r.b.y, 4);
-  bridgeToAir(hipROuter, 4, 0, 48, false);
-  stampSeg(hipRInner.x, hipRInner.y, crotchTop.x, crotchTop.y, 4);
+    stampSeg(cuts.hip_r.a.x, cuts.hip_r.a.y, cuts.hip_r.b.x, cuts.hip_r.b.y, 4);
+    bridgeToAir(hipROuter, 4, 0, 48, false);
+    stampSeg(hipRInner.x, hipRInner.y, crotchTop.x, crotchTop.y, 4);
 
-  stampSeg(cuts.crotch.a.x, cuts.crotch.a.y, cuts.crotch.b.x, cuts.crotch.b.y, 5);
-  bridgeToAir(crotchBot, 5, 1, 90, true);
+    stampSeg(cuts.crotch.a.x, cuts.crotch.a.y, cuts.crotch.b.x, cuts.crotch.b.y, 5);
+    bridgeToAir(crotchBot, 5, 1, 90, true);
+  }
 
   // Connected-component labeling of all non-barrier opaque pixels
   const comp = new Int32Array(w * h);
@@ -548,8 +584,8 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
     torso: { x: cx, y: (lineMid(cuts.hip_l).y + lineMid(cuts.hip_r).y) / 2 },
     arm_l: lineMid(cuts.shoulder_l),
     arm_r: lineMid(cuts.shoulder_r),
-    leg_l: lineMid(cuts.hip_l),
-    leg_r: lineMid(cuts.hip_r),
+    leg_l: lineMid(effHipL),
+    leg_r: lineMid(effHipR),
   };
 
   // Rounded ball-and-socket caps centered on each shoulder/hip pivot so extreme rotations
@@ -626,8 +662,8 @@ export function cutBody5Parts(bodyImg: RgbaImage, cuts: SocketCuts, overlapPx = 
 
   paintSocketCap('arm_l', cuts.shoulder_l, sArmL);
   paintSocketCap('arm_r', cuts.shoulder_r, sArmR);
-  paintSocketCap('leg_l', cuts.hip_l, sHipL);
-  paintSocketCap('leg_r', cuts.hip_r, sHipR);
+  paintSocketCap('leg_l', effHipL, sHipL);
+  paintSocketCap('leg_r', effHipR, sHipR);
 
   const result = {} as Record<BodySocketPartId, CutPiece>;
   for (const id of ['torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'] as BodySocketPartId[]) {
@@ -648,7 +684,7 @@ export interface GearCutPiece {
 
 /**
  * Splits a gear sprite according to its slot's socket rules:
- *  - `cloak`: sleeveless torso-only (`front` = collar `body`, `back` = cape `behind`)
+ *  - `cloak`: sleeveless torso-only (`front` = collar/drape `body`, `back` = cape `body` drawn OVER hero's back)
  *  - `jacket` / `shirt`: split at Shoulder L/R into `torso`, `arm_l`, `arm_r`
  *  - `pants`: split at Hip L/R + Crotch into `torso`, `leg_l`, `leg_r`
  *  - `hat`: `head`
@@ -664,7 +700,8 @@ export function cutGearBySockets(
     return [
       {
         bone: 'torso',
-        band: view === 'back' ? 'behind' : 'body',
+        // In Back view, cloak cape defaults to `body` so it renders OVER the hero's back (not hidden behind bodysuit).
+        band: 'body',
         sprite: cropped.sprite,
         origin: cropped.origin,
         pivot: { x: cropped.origin.x + cropped.sprite.width / 2, y: cropped.origin.y + cropped.sprite.height * 0.1 },
@@ -698,4 +735,46 @@ export function cutGearBySockets(
       .map((p) => ({ bone: p.id, band: 'body' as const, sprite: p.sprite, origin: p.origin, pivot: p.pivot }));
   }
   return [];
+}
+
+/**
+ * Renders a color-tinted RGBA overlay of the 5 cut regions (`torso`, `arm_l`, `arm_r`, `leg_l`, `leg_r`)
+ * so Step 4 can show the exact Pelvis/Crotch & Shoulder cut split live before animating.
+ */
+export function renderCutPreviewRgba(bodyImg: RgbaImage, cuts: SocketCuts, gearSlot?: GearSlot): RgbaImage {
+  const parts = cutBody5Parts(bodyImg, cuts, 0);
+  const out = createImage(bodyImg.width, bodyImg.height);
+  const palette: Record<BodySocketPartId, [number, number, number]> = {
+    torso: [56, 189, 248],  // sky blue
+    arm_l: [52, 211, 153],  // emerald
+    arm_r: [45, 212, 191],  // teal
+    leg_l: [251, 191, 36],  // amber
+    leg_r: [244, 114, 182], // pink
+  };
+  const activeIds: BodySocketPartId[] =
+    gearSlot === 'pants'
+      ? ['torso', 'leg_l', 'leg_r']
+      : gearSlot === 'shirt' || gearSlot === 'jacket'
+        ? ['torso', 'arm_l', 'arm_r']
+        : ['torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r'];
+
+  for (const id of activeIds) {
+    const p = parts[id];
+    const [r, g, b] = palette[id];
+    for (let y = 0; y < p.sprite.height; y++) {
+      const ty = p.origin.y + y;
+      if (ty < 0 || ty >= out.height) continue;
+      for (let x = 0; x < p.sprite.width; x++) {
+        const tx = p.origin.x + x;
+        if (tx < 0 || tx >= out.width) continue;
+        if (p.sprite.data[(y * p.sprite.width + x) * 4 + 3]! < 16) continue;
+        const o = (ty * out.width + tx) * 4;
+        out.data[o] = r;
+        out.data[o + 1] = g;
+        out.data[o + 2] = b;
+        out.data[o + 3] = 115;
+      }
+    }
+  }
+  return out;
 }

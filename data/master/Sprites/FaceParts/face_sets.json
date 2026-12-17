@@ -283,6 +283,36 @@
       ]
     },
     {
+      "id": "eyes_storybook",
+      "feature": "eyes",
+      "name": "Storybook Elf",
+      "spriteRoot": "FaceParts/eyes_storybook",
+      "variants": {
+        "idle": "idle",
+        "blink": "blink",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy"
+      },
+      "browless": {
+        "angry": "angry_nobrow",
+        "sad": "sad_nobrow",
+        "surprised": "surprised_nobrow"
+      },
+      "mirror": true,
+      "size": 0.22,
+      "aspect": 1,
+      "tags": [
+        "storybook",
+        "elf",
+        "anime",
+        "feminine"
+      ]
+    },
+    {
       "id": "mouth_line",
       "feature": "mouth",
       "name": "Simple",
@@ -504,6 +534,30 @@
       ]
     },
     {
+      "id": "mouth_storybook",
+      "feature": "mouth",
+      "name": "Storybook Rosy",
+      "spriteRoot": "FaceParts/mouth_storybook",
+      "variants": {
+        "idle": "idle",
+        "happy": "happy",
+        "angry": "angry",
+        "sad": "sad",
+        "surprised": "surprised",
+        "hurt": "hurt",
+        "dizzy": "dizzy",
+        "talk": "talk"
+      },
+      "size": 0.22,
+      "aspect": 0.691,
+      "tags": [
+        "storybook",
+        "elf",
+        "rosy",
+        "lips"
+      ]
+    },
+    {
       "id": "brows_thin",
       "feature": "brows",
       "name": "Thin",
@@ -566,6 +620,23 @@
       "tags": [
         "elegant",
         "feminine"
+      ]
+    },
+    {
+      "id": "brows_storybook",
+      "feature": "brows",
+      "name": "Storybook Arch",
+      "spriteRoot": "FaceParts/brows_storybook",
+      "variants": {
+        "idle": "idle"
+      },
+      "mirror": true,
+      "size": 0.24,
+      "aspect": 0.4,
+      "tags": [
+        "storybook",
+        "elf",
+        "natural"
       ]
     },
     {
@@ -746,6 +817,23 @@
       "tags": [
         "minimal",
         "manga"
+      ]
+    },
+    {
+      "id": "nose_storybook",
+      "feature": "nose",
+      "name": "Storybook Tick",
+      "spriteRoot": "FaceParts/nose_storybook",
+      "variants": {
+        "idle": "idle"
+      },
+      "size": 0.065,
+      "aspect": 1,
+      "tags": [
+        "storybook",
+        "elf",
+        "cute",
+        "minimal"
       ]
     }
   ]

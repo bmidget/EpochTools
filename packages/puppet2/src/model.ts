@@ -1,4 +1,5 @@
 import type { FeatureFaceConfig, PuppetOutfit, PuppetStature } from '../../../shared/src/schemas.ts';
+import type { PeelPipelineState } from './peel.ts';
 
 /**
  * Puppet 2 — Hero & Gear Studio data model (pure, DOM-free).
@@ -74,6 +75,8 @@ export interface SocketCuts {
   hip_l: CutLine;
   hip_r: CutLine;
   crotch: CutLine;
+  /** Optional curved multi-point pelvis/crotch trace from Left Outer Hip -> Crotch Apex -> Right Outer Hip. */
+  pelvisTrace?: Point2[];
 }
 
 export interface BendDots {
@@ -116,6 +119,8 @@ export interface LimbLayering {
   leg_r: LimbLayerDepth;
 }
 
+export type BehindLayerOrder = 'hair_behind_cloak' | 'hair_over_cloak';
+
 export interface ViewRigState {
   cuts: SocketCuts;
   bends: BendDots;
@@ -128,6 +133,12 @@ export interface ViewRigState {
   };
   /** Optional per-garment-id transform nudges in Sub-mode B. */
   gearOffsets: Record<string, PartTransform>;
+  /** Optional per-garment-id paint/lasso strokes splitting a garment (e.g. Cloak) into behind-body vs over-body per view. */
+  gearStrokes?: Record<string, HairZoneStroke[]>;
+  /** Strictly per-view stacking inside the `behind` band (`hair_behind_cloak` vs `hair_over_cloak`). */
+  behindLayerOrder?: BehindLayerOrder;
+  /** Optional fraction [0..0.25] trimmed smoothly from the top of the bald head crown so it tucks cleanly under hair (default 0.10). */
+  headCrownTrim?: number;
   /** Optional paint/lasso strokes marking hair pixels to draw behind the body vs over the head. */
   hairStrokes?: HairZoneStroke[];
 }
@@ -159,9 +170,14 @@ export interface Puppet2Project {
   whiteFringe: number;
   bg: BackgroundOpts;
   assignments: Record<string, IslandSlot>;
+  /** Optional per-island anchor dots (e.g. ankle dot per boot island, wrist dot per glove island) in island-local px. */
+  islandAnchors?: Record<string, Point2>;
+  /** Optional toggle for pants/sleeves to set `replaces: true` on base limbs (default false so un-cut limbs keep bare feet/hands). */
+  replaceBaseLimb?: boolean;
   views: Record<ViewName, ViewRigState>;
   outfit: PuppetOutfit;
   features?: FeatureFaceConfig;
+  peel?: PeelPipelineState;
 }
 
 export const HERO_SLOT_LABELS: Record<HeroIslandSlot, string> = {
@@ -198,7 +214,19 @@ export const GEAR_SLOT_LABELS: Record<GearIslandSlot, string> = {
   ignore: 'Ignore',
 };
 
-/** Default 5 socket cut lines in body-local coordinates (0..w, 0..h). */
+/** Default 5-point curved pelvis/crotch trace (Left Outer Hip -> Left Groin -> Crotch Apex -> Right Groin -> Right Outer Hip). */
+export function defaultPelvisTrace(w: number, h: number): Point2[] {
+  const cx = w * 0.5;
+  return [
+    { x: Math.round(w * 0.24), y: Math.round(h * 0.43) },
+    { x: Math.round(w * 0.36), y: Math.round(h * 0.49) },
+    { x: Math.round(cx), y: Math.round(h * 0.54) },
+    { x: Math.round(w * 0.64), y: Math.round(h * 0.49) },
+    { x: Math.round(w * 0.76), y: Math.round(h * 0.43) },
+  ];
+}
+
+/** Default 5 socket cut lines + curved pelvis trace in body-local coordinates (0..w, 0..h). */
 export function defaultSocketCuts(w: number, h: number): SocketCuts {
   const cx = w * 0.5;
   return {
@@ -207,6 +235,7 @@ export function defaultSocketCuts(w: number, h: number): SocketCuts {
     hip_l: { a: { x: w * 0.26, y: h * 0.44 }, b: { x: cx, y: h * 0.52 } },
     hip_r: { a: { x: w * 0.74, y: h * 0.44 }, b: { x: cx, y: h * 0.52 } },
     crotch: { a: { x: cx, y: h * 0.5 }, b: { x: cx, y: h * 0.98 } },
+    pelvisTrace: defaultPelvisTrace(w, h),
   };
 }
 
@@ -244,6 +273,9 @@ export function defaultViewState(w = 300, h = 500, view: ViewName = 'front'): Vi
       hair: { x: cx, y: Math.round(-h * 0.14), scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5, band: 'face' },
     },
     gearOffsets: {},
+    gearStrokes: {},
+    behindLayerOrder: 'hair_behind_cloak',
+    headCrownTrim: 0.1,
   };
 }
 
@@ -325,10 +357,11 @@ export function puppet2HeroPrompt(opts: {
     '   - Top of torso ends in a flat shoulder/collarbone line with EMPTY #FFFFFF space directly above — ZERO neck and ZERO head attached.',
     '   - Fitted NEUTRAL MID-TONE MATTE BODYSUIT (#808080) with VERY SHORT SLEEVES (cap sleeves only, bare forearms/hands) and VERY SHORT LEG COVERS (upper-thigh shorts only, bare lower thighs/shins/feet).',
     '2. SEPARATE HEADS ONLY — NO NECK (Top-Right: FRONT and BACK):',
-    '   - Two floating, completely BALD egg-shaped heads ending cleanly at the chin/jawline with EMPTY #FFFFFF space below — ZERO neck or neck stump.',
+    '   - Two floating, completely BALD heads ending cleanly at the chin/jawline with EMPTY #FFFFFF space below — ZERO neck or neck stump.',
+    '   - COMPACT HAIR-READY CROWN: Keep the upper cranium slightly compact and gently flattened on top (shorter dome above the brow line) so swappable hairstyles cover the skull cleanly without the bald top poking out.',
     '   - 100% UNIFORM BLANK SKIN FACE (solid flat skin color only — ZERO eyes, brows, nose, mouth, or blush).',
     '3. SEPARATE NECKS ONLY (Middle-Right: FRONT and BACK):',
-    '   - Two standalone short skin-colored neck cylinders ONLY, floating separately with slight top/bottom overlap margin.',
+    '   - Two standalone short skin-colored neck cylinders ONLY, drawn at the EXACT SAME 1:1 scale as the body (neck width ~28-34% of shoulder width, height ~1.2x width), floating separately with slight top/bottom overlap margin.',
     '4. SEPARATE HAIR ONLY (Bottom-Right: FRONT and BACK):',
     '   - Detached hair completely separate from head, neck, and body (ZERO ears, head, or neck attached).',
     '   - FRONT HAIR: empty pure #FFFFFF hole where the face goes (ZERO skin inside).',

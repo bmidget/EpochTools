@@ -31,14 +31,58 @@ function scaleImg(img: RgbaImage, s: number): RgbaImage {
   return resizeImage(img, Math.max(1, Math.round(img.width * s)), Math.max(1, Math.round(img.height * s)));
 }
 
-/** Splits a hair sprite into `behind` (behind whole body) and `body` (over head) using user strokes. */
-function splitHairByStrokes(
-  hairImg: RgbaImage,
+/**
+ * Smoothly trims the top `frac` (0..0.28) of a bald head sprite into a compact,
+ * gently rounded crown cap so swappable hairstyles cover the head cleanly without
+ * the top of the bald cranium poking through. Preserves chin/jawline & ears 100%.
+ */
+export function trimHeadCrown(img: RgbaImage, frac = 0.1): RgbaImage {
+  const f = Math.max(0, Math.min(0.28, Number.isFinite(frac) ? frac : 0));
+  if (f < 0.005) return img;
+  const { width: w, height: h } = img;
+  const out = createImage(w, h);
+  out.data.set(img.data);
+
+  // Measure actual opaque vertical bounds so trimming is relative to the skull itself
+  let y0 = h;
+  let y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (img.data[(y * w + x) * 4 + 3]! >= 16) {
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (y1 <= y0) return out;
+  const skullH = y1 - y0 + 1;
+  const trimY = y0 + skullH * f;
+  // Gentle curved arch across the crown so the trimmed top stays naturally rounded rather than flat-chopped
+  const archDrop = skullH * Math.min(0.08, f * 0.55);
+  const cx = w * 0.5;
+  const rx = Math.max(1, w * 0.48);
+
+  for (let y = 0; y < h; y++) {
+    if (y > trimY + archDrop + 2) break;
+    for (let x = 0; x < w; x++) {
+      const dx = (x - cx) / rx;
+      const curveY = trimY + archDrop * Math.min(1, dx * dx);
+      if (y < curveY) {
+        out.data[(y * w + x) * 4 + 3] = 0;
+      }
+    }
+  }
+  return out;
+}
+
+/** Splits a sprite into `behind` (behind whole body) and `body` (over body/head) using user brush/lasso strokes. */
+export function splitSpriteByStrokes(
+  spriteImg: RgbaImage,
   t: PartTransform,
   strokes: HairZoneStroke[] | undefined
 ): { front: RgbaImage; behind: RgbaImage | null } {
-  if (!strokes?.length) return { front: hairImg, behind: null };
-  const { width: w, height: h } = hairImg;
+  if (!strokes?.length) return { front: spriteImg, behind: null };
+  const { width: w, height: h } = spriteImg;
   const front = createImage(w, h);
   const behind = createImage(w, h);
   const pw = w * t.scale;
@@ -68,8 +112,8 @@ function splitHairByStrokes(
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      if (hairImg.data[i + 3]! < 16) continue;
-      // Convert hair-local pixel to body-local coordinates (matching Sub-mode B stroke coords)
+      if (spriteImg.data[i + 3]! < 16) continue;
+      // Convert sprite-local pixel to body-local coordinates (matching Sub-mode B stroke coords)
       const bx = t.x - px + x * t.scale;
       const by = t.y - py + y * t.scale;
       let band: 'behind' | 'body' = t.band === 'behind' ? 'behind' : 'body';
@@ -79,10 +123,10 @@ function splitHairByStrokes(
       }
       const dst = band === 'behind' ? behind : front;
       if (band === 'behind') hasBehind = true;
-      dst.data[i] = hairImg.data[i]!;
-      dst.data[i + 1] = hairImg.data[i + 1]!;
-      dst.data[i + 2] = hairImg.data[i + 2]!;
-      dst.data[i + 3] = hairImg.data[i + 3]!;
+      dst.data[i] = spriteImg.data[i]!;
+      dst.data[i + 1] = spriteImg.data[i + 1]!;
+      dst.data[i + 2] = spriteImg.data[i + 2]!;
+      dst.data[i + 3] = spriteImg.data[i + 3]!;
     }
   }
   return { front, behind: hasBehind ? behind : null };
@@ -265,7 +309,9 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
       if (headExt) {
         const t: PartTransform = vs.parts.head;
         const spriteName = `${view}_head`;
-        const scaledHead = scaleImg(headExt.image, scale * t.scale);
+        const crownTrim = typeof vs.headCrownTrim === 'number' ? vs.headCrownTrim : 0.1;
+        const trimmedHead = trimHeadCrown(headExt.image, crownTrim);
+        const scaledHead = scaleImg(trimmedHead, scale * t.scale);
         sprites.push({ name: spriteName, image: scaledHead });
         const headRigPos = toRig({ x: t.x, y: t.y });
         nodes.push({
@@ -299,16 +345,19 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
           Math.round((hairRigPos[0] - headRigPos[0]) * 10) / 10,
           Math.round((hairRigPos[1] - headRigPos[1]) * 10) / 10,
         ];
-        const split = splitHairByStrokes(hairExt.image, t, vs.hairStrokes);
+        const split = splitSpriteByStrokes(hairExt.image, t, vs.hairStrokes);
+        const behindBias = (vs.behindLayerOrder ?? 'hair_behind_cloak') === 'hair_over_cloak' ? 10 : -10;
         const pieces: GarmentPieceData[] = [];
         const frontName = `${view}_hair`;
         hairSprites.push({ name: frontName, image: scaleImg(split.front, scale * t.scale) });
+        const frontBand = split.behind ? 'body' : view === 'back' ? 'body' : t.band === 'behind' ? 'behind' : 'body';
         pieces.push({
           bone: 'head',
           sprite: frontName,
           pivotX: t.pivotX,
           pivotY: t.pivotY,
-          band: split.behind ? 'body' : view === 'back' ? 'body' : t.band === 'behind' ? 'behind' : 'body',
+          band: frontBand,
+          ...(frontBand === 'behind' ? { orderBias: behindBias } : {}),
           at,
         });
         if (split.behind) {
@@ -320,6 +369,7 @@ export function buildHeroExport(project: Puppet2Project, sheet: AnalyzedSheet): 
             pivotX: t.pivotX,
             pivotY: t.pivotY,
             band: 'behind',
+            orderBias: behindBias,
             at,
           });
         }
@@ -402,17 +452,25 @@ export function buildGearExport(project: Puppet2Project, sheet: AnalyzedSheet): 
         if (!ext) continue;
         const spriteName = `${view}_${boneBase}_${side}`;
         sprites.push({ name: spriteName, image: ext.image });
+        const anchor = project.islandAnchors?.[key];
+        const pivotX = anchor
+          ? Math.max(0, Math.min(1, Math.round((anchor.x / Math.max(1, ext.image.width)) * 1000) / 1000))
+          : 0.5;
+        const pivotY = anchor
+          ? Math.max(0, Math.min(1, Math.round((1 - anchor.y / Math.max(1, ext.image.height)) * 1000) / 1000))
+          : gearSlot === 'boots' ? 0.82 : 0.5;
         pieces.push({
           bone: `${boneBase}_${side}`,
           sprite: spriteName,
-          pivotX: 0.5,
-          pivotY: gearSlot === 'boots' ? 0.1 : 0.5,
+          pivotX,
+          pivotY,
           band: 'body',
         });
       }
       if (pieces.length) views[view] = { pieces };
     }
   } else {
+    const replaceLimbs = Boolean(project.replaceBaseLimb);
     for (const view of ['front', 'back'] as ViewName[]) {
       const islId = findIslandForSlot(project, `${gearSlot}_${view}`);
       if (islId == null) continue;
@@ -422,19 +480,50 @@ export function buildGearExport(project: Puppet2Project, sheet: AnalyzedSheet): 
       const pieces: GarmentPieceData[] = [];
       for (const p of cutPieces) {
         const spriteName = `${view}_${p.bone}`;
-        sprites.push({ name: spriteName, image: p.sprite });
         const px = (p.pivot.x - p.origin.x) / Math.max(1, p.sprite.width);
         const py = 1 - (p.pivot.y - p.origin.y) / Math.max(1, p.sprite.height);
-        pieces.push({
-          bone: p.bone,
-          sprite: spriteName,
-          pivotX: Math.round(px * 1000) / 1000,
-          pivotY: Math.round(py * 1000) / 1000,
-          band: p.band,
-          ...(gearSlot === 'cloak' && view === 'back'
-            ? { motion: { type: 'spring', stiffness: 45, damping: 6, gravity: 0.9, inertia: 0.07, maxAngle: 28, sway: 1.5 } }
-            : {}),
-        });
+        const isLimb = p.bone === 'leg_l' || p.bone === 'leg_r' || p.bone === 'arm_l' || p.bone === 'arm_r';
+        const gStrokes = project.views[view].gearStrokes?.[project.id];
+        if (gearSlot === 'cloak' && gStrokes?.length) {
+          const split = splitSpriteByStrokes(
+            p.sprite,
+            { x: p.pivot.x, y: p.pivot.y, scale: 1, rot: 0, pivotX: px, pivotY: py, band: 'body' },
+            gStrokes
+          );
+          sprites.push({ name: spriteName, image: split.front });
+          pieces.push({
+            bone: p.bone,
+            sprite: spriteName,
+            pivotX: Math.round(px * 1000) / 1000,
+            pivotY: Math.round(py * 1000) / 1000,
+            band: 'body',
+          });
+          if (split.behind) {
+            const behindName = `${view}_${p.bone}_behind`;
+            sprites.push({ name: behindName, image: split.behind });
+            pieces.push({
+              bone: p.bone,
+              sprite: behindName,
+              pivotX: Math.round(px * 1000) / 1000,
+              pivotY: Math.round(py * 1000) / 1000,
+              band: 'behind',
+              motion: { type: 'spring', stiffness: 45, damping: 6, gravity: 0.9, inertia: 0.07, maxAngle: 28, sway: 1.5 },
+            });
+          }
+        } else {
+          sprites.push({ name: spriteName, image: p.sprite });
+          pieces.push({
+            bone: p.bone,
+            sprite: spriteName,
+            pivotX: Math.round(px * 1000) / 1000,
+            pivotY: Math.round(py * 1000) / 1000,
+            band: p.band,
+            ...(replaceLimbs && isLimb ? { replaces: true } : {}),
+            ...(gearSlot === 'cloak' && view === 'back'
+              ? { motion: { type: 'spring', stiffness: 45, damping: 6, gravity: 0.9, inertia: 0.07, maxAngle: 28, sway: 1.5 } }
+              : {}),
+          });
+        }
       }
       if (pieces.length) views[view] = { pieces };
     }

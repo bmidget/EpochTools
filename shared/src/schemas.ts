@@ -859,6 +859,8 @@ export interface GarmentDefinition {
   family?: string;
   /** Body type this variant was drawn for (absent = any body). */
   bodyType?: string;
+  /** Source character height in total inches when peeled/authored (for cross-character fit scaling). */
+  sourceHeightInches?: number;
   /** Sub-kind of the slot, e.g. `cloak` vs a sleeved `jacket`. */
   style?: string;
   /**

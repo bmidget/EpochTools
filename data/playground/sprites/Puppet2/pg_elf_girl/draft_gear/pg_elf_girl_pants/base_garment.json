@@ -1,0 +1,62 @@
+{
+  "id": "pg_elf_girl_pants",
+  "origin": "playground",
+  "name": "Pants",
+  "slot": "pants",
+  "stiff": false,
+  "bodyType": "standard",
+  "spriteRoot": "__p2_draft__/pg_elf_girl/pg_elf_girl_pants",
+  "views": {
+    "front": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "front_torso",
+          "pivotX": 0.61,
+          "pivotY": 0.116,
+          "band": "body"
+        },
+        {
+          "bone": "leg_l",
+          "sprite": "front_leg_l",
+          "pivotX": 0.751,
+          "pivotY": 0.879,
+          "band": "body"
+        },
+        {
+          "bone": "leg_r",
+          "sprite": "front_leg_r",
+          "pivotX": 0.23,
+          "pivotY": 0.521,
+          "band": "body"
+        }
+      ]
+    },
+    "back": {
+      "pieces": [
+        {
+          "bone": "torso",
+          "sprite": "back_torso",
+          "pivotX": 0.495,
+          "pivotY": 0.117,
+          "band": "body"
+        },
+        {
+          "bone": "leg_l",
+          "sprite": "back_leg_l",
+          "pivotX": 0.77,
+          "pivotY": 0.522,
+          "band": "body"
+        },
+        {
+          "bone": "leg_r",
+          "sprite": "back_leg_r",
+          "pivotX": 0.22,
+          "pivotY": 0.516,
+          "band": "body"
+        }
+      ]
+    }
+  },
+  "sourceHeightInches": 68
+}

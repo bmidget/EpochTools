@@ -373,6 +373,74 @@ function eyesButton(): GeneratedFaceSet {
 }
 
 
+function eyesStorybook(): GeneratedFaceSet {
+  // Storybook elf eye: winged dark-ink upper lash, glossy deep-brown oval iris with warm lower tint & crisp catchlight
+  const W0 = 96;
+  const H0 = 96;
+  const IRIS_DARK = hex('#241510');
+  const IRIS_WARM = hex('#5b3424');
+  const eyeShape = (W: number, H: number, cy: number, open = 1) => {
+    const cx = W * 0.52;
+    const hw = W * 0.34;
+    const up = H * 0.25 * open;
+    const dn = H * 0.16 * open;
+    return new Path()
+      .moveTo(cx - hw, cy - H * 0.02)
+      .quadTo(cx - hw * 0.15, cy - up * 1.9, cx + hw, cy + H * 0.04)
+      .quadTo(cx + hw * 0.05, cy + dn * 1.85, cx - hw, cy - H * 0.02)
+      .close();
+  };
+  const draw = (lid: 'angry' | 'sad' | null, open = 1, browY = 0, browSlant = 0, arch = 0): Draw => (p, W, H) => {
+    const cy = H * 0.62;
+    const cx = W * 0.52;
+    const hw = W * 0.34;
+    const s = eyeShape(W, H, cy, open);
+    p.setClip(s);
+    p.fill(s, WHITE);
+    // Large glossy dark-brown iris slightly toward inner-center
+    const ix = cx + W * 0.04;
+    const iy = cy + H * 0.01;
+    const irx = W * 0.22;
+    const iry = H * 0.24 * Math.min(1.12, open);
+    p.fill(ellipsePath(ix, iy, irx, iry), IRIS_DARK);
+    p.fill(ellipsePath(ix, iy + iry * 0.32, irx * 0.72, iry * 0.45), IRIS_WARM);
+    p.fill(ellipsePath(ix, iy - iry * 0.05, irx * 0.46, iry * 0.48), IRIS_DARK);
+    // Crisp white catchlight at upper-left
+    p.fill(ellipsePath(ix - irx * 0.38, iy - iry * 0.36, irx * 0.28, irx * 0.28), WHITE);
+    if (lid === 'angry') p.fill(polyPath([[0, 0], [W, 0], [W, cy - H * 0.05], [0, cy - H * 0.2]]), INK);
+    if (lid === 'sad') p.fill(polyPath([[0, 0], [W, 0], [W, cy - H * 0.2], [0, cy - H * 0.06]]), INK);
+    p.setClip(null);
+    // Subtle lower lid accent
+    p.stroke(new Path().moveTo(cx - hw * 0.72, cy + H * 0.14 * open).quadTo(cx, cy + H * 0.26 * open, cx + hw * 0.78, cy + H * 0.13 * open), INK, W * 0.032);
+    // Bold sweeping upper lash line with subtle outer wing flick (-x)
+    const upper = new Path()
+      .moveTo(cx - hw * 1.18, cy - H * 0.09)
+      .quadTo(cx - hw * 0.25, cy - H * 0.46 * open, cx + hw * 1.02, cy + H * 0.03);
+    p.stroke(upper, INK, W * 0.095);
+    // Outer wing taper triangle
+    p.fill(polyPath([
+      [cx - hw * 1.24, cy - H * 0.12],
+      [cx - hw * 0.84, cy - H * 0.17 * open],
+      [cx - hw * 0.92, cy + H * 0.01],
+    ]), INK);
+    if (browY) brow(p, W, H * browY, W * 0.35, browSlant * H, 7, arch * H);
+  };
+  const lw = 8;
+  return makeSet('eyes_storybook', 'eyes', 'Storybook Elf', 0.22, W0, H0, {
+    idle: draw(null),
+    blink: (p, W, H) => {
+      p.stroke(new Path().moveTo(W * 0.14, H * 0.62).quadTo(W * 0.52, H * 0.74, W * 0.86, H * 0.65), INK, lw);
+      p.stroke(new Path().moveTo(W * 0.1, H * 0.58).lineTo(W * 0.18, H * 0.63), INK, lw * 0.85);
+    },
+    happy: (p, W, H) => happyArc(p, W, H * 0.66, W * 0.33, H * 0.12, lw),
+    angry: draw('angry', 0.96, 0.23, 0.07),
+    sad: draw('sad', 0.92, 0.23, -0.07),
+    surprised: draw(null, 1.22, 0.12, 0, 0.05),
+    hurt: (p, W, H) => chevron(p, W, H * 0.6, W * 0.28, lw),
+    dizzy: (p, W, H) => spiral(p, W, H * 0.6, W * 0.26, 6),
+  }, ['storybook', 'elf', 'anime', 'feminine']);
+}
+
 function eyesAlmond(): GeneratedFaceSet {
   // natural adult eye: almond shape, grey-green iris, upper lid line
   const W0 = 96;
@@ -917,6 +985,75 @@ function mouthFangs(): GeneratedFaceSet {
   }, ['monster', 'villain']);
 }
 
+function mouthStorybook(): GeneratedFaceSet {
+  // Storybook rosy coral-pink lips with crisp dark-ink smile line & plump lower-lip highlight
+  const W0 = 110;
+  const H0 = 76;
+  const LIP = hex('#e2867e');
+  const LIP_HI = hex('#f4b0a8');
+  const LIP_EDGE = hex('#8a403a', 0.7);
+  const lw = 6;
+  const rosyBase = (p: Painter, W: number, H: number, cy: number, hw: number, curve: number) => {
+    const cx = W * 0.5;
+    // Soft upper lip bow
+    const up = new Path()
+      .moveTo(cx - hw * 0.92, cy)
+      .quadTo(cx - hw * 0.35, cy - H * 0.12, cx, cy - H * 0.07)
+      .quadTo(cx + hw * 0.35, cy - H * 0.12, cx + hw * 0.92, cy)
+      .quadTo(cx, cy + curve, cx - hw * 0.92, cy)
+      .close();
+    // Plump lower lip
+    const dn = new Path()
+      .moveTo(cx - hw * 0.88, cy)
+      .quadTo(cx, cy + curve, cx + hw * 0.88, cy)
+      .quadTo(cx, cy + H * 0.26 + Math.max(0, curve * 0.5), cx - hw * 0.88, cy)
+      .close();
+    p.fill(up, LIP);
+    p.fill(dn, LIP);
+    p.fill(ellipsePath(cx, cy + H * 0.11 + Math.max(0, curve * 0.35), hw * 0.42, H * 0.055), LIP_HI);
+    p.stroke(new Path().moveTo(cx - hw * 0.58, cy + H * 0.19 + Math.max(0, curve * 0.3)).quadTo(cx, cy + H * 0.24 + Math.max(0, curve * 0.3), cx + hw * 0.58, cy + H * 0.19 + Math.max(0, curve * 0.3)), LIP_EDGE, 3);
+    // Clean dark-ink center smile line with upturned corners
+    p.stroke(new Path().moveTo(cx - hw, cy - curve * 0.2).quadTo(cx, cy + curve, cx + hw, cy - curve * 0.2), INK, lw);
+  };
+  return makeSet('mouth_storybook', 'mouth', 'Storybook Rosy', 0.22, W0, H0, {
+    idle: (p, W, H) => rosyBase(p, W, H, H * 0.46, W * 0.32, H * 0.11),
+    happy: (p, W, H) => {
+      const s = openShape(W, H, H * 0.32, H * 0.78, W * 0.3, true);
+      p.fill(s, MOUTH);
+      p.setClip(s);
+      p.fill(ellipsePath(W * 0.5, H * 0.76, W * 0.2, H * 0.16), TONGUE);
+      p.fill(new Path().moveTo(W * 0.2, H * 0.3).lineTo(W * 0.8, H * 0.3).lineTo(W * 0.75, H * 0.44).lineTo(W * 0.25, H * 0.44).close(), TOOTH);
+      p.setClip(null);
+      p.stroke(s, LIP, lw + 4);
+      p.stroke(s, INK, lw);
+    },
+    angry: (p, W, H) => rosyBase(p, W, H, H * 0.54, W * 0.29, -H * 0.1),
+    sad: (p, W, H) => rosyBase(p, W, H, H * 0.56, W * 0.28, -H * 0.13),
+    surprised: (p, W, H) => {
+      const s = ellipsePath(W * 0.5, H * 0.52, W * 0.13, H * 0.22);
+      p.fill(s, MOUTH);
+      p.stroke(s, LIP, lw + 5);
+      p.stroke(s, INK, lw);
+    },
+    hurt: (p, W, H) => {
+      const s = ellipsePath(W * 0.5, H * 0.52, W * 0.22, H * 0.16);
+      p.fill(s, MOUTH);
+      p.stroke(s, LIP, lw + 4);
+      p.stroke(s, INK, lw);
+    },
+    dizzy: (p, W, H) => wave(p, W, H * 0.52, W * 0.28, H * 0.1, lw, 2),
+    talk: (p, W, H) => {
+      const s = openShape(W, H, H * 0.38, H * 0.72, W * 0.22, true);
+      p.fill(s, MOUTH);
+      p.setClip(s);
+      p.fill(ellipsePath(W * 0.5, H * 0.7, W * 0.14, H * 0.11), TONGUE);
+      p.setClip(null);
+      p.stroke(s, LIP, lw + 4);
+      p.stroke(s, INK, lw);
+    },
+  }, ['storybook', 'elf', 'rosy', 'lips']);
+}
+
 function mouthMustache(): GeneratedFaceSet {
   // a bushy mustache over the mouth (older men, dwarves)
   const W0 = 140;
@@ -1061,6 +1198,9 @@ function brows(): GeneratedFaceSet[] {
     browSet('brows_arched', 'High arch', 0.25, W0, H0, (p, W, H) => {
       p.fill(browPath(W, H, { x0: 0.06, y0: 0.8, x1: 0.94, y1: 0.66, arch: 0.34, t0: 0.05, t1: 0.12, tMid: 0.16, peak: 0.35 }), hex('#2b1d16'));
     }, ['elegant', 'feminine']),
+    browSet('brows_storybook', 'Storybook Arch', 0.24, W0, H0, (p, W, H) => {
+      p.fill(browPath(W, H, { x0: 0.07, y0: 0.72, x1: 0.92, y1: 0.62, arch: 0.22, t0: 0.06, t1: 0.2, tMid: 0.18, peak: 0.42 }), hex('#3a2419'));
+    }, ['storybook', 'elf', 'natural']),
     browSet('brows_bushy', 'Bushy', 0.3, W0, 52, (p, W, H) => {
       const FUR = hex('#8a7a6a');
       p.fillStroke(browPath(W, H, { x0: 0.05, y0: 0.62, x1: 0.88, y1: 0.58, arch: 0.16, t0: 0.3, t1: 0.46, tMid: 0.5, peak: 0.45 }), FUR, INK, 4);
@@ -1129,6 +1269,11 @@ function noses(): GeneratedFaceSet[] {
       // a single ink "L": the side of the nose and its base
       p.stroke(new Path().moveTo(W * 0.56, H * 0.2).lineTo(W * 0.6, H * 0.66).lineTo(W * 0.44, H * 0.7), INK, 6);
     }, ['minimal', 'manga']),
+    noseSet('nose_storybook', 'Storybook Tick', 0.065, (p, W, H) => {
+      // delicate 3/4-angled tiny storybook nose tick with soft warm shade beside it
+      p.fill(ellipsePath(W * 0.46, H * 0.62, W * 0.14, H * 0.1), SHADE);
+      p.stroke(new Path().moveTo(W * 0.48, H * 0.44).quadTo(W * 0.64, H * 0.58, W * 0.46, H * 0.68), INK, 6);
+    }, ['storybook', 'elf', 'cute', 'minimal']),
   ];
 }
 
@@ -1136,9 +1281,9 @@ function noses(): GeneratedFaceSet[] {
 export function builtinFaceSets(): GeneratedFaceSet[] {
   return [
     eyesBead(), eyesRound(), eyesSparkle(), eyesSleepy(), eyesFierce(), eyesButton(),
-    eyesAlmond(), eyesBigPupil(), eyesNarrow(), eyesLashes(),
+    eyesAlmond(), eyesBigPupil(), eyesNarrow(), eyesLashes(), eyesStorybook(),
     mouthLine(), mouthCartoon(), mouthCat(), mouthToothy(),
-    mouthSmall(), mouthSmirk(), mouthLips(), mouthFangs(), mouthMustache(), mouthSoftLips(),
+    mouthSmall(), mouthSmirk(), mouthLips(), mouthFangs(), mouthMustache(), mouthSoftLips(), mouthStorybook(),
     ...brows(),
     ...noses(),
   ];

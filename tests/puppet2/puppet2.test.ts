@@ -14,7 +14,7 @@ import {
   puppet2GearPrompt,
   puppet2HeroPrompt,
 } from '../../packages/puppet2/src/model.ts';
-import { analyzeSheet, cutBody5Parts, cutGearBySockets } from '../../packages/puppet2/src/cut.ts';
+import { analyzeSheet, cutBody5Parts, cutGearBySockets, renderCutPreviewRgba } from '../../packages/puppet2/src/cut.ts';
 import { buildGearExport, buildHeroExport } from '../../packages/puppet2/src/exportRig.ts';
 import { createPuppet2Server } from '../../packages/puppet2/src/server.ts';
 
@@ -167,11 +167,11 @@ describe('Puppet 2 — Prompts, 2×2 Auto-Assign & Socket Cuts', () => {
     const ty = 56 - parts.torso.origin.y;
     assert.ok(tx >= 0 && ty >= 0 && parts.torso.sprite.data[(ty * parts.torso.sprite.width + tx) * 4 + 3]! >= 200, 'torso center chest intact');
 
-    // Cloak stays sleeveless (torso only; back = behind)
+    // Cloak stays sleeveless (torso only; back = body so cape draws over the hero's back)
     const cloakBack = cutGearBySockets(body, 'cloak', 'back', cuts);
     assert.equal(cloakBack.length, 1);
     assert.equal(cloakBack[0]!.bone, 'torso');
-    assert.equal(cloakBack[0]!.band, 'behind');
+    assert.equal(cloakBack[0]!.band, 'body');
 
     // Jacket splits into torso + arm_l + arm_r
     const jacketFront = cutGearBySockets(body, 'jacket', 'front', cuts);
@@ -180,6 +180,47 @@ describe('Puppet 2 — Prompts, 2×2 Auto-Assign & Socket Cuts', () => {
     // Pants split into torso + leg_l + leg_r
     const pantsFront = cutGearBySockets(body, 'pants', 'front', cuts);
     assert.deepEqual(pantsFront.map((p) => p.bone).sort(), ['leg_l', 'leg_r', 'torso']);
+  });
+
+  it('uses curved pelvisTrace for both Hero body and Pants gear and renders cut-region preview', () => {
+    const body = createImage(200, 320);
+    // Torso/pelvis
+    fillRect(body, 65, 10, 70, 155, [128, 128, 128, 255]);
+    // Arms
+    fillRect(body, 15, 25, 50, 95, [235, 190, 165, 255]);
+    fillRect(body, 135, 25, 50, 95, [235, 190, 165, 255]);
+    // Legs
+    fillRect(body, 65, 155, 30, 150, [235, 190, 165, 255]);
+    fillRect(body, 105, 155, 30, 150, [235, 190, 165, 255]);
+
+    const cuts = defaultSocketCuts(200, 320);
+    // Deep U-shaped pelvis trace curving down to y=168 at center crotch apex
+    cuts.pelvisTrace = [
+      { x: 60, y: 135 },
+      { x: 82, y: 158 },
+      { x: 100, y: 168 },
+      { x: 118, y: 158 },
+      { x: 140, y: 135 },
+    ];
+
+    const parts = cutBody5Parts(body, cuts, 4);
+    assert.ok(parts.torso.sprite.width > 40);
+    assert.ok(parts.leg_l.sprite.height > 100);
+    assert.ok(parts.leg_r.sprite.height > 100);
+    // Crotch pelvis pixel at (100, 150) stays cleanly on torso!
+    const tx = 100 - parts.torso.origin.x;
+    const ty = 150 - parts.torso.origin.y;
+    assert.ok(parts.torso.sprite.data[(ty * parts.torso.sprite.width + tx) * 4 + 3]! >= 200);
+
+    // Same curved pelvisTrace splits Pants cleanly into torso (waist/crotch) + leg_l + leg_r
+    const pants = cutGearBySockets(body, 'pants', 'front', cuts);
+    assert.deepEqual(pants.map((p) => p.bone).sort(), ['leg_l', 'leg_r', 'torso']);
+
+    // Cut preview overlay renders tinted pixels for pants
+    const preview = renderCutPreviewRgba(body, cuts, 'pants');
+    assert.equal(preview.width, 200);
+    assert.equal(preview.height, 320);
+    assert.ok(preview.data[(220 * 200 + 80) * 4 + 3]! > 0);
   });
 });
 

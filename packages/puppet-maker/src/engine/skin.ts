@@ -124,6 +124,30 @@ export function deformInternalLimbPoint(
   return q;
 }
 
+/**
+ * Evaluates both the deformed bone-space position AND accumulated rotation (canvas degrees)
+ * of an attachment point `p` (e.g. ankle or wrist) on a single-sprite jointed limb so boots,
+ * gloves, and bracers stay pinned and rotate smoothly when knees/elbows bend.
+ */
+export function deformInternalLimbTransform(
+  p: { x: number; y: number },
+  joints: InternalLimbJoint[]
+): { x: number; y: number; rotDeg: number } {
+  let q = p;
+  let rotDeg = 0;
+  for (let i = joints.length - 1; i >= 0; i--) {
+    const j = joints[i]!;
+    if (!j.angle) continue;
+    const s = (p.x - j.at.x) * j.dir.x + (p.y - j.at.y) * j.dir.y;
+    const w = smoothstep(-j.radius, j.radius, s);
+    if (w > 0) {
+      q = rotateAbout(q, j.at, w * j.angle);
+      rotDeg += w * j.angle;
+    }
+  }
+  return { x: q.x, y: q.y, rotDeg };
+}
+
 export interface SkinOptions {
   /** Global multiplier of every joint's softness (rig.skin); 0 / false = rigid. */
   softness?: number;

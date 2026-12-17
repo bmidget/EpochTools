@@ -1,6 +1,7 @@
 import {
   GEAR_SLOT_LABELS,
   HERO_SLOT_LABELS,
+  defaultPelvisTrace,
   puppet2GearPrompt,
   puppet2HeroPrompt,
 } from '/src/model.ts';
@@ -20,6 +21,7 @@ import {
 } from '/src/engine/face.ts';
 import { renderPuppetFrame, preloadPuppet, preloadExtras, whenLoaded } from '/pm-ui/renderer.js';
 import { Player, restFrameFor } from '/pm-ui/playback.js';
+import { renderPeelStudio } from '/ui/peelStudio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -61,6 +63,7 @@ async function probeHubKey() {
 
 const S = {
   step: 'characters',
+  step1Tab: 'peel', // 'peel' | 'single'
   character: null, // active character project
   characters: [], // list from /api/characters
   mode: 'hero', // 'hero' | 'gear'
@@ -85,6 +88,16 @@ const S = {
   bgStroke: null, // active stroke being drawn
   bgHover: null, // { x, y } in sheet coords for brush cursor preview
   islandImgs: {}, // islandId -> HTMLImageElement
+  gearImgs: {}, // cacheKey -> HTMLImageElement
+  hiddenGearOverlays: new Set(),
+  gearPaintTool: 'off', // 'off' | 'brush' | 'lasso'
+  gearPaintBand: 'behind', // 'behind' | 'body'
+  gearPaintStroke: null,
+  pelvisTraceMode: false, // true when freehand-tracing pelvis/crotch curve in Step 4
+  pelvisTraceDraft: null, // Point2[] while drawing freehand
+  showCutRegions: false, // tinted 5-part cut preview overlay in Step 4
+  cutPreviewImg: null,
+  cutPreviewKey: '',
   selIsland: null,
 
   view: 'front', // 'front' | 'back'
@@ -156,6 +169,114 @@ async function loadCharacters() {
   } catch { /* ignore */ }
 }
 
+async function loadAssets() {
+  try {
+    const q = S.character?.id ? `?charId=${encodeURIComponent(S.character.id)}` : '';
+    S.assets = await api(`/api/assets${q}`);
+  } catch { /* ignore */ }
+}
+
+async function syncDraftGearTransform(gearId) {
+  if (!S.character || !S.session) return;
+  const vs = S.session.project.views[S.view];
+  const t = vs.gearOffsets?.[gearId] || { x: 0, y: 0, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 };
+  const bodyId = islandIdFor(`body_${S.view}`);
+  const bodyImg = bodyId != null ? S.islandImgs[bodyId] : null;
+  const rigScale = bodyImg?.naturalHeight ? 550 / bodyImg.naturalHeight : 1;
+  const anchorBodyPos = bodyImg ? { x: bodyImg.naturalWidth * 0.5, y: bodyImg.naturalHeight * 0.28 } : undefined;
+  try {
+    await api(`/api/characters/${S.character.id}/peel/draft-gear/${gearId}/transform`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        view: S.view,
+        transform: t,
+        rigScale,
+        strokes: vs.gearStrokes?.[gearId],
+        anchorBodyPos,
+      }),
+    });
+    S.previewRig = null;
+    for (const k of Object.keys(S.gearImgs)) {
+      if (k.includes(`/${gearId}/`)) delete S.gearImgs[k];
+    }
+    await loadAssets();
+    drawCanvas();
+  } catch { /* non-draft library garment: keep local offset */ }
+}
+
+function getGearSpriteImg(spriteRoot, spriteName) {
+  const key = `${spriteRoot}/${spriteName}`;
+  if (S.gearImgs[key]) return S.gearImgs[key];
+  const img = new Image();
+  img.onload = () => drawCanvas();
+  img.src = `/api/sprite?path=${encodeURIComponent(`${key}.png`)}&v=${Date.now()}`;
+  S.gearImgs[key] = img;
+  return img;
+}
+
+function midOfLine(line, fallbackX, fallbackY) {
+  if (!line?.a || !line?.b) return { x: fallbackX, y: fallbackY };
+  return { x: (line.a.x + line.b.x) / 2, y: (line.a.y + line.b.y) / 2 };
+}
+
+/** Bone-accurate anchor position in body-local coordinates so multi-piece gear (jacket, pants, boots, gloves) never stacks on one center point. */
+function boneAnchorOnBody(bone, slot, vs, bodyW, bodyH) {
+  switch (bone) {
+    case 'head': return { x: vs.parts.head.x, y: vs.parts.head.y };
+    case 'neck': return { x: vs.parts.neck.x, y: vs.parts.neck.y };
+    case 'arm_l': return midOfLine(vs.cuts?.shoulder_l, bodyW * 0.32, bodyH * 0.16);
+    case 'arm_r': return midOfLine(vs.cuts?.shoulder_r, bodyW * 0.68, bodyH * 0.16);
+    case 'leg_l': return midOfLine(vs.cuts?.hip_l, bodyW * 0.38, bodyH * 0.48);
+    case 'leg_r': return midOfLine(vs.cuts?.hip_r, bodyW * 0.62, bodyH * 0.48);
+    case 'foot_l': return vs.bends?.ankle_l ? { ...vs.bends.ankle_l } : { x: bodyW * 0.38, y: bodyH * 0.9 };
+    case 'foot_r': return vs.bends?.ankle_r ? { ...vs.bends.ankle_r } : { x: bodyW * 0.62, y: bodyH * 0.9 };
+    case 'palm_l': return vs.bends?.wrist_l ? { ...vs.bends.wrist_l } : { x: bodyW * 0.14, y: bodyH * 0.44 };
+    case 'palm_r': return vs.bends?.wrist_r ? { ...vs.bends.wrist_r } : { x: bodyW * 0.86, y: bodyH * 0.44 };
+    case 'torso':
+      if (slot === 'pants') return { x: bodyW * 0.5, y: bodyH * 0.5 };
+      if (slot === 'cloak') return { x: bodyW * 0.5, y: bodyH * 0.12 };
+      return { x: bodyW * 0.5, y: bodyH * 0.28 };
+    default:
+      return { x: bodyW * 0.5, y: bodyH * 0.35 };
+  }
+}
+
+function simplifyPolyline(pts, minDist = 14) {
+  if (!pts || pts.length <= 3) return pts || [];
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = out[out.length - 1];
+    if (Math.hypot(pts[i].x - prev.x, pts[i].y - prev.y) >= minDist) out.push(pts[i]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function refreshCutPreview() {
+  if (!S.showCutRegions || !S.session) { S.cutPreviewImg = null; S.cutPreviewKey = ''; return; }
+  const vs = S.session.project.views[S.view];
+  const key = `${S.session.id}:${S.view}:${JSON.stringify(vs?.cuts || {})}`;
+  if (S.cutPreviewKey === key && S.cutPreviewImg) return;
+  S.cutPreviewKey = key;
+  const img = new Image();
+  img.onload = () => drawCanvas();
+  img.src = `/api/sessions/${S.session.id}/cut-preview.png?view=${S.view}&v=${Date.now()}`;
+  S.cutPreviewImg = img;
+}
+
+async function openGearSession(sess, targetStep = 'islands') {
+  S.session = sess;
+  S.mode = 'gear';
+  S.gearSlot = sess.project?.gearSlot || 'cloak';
+  S.islandImgs = {};
+  await reloadSessionImages();
+  S.step = targetStep;
+  if (targetStep === 'rig') S.rigSub = 'cuts';
+  render();
+  toast(`Opened draft gear "${sess.project?.name || sess.id}" in Gear Mode`, 'ok');
+}
+
 async function openCharacter(id) {
   const data = await api(`/api/characters/${id}`);
   S.character = data.character;
@@ -165,6 +286,7 @@ async function openCharacter(id) {
   S.heightInches = data.character.height?.inches ?? 8;
   S.bodyType = data.character.bodyType || 'standard';
   S.previewRig = null;
+  await loadAssets();
   if (data.session) {
     S.session = data.session;
     S.islandImgs = {};
@@ -387,6 +509,30 @@ function renderCharactersStep(left, right, tb) {
             el('div', { class: 'small muted', text: `${ch.id} · ${ch.mode} · ${ch.hasSource ? 'has sheet' : 'no sheet yet'}` }),
           ]),
           el('span', { class: 'small ' + (ch.status === 'production' ? 'ok' : 'muted'), text: ch.status === 'production' ? '✅ Prod' : '📝 Draft' }),
+          el('button', {
+            class: 'ghost small fit',
+            text: '🗑',
+            title: `Delete ${ch.name}`,
+            onclick: async (ev) => {
+              ev.stopPropagation();
+              if (!confirm(`Delete character "${ch.name}" (${ch.id}) and all its passes/draft gear?`)) return;
+              try {
+                await api(`/api/characters/${ch.id}`, { method: 'DELETE' });
+                if (S.character?.id === ch.id) {
+                  S.character = null;
+                  S.session = null;
+                  S.sourceImg = null;
+                  S.cutoutImg = null;
+                  S.islandImgs = {};
+                }
+                await loadCharacters();
+                render();
+                toast(`Deleted "${ch.name}"`, 'ok');
+              } catch (e) {
+                toast(e.message || String(e), 'bad');
+              }
+            },
+          }),
         ])
       )
     : [el('span', { class: 'small muted', text: 'No characters yet — create one on the left.' })];
@@ -395,6 +541,22 @@ function renderCharactersStep(left, right, tb) {
 }
 
 function renderPromptStep(left, right, tb) {
+  const tabSeg = el('div', { class: 'seg' }, [
+    ['peel', '🧅 Layered Peel Studio'],
+    ['single', '📄 Single Sheet Prompt'],
+  ].map(([k, l]) => el('button', {
+    type: 'button',
+    class: S.step1Tab === k ? 'on' : '',
+    text: l,
+    onclick: () => { S.step1Tab = k; render(); },
+  })));
+  tb.append(tabSeg);
+
+  if (S.step1Tab === 'peel') {
+    renderPeelStudio({ left, right, tb, S, el, api, getKey, toast, render, openGearSession, loadAssets, reloadSessionImages });
+    return;
+  }
+
   tb.append(el('span', { class: 'small muted', text: 'Step 1 — Generate a standardized Hero or Gear sheet, or upload one.' }));
 
   const modeSeg = el('div', { class: 'seg' }, [
@@ -719,33 +881,125 @@ function renderRigStep(left, right, tb) {
   );
 
   if (S.rigSub === 'cuts') {
-    left.append(el('div', { class: 'card' }, [
+    const isPantsOrHero = proj.mode === 'hero' || proj.gearSlot === 'pants';
+    const cutItems = [
       el('h3', { text: `Socket Cuts (${S.view})` }),
-      el('span', { class: 'small muted', text: 'Drag cyan socket endpoints (Shoulder L/R, Hip L/R, Crotch). Arms and legs remain UN-CUT.' }),
+      proj.mode === 'gear' && S.character
+        ? el('button', {
+            class: 'ghost small',
+            text: `← Back to Hero (${S.character.name})`,
+            onclick: () => openCharacter(S.character.id),
+          })
+        : null,
+      el('span', { class: 'small muted', text: isPantsOrHero ? 'Trace the pelvis/crotch curve from Left Hip → Crotch → Right Hip, or drag any vertex.' : 'Drag cyan socket endpoints (Shoulder L/R).' }),
       el('span', { class: 'small muted', text: 'Drag emerald bend dots (Elbow, Wrist, Knee, Ankle) for smooth soft-joint bending.' }),
-    ]));
+    ];
+    if (isPantsOrHero) {
+      const traceBtn = el('button', {
+        class: S.pelvisTraceMode ? 'primary small' : 'ghost small',
+        text: S.pelvisTraceMode ? '✏️ Tracing Pelvis/Crotch… (draw on canvas)' : '✏️ Trace Pelvis/Crotch (Freehand)',
+        onclick: () => { S.pelvisTraceMode = !S.pelvisTraceMode; render(); },
+      });
+      const resetTraceBtn = el('button', {
+        class: 'ghost small',
+        text: '↺ Reset Pelvis Curve',
+        onclick: () => {
+          const mainSlotKey = proj.mode === 'gear' ? `${proj.gearSlot || 'pants'}_${S.view}` : `body_${S.view}`;
+          const bid = islandIdFor(mainSlotKey);
+          const bimg = bid != null ? S.islandImgs[bid] : null;
+          const bw = bimg?.naturalWidth || 300;
+          const bh = bimg?.naturalHeight || 500;
+          const nextViews = structuredClone(proj.views);
+          nextViews[S.view].cuts.pelvisTrace = defaultPelvisTrace(bw, bh);
+          S.pelvisTraceMode = false;
+          S.cutPreviewKey = '';
+          patchProject({ views: nextViews });
+        },
+      });
+      cutItems.push(traceBtn, resetTraceBtn);
+    }
+    const regionCb = el('input', { type: 'checkbox', checked: S.showCutRegions });
+    regionCb.onchange = () => {
+      S.showCutRegions = regionCb.checked;
+      S.cutPreviewKey = '';
+      refreshCutPreview();
+      render();
+    };
+    cutItems.push(
+      el('label', { class: 'row', style: 'margin-top:4px;color:var(--text);cursor:pointer;' }, [
+        regionCb,
+        el('span', { text: '🎨 Show Cut Regions (Torso vs Arms/Legs preview)' }),
+      ])
+    );
+    if (proj.mode === 'gear' && (proj.gearSlot === 'pants' || proj.gearSlot === 'jacket' || proj.gearSlot === 'shirt')) {
+      const repCb = el('input', { type: 'checkbox', checked: Boolean(proj.replaceBaseLimb) });
+      repCb.onchange = () => patchProject({ replaceBaseLimb: repCb.checked });
+      cutItems.push(
+        el('label', { class: 'row', style: 'margin-top:6px;color:var(--text);cursor:pointer;' }, [
+          repCb,
+          el('span', { text: 'Replaces base limb underneath (hides bare feet/hands on un-cut limbs)' }),
+        ])
+      );
+    }
+    if (proj.mode === 'gear' && (proj.gearSlot === 'boots' || proj.gearSlot === 'gloves')) {
+      const kind = proj.gearSlot;
+      const dotName = kind === 'boots' ? 'Ankle' : 'Wrist';
+      cutItems.push(el('h3', { text: `Optional ${dotName} Anchor Dots (per island)` }));
+      for (const suffix of ['lf', 'rf', 'lb', 'rb']) {
+        const key = `${kind}_${suffix}`;
+        const islId = islandIdFor(key);
+        const isl = islId != null ? S.session.islands.find((i) => i.id === islId) : null;
+        if (!isl) continue;
+        const cur = proj.islandAnchors?.[key] || { x: Math.round(isl.bounds.width * 0.5), y: Math.round(isl.bounds.height * (kind === 'boots' ? 0.18 : 0.5)) };
+        const xIn = el('input', { type: 'number', value: cur.x, min: '0', max: String(isl.bounds.width) });
+        const yIn = el('input', { type: 'number', value: cur.y, min: '0', max: String(isl.bounds.height) });
+        const saveAnchor = () => {
+          const next = { ...(proj.islandAnchors || {}), [key]: { x: Number(xIn.value) || 0, y: Number(yIn.value) || 0 } };
+          patchProject({ islandAnchors: next });
+        };
+        xIn.onchange = saveAnchor;
+        yIn.onchange = saveAnchor;
+        cutItems.push(el('div', { class: 'row' }, [
+          el('span', { class: 'small fit', text: `${suffix.toUpperCase()} (${isl.bounds.width}×${isl.bounds.height})` }),
+          xIn,
+          yIn,
+        ]));
+      }
+    }
+    left.append(el('div', { class: 'card' }, cutItems));
   } else {
     const partChoices = [['neck', 'Neck'], ['head', 'Head'], ['hair', 'Hair']];
+    const wardrobeById = new Map((S.assets?.wardrobe || []).map((g) => [g.id, g]));
     for (const gId of Object.values(proj.outfit || {})) {
-      if (gId && !partChoices.some(([k]) => k === gId)) partChoices.push([gId, `Gear: ${gId}`]);
+      if (gId && gId !== `${proj.id}_hair` && !partChoices.some(([k]) => k === gId)) {
+        const gDef = wardrobeById.get(gId);
+        partChoices.push([gId, `🧥 ${gDef?.name || gId}`]);
+      }
+    }
+    for (const dg of Object.values(S.character?.peel?.draftGarments || {})) {
+      if (dg.slot === 'hair') continue;
+      if (!partChoices.some(([k]) => k === dg.gearId)) {
+        partChoices.push([dg.gearId, `🧥 ${dg.gearName}`]);
+      }
     }
     const partSeg = el('div', { class: 'seg' }, partChoices.map(([k, l]) =>
       el('button', { type: 'button', class: S.activePart === k ? 'on' : '', text: l, onclick: () => { S.activePart = k; render(); } })
     ));
 
-    const curT =
-      S.activePart === 'neck' || S.activePart === 'head' || S.activePart === 'hair'
-        ? vs.parts[S.activePart]
-        : (vs.gearOffsets[S.activePart] ||= { x: 150, y: 150, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 });
+    const isCorePart = S.activePart === 'neck' || S.activePart === 'head' || S.activePart === 'hair';
+    const curT = isCorePart
+      ? vs.parts[S.activePart]
+      : (vs.gearOffsets[S.activePart] ||= { x: 0, y: 0, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 });
 
-    const updateT = (patch) => {
+    const updateT = async (patch) => {
       const nextViews = structuredClone(proj.views);
-      if (S.activePart === 'neck' || S.activePart === 'head' || S.activePart === 'hair') {
+      if (isCorePart) {
         nextViews[S.view].parts[S.activePart] = { ...curT, ...patch };
       } else {
         nextViews[S.view].gearOffsets[S.activePart] = { ...curT, ...patch };
       }
-      patchProject({ views: nextViews });
+      await patchProject({ views: nextViews });
+      if (!isCorePart) await syncDraftGearTransform(S.activePart);
     };
 
     const scaleIn = el('input', { type: 'number', step: '0.05', min: '0.2', max: '3', value: curT.scale });
@@ -754,7 +1008,7 @@ function renderRigStep(left, right, tb) {
     rotIn.onchange = () => updateT({ rot: Number(rotIn.value) || 0 });
 
     const nudgeRow = el('div', { class: 'row' }, [
-      ['←', -2, 0], ['→', 2, 0], ['↑', 0, -2], ['↓', 0, 2],
+      ['←', -3, 0], ['→', 3, 0], ['↑', 0, -3], ['↓', 0, 3],
     ].map(([t, dx, dy]) => el('button', { class: 'ghost small', text: t, onclick: () => updateT({ x: curT.x + dx, y: curT.y + dy }) })));
 
     const items = [
@@ -765,8 +1019,136 @@ function renderRigStep(left, right, tb) {
         el('div', {}, [el('label', { text: 'Scale' }), scaleIn]),
         el('div', {}, [el('label', { text: 'Rotate (deg)' }), rotIn]),
       ]),
-      el('span', { class: 'small muted', text: `Pivot: (${curT.pivotX.toFixed(2)}, ${curT.pivotY.toFixed(2)}) — drag the yellow ● dot on the canvas to adjust.` }),
+      el('span', { class: 'small muted', text: isCorePart ? `Pivot: (${curT.pivotX.toFixed(2)}, ${curT.pivotY.toFixed(2)}) — drag on canvas or drag yellow ● dot.` : 'Drag gear directly on the hero canvas, resize with Scale, or nudge X/Y.' }),
     ];
+
+    if (S.activePart === 'head') {
+      const trimPct = Math.round(((typeof vs.headCrownTrim === 'number' ? vs.headCrownTrim : 0.1) * 100));
+      const trimIn = el('input', { type: 'range', min: '0', max: '25', step: '1', value: String(trimPct) });
+      const trimLbl = el('label', { text: `Hair-ready head crown trim: ${trimPct}%` });
+      trimIn.oninput = () => {
+        trimLbl.textContent = `Hair-ready head crown trim: ${trimIn.value}%`;
+        vs.headCrownTrim = Number(trimIn.value) / 100;
+        drawCanvas();
+      };
+      trimIn.onchange = () => {
+        const nextViews = structuredClone(proj.views);
+        nextViews[S.view].headCrownTrim = Number(trimIn.value) / 100;
+        S.previewRig = null;
+        patchProject({ views: nextViews });
+      };
+      items.push(trimLbl, trimIn);
+    }
+
+    if (!isCorePart) {
+      const gBandSeg = el('div', { class: 'seg' }, [
+        ['body', 'Over Body'],
+        ['behind', 'Behind Body'],
+      ].map(([b, l]) => el('button', {
+        type: 'button',
+        class: (curT.band || 'body') === b ? 'on' : '',
+        text: l,
+        onclick: () => updateT({ band: b }),
+      })));
+      const gStrokes = vs.gearStrokes?.[S.activePart] || [];
+      const gToolSeg = el('div', { class: 'seg' }, [
+        ['off', 'Move Gear'],
+        ['brush', '🖌 Paint Behind'],
+        ['lasso', '⬚ Lasso Behind'],
+      ].map(([k, l]) => el('button', { type: 'button', class: S.gearPaintTool === k ? 'on' : '', text: l, onclick: () => { S.gearPaintTool = k; render(); } })));
+      const gPaintBandSeg = el('div', { class: 'seg' }, [
+        ['behind', 'Behind body (cape)'],
+        ['body', 'Over body (collar)'],
+      ].map(([k, l]) => el('button', { type: 'button', class: S.gearPaintBand === k ? 'on' : '', text: l, onclick: () => { S.gearPaintBand = k; render(); } })));
+      items.push(
+        el('label', { text: `Gear draw layer (${S.view})` }),
+        gBandSeg,
+        el('label', { text: `Split Behind / Front (e.g. Cloak cape vs collar — ${S.view})` }),
+        gToolSeg,
+        S.gearPaintTool !== 'off' ? gPaintBandSeg : null,
+        el('div', { class: 'row' }, [
+          el('button', {
+            class: 'ghost small',
+            text: `↩ Undo split (${gStrokes.length})`,
+            disabled: !gStrokes.length,
+            onclick: async () => {
+              const nextViews = structuredClone(proj.views);
+              if (!nextViews[S.view].gearStrokes) nextViews[S.view].gearStrokes = {};
+              nextViews[S.view].gearStrokes[S.activePart] = gStrokes.slice(0, -1);
+              await patchProject({ views: nextViews });
+              await syncDraftGearTransform(S.activePart);
+            },
+          }),
+          el('button', {
+            class: 'ghost small',
+            text: 'Clear split',
+            disabled: !gStrokes.length,
+            onclick: async () => {
+              const nextViews = structuredClone(proj.views);
+              if (!nextViews[S.view].gearStrokes) nextViews[S.view].gearStrokes = {};
+              nextViews[S.view].gearStrokes[S.activePart] = [];
+              await patchProject({ views: nextViews });
+              await syncDraftGearTransform(S.activePart);
+            },
+          }),
+        ]),
+        el('button', {
+          class: 'ghost small',
+          text: '↺ Reset Gear Position & Scale',
+          onclick: () => updateT({ x: 0, y: 0, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 }),
+        }),
+        S.character?.peel?.draftGarments?.[S.activePart]
+          ? el('button', {
+              class: 'primary small',
+              text: '✂ Trace Cuts / Joints in Gear Mode',
+              onclick: async () => {
+                try {
+                  const sess = await api(`/api/characters/${S.character.id}/peel/draft-gear/${S.activePart}/open`, { method: 'POST' });
+                  await openGearSession(sess, 'rig');
+                } catch (e) {
+                  toast(e.message || String(e), 'bad');
+                }
+              },
+            })
+          : null
+      );
+    }
+
+    // Per-view Behind Layer Order (Hair behind Cloak vs Hair over Cloak) + Overlay visibility toggles
+    const behindOrder = vs.behindLayerOrder || 'hair_behind_cloak';
+    const orderSeg = el('div', { class: 'seg' }, [
+      ['hair_behind_cloak', 'Hair behind Cloak'],
+      ['hair_over_cloak', 'Hair over Cloak'],
+    ].map(([k, l]) => el('button', {
+      type: 'button',
+      class: behindOrder === k ? 'on' : '',
+      text: l,
+      onclick: () => {
+        const nextViews = structuredClone(proj.views);
+        nextViews[S.view].behindLayerOrder = k;
+        S.previewRig = null;
+        patchProject({ views: nextViews });
+      },
+    })));
+    items.push(el('label', { text: `Behind-body stack order (${S.view})` }), orderSeg);
+
+    const gearOnly = partChoices.filter(([k]) => k !== 'neck' && k !== 'head' && k !== 'hair');
+    if (gearOnly.length) {
+      const visRow = el('div', { class: 'seg' }, gearOnly.map(([gId, lbl]) => {
+        const hidden = S.hiddenGearOverlays.has(gId);
+        return el('button', {
+          type: 'button',
+          class: hidden ? '' : 'on',
+          text: `${hidden ? '🚫' : '👁'} ${lbl.replace(/^🧥\s*/, '')}`,
+          onclick: () => {
+            if (hidden) S.hiddenGearOverlays.delete(gId);
+            else S.hiddenGearOverlays.add(gId);
+            render();
+          },
+        });
+      }));
+      items.push(el('label', { text: 'Preview gear overlays' }), visRow);
+    }
 
     if (S.activePart === 'hair') {
       const hStrokes = vs.hairStrokes || [];
@@ -833,7 +1215,20 @@ const PROCEDURAL_PRESETS = {
 async function ensurePreviewRig(force = false) {
   if (!S.session || S.session.project.mode !== 'hero') return;
   const vs = S.session.project.views[S.view];
-  const key = `${S.session.id}:${S.view}:${S.animClip}:${JSON.stringify(vs?.limbLayer || {})}:${JSON.stringify(S.session.project.features || {})}:${JSON.stringify(S.session.project.outfit || {})}`;
+  const key = [
+    S.session.id,
+    S.view,
+    S.animClip,
+    JSON.stringify(vs?.parts || {}),
+    String(vs?.headCrownTrim ?? 0.1),
+    JSON.stringify(vs?.hairStrokes || []),
+    JSON.stringify(vs?.gearOffsets || {}),
+    JSON.stringify(vs?.gearStrokes || {}),
+    String(vs?.behindLayerOrder || 'hair_behind_cloak'),
+    JSON.stringify(vs?.limbLayer || {}),
+    JSON.stringify(S.session.project.features || {}),
+    JSON.stringify(S.session.project.outfit || {}),
+  ].join('|');
   if (!force && S.previewRig?.key === key) return;
   try {
     const data = await api(`/api/sessions/${S.session.id}/preview-rig`);
@@ -1237,13 +1632,15 @@ function drawCanvas() {
     return;
   }
 
-  // Step 4 (Rig): strictly one view at a time (body-local coordinates)
-  const bodyId = islandIdFor(`body_${S.view}`);
+  // Step 4 (Rig): strictly one view at a time (body-local or gear-local coordinates)
+  const isGearRig = S.session.project.mode === 'gear';
+  const mainSlotKey = isGearRig ? `${S.session.project.gearSlot || 'pants'}_${S.view}` : `body_${S.view}`;
+  const bodyId = islandIdFor(mainSlotKey);
   const bodyImg = bodyId != null ? S.islandImgs[bodyId] : null;
   if (!bodyImg) {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '14px sans-serif';
-    ctx.fillText(`Assign "${S.view === 'front' ? 'Front Body' : 'Back Body'}" in Step 2 first.`, 24, 40);
+    ctx.fillText(`Assign "${mainSlotKey}" in Step 3 first.`, 24, 40);
     return;
   }
 
@@ -1280,8 +1677,22 @@ function drawCanvas() {
 
   if (S.step === 'rig' && S.rigSub === 'cuts') {
     ctx.drawImage(bodyImg, 0, 0);
-    // Draw 5 socket cut lines
+    if (S.showCutRegions) {
+      refreshCutPreview();
+      if (S.cutPreviewImg?.complete && S.cutPreviewImg.naturalWidth) {
+        ctx.drawImage(S.cutPreviewImg, 0, 0);
+      }
+    }
+    const gSlot = isGearRig ? S.session.project.gearSlot : null;
+    const showShoulders = !isGearRig || gSlot === 'jacket' || gSlot === 'shirt';
+    const showPelvis = !isGearRig || gSlot === 'pants';
+    const hasPelvisTrace = Array.isArray(vs.cuts.pelvisTrace) && vs.cuts.pelvisTrace.length >= 3;
+
+    // Draw straight socket cut lines (shoulders always; hip/crotch only when legacy non-trace mode)
     for (const [name, line] of Object.entries(vs.cuts)) {
+      if (name === 'pelvisTrace' || !line?.a || !line?.b) continue;
+      if ((name === 'shoulder_l' || name === 'shoulder_r') && !showShoulders) continue;
+      if ((name === 'hip_l' || name === 'hip_r' || name === 'crotch') && (!showPelvis || hasPelvisTrace)) continue;
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2 / k;
       ctx.beginPath();
@@ -1298,8 +1709,50 @@ function drawCanvas() {
       ctx.font = `${11 / k}px sans-serif`;
       ctx.fillText(name, (line.a.x + line.b.x) / 2 + 4 / k, (line.a.y + line.b.y) / 2);
     }
-    // Draw 8 internal bend dots
+
+    // Draw curved Pelvis/Crotch Trace polyline + vertical thigh divider from crotch apex
+    const traceToDraw = S.pelvisTraceDraft || (showPelvis && hasPelvisTrace ? vs.cuts.pelvisTrace : null);
+    if (traceToDraw && traceToDraw.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.5 / k;
+      ctx.beginPath();
+      ctx.moveTo(traceToDraw[0].x, traceToDraw[0].y);
+      for (let i = 1; i < traceToDraw.length; i++) ctx.lineTo(traceToDraw[i].x, traceToDraw[i].y);
+      ctx.stroke();
+      // Find crotch apex (lowest interior point) and show dashed vertical leg split
+      if (traceToDraw.length >= 3) {
+        let apex = traceToDraw[Math.floor(traceToDraw.length / 2)];
+        for (let i = 1; i < traceToDraw.length - 1; i++) {
+          if (traceToDraw[i].y > apex.y) apex = traceToDraw[i];
+        }
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.6)';
+        ctx.setLineDash([4 / k, 4 / k]);
+        ctx.lineWidth = 1.5 / k;
+        ctx.beginPath();
+        ctx.moveTo(apex.x, apex.y);
+        ctx.lineTo(apex.x, bh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (!S.pelvisTraceDraft) {
+        for (const pt of traceToDraw) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#831843';
+          ctx.lineWidth = 1.5 / k;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 5 / k, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Draw internal bend dots (filtered to relevant limbs in Gear Mode)
     for (const [name, pt] of Object.entries(vs.bends)) {
+      if (isGearRig && gSlot === 'pants' && !name.startsWith('knee') && !name.startsWith('ankle')) continue;
+      if (isGearRig && (gSlot === 'jacket' || gSlot === 'shirt') && !name.startsWith('elbow') && !name.startsWith('wrist')) continue;
       ctx.fillStyle = '#34d399';
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, 5 / k, 0, Math.PI * 2);
@@ -1394,16 +1847,99 @@ function drawCanvas() {
     ctx.restore();
   };
 
+  const drawGearOverlay = (wantBand) => {
+    if (S.step !== 'rig' || S.rigSub !== 'position') return;
+    const proj = S.session.project;
+    const wardrobeById = new Map((S.assets?.wardrobe || []).map((g) => [g.id, g]));
+    const bodyToRig = bodyImg.naturalHeight ? bodyImg.naturalHeight / 550 : 1;
+    const gearIds = new Set(Object.values(proj.outfit || {}).filter((id) => id && id !== `${proj.id}_hair`));
+    if (S.activePart !== 'neck' && S.activePart !== 'head' && S.activePart !== 'hair') gearIds.add(S.activePart);
+
+    for (const gId of gearIds) {
+      if (S.hiddenGearOverlays.has(gId)) continue;
+      const gDef = wardrobeById.get(gId);
+      const vd = gDef?.views?.[S.view];
+      if (!gDef || !vd?.pieces?.length) continue;
+      const gt = vs.gearOffsets?.[gId] || { x: 0, y: 0, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 };
+      const isSelected = S.activePart === gId;
+
+      for (const piece of vd.pieces) {
+        const pBand = piece.band || gt.band || 'body';
+        if ((wantBand === 'behind') !== (pBand === 'behind')) continue;
+        const img = getGearSpriteImg(gDef.spriteRoot, piece.sprite);
+        if (!img.complete || !img.naturalWidth) continue;
+        const anchor = boneAnchorOnBody(piece.bone, gDef.style === 'cloak' ? 'cloak' : gDef.slot, vs, bodyImg.naturalWidth, bodyImg.naturalHeight);
+        const pw = img.naturalWidth * bodyToRig;
+        const ph = img.naturalHeight * bodyToRig;
+        const px = (piece.pivotX ?? 0.5) * pw;
+        const py = (1 - (piece.pivotY ?? 0.5)) * ph;
+        const gx = anchor.x + (gt.x || 0);
+        const gy = anchor.y + (gt.y || 0);
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(((gt.rot || 0) * Math.PI) / 180);
+        ctx.drawImage(img, -px, -py, pw, ph);
+        if (isSelected) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2 / k;
+          ctx.setLineDash([5 / k, 4 / k]);
+          ctx.strokeRect(-px, -py, pw, ph);
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+        if (isSelected) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#090d16';
+          ctx.lineWidth = 2 / k;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 6 / k, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
+  };
+
   const hairBehindAll = S.view === 'front' && vs.parts.hair.band === 'behind';
-  if (splitHair) drawSplitHair(splitHair.behindC);
-  else if (hairBehindAll) drawPart('hair', 0, 0);
+  const hairBehindCloak = (vs.behindLayerOrder || 'hair_behind_cloak') === 'hair_behind_cloak';
+  if (hairBehindCloak) {
+    if (splitHair) drawSplitHair(splitHair.behindC);
+    else if (hairBehindAll) drawPart('hair', 0, 0);
+    drawGearOverlay('behind');
+  } else {
+    drawGearOverlay('behind');
+    if (splitHair) drawSplitHair(splitHair.behindC);
+    else if (hairBehindAll) drawPart('hair', 0, 0);
+  }
 
   ctx.drawImage(bodyImg, 0, 0);
   drawPart('neck', 0, 0);
   drawPart('head', 0, 0);
+  drawGearOverlay('body');
 
   if (splitHair) drawSplitHair(splitHair.frontC);
   else if (!hairBehindAll) drawPart('hair', 0, 0);
+
+  // Active gear split-mask strokes overlay
+  if (S.step === 'rig' && S.rigSub === 'position' && S.activePart !== 'neck' && S.activePart !== 'head' && S.activePart !== 'hair') {
+    const drawGStroke = (st) => {
+      if (!st?.points?.length) return;
+      ctx.save();
+      ctx.strokeStyle = st.band === 'behind' ? 'rgba(168, 85, 247, 0.7)' : 'rgba(56, 189, 248, 0.7)';
+      ctx.fillStyle = st.band === 'behind' ? 'rgba(168, 85, 247, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = st.kind === 'brush' ? (st.radius || 18) * 2 : 2 / k;
+      ctx.beginPath();
+      ctx.moveTo(st.points[0].x, st.points[0].y);
+      for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x, st.points[i].y);
+      if (st.kind === 'lasso') { ctx.closePath(); ctx.fill(); }
+      ctx.stroke();
+      ctx.restore();
+    };
+    for (const st of vs.gearStrokes?.[S.activePart] || []) drawGStroke(st);
+    if (S.gearPaintStroke) drawGStroke(S.gearPaintStroke);
+  }
 
   // Active part bounding box + draggable yellow Pivot dot in Sub-mode B
   if (S.step === 'rig' && S.rigSub === 'position' && (S.activePart === 'neck' || S.activePart === 'head' || S.activePart === 'hair')) {
@@ -1491,7 +2027,24 @@ function wireCanvas() {
 
     if (S.step === 'rig' && S.rigSub === 'cuts') {
       const vs = S.session.project.views[S.view];
+      if (S.pelvisTraceMode) {
+        S.pelvisTraceDraft = [{ x: Math.round(p.x), y: Math.round(p.y) }];
+        c.setPointerCapture(e.pointerId);
+        drawCanvas();
+        return;
+      }
+      if (Array.isArray(vs.cuts.pelvisTrace)) {
+        for (let i = 0; i < vs.cuts.pelvisTrace.length; i++) {
+          const pt = vs.cuts.pelvisTrace[i];
+          if (Math.hypot(p.x - pt.x, p.y - pt.y) <= 10 / k) {
+            S.drag = { kind: 'pelvis_pt', idx: i };
+            c.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+      }
       for (const [name, line] of Object.entries(vs.cuts)) {
+        if (name === 'pelvisTrace' || !line?.a || !line?.b) continue;
         for (const end of ['a', 'b']) {
           if (Math.hypot(p.x - line[end].x, p.y - line[end].y) <= 10 / k) {
             S.drag = { kind: 'cut', name, end };
@@ -1532,11 +2085,44 @@ function wireCanvas() {
         }
         S.drag = { kind: 'part', start: p, orig: { ...t } };
         c.setPointerCapture(e.pointerId);
+      } else {
+        if (S.gearPaintTool !== 'off') {
+          S.gearPaintStroke = {
+            band: S.gearPaintBand,
+            kind: S.gearPaintTool,
+            points: [{ x: Math.round(p.x), y: Math.round(p.y) }],
+            ...(S.gearPaintTool === 'brush' ? { radius: S.hairRadius } : {}),
+          };
+          c.setPointerCapture(e.pointerId);
+          drawCanvas();
+          return;
+        }
+        const gt = (vs.gearOffsets[S.activePart] ||= { x: 0, y: 0, scale: 1, rot: 0, pivotX: 0.5, pivotY: 0.5 });
+        S.drag = { kind: 'gear', gearId: S.activePart, start: p, orig: { ...gt } };
+        c.setPointerCapture(e.pointerId);
       }
     }
   });
 
   c.addEventListener('pointermove', (e) => {
+    if (S.pelvisTraceDraft && S.session) {
+      const p = toWorld(c, e);
+      const last = S.pelvisTraceDraft[S.pelvisTraceDraft.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) >= 3) {
+        S.pelvisTraceDraft.push({ x: Math.round(p.x), y: Math.round(p.y) });
+        drawCanvas();
+      }
+      return;
+    }
+    if (S.gearPaintStroke && S.session) {
+      const p = toWorld(c, e);
+      const last = S.gearPaintStroke.points[S.gearPaintStroke.points.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) >= 2) {
+        S.gearPaintStroke.points.push({ x: Math.round(p.x), y: Math.round(p.y) });
+        drawCanvas();
+      }
+      return;
+    }
     if (S.hairStroke && S.session) {
       const p = toWorld(c, e);
       const last = S.hairStroke.points[S.hairStroke.points.length - 1];
@@ -1563,12 +2149,20 @@ function wireCanvas() {
     const vs = S.session.project.views[S.view];
     if (S.drag.kind === 'cut') {
       vs.cuts[S.drag.name][S.drag.end] = { x: Math.round(p.x), y: Math.round(p.y) };
+    } else if (S.drag.kind === 'pelvis_pt') {
+      vs.cuts.pelvisTrace[S.drag.idx] = { x: Math.round(p.x), y: Math.round(p.y) };
     } else if (S.drag.kind === 'bend') {
       vs.bends[S.drag.name] = { x: Math.round(p.x), y: Math.round(p.y) };
     } else if (S.drag.kind === 'part') {
       const t = vs.parts[S.activePart];
       t.x = Math.round(S.drag.orig.x + (p.x - S.drag.start.x));
       t.y = Math.round(S.drag.orig.y + (p.y - S.drag.start.y));
+    } else if (S.drag.kind === 'gear') {
+      const gt = vs.gearOffsets[S.drag.gearId];
+      if (gt) {
+        gt.x = Math.round(S.drag.orig.x + (p.x - S.drag.start.x));
+        gt.y = Math.round(S.drag.orig.y + (p.y - S.drag.start.y));
+      }
     } else if (S.drag.kind === 'pivot') {
       const id = islandIdFor(`${S.activePart}_${S.view}`);
       const img = id != null ? S.islandImgs[id] : null;
@@ -1588,6 +2182,35 @@ function wireCanvas() {
   });
 
   const endDrag = () => {
+    if (S.pelvisTraceDraft && S.session) {
+      const raw = S.pelvisTraceDraft;
+      S.pelvisTraceDraft = null;
+      S.pelvisTraceMode = false;
+      const simplified = simplifyPolyline(raw, 14);
+      if (simplified.length >= 3) {
+        const nextViews = structuredClone(S.session.project.views);
+        nextViews[S.view].cuts.pelvisTrace = simplified;
+        S.cutPreviewKey = '';
+        S.previewRig = null;
+        patchProject({ views: nextViews }).then(() => { refreshCutPreview(); });
+        toast(`Saved pelvis/crotch trace (${simplified.length} points)`, 'ok');
+      } else {
+        render();
+      }
+      return;
+    }
+    if (S.gearPaintStroke && S.session) {
+      const st = S.gearPaintStroke;
+      S.gearPaintStroke = null;
+      if (st.kind === 'lasso' && st.points.length < 3) { drawCanvas(); return; }
+      const nextViews = structuredClone(S.session.project.views);
+      if (!nextViews[S.view].gearStrokes) nextViews[S.view].gearStrokes = {};
+      nextViews[S.view].gearStrokes[S.activePart] = [...(nextViews[S.view].gearStrokes[S.activePart] || []), st];
+      S.previewRig = null;
+      const gid = S.activePart;
+      patchProject({ views: nextViews }).then(() => syncDraftGearTransform(gid));
+      return;
+    }
     if (S.hairStroke && S.session) {
       const st = S.hairStroke;
       S.hairStroke = null;
@@ -1607,8 +2230,13 @@ function wireCanvas() {
       return;
     }
     if (!S.drag || !S.session) return;
+    const finished = S.drag;
     S.drag = null;
-    patchProject({ views: S.session.project.views });
+    if (finished.kind === 'cut' || finished.kind === 'pelvis_pt') S.cutPreviewKey = '';
+    patchProject({ views: S.session.project.views }).then(() => { if (S.showCutRegions) refreshCutPreview(); });
+    if (finished.kind === 'gear' && finished.gearId) {
+      syncDraftGearTransform(finished.gearId);
+    }
   };
   c.addEventListener('pointerup', endDrag);
   c.addEventListener('pointercancel', endDrag);
@@ -1621,9 +2249,7 @@ function wireCanvas() {
 async function boot() {
   await probeHubKey();
   await loadCharacters();
-  try {
-    S.assets = await api('/api/assets');
-  } catch { /* ignore */ }
+  await loadAssets();
 
   for (const b of document.querySelectorAll('#stepNav button')) {
     b.onclick = () => { S.step = b.dataset.step; render(); };

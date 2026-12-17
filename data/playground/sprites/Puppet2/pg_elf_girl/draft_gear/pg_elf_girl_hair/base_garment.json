@@ -1,0 +1,33 @@
+{
+  "id": "pg_elf_girl_hair",
+  "origin": "playground",
+  "name": "Hair",
+  "slot": "hair",
+  "bodyType": "standard",
+  "sourceHeightInches": 68,
+  "spriteRoot": "__p2_draft__/pg_elf_girl/pg_elf_girl_hair",
+  "views": {
+    "front": {
+      "pieces": [
+        {
+          "bone": "head",
+          "sprite": "front_hair",
+          "pivotX": 0.5,
+          "pivotY": 0.5,
+          "band": "body"
+        }
+      ]
+    },
+    "back": {
+      "pieces": [
+        {
+          "bone": "head",
+          "sprite": "back_hair",
+          "pivotX": 0.5,
+          "pivotY": 0.5,
+          "band": "body"
+        }
+      ]
+    }
+  }
+}

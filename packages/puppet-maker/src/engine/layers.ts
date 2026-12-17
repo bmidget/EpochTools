@@ -508,6 +508,13 @@ export function sortForDraw<T extends LayerNode>(nodes: T[], opts: DrawDepthOpti
         if (s) return s;
         const o = (a.order ?? 0) - (b.order ?? 0);
         if (o) return o;
+      } else if (ab === 'behind') {
+        // Behind-body band: honor explicit node order (including per-view orderBias) first so
+        // e.g. Hair (behind) can sit behind or over Cloak (behind), then fall back to slotRank.
+        const o = (a.order ?? 0) - (b.order ?? 0);
+        if (o) return o;
+        const s = (a.slotRank ?? 0) - (b.slotRank ?? 0);
+        if (s) return s;
       } else {
         const s = (a.slotRank ?? 0) - (b.slotRank ?? 0);
         if (s) return s;

@@ -90,3 +90,34 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 }
 .toast.bad { border-color: var(--bad); color: #fecaca; }
 .toast.ok { border-color: var(--ok); color: #d1fae5; }
+
+/* Layered Peel Studio */
+.peel-grid { display: flex; flex-direction: column; gap: 10px; }
+.peel-card {
+  background: #0d1526; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.peel-card.running { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.25); }
+.peel-card.paused_drift { border-color: var(--warn); }
+.peel-card.error { border-color: var(--bad); }
+.peel-card.done { border-color: #1f4d3f; }
+.peel-card.skipped { opacity: 0.62; }
+.peel-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.peel-thumb {
+  background-color: #182234;
+  background-image: linear-gradient(45deg, #223047 25%, transparent 25%), linear-gradient(-45deg, #223047 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #223047 75%), linear-gradient(-45deg, transparent 75%, #223047 75%);
+  background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px; min-height: 110px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.peel-thumb img { max-width: 100%; max-height: 165px; object-fit: contain; border-radius: 4px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  background: var(--panel2); color: var(--muted); border: 1px solid var(--line);
+}
+.pill.ok { background: #064e3b; color: #a7f3d0; border-color: #059669; }
+.pill.warn { background: #451a03; color: #fde68a; border-color: #d97706; }
+.pill.bad { background: #450a0a; color: #fecaca; border-color: #dc2626; }
+.pill.run { background: #0c4a6e; color: #bae6fd; border-color: #0284c7; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.4); vertical-align: middle; }

@@ -19,12 +19,23 @@ export const DEFAULT_IMAGE_MODELS = ['gemini-nano-banana-3', 'gemini-nano-banana
 /** Multimodal text/vision models for JSON rig/joint/mask analysis. */
 export const DEFAULT_TEXT_MODELS = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.1-pro-preview', 'gemini-3.8-flash', 'gemini-2.5-flash'];
 
-export type ThinkingLevel = 'low' | 'medium' | 'high' | 'off';
+export type ThinkingLevel = 'minimal' | 'low' | 'medium' | 'high' | 'off';
 
 function thinkingConfigFor(model: string, level: ThinkingLevel | undefined): Record<string, unknown> | undefined {
   if (!level || level === 'off') return undefined;
-  if (!/gemini-[34]|nano-banana/i.test(model)) return undefined;
-  return { thinkingLevel: level.toUpperCase() };
+  const m = model.toLowerCase();
+  if (/nano-banana/i.test(m)) {
+    const mapped = level === 'low' ? 'minimal' : level;
+    return { thinkingLevel: mapped.toUpperCase() };
+  }
+  if (/gemini-3\.1-flash.*-image/i.test(m)) {
+    const mapped = level === 'high' ? 'high' : 'minimal';
+    return { thinkingLevel: mapped.toUpperCase() };
+  }
+  if (/-image/i.test(m)) return undefined;
+  if (!/gemini-[34]/i.test(m)) return undefined;
+  const mapped = level === 'minimal' ? 'low' : level;
+  return { thinkingLevel: mapped.toUpperCase() };
 }
 
 export interface InlineImage {

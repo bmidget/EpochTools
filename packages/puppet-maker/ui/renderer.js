@@ -4,7 +4,7 @@
 // and tests describe (docs/puppets/).
 import { composeViewNodes, sortForDraw, movedDepthOf } from '../src/engine/layers.ts';
 import { layoutFeatureFace, featureFaceSprites } from '../src/engine/face.ts';
-import { skinJointsFor, jointTwist, alongJoint, deformPoint, deformInternalLimbPoint } from '../src/engine/skin.ts';
+import { skinJointsFor, jointTwist, alongJoint, deformPoint, deformInternalLimbPoint, deformInternalLimbTransform } from '../src/engine/skin.ts';
 import { solveReach, blendTarget } from '../src/engine/reach.ts';
 import { heldViewOf, gripAxisOf, itemSpriteRotation } from '../src/engine/held.ts';
 import { resolveLimbDepths } from '../src/engine/clips.ts';
@@ -792,34 +792,38 @@ export function drawBentLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, i
  * Deforms a shared-vertex UV triangle grid around each joint using cubic smoothstep weights so
  * dark pen outlines bend smoothly with zero hard clip breaks.
  */
-export function drawSkinnedLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, img, limbPose, softness = 1) {
-  const rawJoints = node.joints || [];
-  if (rawJoints.length === 0 || !limbPose || !img || !img.complete || !(img.naturalWidth > 0)) {
-    drawRigNode(ctx, cx, groundY, scaleFactor, { ...node, x: worldTf.x, y: worldTf.y }, img, worldTf.rotDeg, 0, 0);
-    return;
-  }
+function buildInternalSkinJoints(node, img, limbPose, softness = 1) {
+  const rawJoints = node?.joints || [];
+  if (!rawJoints.length || !img || !img.complete || !(img.naturalWidth > 0)) return null;
   const W = img.naturalWidth;
   const H = img.naturalHeight;
   const px = (node.pivotX ?? 0.5) * W;
   const py = (1 - (node.pivotY ?? 0.5)) * H;
-
   const j0 = rawJoints[0];
   const j1 = rawJoints[1];
   const j0B = { x: j0.x - px, y: j0.y - py };
   const j1B = j1 ? { x: j1.x - px, y: j1.y - py } : null;
-
   const dx = j1B ? j1B.x - j0B.x : j0B.x;
   const dy = j1B ? j1B.y - j0B.y : j0B.y;
   const segLen = Math.hypot(dx, dy) || 1;
   const dir = { x: dx / segLen, y: dy / segLen };
-
   const baseW = Math.max(24, node.width || Math.min(W, H) * 0.45);
   const r0 = Math.max(10, Math.min(segLen * 0.44, baseW * 0.45 * softness));
-  const skinJoints = [{ at: j0B, dir, angle: limbPose.midRotDeg || 0, radius: r0 }];
+  const skinJoints = [{ at: j0B, dir, angle: limbPose?.midRotDeg || 0, radius: r0 }];
   if (j1B) {
     const r1 = Math.max(8, Math.min(segLen * 0.42, baseW * 0.32 * softness));
-    skinJoints.push({ at: j1B, dir, angle: limbPose.endRotDeg || 0, radius: r1 });
+    skinJoints.push({ at: j1B, dir, angle: limbPose?.endRotDeg || 0, radius: r1 });
   }
+  return { W, H, px, py, j0B, j1B, skinJoints };
+}
+
+export function drawSkinnedLimbNode(ctx, cx, groundY, scaleFactor, node, worldTf, img, limbPose, softness = 1) {
+  const built = buildInternalSkinJoints(node, img, limbPose, softness);
+  if (!built || !limbPose) {
+    drawRigNode(ctx, cx, groundY, scaleFactor, { ...node, x: worldTf.x, y: worldTf.y }, img, worldTf.rotDeg, 0, 0);
+    return;
+  }
+  const { W, H, px, py, skinJoints } = built;
 
   ctx.save();
   ctx.translate(cx + worldTf.x * scaleFactor, groundY - worldTf.y * scaleFactor);
@@ -1078,7 +1082,45 @@ export function renderPuppetFrame(ctx, frame, opts) {
       });
     }
     function drawSpriteNode(node) {
-      const wtf = worldMap.get(node.id) || { x: node.x, y: node.y, rotDeg: 0 };
+      let wtf = worldMap.get(node.id) || { x: node.x, y: node.y, rotDeg: 0 };
+
+      // Stiff distal gear (boots on leg_l/r, gloves/bracers on arm_l/r): pin to the soft-joint
+      // deformed ankle/wrist (distal joint j1) position + rotation so they move smoothly as knees/elbows bend.
+      if (node.garment && node.stiff && (node.layer === 'shoes' || node.layer === 'gloves') && node.bone) {
+        const parentBone = byId.get(node.bone);
+        const parentWtf = parentBone ? worldMap.get(parentBone.id) : null;
+        const parentImg = parentBone?.sprite ? loadImg(root + '/' + parentBone.sprite + '.png') : null;
+        if (parentBone && parentWtf && parentBone.joints && parentBone.joints.length >= 2 && parentImg && parentImg.complete && parentImg.naturalWidth > 0) {
+          let pPose = null;
+          if (parentBone.motion) pPose = limbPoseFor(parentBone, frame);
+          else if (frame.pose.state === 'Walk') {
+            if (parentBone.id === 'leg_l') pPose = gait.legL;
+            else if (parentBone.id === 'leg_r') pPose = gait.legR;
+            else if (parentBone.id === 'arm_l') pPose = gait.armL;
+            else if (parentBone.id === 'arm_r') pPose = gait.armR;
+          }
+          if (opts.limbPoses && opts.limbPoses[parentBone.id]) pPose = opts.limbPoses[parentBone.id];
+          const built = buildInternalSkinJoints(parentBone, parentImg, pPose, softness || 1);
+          if (built?.j1B) {
+            // Optional user offset `at` (stored on node.x/y relative to parentBone.x/y when parented to parentBone)
+            const extraX = node.parent === parentBone.id ? (node.x - parentBone.x) : 0;
+            const extraY = node.parent === parentBone.id ? -(node.y - parentBone.y) : 0;
+            const localPt = { x: built.j1B.x + extraX, y: built.j1B.y + extraY };
+            const def = deformInternalLimbTransform(localPt, built.skinJoints);
+            const r = (parentWtf.rotDeg * Math.PI) / 180;
+            const cs = Math.cos(r);
+            const sn = Math.sin(r);
+            const wx = def.x * cs - def.y * sn;
+            const wy = def.x * sn + def.y * cs;
+            wtf = {
+              ...parentWtf,
+              x: parentWtf.x + wx,
+              y: parentWtf.y - wy,
+              rotDeg: parentWtf.rotDeg + def.rotDeg,
+            };
+          }
+        }
+      }
 
       let spriteName = node.sprite;
       if (node.id === 'head' && side === 'front' && useEmpty && (puppet?.face?.headSprite || puppet?.features || node.facelessSprite)) {
