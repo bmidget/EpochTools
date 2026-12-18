@@ -176,7 +176,7 @@ frame / panel) → save to the playground sprites. **First test case:** re-impor
   code). The AI panel shows the key state (none / saved / verified / invalid). AI buttons are disabled without
   a key.
 - **Prompt builder** (pure, tested): `worldObjectPrompt(def, { epoch, biome, state, notes })`. It combines:
-  - the house art guide: die-cut painted cardboard, Paper Mario style, 2–3 flat tones, ink lines, front-facing,
+  - the house art guide: die-cut painted cardboard, 2.5D papercraft style, 2–3 flat tones, ink lines, front-facing,
     base on the bottom edge, plain flat background for removal, no shadows, no text;
   - the object definition: label, category, size ratio, material, palette;
   - for monument objects, auto-context: the monument's `loreText` and `propTheme` for that epoch, its

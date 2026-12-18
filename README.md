@@ -1,4 +1,4 @@
-# EpochDeckbuilder-Studio
+# EpochTools (EpochDeckbuilder-Studio)
 
 Offline balancing, puppet-choreography, and narrative-simulation toolkit for **EpochDeckbuilder**, built as a zero-runtime-dependency TypeScript monorepo for Node 22+.
 
@@ -62,7 +62,7 @@ kill $SERVER_PID
 ## Stage Studio — Biome Foliage Workbench
 
 `npm run dev:stage` → `http://127.0.0.1:4104`. Edits `foliage.json` against a live 2.5D "papercraft" preview
-(Paper Mario style): every cutout is a die-cut cardboard standee, `cards` > 1 means that many cards slotted together
+(2.5D cardboard papercraft style): every cutout is a die-cut cardboard standee, `cards` > 1 means that many cards slotted together
 along their centre line (fanned by `variation.cardSpread`), single cards stand on a slotted foot, and the flexible part
 above `trunk` bends on a crease in the wind and when the cursor brushes past.
 

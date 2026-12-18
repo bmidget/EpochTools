@@ -582,7 +582,7 @@
     {
       "id": "castle_peace",
       "type": "no_enemies",
-      "label": "The castle is safe",
+      "label": "Enemy-free castle interior",
       "rects": [{ "x": 0, "y": 0, "w": 48, "h": 40 }],
       "params": {},
       "locked": true

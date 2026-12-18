@@ -232,7 +232,7 @@ describe('placeable model', () => {
     chest.placement.epochs = ['fantasy'];
     const art = placeableArtPrompt(chest, catalogue, refs, { slots: [{ epoch: 'fantasy', state: 'open' }], single: true, hasReference: true });
     assert.match(art, /Hidden Cache/);
-    assert.match(art, /Paper Mario/);
+    assert.match(art, /cardboard papercraft/);
     assert.match(art, /Placeables\/cache_x\/fantasy_open\.png/);
     assert.match(art, /closed → open/);
     assert.match(art, /procedural mock-up/);

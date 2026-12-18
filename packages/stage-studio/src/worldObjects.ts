@@ -5048,7 +5048,7 @@ export function worldObjectPrompt(def: Loose, ctx: Loose): string {
   const r = resolveWorldObject(d, epoch, c.state);
   const size = r.size;
   const lines: string[] = [];
-  lines.push('Create ONE game prop illustration: "' + r.label + '" (' + String(d.category || 'object') + ') for a cozy 2.5D papercraft adventure game in the style of Paper Mario.');
+  lines.push('Create ONE game prop illustration: "' + r.label + '" (' + String(d.category || 'object') + ') for a cozy 2.5D papercraft adventure game in a die-cut cardboard papercraft style.');
   if (d.description) lines.push('What it is: ' + String(d.description));
   lines.push(
     'Style: a die-cut, hand-painted CARDBOARD standee — chunky, cute and a little cartoony; 2–3 flat paint tones per material with soft print shading; a bold dark ink outline around the whole silhouette and a few ink detail lines; subtle paper grain. ' +

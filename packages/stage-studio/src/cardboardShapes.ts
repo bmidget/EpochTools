@@ -4,7 +4,7 @@ import { createRng, hashSeed } from './stageEngine.ts';
  * Procedural "painted cardboard" cutout designs for the Stage Studio preview.
  *
  * There is no foliage art yet, so every cutout id is turned into a deterministic flat design in
- * the spirit of Paper Mario: chunky die-cut silhouettes, 2–3 flat paint tones, ink detail lines.
+ * a 2.5D cardboard papercraft style: chunky die-cut silhouettes, 2–3 flat paint tones, ink detail lines.
  * A design is resolution-free: polygons in card space where y runs 0 (base) → 1 (top) and
  * x spans [-aspect/2, aspect/2]. The renderer bakes it to a texture per card.
  *

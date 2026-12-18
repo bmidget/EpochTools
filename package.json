@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Offline Combat Playground & Balancer, Image-to-Puppet Studio, and Scenario/World Complexity Generator for EpochDeckbuilder.",
+  "description": "EpochTools — Offline Combat Playground & Balancer, Image-to-Puppet Studio, and Scenario/World Complexity Generator for EpochDeckbuilder.",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

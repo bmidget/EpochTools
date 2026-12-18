@@ -1,8 +1,8 @@
 /*
  * Stage Studio — live 2.5D "papercraft" preview.
  *
- * Everything on stage is a die-cut cardboard card standing in a perspective box, in the spirit of
- * Paper Mario: The Thousand-Year Door:
+ * Everything on stage is a die-cut cardboard card standing in a perspective box, in a
+ * 2.5D cardboard papercraft style:
  *   - each cutout is 1..n cards slotted together along their centre line (the `cards` range),
  *     fanned by `cardSpread`; single cards stand on a small slotted cardboard foot;
  *   - cards have visible corrugated thickness, a plain kraft back (seen when a card turns away)
