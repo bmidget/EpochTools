@@ -1,0 +1,20 @@
+{
+  "name": "@epochtools/game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Babylon.js game client scaffold for EpochTools.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4110",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.0.0"
+  }
+}

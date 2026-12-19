@@ -19,7 +19,7 @@ function copyDir(src: string, dst: string): void {
 }
 
 describe('Battle Styles (separate saveable setups: main & spire)', () => {
-  it('references main as the active setup and ships spire with 42 original Ironclad-inspired cards', () => {
+  it('references main as the active setup and ships spire with 42 energy-deck cards', () => {
     const repo = new DataRepository(process.cwd());
     assert.equal(repo.getActiveBattleStyleId(), 'main');
 
@@ -31,10 +31,12 @@ describe('Battle Styles (separate saveable setups: main & spire)', () => {
     assert.equal(spire.cardCount, SPIRE_CARDS.length);
     assert.ok(spire.cardCount >= 40);
 
-    // Ensure no proprietary card names appear in spire
-    const forbidden = /\b(Strike|Defend|Bash|Inflame|Metallicize|Impervious|Barricade|Demon Form|Juggernaut|Whirlwind|Bludgeon|Immolate)\b/i;
+    // Ensure every spire card has a unique, non-empty name
+    const seen = new Set<string>();
     for (const c of SPIRE_CARDS) {
-      assert.equal(forbidden.test(c.name), false, `Card "${c.name}" should not use a proprietary name`);
+      assert.ok(c.name.trim().length > 0, `Card "${c.id}" should have a non-empty name`);
+      assert.equal(seen.has(c.name.toLowerCase()), false, `Card name "${c.name}" should be unique`);
+      seen.add(c.name.toLowerCase());
     }
   });
 

@@ -43,7 +43,7 @@ function spireCard(
 }
 
 /**
- * 40 Ironclad-inspired cards for the `spire` battle style using original, non-proprietary names.
+ * 42 energy-based deckbuilder cards for the `spire` battle style.
  */
 export const SPIRE_CARDS: CardDefinition[] = [
   // Starter / Basic equivalents
@@ -674,8 +674,8 @@ export function buildSpireBattleStyleSetup(): BattleStyleSetup {
   return {
     manifest: {
       id: 'spire',
-      name: 'Spire (Ironclad-Inspired)',
-      description: 'Energy-based deckbuilder battle style with 42 original Ironclad-inspired cards.',
+      name: 'Spire (Energy Deckbuilder)',
+      description: 'Energy-based deckbuilder battle style with 42 original cards.',
       executionMode: 'energy',
       deckMode: 'shuffled',
       energyPerTurn: 3,

@@ -16,6 +16,8 @@
     "dev:stage-creator": "node --watch-path=shared --watch-path=packages/stage-creator packages/stage-creator/src/server.ts",
     "dev:puzzle-creator": "node --watch-path=shared --watch-path=packages/puzzle-creator packages/puzzle-creator/src/server.ts",
     "dev:world-gen": "node --watch-path=shared --watch-path=packages/world-gen --watch-path=packages/stage-creator/src --watch-path=packages/stage-studio/src packages/world-gen/src/server.ts",
+    "dev:game": "bun --cwd packages/game run dev",
+    "build:game": "bun --cwd packages/game run build",
     "test:ui": "node --test tests/narrative-sim/ui-e2e.test.ts",
     "gen:puppet-art": "node packages/puppet-maker/scripts/generate-puppet-art.ts",
     "world-objects:seed": "node packages/stage-studio/scripts/seed-world-objects.ts",
