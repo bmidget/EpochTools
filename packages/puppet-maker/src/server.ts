@@ -81,22 +81,6 @@ export function createPuppetMakerServer(repoRoot = process.cwd()): http.Server {
       return;
     }
 
-    if (req.method === 'GET' && url.pathname === '/api/hub-gemini-key') {
-      const hubDir = process.env['EPOCH_HUB_DIR'] ?? path.resolve(repoRoot, '..', 'EpochToolsHub');
-      const keyFile = path.join(hubDir, 'gemini-ai-key');
-      let key = '';
-      if (fs.existsSync(keyFile)) {
-        try {
-          key = fs.readFileSync(keyFile, 'utf8').trim();
-        } catch {
-          key = '';
-        }
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify(key ? { inHub: true, available: true, key } : { inHub: fs.existsSync(hubDir), available: false }));
-      return;
-    }
-
     if (url.pathname.startsWith('/api/import/')) {
       await handleImportRequest(req, res, url, { repo, store: importStore, readBody, sendJson });
       return;

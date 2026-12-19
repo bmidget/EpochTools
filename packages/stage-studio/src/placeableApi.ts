@@ -25,7 +25,7 @@ import { PlaceableStore, PlaceableStoreError } from './placeableStore.ts';
  *   GET    /api/dressing · PUT
  *   GET    /api/town-layouts · GET /api/town-layouts/:id · PUT /api/town-layouts/:id/props { props }
  *   GET    /api/stage-definitions                the Stage Creator catalogue (town buildings, special objects)
- *   GET    /api/hub-gemini-key                   key from a sibling EpochToolsHub checkout (optional)
+ *   GET    /api/stage-definitions                Stage Creator catalogue
  */
 
 export interface PlaceableApiContext {
@@ -62,7 +62,7 @@ export async function handlePlaceableRequest(req: http.IncomingMessage, res: htt
   const p = url.pathname;
   const m = req.method || 'GET';
   const { store, sendJson } = ctx;
-  const isOurs = p === '/api/placeables' || p.startsWith('/api/placeables/') || p === '/api/dressing' || p === '/api/town-layouts' || p.startsWith('/api/town-layouts/') || p === '/api/stage-definitions' || p === '/api/hub-gemini-key';
+  const isOurs = p === '/api/placeables' || p.startsWith('/api/placeables/') || p === '/api/dressing' || p === '/api/town-layouts' || p.startsWith('/api/town-layouts/') || p === '/api/stage-definitions';
   if (!isOurs) return false;
   if (m !== 'GET') {
     ctx.muteTree(store.dir);
@@ -71,21 +71,6 @@ export async function handlePlaceableRequest(req: http.IncomingMessage, res: htt
     ctx.mute(store.dressingPath);
   }
   try {
-    if (m === 'GET' && p === '/api/hub-gemini-key') {
-      const hubDir = process.env['EPOCH_HUB_DIR'] ?? path.resolve(ctx.repoRoot, '..', 'EpochToolsHub');
-      const keyFile = path.join(hubDir, 'gemini-ai-key');
-      let key = '';
-      if (fs.existsSync(keyFile)) {
-        try {
-          key = fs.readFileSync(keyFile, 'utf8').trim();
-        } catch {
-          key = '';
-        }
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify(key ? { inHub: true, available: true, key } : { inHub: fs.existsSync(hubDir), available: false }));
-      return true;
-    }
     if (m === 'GET' && p === '/api/stage-definitions') {
       sendJson(res, 200, store.stages.loadDefinitions());
       return true;

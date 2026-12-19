@@ -5,7 +5,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPuppetAssets, savePlaygroundGarment } from '../../../shared/src/puppetAssets.ts';
 import { DataRepository } from '../../../shared/src/repository.ts';
-import { sendHubGeminiKey } from '../../../shared/src/hubKey.ts';
 import { decodePng, encodePng } from '../../puppet-maker/src/spriteImport/raster.ts';
 import { type AnalyzedSheet, analyzeSheet, extractIsland, renderCutPreviewRgba } from './cut.ts';
 import { buildGearExport, buildHeroExport } from './exportRig.ts';
@@ -178,12 +177,6 @@ export function createPuppet2Server(rootDir = process.cwd()): http.Server {
       if (req.method === 'GET' && (p.startsWith('/src/engine/') || p.startsWith('/pm-engine/'))) {
         const name = path.basename(p);
         serveTsAsJs(res, path.join(PM_ENGINE_DIR, name));
-        return;
-      }
-
-      // Hub Gemini key probe
-      if (req.method === 'GET' && p === '/api/hub-gemini-key') {
-        sendHubGeminiKey(res, rootDir);
         return;
       }
 

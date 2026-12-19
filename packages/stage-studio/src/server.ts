@@ -4,7 +4,6 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { serveSharedModule } from '../../../shared/src/browserModules.ts';
 import { HOT_RELOAD_CLIENT_SCRIPT, HotReloadHub } from '../../../shared/src/hotReload.ts';
-import { sendHubGeminiKey } from '../../../shared/src/hubKey.ts';
 import { DataRepository } from '../../../shared/src/repository.ts';
 import type { DataScope, FoliageConfig, WorldObjectsFile } from '../../../shared/src/schemas.ts';
 import { resolveSpriteFile } from '../../../shared/src/sprites.ts';
@@ -152,11 +151,6 @@ export function createStageStudioServer(repoRoot = process.cwd()): http.Server {
 
     if (req.method === 'GET' && url.pathname === '/api/health') {
       sendJson(res, 200, { ok: true, service: 'stage-studio' });
-      return;
-    }
-
-    if (req.method === 'GET' && url.pathname === '/api/hub-gemini-key') {
-      sendHubGeminiKey(res, repoRoot);
       return;
     }
 

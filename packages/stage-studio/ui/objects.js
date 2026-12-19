@@ -1450,44 +1450,14 @@ const AI = {
   textModels() { try { const l = JSON.parse(localStorage.getItem(AI_TEXT_MODELS) || '[]'); return l.length ? l : DEFAULT_TEXT_MODELS; } catch (err) { return DEFAULT_TEXT_MODELS; } },
 };
 
-/** The attached key: EpochToolsHub's gemini-ai-key, served by the studio (never stored in data/). */
-async function probeHubKey(force) {
-  if (!force && (AI.key() || sessionStorage.getItem(AI_FORGOTTEN))) return false;
-  try {
-    const res = await fetch('/api/hub-gemini-key', { cache: 'no-store' });
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (data.available && data.key) {
-      localStorage.setItem(AI_KEY, String(data.key).trim());
-      sessionStorage.removeItem(AI_FORGOTTEN);
-      O.ai.verified = null;
-      O.ai.hub = true;
-      return true;
-    }
-  } catch (err) { /* standalone */ }
+/** Disabled: external API key probing has been removed. */
+async function probeHubKey(_force) {
   return false;
 }
 
 async function verifyKey() {
-  const key = AI.key();
-  if (!key) return;
-  try {
-    const req = buildListModelsRequest(key);
-    const res = await fetch(req.url, req.init);
-    const json = await res.json().catch(() => ({}));
-    O.ai.verified = res.ok;
-    if (res.ok) {
-      const img = imageModelsFrom(json);
-      const txt = textModelsFrom(json);
-      if (img.length) localStorage.setItem(AI_MODELS, JSON.stringify(img));
-      if (txt.length) localStorage.setItem(AI_TEXT_MODELS, JSON.stringify(txt));
-      if (img.length && img.indexOf(AI.model()) < 0) localStorage.setItem(AI_MODEL, img[0]);
-      status('Gemini key verified — ' + img.length + ' image models.');
-    } else status('Gemini key rejected: ' + ((json.error && json.error.message) || res.status));
-  } catch (err) {
-    O.ai.verified = false;
-    status('Could not reach Google: ' + err.message);
-  }
+  O.ai.verified = false;
+  status('Google Gemini API calls have been removed.');
   renderSidebar();
 }
 
@@ -1541,17 +1511,7 @@ async function generateImages(def, ep, state, n) {
     g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0);
     images.push({ mimeType: 'image/png', data: dataUrlOf(w).split(',')[1] });
   }
-  const out = [];
-  for (let k = 0; k < n; k++) {
-    const req = buildImageRequest(key, AI.model(), prompt, images, 'low');
-    const res = await fetch(req.url, req.init);
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((json.error && json.error.message) || 'Gemini error ' + res.status);
-    const parsed = parseImageResponse(json);
-    if (!parsed.images.length) throw new Error(parsed.blocked ? 'No image (' + parsed.blocked + ')' : 'The model returned no image' + (parsed.text ? ': ' + parsed.text.slice(0, 120) : ''));
-    parsed.images.forEach((img) => out.push({ mime: img.mimeType, b64: img.data, epoch: ep, state, prompt }));
-  }
-  return out;
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
 function renderAi(def, i, t) {
@@ -1668,16 +1628,7 @@ async function describeWithAi(def, i, m) {
   const k = (def.links || []).map((l) => l.key)[0] || def.id;
   if (!window.confirm('Ask ' + AI.textModel() + ' to describe "' + def.label + '" from the monument? (one text request)')) return;
   try {
-    const req = buildVisionJsonRequest(key, AI.textModel(), E.worldObjectDescribePrompt(m, k, def.label), [], 'low');
-    const res = await fetch(req.url, req.init);
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((json.error && json.error.message) || 'Gemini error ' + res.status);
-    const parsed = parseJsonResponse(json);
-    if (!parsed.data) throw new Error('No JSON in the answer');
-    const next = E.applyWorldObjectDescription(def, parsed.data);
-    O.work.objects[i] = next;
-    afterEdit({ rerender: true, library: true });
-    status('Applied the AI description to ' + def.id + ' — review label, size, states and epoch names.');
+    throw new Error('Google Gemini API calls have been removed.');
   } catch (err) { status('AI: ' + err.message); }
 }
 

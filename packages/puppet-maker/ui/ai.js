@@ -21,25 +21,8 @@ let hubKeyAvailable = false;
 let hubKeyLoaded = false;
 const listeners = new Set();
 
-/** Checks if Puppet Maker is running alongside EpochToolsHub with a gitignored gemini-ai-key file. */
-export async function probeHubKey(force = false) {
-  if (!force && (localStorage.getItem(KEY) || sessionStorage.getItem(FORGOTTEN))) return false;
-  try {
-    const res = await fetch('/api/hub-gemini-key', { cache: 'no-store' });
-    if (!res.ok) return false;
-    const data = await res.json();
-    hubKeyAvailable = !!data.available;
-    if (data.available && data.key) {
-      localStorage.setItem(KEY, String(data.key).trim());
-      sessionStorage.removeItem(FORGOTTEN);
-      hubKeyLoaded = true;
-      verified = null;
-      changed();
-      return true;
-    }
-  } catch {
-    // standalone without hub
-  }
+/** Disabled: external API key probing has been removed. */
+export async function probeHubKey(_force = false) {
   return false;
 }
 
@@ -90,47 +73,21 @@ function knownTextModels() {
   }
 }
 
-/** Checks the key by listing models (costs nothing) and remembers the image models. */
+/** Disabled: Google Gemini API calls have been removed. */
 export async function verifyKey() {
-  const key = aiKey();
-  if (!key) throw new Error('No key saved.');
-  const req = buildListModelsRequest(key);
-  const res = await fetch(req.url, req.init);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    verified = false;
-    changed();
-    throw new Error(data?.error?.message || `Google rejected the key (${res.status}).`);
-  }
-  verified = true;
-  const models = imageModelsFrom(data);
-  if (models.length) localStorage.setItem(MODELS, JSON.stringify(models));
-  const tModels = textModelsFrom(data);
-  if (tModels.length) localStorage.setItem(TEXT_MODELS, JSON.stringify(tModels));
+  verified = false;
   changed();
-  return models;
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
-/** One multimodal vision → JSON call (the caller has already confirmed with the user). */
-export async function analyzeRigDef(prompt, images = []) {
-  const req = buildVisionJsonRequest(aiKey(), aiTextModel(), prompt, images, aiThinking());
-  const res = await fetch(req.url, req.init);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || `Gemini error ${res.status}`);
-  const out = parseJsonResponse(data);
-  if (!out.data) throw new Error(out.blocked ? `No JSON returned (${out.blocked}). ${out.text}` : `Could not parse JSON from Gemini response. ${out.text.slice(0, 240)}`);
-  return out;
+/** Disabled: Google Gemini API calls have been removed. */
+export async function analyzeRigDef(_prompt, _images = []) {
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
-/** One image generation call (the caller has already confirmed with the user). */
-export async function generateImage(prompt, images = []) {
-  const req = buildImageRequest(aiKey(), aiModel(), prompt, images, aiThinking());
-  const res = await fetch(req.url, req.init);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || `Gemini error ${res.status}`);
-  const out = parseImageResponse(data);
-  if (!out.images.length) throw new Error(out.blocked ? `No image returned (${out.blocked}). ${out.text}` : `No image returned. ${out.text}`);
-  return out;
+/** Disabled: Google Gemini API calls have been removed. */
+export async function generateImage(_prompt, _images = []) {
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
 // ---------------------------------------------------------------------------
@@ -398,9 +355,9 @@ function renderPanel() {
         changed();
         renderPanel();
       } }),
-      !st.hasKey ? el('button', { class: 'ghost small', text: 'Load Hub key', title: 'Check EpochToolsHub/gemini-ai-key', onclick: async () => {
+      !st.hasKey ? el('button', { class: 'ghost small', text: 'API disabled', disabled: true, title: 'Google Gemini API calls have been removed.', onclick: async () => {
         const ok = await probeHubKey(true);
-        host.toast(ok ? 'Loaded Gemini API key from EpochToolsHub/gemini-ai-key.' : 'No EpochToolsHub/gemini-ai-key file found.', ok ? 'ok' : 'bad');
+        host.toast(ok ? 'Loaded.' : 'Google Gemini API calls have been removed.', 'bad');
         renderPanel();
       } }) : null,
       st.hasKey ? el('button', { class: 'ghost small', text: 'Verify (free)', onclick: async () => {
@@ -414,7 +371,7 @@ function renderPanel() {
       } }) : null,
       st.hasKey ? el('button', { class: 'ghost small danger', text: 'Forget key', onclick: () => { localStorage.removeItem(KEY); sessionStorage.setItem(FORGOTTEN, '1'); hubKeyLoaded = false; verified = null; changed(); renderPanel(); } }) : null,
     ]),
-    hubKeyLoaded ? el('div', { class: 'small muted', text: 'Pre-filled from EpochToolsHub/gemini-ai-key.' }) : null,
+    null,
     el('label', { class: 'field' }, ['Image model', modelSel]),
     el('label', { class: 'field' }, ['Vision / JSON model', textModelSel]),
     el('label', { class: 'field' }, ['Thinking level', thinkingSel]),
@@ -683,14 +640,7 @@ async function runSheetQa() {
   P.qaBusy = true;
   renderPanel();
   try {
-    const req = buildVisionJsonRequest(aiKey(), aiTextModel(), sheetQaPrompt(), [P.result], aiThinking());
-    const res = await fetch(req.url, req.init);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.error?.message || `Gemini error ${res.status}`);
-    const out = parseSheetQaResponse(data);
-    if (!out.qa) throw new Error('Could not parse QA JSON response.');
-    P.qaResult = out.qa;
-    host.toast(out.qa.ok ? 'AI QA passed!' : `AI QA found ${out.qa.issues.length} issue(s).`, out.qa.ok ? 'ok' : 'bad');
+    throw new Error('Google Gemini API calls have been removed.');
   } catch (e) {
     host.toast(e.message, 'bad');
   } finally {

@@ -2,16 +2,14 @@
  * Stage Studio — Gemini "bring your own key" client (Items → Prompts → Send to Gemini).
  *
  * Same rules as Puppet Maker's AI assist (docs/puppets/ai-assist.md):
- *  - the API key is typed in by the user and stored only in this browser (localStorage); it is sent only to
- *    Google (x-goog-api-key header), never to the studio server or into data/;
- *  - when EpochTools runs next to an EpochToolsHub checkout with a `gemini-ai-key` file, that key is offered;
+ *  - Google Gemini API calls have been removed; prompt builders remain for copy/paste use.
  *  - every call is an explicit user action with a confirmation (it spends the user's credits); results are drafts
  *    that go through the normal import / review steps.
  * Exposes window.StageAI.
  */
 (function () {
   'use strict';
-  var BASE = 'https://generativelanguage.googleapis.com/v1beta';
+  var BASE = '';
   var KEY = 'stageStudio.gemini.key';
   var IMAGE_MODEL = 'stageStudio.gemini.imageModel';
   var TEXT_MODEL = 'stageStudio.gemini.textModel';
@@ -72,50 +70,20 @@
     changed();
   }
 
-  function modelUrl(model) {
-    var m = String(model || '').replace(/^models\//, '');
-    if (!/^[a-z0-9.\-_]+$/i.test(m)) throw new Error('Invalid model name "' + model + '"');
-    return BASE + '/models/' + m + ':generateContent';
+  function modelUrl(_model) {
+    throw new Error('Google Gemini API calls have been removed.');
   }
 
-  /** Checks the key by listing models (free) and remembers the image / text models it can use. */
+  /** Disabled: Google Gemini API calls have been removed. */
   function verify() {
-    var k = key();
-    if (!k) return Promise.reject(new Error('No key saved.'));
-    return fetch(BASE + '/models?pageSize=200', { method: 'GET', headers: { 'x-goog-api-key': k } })
-      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; }); })
-      .then(function (r) {
-        if (!r.res.ok) {
-          verified = false;
-          changed();
-          throw new Error((r.data && r.data.error && r.data.error.message) || 'Google rejected the key (' + r.res.status + ').');
-        }
-        verified = true;
-        var models = (r.data.models || []).filter(function (m) { return m.name && (m.supportedGenerationMethods || ['generateContent']).indexOf('generateContent') >= 0; })
-          .map(function (m) { return m.name.replace(/^models\//, ''); });
-        var img = models.filter(function (n) { return /image/i.test(n); }).sort().reverse();
-        var txt = models.filter(function (n) { return /gemini/i.test(n) && !/image|embedding|tts|aqa|robotics|computer-use|deep-research|audio|live/i.test(n); }).sort().reverse();
-        if (img.length) set(IMAGE_MODELS, JSON.stringify(img));
-        if (txt.length) set(TEXT_MODELS, JSON.stringify(txt));
-        if (img.length && img.indexOf(get(IMAGE_MODEL)) < 0) set(IMAGE_MODEL, img[0]);
-        if (txt.length && txt.indexOf(get(TEXT_MODEL)) < 0) set(TEXT_MODEL, txt[0]);
-        changed();
-        return { imageModels: img, textModels: txt };
-      });
+    verified = false;
+    changed();
+    return Promise.reject(new Error('Google Gemini API calls have been removed.'));
   }
 
-  /** Offers the EpochToolsHub key file when this browser has no key yet. */
-  function probeHubKey(force) {
-    var forgotten = false;
-    try { forgotten = !!window.sessionStorage.getItem(FORGOTTEN); } catch (e) { /* ignore */ }
-    if (!force && (key() || forgotten)) return Promise.resolve(false);
-    return fetch('/api/hub-gemini-key', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (d) {
-        if (d && d.available && d.key) { setKey(d.key); return true; }
-        return false;
-      })
-      .catch(function () { return false; });
+  /** Disabled: external API key probing has been removed. */
+  function probeHubKey(_force) {
+    return Promise.resolve(false);
   }
 
   function parse(json) {
@@ -135,15 +103,8 @@
     return { images: images, text: texts.join('\n').trim(), blocked: blocked, usage: u ? { promptTokens: u.promptTokenCount, outputTokens: u.candidatesTokenCount, totalTokens: u.totalTokenCount } : null };
   }
 
-  function call(model, body) {
-    var k = key();
-    if (!k) return Promise.reject(new Error('No Gemini API key — add yours under AI settings.'));
-    return fetch(modelUrl(model), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k }, body: JSON.stringify(body) })
-      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; }); })
-      .then(function (r) {
-        if (!r.res.ok) throw new Error((r.data && r.data.error && r.data.error.message) || 'Gemini error ' + r.res.status);
-        return parse(r.data);
-      });
+  function call(_model, _body) {
+    return Promise.reject(new Error('Google Gemini API calls have been removed.'));
   }
 
   function parts(prompt, images) {

@@ -53,12 +53,7 @@ function getKey() {
   return localStorage.getItem(KEY_STORAGE) || '';
 }
 async function probeHubKey() {
-  if (getKey()) return;
-  try {
-    const res = await fetch('/api/hub-gemini-key');
-    const data = await res.json();
-    if (data.available && data.key) localStorage.setItem(KEY_STORAGE, String(data.key).trim());
-  } catch { /* standalone */ }
+  return false;
 }
 
 const S = {
@@ -662,16 +657,7 @@ function renderPromptStep(left, right, tb) {
       S.genBusy = true;
       render();
       try {
-        const imgs = S.styleRef ? [{ mimeType: S.styleRef.mimeType, data: S.styleRef.data }] : [];
-        const req = buildImageRequest(getKey(), model, promptOut.value, imgs, 'low');
-        const res = await fetch(req.url, req.init);
-        const parsed = parseImageResponse(await res.json());
-        if (parsed.images.length) {
-          S.genResult = parsed.images[0];
-          toast('Image generated! Use it or download PNG.', 'ok');
-        } else {
-          toast(parsed.blocked || 'No image returned.', 'bad');
-        }
+        throw new Error('Google Gemini API calls have been removed.');
       } catch (e) {
         toast(e.message || String(e), 'bad');
       } finally {

@@ -1,17 +1,8 @@
 /**
- * Gemini "bring your own key" helpers shared by the studios (Puppet Maker, Stage Studio's World
- * Objects maker). Pure functions: they run in Node (tests) and, type-stripped, in the browser.
- *
- * Design rules:
- *  - The API key is supplied by the user (or the EpochToolsHub `gemini-ai-key` file, see
- *    shared/src/hubKey.ts), stored only in their browser (localStorage) and sent only to Google
- *    (`x-goog-api-key` header) — never to a studio server's data/ folder.
- *  - The studio always knows whether a key exists (`keyStatus`) and disables the AI tools
- *    without one.
- *  - Every call is an explicit user action with a confirmation (it spends the user's credits);
- *    results are drafts that go through the normal import / review steps.
+ * Prompt and response helpers shared by the studios.
+ * Note: direct Google Gemini HTTP API calls have been removed.
  */
-export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+export const GEMINI_BASE = '';
 
 /** Image-capable models tried by default (newest first); the verified key's model list wins. */
 export const DEFAULT_IMAGE_MODELS = ['gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
@@ -49,38 +40,20 @@ export interface GeminiRequest {
   init: { method: 'POST'; headers: Record<string, string>; body: string };
 }
 
-export function modelUrl(model: string): string {
-  const m = model.replace(/^models\//, '');
-  if (!/^[a-z0-9.\-_]+$/i.test(m)) throw new Error(`Invalid model name "${model}"`);
-  return `${GEMINI_BASE}/models/${m}:generateContent`;
+export function modelUrl(_model: string): string {
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
-/** Builds a generateContent request: prompt text + images, asking for an image back. */
+/** Disabled: Google Gemini API calls have been removed. */
 export function buildImageRequest(
-  key: string,
-  model: string,
-  prompt: string,
-  images: InlineImage[] = [],
-  thinking: ThinkingLevel = 'low'
+  _key: string,
+  _model: string,
+  _prompt: string,
+  _images: InlineImage[] = [],
+  _thinking: ThinkingLevel = 'low'
 ): GeminiRequest {
-  if (!key) throw new Error('No Gemini API key — add yours in the AI panel.');
-  const parts: unknown[] = [{ text: prompt }];
-  for (const img of images) parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
-  const tc = thinkingConfigFor(model, thinking);
-  return {
-    url: modelUrl(model),
-    init: {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          responseModalities: ['TEXT', 'IMAGE'],
-          ...(tc ? { thinkingConfig: tc } : {}),
-        },
-      }),
-    },
-  };
+  void thinkingConfigFor;
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
 export interface ParsedResponse {
@@ -121,37 +94,20 @@ export function parseImageResponse(json: unknown): ParsedResponse {
   };
 }
 
-/** `GET models` request used to verify a key (free) and discover image models. */
-export function buildListModelsRequest(key: string): { url: string; init: { method: 'GET'; headers: Record<string, string> } } {
-  return { url: `${GEMINI_BASE}/models?pageSize=200`, init: { method: 'GET', headers: { 'x-goog-api-key': key } } };
+/** Disabled: Google Gemini API calls have been removed. */
+export function buildListModelsRequest(_key: string): { url: string; init: { method: 'GET'; headers: Record<string, string> } } {
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
-/** Builds a generateContent request: prompt text + images, asking for structured JSON back. */
+/** Disabled: Google Gemini API calls have been removed. */
 export function buildVisionJsonRequest(
-  key: string,
-  model: string,
-  prompt: string,
-  images: InlineImage[] = [],
-  thinking: ThinkingLevel = 'low'
+  _key: string,
+  _model: string,
+  _prompt: string,
+  _images: InlineImage[] = [],
+  _thinking: ThinkingLevel = 'low'
 ): GeminiRequest {
-  if (!key) throw new Error('No Gemini API key — add yours in the AI panel.');
-  const parts: unknown[] = [{ text: prompt }];
-  for (const img of images) parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
-  const tc = thinkingConfigFor(model, thinking);
-  return {
-    url: modelUrl(model),
-    init: {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          ...(tc ? { thinkingConfig: tc } : {}),
-        },
-      }),
-    },
-  };
+  throw new Error('Google Gemini API calls have been removed.');
 }
 
 export interface ParsedJsonResponse<T = Record<string, unknown>> {

@@ -117,63 +117,7 @@ export function renderPeelStudio(ctx) {
     render();
 
     try {
-      const currentUrl = inputImageUrlForPass(pass.id);
-      const currentB64 = await fetchImageBase64(currentUrl);
-
-      // 1) Isolate garment/hair from the CURRENT stripped state BEFORE peeling it off
-      if (pass.gearSlot) {
-        const isoPrompt = buildIsolateGarmentPrompt(pass);
-        const isoReq = buildImageRequest(key, model, isoPrompt, [{ mimeType: 'image/png', data: currentB64 }], 'low');
-        const isoRes = await fetch(isoReq.url, isoReq.init);
-        const isoParsed = parseImageResponse(await isoRes.json());
-        if (!isoParsed.images.length) {
-          throw new Error(isoParsed.blocked || `Isolate call returned no image for ${pass.label}`);
-        }
-        const stageRes = await api(`/api/characters/${cid}/peel/pass/${pass.id}/gear`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            dataBase64: isoParsed.images[0].data,
-            chromaHex: pass.chromaHex,
-            gearId: pass.gearId,
-            gearName: pass.gearName,
-            slot: pass.gearSlot,
-          }),
-        });
-        S.character = stageRes.character;
-        S.peelUi.imgBust = Date.now();
-        render();
-      }
-
-      // 2) Peel body pass — pass ONLY currentB64 so Gemini never copies back already-removed layers
-      //    from master.png (server-side measureAndAnchorAlign mathematically locks framing to master.png).
-      const livePeel = S.character.peel;
-      const peelPrompt = buildPeelBodyPrompt(pass, { bodyType: mapBuildToBodyType(livePeel.build), description: livePeel.description });
-      const peelReq = buildImageRequest(key, model, peelPrompt, [{ mimeType: 'image/png', data: currentB64 }], 'low');
-      const peelRes = await fetch(peelReq.url, peelReq.init);
-      const peelParsed = parseImageResponse(await peelRes.json());
-      if (!peelParsed.images.length) {
-        throw new Error(peelParsed.blocked || `Peel call returned no image for ${pass.label}`);
-      }
-
-      const bodyRes = await api(`/api/characters/${cid}/peel/pass/${pass.id}/body`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          dataBase64: peelParsed.images[0].data,
-          forceAccept: Boolean(opts.forceAccept),
-        }),
-      });
-      S.character = bodyRes.character;
-      S.peelUi.imgBust = Date.now();
-      await loadAssets();
-      render();
-
-      if (bodyRes.exceededThreshold) {
-        toast(`Paused on ${pass.label}: drift ${(bodyRes.driftPct * 100).toFixed(1)}% exceeded 12%. Re-roll or Accept Drift.`, 'bad');
-        return 'paused_drift';
-      }
-      return 'ok';
+      throw new Error('Google Gemini API calls have been removed.');
     } catch (e) {
       const livePass = S.character.peel.passes.find((x) => x.id === pass.id);
       if (livePass) {
@@ -301,19 +245,7 @@ export function renderPeelStudio(ctx) {
           build: peel.build,
           notes: S.notes,
         });
-        const imgs = S.styleRef ? [{ mimeType: S.styleRef.mimeType, data: S.styleRef.data }] : [];
-        const req = buildImageRequest(getKey(), model, prompt, imgs, 'low');
-        const res = await fetch(req.url, req.init);
-        const parsed = parseImageResponse(await res.json());
-        if (!parsed.images.length) throw new Error(parsed.blocked || 'No image returned');
-        const putRes = await api(`/api/characters/${cid}/peel/master`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dataBase64: parsed.images[0].data }),
-        });
-        S.character = putRes.character;
-        S.peelUi.imgBust = Date.now();
-        toast('Generated Master Turnaround (Pass 0)!', 'ok');
+        throw new Error('Google Gemini API calls have been removed.');
       } catch (e) {
         toast(e.message || String(e), 'bad');
       } finally {
@@ -331,20 +263,7 @@ export function renderPeelStudio(ctx) {
       S.peelUi.detecting = true;
       render();
       try {
-        const masterB64 = await fetchImageBase64(`/api/characters/${cid}/peel/image/master.png?v=${S.peelUi.imgBust}`);
-        const req = buildVisionJsonRequest(
-          getKey(),
-          DEFAULT_TEXT_MODELS[0],
-          buildDetectLayersPrompt(),
-          [{ mimeType: 'image/png', data: masterB64 }],
-          'low'
-        );
-        const res = await fetch(req.url, req.init);
-        const parsed = parseJsonResponse(await res.json());
-        if (!parsed.data) throw new Error(parsed.blocked || 'Vision model did not return valid JSON');
-        S.character.peel = applyDetectedLayers(S.character.peel, cid, parsed.data);
-        await persistPeel();
-        toast('Detected equipped layers & picked contrasting chroma keys!', 'ok');
+        throw new Error('Google Gemini API calls have been removed.');
       } catch (e) {
         toast(`Layer detection failed: ${e.message || e}`, 'bad');
       } finally {
